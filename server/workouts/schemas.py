@@ -1,0 +1,34 @@
+import uuid
+
+from ninja import Field, Schema
+
+from workouts.models import DESCRIPTION_LENGTH, HOLD_SECONDS, NAME_LENGTH, REPS, REST_SECONDS
+
+
+class Numbers(Schema):
+    reps: int = Field(ge=REPS[0], le=REPS[1])
+    hold_seconds: int = Field(ge=HOLD_SECONDS[0], le=HOLD_SECONDS[1])
+    rest_seconds: int = Field(ge=REST_SECONDS[0], le=REST_SECONDS[1])
+
+
+class WorkoutIn(Schema):
+    name: str = Field(min_length=1, max_length=NAME_LENGTH)
+    description: str = Field("", max_length=DESCRIPTION_LENGTH)
+
+
+class Workout(Schema):
+    id: uuid.UUID
+    mine: bool
+    name: str
+    description: str
+    name_ml: str
+    description_ml: str
+    body_part: str | None
+    photo_url: str | None
+    suggested: Numbers | None  # ready-made ones only
+
+
+class ListRow(Numbers):
+    """A row of my list. Its place in the array is its place in the list."""
+
+    workout_id: uuid.UUID

@@ -2,6 +2,7 @@
 # Python
 # ==============================================================================
 venv/
+.venv/
 __pycache__/
 *.py[cod]
 *$py.class
@@ -55,3 +56,15 @@ desktop.ini
 dist/
 build/
 *.egg-info/
+
+# ==============================================================================
+# PhysioCoach 2: phone app, tests, hosting
+# ==============================================================================
+node_modules/
+.vercel/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+playwright-report/
+test-results/
+coverage/
