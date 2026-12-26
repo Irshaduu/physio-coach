@@ -7,8 +7,4 @@ if [ -d physio-coach ]; then
   cd physio-coach
   if [ -f pyproject.toml ]; then uv sync --locked; fi
   if [ -f web/package-lock.json ]; then npm ci --prefix web --no-audit --no-fund; fi
-  if [ -f requirements.txt ]; then # the old app
-    python3 -m venv venv
-    venv/bin/pip install --quiet -r requirements.txt
-  fi
 fi

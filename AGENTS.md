@@ -33,7 +33,6 @@ The phone comes first. Screens read the phone's tables. A save goes there and, i
 | `web/src/screens/`, `ui/`, `text/` | Screens, their parts, all texts in both languages | screens |
 | `web/src/db/` | The phone's tables and sending | lead |
 | `shared/`, `e2e/`, `api/`, `scripts/`, top folder | Ready-made workouts, whole-app tests, hosting, checks | lead |
-| `workout/`, `rehabloop/` | The first version. Do not touch; it goes at the end | |
 
 Stay in your track's folders. Only the lead changes what several tracks use: `server/openapi.json`, `web/src/db/index.ts` and `schema.ts`, `web/src/engine/types.ts`, the functions in `coach/index.ts` and `progress/index.ts`, `shared/library.json`.
 
