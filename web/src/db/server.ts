@@ -1,10 +1,12 @@
 /** Everything a person does that needs the server. Nothing here throws: see Outcome. */
 import type { Me } from '../api/types';
+import { endedSession } from '../coach/ended';
 import { locked } from './lock';
 import { openPhone } from './me';
 import { type Answer, ask, isSignedOut, type Refusal } from './request';
 import { db, getSetting, putSetting, write } from './schema';
 import type { Sent } from './send';
+import { loadRun, saveRun, saveSession } from './sessions';
 import { becomeMe, clearPhone } from './store';
 import { askForGuest, introduce, meet, sync } from './sync';
 import type { Outcome } from './types';
@@ -47,6 +49,7 @@ export async function saveProgress(username: string, password: string): Promise<
 export async function signOut({ drop = false }: SignInOptions = {}): Promise<Outcome> {
   return locked(async () => {
     await finishDeletes();
+    await endLeftOpen();
     if (!drop && (await db.outbox.count())) {
       const before = await sendFirst();
       if (before) return before;
@@ -124,7 +127,7 @@ async function askToBecome(path: string, body?: object): Promise<Answer<Me>> {
 
 /** Does what is on this phone belong to the person who has just signed in? */
 async function isSamePerson(before: Me | undefined, now: Me): Promise<boolean> {
-  if (!before?.is_guest) return before?.username === now.username;
+  if (!before?.is_guest) return before?.id === now.id;
   if (!(await getSetting('signed_out'))) return true; // the server has moved it along
   return (await askForGuest()).ok; // this guest became an account earlier. This one?
 }
@@ -137,6 +140,15 @@ function replaceMe(me: Me, { drop = false } = {}): Promise<boolean> {
     await becomeMe(me);
     return true;
   });
+}
+
+/** A session that was left open counts, although nobody will go on with it. */
+async function endLeftOpen(): Promise<void> {
+  const run = await loadRun();
+  if (!run) return;
+  const session = endedSession(run, 'stopped', (await getSetting('me'))?.daily_goal ?? 1);
+  if (session) await saveSession(run.session_id, session);
+  await saveRun(null);
 }
 
 /** Sends what waits. Null: the server has all of it. */

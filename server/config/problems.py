@@ -1,11 +1,16 @@
 """How the API says that something is wrong: always the same shape, always with a code."""
 
+import logging
+from collections.abc import Callable
 from typing import Any, Literal
 
+from django.conf import settings
 from django.core.exceptions import RequestDataTooBig
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from ninja import NinjaAPI, Schema
-from ninja.errors import AuthenticationError, HttpError, Throttled, ValidationError
+from ninja.errors import AuthenticationError, HttpError, ValidationError
+
+log = logging.getLogger(__name__)
 
 Code = Literal[
     # Any address
@@ -16,7 +21,6 @@ Code = Literal[
     "invalid",
     "too_many",
     "server_error",
-    "not_built",
     # Accounts
     "saved",
     "google_refused",
@@ -45,20 +49,33 @@ class Refused(Exception):
         self.problem = Problem(code=code, detail=detail, field=field)
 
 
-class NotBuilt(Refused):
-    """The address exists, its work does not yet."""
-
-    def __init__(self) -> None:
-        super().__init__(501, "not_built", "This part of the server is not built yet.")
-
-
 def answers(good: Any, *own: int, status: int = 200) -> dict[int, Any]:
     """What an address can answer: `good`, the problems any address can give, and its own."""
     return {status: good} | dict.fromkeys(sorted({401, 403, 413, 422, 429, *own}), Problem)
 
 
+TOO_LARGE = Problem(code="too_large", detail="That is too much at once.")
+
+
 def _json(problem: Problem, status: int) -> JsonResponse:
     return JsonResponse(problem.model_dump(), status=status)
+
+
+def guard(get_response: Callable[[HttpRequest], Any]) -> Callable[[HttpRequest], Any]:
+    """Middleware: refuses a huge upload before any of it is read, and keeps answers private.
+
+    The phone keeps what it needs in its own tables. Nothing stays in the browser's store.
+    """
+
+    def answer(request: HttpRequest) -> Any:
+        size = request.META.get("CONTENT_LENGTH") or ""
+        if size.isdigit() and int(size) > settings.MAX_REQUEST_BYTES:
+            return _json(TOO_LARGE, 413)
+        response = get_response(request)
+        response.headers.setdefault("Cache-Control", "private, no-store")
+        return response
+
+    return answer
 
 
 def csrf_failure(request: HttpRequest, reason: str = "") -> HttpResponse:
@@ -91,14 +108,15 @@ def add_problem_handlers(api: NinjaAPI) -> None:
         code: Code = "invalid" if error.status_code < 500 else "server_error"
         return _json(Problem(code=code, detail=str(error)), error.status_code)
 
+    @api.exception_handler(Exception)
+    def server_error(request: HttpRequest, error: Exception) -> HttpResponse:
+        log.error("%s %s failed", request.method, request.path, exc_info=error)
+        return _json(Problem(code="server_error", detail="Something broke. Try later."), 500)
+
     @api.exception_handler(Http404)
     def not_found(request: HttpRequest, error: Http404) -> HttpResponse:
         return _json(Problem(code="not_found", detail="There is nothing here."), 404)
 
     @api.exception_handler(RequestDataTooBig)
     def too_large(request: HttpRequest, error: RequestDataTooBig) -> HttpResponse:
-        return _json(Problem(code="too_large", detail="That is too much at once."), 413)
-
-    @api.exception_handler(Throttled)
-    def too_many(request: HttpRequest, error: Throttled) -> HttpResponse:
-        return _json(Problem(code="too_many", detail="Too many tries. Wait a little."), 429)
+        return _json(TOO_LARGE, 413)
