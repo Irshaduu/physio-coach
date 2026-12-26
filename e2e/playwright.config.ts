@@ -37,7 +37,7 @@ export default defineConfig({
       command: `uv run server/manage.py migrate -v0 && uv run server/manage.py runserver ${SERVER_PORT} --noreload`,
       cwd: resolve(__dirname, '..'),
       env: {
-        DATABASE_URL: `sqlite:///${data}/e2e.sqlite3`,
+        DATABASE_URL: process.env.DATABASE_URL ?? `sqlite:///${data}/e2e.sqlite3`,
         VOICE_MAKER: 'fake',
         NEW_GUESTS_PER_HOUR: '1000',
       },
