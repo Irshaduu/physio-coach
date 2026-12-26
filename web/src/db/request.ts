@@ -31,7 +31,7 @@ export async function ask<T>(method: string, path: string, body?: unknown): Prom
 
 type Bytes = { type: string; bytes: ArrayBuffer };
 
-/** A picture or a clip. `none`: the server does not have it. */
+/** A picture or a clip. `none`: the server does not have it. `no_answer`: ask again later. */
 export async function askBytes(
   address: string,
   kind: 'image/' | 'audio/',
@@ -39,6 +39,7 @@ export async function askBytes(
   try {
     const response = await fetch(address, { signal: AbortSignal.timeout(WAIT_MS) });
     const type = response.headers.get('Content-Type') ?? '';
+    if (response.status === 429) return 'no_answer'; // enough for now
     if (!response.ok || !type.startsWith(kind)) return 'none';
     return { type, bytes: await response.arrayBuffer() };
   } catch {
