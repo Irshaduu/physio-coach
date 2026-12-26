@@ -23,8 +23,8 @@
       ],
       "feel": "Your shoulder feels light and loose.",
       "feel_ml": "തോളിന് ഭാരം കുറഞ്ഞതുപോലെ തോന്നും, അയവും വരും.",
-      "careful": "After an operation, ask first when you may start. Do not lift the arm with its own strength.",
-      "careful_ml": "ഓപ്പറേഷൻ കഴിഞ്ഞതാണെങ്കിൽ എപ്പോൾ തുടങ്ങാമെന്ന് ആദ്യം ചോദിക്കുക. ആ കൈ സ്വന്തം ശക്തികൊണ്ട് ഉയർത്തരുത്.",
+      "careful": "After an operation, ask your doctor first when you may start. Do not lift the arm with its own strength.",
+      "careful_ml": "ഓപ്പറേഷൻ കഴിഞ്ഞതാണെങ്കിൽ എപ്പോൾ തുടങ്ങാമെന്ന് ആദ്യം ഡോക്ടറോട് ചോദിക്കുക. ആ കൈ സ്വന്തം ശക്തികൊണ്ട് ഉയർത്തരുത്.",
       "needs": ["table"],
       "sided": true,
       "moves": "back",
@@ -92,7 +92,7 @@
       "feel": "A stretch in your shoulder and under your arm.",
       "feel_ml": "തോളിലും കക്ഷത്തിനു താഴെയും ഒരു വലിവ്.",
       "careful": "Do not lift your shoulder to your ear. A light pull is fine, sharp pain is not.",
-      "careful_ml": "തോൾ ചെവിയുടെ അടുത്തേക്ക് പൊക്കരുത്. ചെറിയ വലിവ് സാരമില്ല, കഠിനമായ വേദന വന്നാൽ നിർത്തുക.",
+      "careful_ml": "തോൾ ചെവിയുടെ അടുത്തേക്ക് പൊക്കരുത്. ചെറിയ വലിവ് സാരമില്ല, കുത്തുന്ന വേദനയോ കഠിനമായ വേദനയോ വന്നാൽ നിർത്തുക.",
       "needs": ["wall"],
       "sided": true,
       "suggested": {
@@ -114,13 +114,13 @@
         "Lie on your back with your knees bent.",
         "Hold a stick, such as a broom handle, with both hands.",
         "Lift it with straight arms, up and back over your head.",
-        "Hold it, then bring it down slowly."
+        "Hold it, then bring it back slowly, the same way."
       ],
       "steps_ml": [
         "മുട്ടുകൾ മടക്കി മലർന്നു കിടക്കുക.",
         "രണ്ട് കൈകൊണ്ടും ഒരു വടി പിടിക്കുക. മോപ്പിന്റെ വടി മതിയാകും.",
         "കൈകൾ നിവർത്തിപ്പിടിച്ച് വടി മുകളിലൂടെ തലയ്ക്കു പിന്നിലേക്ക് കൊണ്ടുപോകുക.",
-        "അങ്ങനെ പിടിക്കുക. പിന്നെ പതുക്കെ താഴ്ത്തുക."
+        "അങ്ങനെ പിടിക്കുക. പിന്നെ അതേ വഴിയിലൂടെ പതുക്കെ തിരികെ കൊണ്ടുവരിക."
       ],
       "feel": "A stretch in your shoulder.",
       "feel_ml": "തോളിൽ ഒരു വലിവ്.",
@@ -157,8 +157,8 @@
       ],
       "feel": "A stretch at the front of your shoulder.",
       "feel_ml": "തോളിന്റെ മുൻഭാഗത്ത് ഒരു വലിവ്.",
-      "careful": "The elbow stays at your side. After an operation, ask first how far you may go.",
-      "careful_ml": "കൈമുട്ട് ശരീരത്തോട് ചേർന്നിരിക്കണം. ഓപ്പറേഷൻ കഴിഞ്ഞതാണെങ്കിൽ എത്ര വരെ നീക്കാമെന്ന് ആദ്യം ചോദിക്കുക.",
+      "careful": "The elbow stays at your side. After an operation, ask your doctor first how far you may go.",
+      "careful_ml": "കൈമുട്ട് ശരീരത്തോട് ചേർന്നിരിക്കണം. ഓപ്പറേഷൻ കഴിഞ്ഞതാണെങ്കിൽ എത്ര വരെ നീക്കാമെന്ന് ആദ്യം ഡോക്ടറോട് ചോദിക്കുക.",
       "needs": ["stick", "mat"],
       "sided": true,
       "suggested": {
@@ -207,8 +207,8 @@
       "name": "Pull a band to your belly",
       "name_ml": "ബാൻഡ് വയറിലേക്ക് വലിക്കൽ",
       "also": "Internal rotation with a band",
-      "description": "Tie a band to a door handle beside you. Hold it with the hand near the door. Keep that elbow at your side, bent. Pull your hand in to your belly.",
-      "description_ml": "അരികിലുള്ള വാതിലിന്റെ പിടിയിൽ ബാൻഡ് കെട്ടുക. വാതിലിനോട് അടുത്ത കൈകൊണ്ട് അത് പിടിക്കുക. ആ കൈമുട്ട് മടക്കി ശരീരത്തോട് ചേർത്തു വെച്ച് കൈ വയറിലേക്ക് വലിക്കുക.",
+      "description": "Tie a band to the handle of a closed door beside you. Hold it with the hand near the door. Keep that elbow at your side, bent. Pull your hand in to your belly.",
+      "description_ml": "അരികിലുള്ള അടച്ച വാതിലിന്റെ പിടിയിൽ ബാൻഡ് കെട്ടുക. വാതിലിനോട് അടുത്ത കൈകൊണ്ട് അത് പിടിക്കുക. ആ കൈമുട്ട് മടക്കി ശരീരത്തോട് ചേർത്തു വെച്ച് കൈ വയറിലേക്ക് വലിക്കുക.",
       "steps": [
         "Tie a band to the handle of a closed door.",
         "Stand with one side to the door. Hold the band with the hand near the door. Bend that elbow and keep it at your side.",
@@ -240,18 +240,18 @@
       "name": "Arm across your chest",
       "name_ml": "കൈ നെഞ്ചിനു കുറുകെ",
       "also": "Cross-body shoulder stretch",
-      "description": "Bring one arm across your chest. Hold it above the elbow with your other hand, and pull it gently to you.",
-      "description_ml": "ഒരു കൈ നെഞ്ചിനു കുറുകെ കൊണ്ടുവരിക. മറ്റേ കൈകൊണ്ട് കൈമുട്ടിനു മുകളിൽ പിടിച്ച് പതുക്കെ അടുത്തേക്ക് വലിക്കുക.",
+      "description": "Bring one arm across your chest. Hold it between elbow and shoulder with your other hand, and pull it gently to you.",
+      "description_ml": "ഒരു കൈ നെഞ്ചിനു കുറുകെ കൊണ്ടുവരിക. മറ്റേ കൈകൊണ്ട് അതിന്റെ കൈമുട്ടിനും തോളിനും ഇടയിൽ പിടിച്ച് പതുക്കെ അടുത്തേക്ക് വലിക്കുക.",
       "steps": [
         "Stand or sit tall.",
         "Bring one arm across your chest.",
-        "Hold it above the elbow with your other hand. Pull it gently to you.",
+        "Hold it between elbow and shoulder with your other hand. Pull it gently to you.",
         "Hold it and breathe. Then let go."
       ],
       "steps_ml": [
         "നിവർന്ന് നിൽക്കുക, അല്ലെങ്കിൽ ഇരിക്കുക.",
         "ഒരു കൈ നെഞ്ചിനു കുറുകെ കൊണ്ടുവരിക.",
-        "മറ്റേ കൈകൊണ്ട് കൈമുട്ടിനു മുകളിൽ പിടിക്കുക. പതുക്കെ അടുത്തേക്ക് വലിക്കുക.",
+        "മറ്റേ കൈകൊണ്ട് അതിന്റെ കൈമുട്ടിനും തോളിനും ഇടയിൽ പിടിക്കുക. പതുക്കെ അടുത്തേക്ക് വലിക്കുക.",
         "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ അയച്ചു വിടുക."
       ],
       "feel": "A stretch at the back of your shoulder.",
@@ -282,7 +282,7 @@
         "Hold it, then let go slowly."
       ],
       "steps_ml": [
-        "തോർത്ത് ഒരു തോളിനു മുകളിലൂടെ പുറകിലേക്ക് തൂക്കിയിടുക.",
+        "ഒരു കൈകൊണ്ട് തോർത്തിന്റെ അറ്റം പിടിച്ച് ആ വശത്തെ തോളിനു മുകളിലൂടെ പുറകിലേക്ക് തൂക്കിയിടുക.",
         "മറ്റേ കൈ നടുവിനു പിന്നിലേക്ക് കൊണ്ടുപോയി തോർത്തിന്റെ താഴത്തെ അറ്റം പിടിക്കുക.",
         "മുകളിലെ കൈകൊണ്ട് തോർത്ത് പതുക്കെ മുകളിലേക്ക് വലിക്കുക.",
         "അങ്ങനെ പിടിക്കുക. പിന്നെ പതുക്കെ അയച്ചു വിടുക."
@@ -306,18 +306,18 @@
       "name": "Sleeper stretch",
       "name_ml": "തോളിന്റെ സ്ട്രെച്ച്, ചെരിഞ്ഞു കിടന്ന്",
       "also": "Posterior shoulder stretch",
-      "description": "Lie on the side of your stiff shoulder. That arm is in front of you, the elbow bent, the hand up. With your other hand, push the forearm gently down towards the floor.",
-      "description_ml": "പിടിത്തമുള്ള തോളിന്റെ വശം ചെരിഞ്ഞു കിടക്കുക. ആ കൈ മുന്നിൽ വെച്ച് കൈമുട്ട് മടക്കുക, കൈപ്പത്തി മുകളിലേക്ക്. മറ്റേ കൈകൊണ്ട് ആ കൈത്തണ്ട പതുക്കെ നിലത്തേക്ക് തള്ളുക.",
+      "description": "Lie on the side of your stiff shoulder. That arm is in front of you, the elbow bent, the hand up. With your other hand, push the forearm gently down to the floor, in the direction of your feet.",
+      "description_ml": "പിടിത്തമുള്ള തോളിന്റെ വശം ചെരിഞ്ഞു കിടക്കുക. ആ കൈ മുന്നിൽ വെച്ച് കൈമുട്ട് മടക്കുക, വിരലുകൾ മുകളിലേക്ക് ചൂണ്ടി നിൽക്കണം. മറ്റേ കൈകൊണ്ട് ആ കൈത്തണ്ട പതുക്കെ കാലിന്റെ ദിശയിൽ നിലത്തേക്ക് തള്ളുക.",
       "steps": [
         "Lie on the side of your stiff shoulder, with a pillow under your head. That arm lies in front of you, the elbow bent.",
         "The hand of that arm points to the ceiling.",
-        "With your other hand, hold the forearm just below the wrist. Push it slowly down towards the floor.",
+        "With your other hand, hold the forearm just below the wrist. Push it slowly down to the floor, in the direction of your feet.",
         "Stop when you feel a stretch. Hold it."
       ],
       "steps_ml": [
         "പിടിത്തമുള്ള തോളിന്റെ വശം ചെരിഞ്ഞു കിടക്കുക. തലയ്ക്കടിയിൽ തലയണ വെക്കുക. ആ കൈ മുന്നിൽ വെച്ച് കൈമുട്ട് മടക്കുക.",
         "ആ കൈയുടെ കൈപ്പത്തി മുകളിലേക്ക് ഉയർന്നു നിൽക്കണം.",
-        "മറ്റേ കൈകൊണ്ട് കൈക്കുഴയ്ക്കു തൊട്ടുതാഴെ കൈത്തണ്ടയിൽ പിടിക്കുക. അത് പതുക്കെ നിലത്തേക്ക് തള്ളുക.",
+        "മറ്റേ കൈകൊണ്ട് കൈക്കുഴയ്ക്കു തൊട്ടുതാഴെ കൈത്തണ്ടയിൽ പിടിക്കുക. അത് പതുക്കെ കാലിന്റെ ദിശയിൽ നിലത്തേക്ക് തള്ളുക.",
         "വലിവ് തോന്നുമ്പോൾ നിർത്തുക. അങ്ങനെ പിടിക്കുക."
       ],
       "feel": "A stretch at the back of the shoulder that you lie on.",

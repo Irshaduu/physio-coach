@@ -15,10 +15,6 @@ from workouts.library import FOLDER, library, load_library
 from workouts.models import DESCRIPTION_LENGTH, NAME_LENGTH, BodyPart, Workout
 from workouts.schemas import Numbers
 
-# SWITCH: set it to True when every Malayalam text in shared/library/ is written. Until then the
-# last test in this file is expected to fail. When the last text is there, it asks for the switch.
-MALAYALAM_IS_COMPLETE = False
-
 WORKOUTS = library()["workouts"]
 PARTS = [part["id"] for part in library()["body_parts"]]
 QUAD_SET = "706f5222-1f8c-537f-a2ed-46c2af054706"
@@ -153,7 +149,7 @@ def test_nobody_can_keep_an_id_of_the_library(user: User):
     assert (one.owner, one.name) == (None, "Press your knee down")
 
 
-# --- Malayalam: see the switch at the top ---
+# --- Malayalam ---
 
 
 def not_in_malayalam(entry: Mapping[str, Any]) -> Iterator[str]:
@@ -167,11 +163,6 @@ def not_in_malayalam(entry: Mapping[str, Any]) -> Iterator[str]:
                 yield f"{entry.get('slug', entry['id'])}: {key}"
 
 
-@pytest.mark.xfail(
-    not MALAYALAM_IS_COMPLETE,
-    strict=True,
-    reason="MALAYALAM_IS_COMPLETE is False. Set it to True as soon as this test passes",
-)
 def test_every_text_is_there_in_malayalam():
     everything = [*library()["body_parts"], *library()["sets"], *WORKOUTS]
     assert [text for entry in everything for text in not_in_malayalam(entry)] == []

@@ -7,8 +7,8 @@
       "name": "Press your knee down",
       "name_ml": "മുട്ട് താഴേക്ക് അമർത്തൽ",
       "also": "Quad set (static quads)",
-      "description": "Lie or sit with your leg straight and a rolled towel under the knee. Press the knee down into the towel.",
-      "description_ml": "കാൽ നിവർത്തി കിടക്കുകയോ ഇരിക്കുകയോ ചെയ്യുക. മുട്ടിനടിയിൽ ചുരുട്ടിയ തോർത്ത് വെക്കുക. മുട്ട് താഴേക്ക്, തോർത്തിലേക്ക് അമർത്തുക.",
+      "description": "Lie or sit with your leg straight and a rolled towel under the knee. Make your thigh hard, and press the knee down into the towel.",
+      "description_ml": "കാൽ നിവർത്തി കിടക്കുകയോ ഇരിക്കുകയോ ചെയ്യുക. മുട്ടിനടിയിൽ ചുരുട്ടിയ തോർത്ത് വെക്കുക. തുട മുറുക്കി മുട്ട് താഴേക്ക്, തോർത്തിലേക്ക് അമർത്തുക.",
       "steps": [
         "Lie on your back, one leg straight. Put a rolled towel under that knee.",
         "Pull your toes to you, and press the knee down into the towel.",
@@ -173,7 +173,7 @@
       "name_ml": "സഹായത്തോടെ മുട്ട് നിവർത്തൽ",
       "also": "Assisted knee extension, sitting",
       "description": "Sit on the edge of a bed or a table. Put your good foot under the other ankle. The good leg lifts the sore leg, until the knee is as straight as it goes.",
-      "description_ml": "കട്ടിലിന്റെയോ മേശയുടെയോ അരികിൽ ഇരിക്കുക. വേദനയില്ലാത്ത പാദം മറ്റേ കണങ്കാലിനടിയിൽ വെക്കുക. വേദനയുള്ള കാലിന്റെ മുട്ട് പറ്റുന്നത്ര നിവരുന്നതു വരെ മറ്റേ കാൽകൊണ്ട് അത് ഉയർത്തുക.",
+      "description_ml": "കട്ടിലിന്റെയോ മേശയുടെയോ അരികിൽ ഇരിക്കുക. വേദനയില്ലാത്ത പാദം മറ്റേ കണങ്കാലിനടിയിൽ വെക്കുക. വേദനയില്ലാത്ത കാൽകൊണ്ട് വേദനയുള്ള കാൽ ഉയർത്തുക, മുട്ട് പറ്റുന്നത്ര നിവരുന്നതു വരെ.",
       "steps": [
         "Sit on the edge of a bed. Both lower legs hang down.",
         "Put your good foot under the ankle of the sore leg.",
@@ -189,7 +189,7 @@
       "feel": "The sore knee gets straight without much work.",
       "feel_ml": "വേദനയുള്ള മുട്ട് അധികം ആയാസമില്ലാതെ നിവരും.",
       "careful": "The good leg does the lifting. Do not swing.",
-      "careful_ml": "ഉയർത്തേണ്ടത് വേദനയില്ലാത്ത കാലാണ്. കാൽ ആട്ടരുത്.",
+      "careful_ml": "വേദനയില്ലാത്ത കാലിന്റെ ശക്തികൊണ്ട് മാത്രം ഉയർത്തുക. കാൽ ആട്ടരുത്.",
       "needs": ["bed"],
       "sided": true,
       "suggested": {
@@ -206,7 +206,7 @@
       "name_ml": "സഹായത്തോടെ മുട്ട് മടക്കൽ",
       "also": "Assisted knee flexion, sitting",
       "description": "Sit on the edge of a bed or a table. Cross your good leg over the front of the sore leg. Push the sore leg gently back.",
-      "description_ml": "കട്ടിലിന്റെയോ മേശയുടെയോ അരികിൽ ഇരിക്കുക. വേദനയില്ലാത്ത കാൽ വേദനയുള്ള കാലിനു മുന്നിൽ കുറുകെ വെക്കുക. അതുകൊണ്ട് വേദനയുള്ള കാൽ പതുക്കെ പിന്നോട്ട് തള്ളുക.",
+      "description_ml": "കട്ടിലിന്റെയോ മേശയുടെയോ അരികിൽ ഇരിക്കുക. വേദനയില്ലാത്ത കാൽ വേദനയുള്ള കാലിനു മുന്നിൽ കുറുകെ വെക്കുക. വേദനയില്ലാത്ത കാൽകൊണ്ട് വേദനയുള്ള കാൽ പതുക്കെ പിന്നോട്ട് തള്ളുക.",
       "steps": [
         "Sit on the edge of a bed. Both lower legs hang down.",
         "Cross your good leg over the ankle of the sore leg.",
@@ -222,7 +222,7 @@
       "feel": "The sore knee bends. You feel a light pull at the front.",
       "feel_ml": "വേദനയുള്ള മുട്ട് മടങ്ങും. മുട്ടിന്റെ മുന്നിൽ ചെറിയ വലിവ് തോന്നും.",
       "careful": "Push slowly. A pull is fine, sharp pain is not.",
-      "careful_ml": "പതുക്കെ തള്ളുക. ചെറിയ വലിവ് സാരമില്ല, കഠിനമായ വേദന വന്നാൽ നിർത്തുക.",
+      "careful_ml": "പതുക്കെ തള്ളുക. ചെറിയ വലിവ് സാരമില്ല, കുത്തുന്ന വേദനയോ കഠിനമായ വേദനയോ വന്നാൽ നിർത്തുക.",
       "needs": ["bed"],
       "sided": true,
       "suggested": {

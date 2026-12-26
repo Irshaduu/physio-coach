@@ -123,7 +123,7 @@
       "feel": "A soft stretch in your lower back and at your sides.",
       "feel_ml": "നടുവിലും വശങ്ങളിലും നേരിയ വലിവ്.",
       "careful": "Roll only as far as it feels good. Not after a hip replacement or a back operation, unless your physiotherapist says yes.",
-      "careful_ml": "സുഖമായി പറ്റുന്നത്ര മാത്രം ചെരിക്കുക. ഇടുപ്പ് മാറ്റിവെച്ചവരും നടുവിന് ഓപ്പറേഷൻ കഴിഞ്ഞവരും ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം ചെയ്യുക.",
+      "careful_ml": "സുഖമായി പറ്റുന്നത്ര മാത്രം ചെരിക്കുക. ഇടുപ്പ് മാറ്റിവെച്ചവരും നട്ടെല്ലിനോ നടുവിനോ ഓപ്പറേഷൻ കഴിഞ്ഞവരും ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം ചെയ്യുക.",
       "needs": ["mat"],
       "sided": false,
       "moves": "back",

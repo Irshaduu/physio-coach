@@ -23,10 +23,10 @@ export const lines = {
   last_relax: { en: 'And relax. Well done.', ml: 'അയച്ചു വിടൂ. നന്നായിരുന്നു.' },
   rest: { en: 'Take a short rest.', ml: 'കുറച്ചു നേരം വിശ്രമിക്കൂ.' },
   next_up: { en: 'Next up:', ml: 'അടുത്തത്:' }, // then the name
-  done: { en: 'You finished your session. Well done.', ml: 'ഇന്നത്തെ സെഷൻ കഴിഞ്ഞു. വളരെ നന്നായി.' },
+  done: { en: 'You finished your session. Well done.', ml: 'ഈ സെഷൻ കഴിഞ്ഞു. വളരെ നന്നായി.' },
   safety: {
     en: 'Stop if you feel sharp pain. This app does not replace a doctor or physiotherapist.',
-    ml: 'കഠിനമായ വേദന തോന്നിയാൽ നിർത്തുക. ഈ ആപ്പ് ഡോക്ടർക്കോ ഫിസിയോതെറാപ്പിസ്റ്റിനോ പകരമല്ല.',
+    ml: 'കുത്തുന്ന വേദനയോ കഠിനമായ വേദനയോ തോന്നിയാൽ നിർത്തുക. ഈ ആപ്പ് ഡോക്ടർക്കോ ഫിസിയോതെറാപ്പിസ്റ്റിനോ പകരമല്ല.',
   },
 
   // Encouraging lines, one before every fourth rep.
