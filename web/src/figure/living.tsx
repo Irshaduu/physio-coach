@@ -23,6 +23,7 @@ const PACE = { back: 3200, round: 4200 }; // once there and back, once around
 const SHOWN = 6; // times, then it rests: nothing runs for ever
 const STAY = 1300; // in each position while it shows the exercise
 const WIDEST = 60;
+const SLOW = 8; // milliseconds for one picture: an old phone
 
 const smooth = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -89,11 +90,20 @@ export function Living({ scene, act, seconds = 5, turnable, className = '' }: Li
       const { width, height } = element;
       paint(context, picture(scene, place.current, latest.current), [width, height]);
     };
+    let slow = false;
+    let skipped = false;
     const step = (now: number) => {
       begun ??= now;
+      skipped = slow && !skipped;
+      if (skipped) {
+        frame = requestAnimationFrame(step); // half as many pictures, so that every tap stays quick
+        return;
+      }
       const { t, rests } = placeAt(scene, { act, seconds, from }, now - begun);
       place.current = t;
+      const before = performance.now();
       draw.current();
+      slow = performance.now() - before > SLOW;
       frame = rests || !visible ? 0 : requestAnimationFrame(step);
     };
     const resize = () => {

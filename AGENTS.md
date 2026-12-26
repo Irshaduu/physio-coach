@@ -1,12 +1,12 @@
 # PhysioCoach
 
-An app for people doing physiotherapy at home. They make their own workouts, press Start, and a voice counts for them in English or Malayalam. It works on a phone, also without internet.
+An app for people doing physiotherapy at home. They choose from 100 exercises or make their own, press Start, and a coach shows each one and counts, in English or Malayalam. It works on a phone and on a laptop, also without internet.
 
 ## What matters, in this order
 
 1. **Easy to use.** Anybody understands a screen within three seconds. One main button, no needless taps.
-2. **Stable.** Nothing a person typed or did is ever lost. A workout never stops because something else failed.
-3. **Feels light.** Every tap answers within 0.1 s. No spinner on the main path. Nothing runs while nothing happens. Only `transform` and `opacity` are animated.
+2. **Stable.** Nothing a person typed or did is ever lost. A session never stops because something else failed.
+3. **Feels light.** Every tap answers within 0.1 s. No spinner on the main path. Nothing runs while nothing happens. Only `transform` and `opacity` are animated, and the coach is painted only while it moves and somebody can see it.
 4. Everything else.
 
 Before you add a layer, a package or an option, ask: would a user notice if it were missing? If not, leave it out.
@@ -15,9 +15,12 @@ This repository is public: no private notes, names, keys or patient data, also n
 
 ## Words
 
-- **Workout**: one movement, with a name, a description and a photo. Somebody's own, or ready-made.
-- **List**: my workouts in order, each with its reps, hold and rest.
-- **Session**: one run through the list. It keeps its own copy of everything and never changes.
+- **Exercise**: one movement, with a name, a description and a picture. Ready-made, or somebody's own. The code still says `workout`, on the phone and on the server.
+- **Plan**: my exercises in order, each with its reps, hold, rest and sides. In the code: the list.
+- **Set**: ready-made exercises that go well together. One tap puts them into the plan.
+- **Session**: one run through the plan. It keeps its own copy of everything and never changes.
+- **Both sides**: all reps with one side, then all with the other. `reps` counts for each side, `target_reps` and `done_reps` of a session count both.
+- **Moves**: some exercises are not held, they go on while the seconds count: `back` and forth, `round` and round, or once, `slow`.
 - **Guest**: everybody at first. Becomes a real account later, and nothing is lost.
 
 A field has the same name everywhere: `hold_seconds` in Python, JSON, on the phone and in TypeScript.
@@ -31,10 +34,24 @@ The phone comes first. Screens read the phone's tables. A save goes there and, i
 | `server/` | Django with Django Ninja | server |
 | `web/src/engine/`, `coach/`, `voice/`, `progress/` | Counting, the coach on the phone, speaking, scores | coach |
 | `web/src/screens/`, `ui/`, `text/` | Screens, their parts, all texts in both languages | screens |
-| `web/src/db/` | The phone's tables and sending | lead |
-| `shared/`, `e2e/`, `api/`, `scripts/`, top folder | Ready-made workouts, whole-app tests, hosting, checks | lead |
+| `web/src/figure/` | The coach as a drawing, and the poses of every exercise | figure |
+| `web/src/db/`, `library/` | The phone's tables and sending; the ready-made exercises | lead |
+| `shared/library/`, `e2e/`, `api/`, `scripts/`, top folder | Texts of the ready-made exercises, whole-app tests, hosting, checks | lead |
 
-Stay in your track's folders. Only the lead changes what several tracks use: `server/openapi.json`, `web/src/db/index.ts` and `schema.ts`, `web/src/engine/types.ts`, the functions in `coach/index.ts` and `progress/index.ts`, `shared/library.json`.
+Stay in your track's folders. Only the lead changes what several tracks use: `server/openapi.json`, `web/src/db/index.ts` and `schema.ts`, `web/src/engine/types.ts`, the functions in `coach/index.ts` and `progress/index.ts`, `shared/library/`.
+
+### The ready-made exercises
+
+`shared/library/` has one file for each part of the body, with all texts in both languages, and `index.json` with the parts and the sets. The server and the phone read the same files. The `slug` joins an exercise with its poses in `web/src/figure/scenes/`.
+
+The coach is not a film and not a photo. A pose says where the joints are (`pose.ts`), `skeleton.ts` finds the angles, `body.ts` and `hand.ts` put balls on the bones and draw a line around them, from every side. The same scene becomes a file (`svg()`, for lists) and a moving picture (`paint()`, on a canvas).
+
+A new exercise, or a change of one:
+
+1. Texts in `shared/library/<part>.json`. Every medical statement needs a public source (NHS, OrthoInfo, MedlinePlus, CSP). Never drop a warning to make a text shorter, also not in the other language.
+2. Poses with the same slug in `web/src/figure/scenes/<part>.ts`. Look at them, also half-way: `MIDDLE=1 node scripts/sheet.mjs knee /tmp/knee.png`, in `web/`.
+3. `npm run draw` in `web/`, then `uv run scripts/make-voice.py` for the Malayalam sounds.
+4. The tests compare texts, poses, pictures and sounds, and say what is missing.
 
 ## Commands
 
@@ -56,6 +73,7 @@ npm run dev       # the app; /api goes to port 8010, or to API=http://127.0.0.1:
 npm run sample    # the app filled with examples
 npm run check     # types, style, tests
 npm run fix       # tidy
+npm run draw      # the pictures of the exercises, after changing a pose
 npm run build && npm run check:size && npm run e2e   # the whole app in a phone-sized browser
 ```
 
@@ -69,8 +87,9 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - Run your checks before you say "done", and say what failed.
 - No new package without the lead. No second way of doing something that has one. No dead code.
 - Files stay below about 300 lines.
-- Colours, text sizes and corners only from `web/src/index.css`. Text at least 16 px, small labels 14, touch areas 48.
-- Screen texts live in `src/text/`, spoken lines in `src/voice/lines.ts`.
+- Colours, text sizes and corners only from `web/src/index.css`, for the dark and the light look. Text at least 16 px, small labels 14, touch areas 48.
+- Look at every screen you change on 360 x 640, 390 x 844 and 1366 x 768, in both languages. Malayalam is longer.
+- Screen texts live in `src/text/`, spoken lines in `src/voice/lines.ts`. Simple English, for people of any country.
 - Every address answers 404 for a row that is not the user's. Test it with a second user.
 - Server problems: `raise Refused(status, code, detail)`; codes are in `server/config/problems.py`.
 
@@ -80,6 +99,7 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - gTTS can wait forever. Give it one time limit for everything.
 - iPhones play sound only if a tap starts it directly, with nothing awaited before.
 - A phone that opens the app on the home network has no https. There `navigator.locks`, `wakeLock`, the service worker and `crypto.randomUUID` are missing (`src/id.ts` helps).
+- `web/src/figure/` also runs in Node, for `npm run draw`. Its files import each other with `.ts` at the end, and nothing from React except in `*.tsx`.
 - All screens load at once, on purpose. After an update the host no longer has the old files, so a part that is loaded later would be missing.
 - Never run Vercel's build tool here, only `scripts/with-postgres.sh scripts/check-vercel.sh`, which uses a copy.
 - The cloud computer has only Chromium. WebKit, the iPhone's engine, runs on GitHub.
