@@ -3,6 +3,7 @@ import { useWorkout } from '../db';
 import type { Phase } from '../engine';
 import { type Act, Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
+import { scenes as PARTS } from '../figure/scenes/parts';
 import { exerciseOf } from '../library';
 import { firstLetter } from '../ui/first-letter';
 import { SecondsRing } from './seconds-ring';
@@ -27,7 +28,8 @@ type SessionRingProps = {
 export function SessionRing({ item, cue, paused }: SessionRingProps) {
   const photo = useWorkout(item.workout_id)?.photo;
   const exercise = exerciseOf(item.workout_id);
-  const scene = exercise && SCENES[exercise.slug];
+  // Somebody's own exercise: their photo, or its part of the body.
+  const scene = exercise ? SCENES[exercise.slug] : !photo && PARTS[item.body_part ?? ''];
   return (
     <SecondsRing second={cue.second} of={cue.of || item.hold_seconds} full={!scene}>
       {scene ? (

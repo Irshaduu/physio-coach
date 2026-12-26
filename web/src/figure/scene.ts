@@ -19,6 +19,8 @@ export type Scene = {
   moves?: 'back' | 'round' | 'slow';
   /** How long once there and back, or once around, takes, in milliseconds. People copy it. */
   pace?: number;
+  /** Around the other way after half of the time. */
+  turns?: true;
   /** The part of the scene to show: its middle, and how much of its width, in metres. */
   frame: { at: readonly [x: number, y: number]; wide: number };
   view?: View;
@@ -148,12 +150,27 @@ function glow(
 /** What the figure darkens on the floor. */
 function shadow({ at }: Skeleton, eye: Camera): Shape {
   const flat = Math.max(0.05, eye.to[1]);
-  // The outline as seen from above, pressed flat: its arcs become parts of ellipses.
-  const spots = Object.values(at).map(([x, , z]) => {
-    const spot = eye.see([x, 0, z]);
-    return { x: spot.x, y: spot.y / flat, r: 14 };
-  });
-  return { d: band(spots, flat), fill: 'shadow' };
+  // Every bone as seen from above, pressed flat. All of them are one path, so none is darker.
+  const bones: [JointName, JointName, number][] = [
+    ['shoulderL', 'shoulderR', 18],
+    ['neck', 'head', 20],
+    ['neck', 'chest', 24],
+    ['chest', 'hips', 26],
+    ...(['L', 'R'] as const).flatMap((side): [JointName, JointName, number][] => [
+      [`shoulder${side}`, `elbow${side}`, 10],
+      [`elbow${side}`, `wrist${side}`, 9],
+      [`wrist${side}`, `palm${side}`, 9],
+      [`hip${side}`, `knee${side}`, 15],
+      [`knee${side}`, `ankle${side}`, 11],
+      [`heel${side}`, `toe${side}`, 8],
+    ]),
+  ];
+  const spot = ([x, , z]: V, r: number) => {
+    const place = eye.see([x, 0, z]);
+    return { x: place.x, y: place.y / flat, r };
+  };
+  const d = bones.map(([from, to, r]) => band([spot(at[from], r), spot(at[to], r)], flat)).join('');
+  return { d, fill: 'shadow' };
 }
 
 function arrowsOf(scene: Scene): Shape[] {

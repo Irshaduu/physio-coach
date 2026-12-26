@@ -27,7 +27,7 @@
     {
       "id": "hand",
       "name": "Wrist and hand",
-      "name_ml": "കൈത്തണ്ടയും കൈയും",
+      "name_ml": "കൈക്കുഴയും വിരലുകളും",
       "position": 4
     },
     {
@@ -63,7 +63,7 @@
     {
       "id": "balance",
       "name": "Balance and breathing",
-      "name_ml": "ബാലൻസും ശ്വാസവും",
+      "name_ml": "ബാലൻസും ശ്വസനവും",
       "position": 10
     }
   ],
@@ -72,9 +72,9 @@
       "id": "neck-easy",
       "body_part": "neck",
       "name": "Neck, gentle start",
-      "name_ml": "",
+      "name_ml": "കഴുത്ത്: പതുക്കെ തുടങ്ങാം",
       "note": "For a stiff neck.",
-      "note_ml": "",
+      "note_ml": "കഴുത്തിന് പിടിത്തമുള്ളവർക്ക്.",
       "workouts": [
         "chin-tuck",
         "neck-turn",
@@ -87,9 +87,9 @@
       "id": "desk-break",
       "body_part": "neck",
       "name": "Break from the desk",
-      "name_ml": "",
+      "name_ml": "ജോലിക്കിടയിൽ ഒരു ഇടവേള",
       "note": "For everybody who sits a lot.",
-      "note_ml": "",
+      "note_ml": "ഒരുപാട് നേരം ഇരിക്കുന്നവർക്ക്.",
       "workouts": [
         "chin-tuck",
         "neck-side-bend",
@@ -102,9 +102,9 @@
       "id": "shoulder-easy",
       "body_part": "shoulder",
       "name": "Shoulder, gentle start",
-      "name_ml": "",
-      "note": "For a stiff or sore shoulder.",
-      "note_ml": "",
+      "name_ml": "തോൾ: പതുക്കെ തുടങ്ങാം",
+      "note": "For a stiff or sore shoulder. After an operation, ask first.",
+      "note_ml": "തോളിന് പിടിത്തമോ വേദനയോ ഉള്ളവർക്ക്. ഓപ്പറേഷൻ കഴിഞ്ഞതാണെങ്കിൽ ആദ്യം ഡോക്ടറോട് ചോദിക്കുക.",
       "workouts": [
         "pendulum",
         "stick-lift",
@@ -117,144 +117,102 @@
       "id": "shoulder-strong",
       "body_part": "shoulder",
       "name": "Strong shoulders",
-      "name_ml": "",
-      "note": "When the pain is almost gone.",
-      "note_ml": "",
-      "workouts": [
-        "band-pull-apart",
-        "band-row",
-        "arm-side-raise",
-        "wall-push-up",
-        "wall-slide"
-      ]
+      "name_ml": "തോളുകൾക്ക് ബലം",
+      "note": "When the pain is almost gone. Every second day is enough.",
+      "note_ml": "വേദന മിക്കവാറും മാറിയ ശേഷം. ഒന്നിടവിട്ട ദിവസങ്ങളിൽ ചെയ്താൽ മതി.",
+      "workouts": ["band-pull-apart", "band-row", "arm-side-raise", "wall-push-up", "wall-slide"]
     },
     {
       "id": "elbow-easy",
       "body_part": "elbow",
       "name": "Elbow, gentle start",
-      "name_ml": "",
+      "name_ml": "കൈമുട്ട്: പതുക്കെ തുടങ്ങാം",
       "note": "Also for tennis elbow.",
-      "note_ml": "",
+      "note_ml": "ടെന്നിസ് എൽബോ ഉള്ളവർക്കും.",
       "workouts": [
         "elbow-bend",
         "palm-up-down",
         "wrist-stretch-down",
-        "slow-wrist-lower",
-        "towel-twist"
+        "wrist-stretch-up",
+        "slow-wrist-lower"
       ]
     },
     {
       "id": "hand-easy",
       "body_part": "hand",
       "name": "Loose hands and fingers",
-      "name_ml": "",
+      "name_ml": "കൈകൾക്കും വിരലുകൾക്കും അയവ്",
       "note": "For stiff hands. You need nothing.",
-      "note_ml": "",
-      "workouts": [
-        "make-a-fist",
-        "hook-fist",
-        "table-top-fingers",
-        "finger-spread",
-        "thumb-touch"
-      ]
+      "note_ml": "പിടിത്തമുള്ള കൈകൾക്ക്. ഒരു സാധനവും വേണ്ട.",
+      "workouts": ["make-a-fist", "hook-fist", "table-top-fingers", "finger-spread", "thumb-touch"]
     },
     {
       "id": "hand-strong",
       "body_part": "hand",
       "name": "Strong hands",
-      "name_ml": "",
-      "note": "For a better grip.",
-      "note_ml": "",
-      "workouts": [
-        "ball-squeeze",
-        "finger-lift",
-        "wrist-curl",
-        "wrist-side",
-        "prayer-stretch"
-      ]
+      "name_ml": "കൈകൾക്ക് ബലം",
+      "note": "For a better grip. Every second day is enough.",
+      "note_ml": "മുറുകെ പിടിക്കാൻ ശക്തി കൂട്ടാം. ഒന്നിടവിട്ട ദിവസങ്ങളിൽ ചെയ്താൽ മതി.",
+      "workouts": ["ball-squeeze", "finger-lift", "wrist-curl", "towel-twist", "prayer-stretch"]
     },
     {
       "id": "upper-back-easy",
       "body_part": "upper-back",
       "name": "Loose upper back",
-      "name_ml": "",
+      "name_ml": "പുറത്തിന് അയവ്",
       "note": "After a long day of sitting.",
-      "note_ml": "",
-      "workouts": [
-        "cat-cow",
-        "open-book",
-        "thread-the-needle",
-        "wall-slide",
-        "child-pose"
-      ]
+      "note_ml": "ഏറെ നേരം ഇരുന്ന ഒരു ദിവസത്തിനു ശേഷം.",
+      "workouts": ["cat-cow", "open-book", "thread-the-needle", "wall-slide", "child-pose"]
     },
     {
       "id": "back-easy",
       "body_part": "lower-back",
       "name": "Lower back, gentle start",
-      "name_ml": "",
-      "note": "For a stiff or sore back.",
-      "note_ml": "",
-      "workouts": [
-        "pelvic-tilt",
-        "knee-to-chest",
-        "knee-rolls",
-        "cat-cow",
-        "child-pose"
-      ]
+      "name_ml": "നടുവ്: പതുക്കെ തുടങ്ങാം",
+      "note": "For a stiff or sore back. If your bones are thin (osteoporosis), ask first.",
+      "note_ml": "നടുവിന് പിടിത്തമോ വേദനയോ ഉള്ളവർക്ക്. എല്ലിന് ബലക്കുറവ് (ഓസ്റ്റിയോപൊറോസിസ്) ഉണ്ടെങ്കിൽ ആദ്യം ഡോക്ടറോട് ചോദിക്കുക.",
+      "workouts": ["pelvic-tilt", "knee-to-chest", "knee-rolls", "cat-cow", "child-pose"]
     },
     {
       "id": "back-strong",
       "body_part": "lower-back",
       "name": "Strong back",
-      "name_ml": "",
-      "note": "When the pain is almost gone.",
-      "note_ml": "",
-      "workouts": [
-        "bridge",
-        "bird-dog",
-        "dead-bug",
-        "side-plank",
-        "plank"
-      ]
+      "name_ml": "നടുവിന് ബലം",
+      "note": "When the pain is almost gone. Every second day is enough.",
+      "note_ml": "വേദന മിക്കവാറും മാറിയ ശേഷം. ഒന്നിടവിട്ട ദിവസങ്ങളിൽ ചെയ്താൽ മതി.",
+      "workouts": ["bridge", "bird-dog", "dead-bug", "side-plank", "plank"]
     },
     {
       "id": "hip-easy",
       "body_part": "hip",
       "name": "Hip, gentle start",
-      "name_ml": "",
-      "note": "Standing, sitting and lying.",
-      "note_ml": "",
+      "name_ml": "ഇടുപ്പ്: പതുക്കെ തുടങ്ങാം",
+      "note": "Lying, sitting and standing. After an operation, ask first.",
+      "note_ml": "കിടന്നും ഇരുന്നും നിന്നും ചെയ്യാവുന്നവ. ഓപ്പറേഷൻ കഴിഞ്ഞതാണെങ്കിൽ ആദ്യം ഡോക്ടറോട് ചോദിക്കുക.",
       "workouts": [
         "buttock-squeeze",
+        "heel-slide",
         "seated-march",
         "standing-side-leg",
-        "standing-back-leg",
-        "hip-flexor-stretch"
+        "standing-back-leg"
       ]
     },
     {
       "id": "hip-strong",
       "body_part": "hip",
       "name": "Strong hips",
-      "name_ml": "",
-      "note": "All of them lying on a mat.",
-      "note_ml": "",
-      "workouts": [
-        "clamshell",
-        "side-lying-leg-raise",
-        "prone-leg-raise",
-        "bridge",
-        "figure-four"
-      ]
+      "name_ml": "ഇടുപ്പിന് ബലം",
+      "note": "All of them lying on a mat. Every second day is enough.",
+      "note_ml": "എല്ലാം പായയിൽ കിടന്നുകൊണ്ട്. ഒന്നിടവിട്ട ദിവസങ്ങളിൽ ചെയ്താൽ മതി.",
+      "workouts": ["clamshell", "side-lying-leg-raise", "prone-leg-raise", "bridge", "figure-four"]
     },
     {
       "id": "knee-easy",
       "body_part": "knee",
       "name": "Knee, gentle start",
-      "name_ml": "",
+      "name_ml": "മുട്ട്: പതുക്കെ തുടങ്ങാം",
       "note": "For a stiff or sore knee.",
-      "note_ml": "",
+      "note_ml": "മുട്ടിന് പിടിത്തമോ വേദനയോ ഉള്ളവർക്ക്.",
       "workouts": [
         "quad-set",
         "heel-slide",
@@ -267,25 +225,20 @@
       "id": "knee-strong",
       "body_part": "knee",
       "name": "Strong knees",
-      "name_ml": "",
-      "note": "For stairs and long walks.",
-      "note_ml": "",
-      "workouts": [
-        "sit-to-stand",
-        "mini-squat",
-        "step-up",
-        "standing-knee-bend",
-        "heel-raise"
-      ]
+      "name_ml": "മുട്ടുകൾക്ക് ബലം",
+      "note": "For stairs and long walks. Every second day is enough.",
+      "note_ml": "കോണി കയറാനും കൂടുതൽ നടക്കാനും. ഒന്നിടവിട്ട ദിവസങ്ങളിൽ ചെയ്താൽ മതി.",
+      "workouts": ["sit-to-stand", "mini-squat", "step-up", "standing-knee-bend", "heel-raise"]
     },
     {
       "id": "knee-surgery",
       "body_part": "knee",
       "name": "After knee surgery",
-      "name_ml": "",
+      "name_ml": "മുട്ടിന്റെ ഓപ്പറേഷനു ശേഷം",
       "note": "Show this set to your physiotherapist first.",
-      "note_ml": "",
+      "note_ml": "ആദ്യം ഇത് നിങ്ങളുടെ ഫിസിയോതെറാപ്പിസ്റ്റിനെ കാണിക്കുക.",
       "workouts": [
+        "ankle-pump",
         "quad-set",
         "heel-prop",
         "short-arc-quad",
@@ -301,39 +254,27 @@
       "id": "ankle-easy",
       "body_part": "foot",
       "name": "Ankle, gentle start",
-      "name_ml": "",
+      "name_ml": "കണങ്കാൽ: പതുക്കെ തുടങ്ങാം",
       "note": "For a stiff ankle.",
-      "note_ml": "",
-      "workouts": [
-        "ankle-pump",
-        "ankle-circles",
-        "towel-calf-stretch",
-        "toe-raise",
-        "heel-raise"
-      ]
+      "note_ml": "കണങ്കാലിന് പിടിത്തമുള്ളവർക്ക്.",
+      "workouts": ["ankle-pump", "ankle-circles", "towel-calf-stretch", "toe-raise", "heel-raise"]
     },
     {
       "id": "heel-pain",
       "body_part": "foot",
       "name": "Sore heel",
-      "name_ml": "",
-      "note": "For pain under the heel.",
-      "note_ml": "",
-      "workouts": [
-        "sole-stretch",
-        "foot-roll",
-        "calf-stretch",
-        "calf-stretch-bent",
-        "towel-curl"
-      ]
+      "name_ml": "ഉപ്പൂറ്റിവേദന",
+      "note": "For pain under the heel. With diabetes or a numb foot, see a doctor first.",
+      "note_ml": "ഉപ്പൂറ്റിക്കടിയിൽ വേദനയുള്ളവർക്ക്. പ്രമേഹമോ പാദത്തിൽ മരവിപ്പോ ഉണ്ടെങ്കിൽ ആദ്യം ഡോക്ടറെ കാണുക.",
+      "workouts": ["sole-stretch", "foot-roll", "calf-stretch", "calf-stretch-bent", "towel-curl"]
     },
     {
       "id": "steady",
       "body_part": "balance",
       "name": "Steady on your feet",
-      "name_ml": "",
-      "note": "For a safe walk at any age.",
-      "note_ml": "",
+      "name_ml": "ഉറച്ച ചുവടുകൾ",
+      "note": "For better balance. Stand next to a wall or a firm chair.",
+      "note_ml": "നല്ല ബാലൻസിന്. ചുമരിന്റെയോ ഉറപ്പുള്ള കസേരയുടെയോ അടുത്തു നിന്ന് ചെയ്യുക.",
       "workouts": [
         "sit-to-stand",
         "heel-raise",

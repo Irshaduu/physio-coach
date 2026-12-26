@@ -127,17 +127,20 @@ export const ON_FOURS: Pose = {
   face: 90,
   tip: 80,
   neck: [-12],
+  // The fingers are straight and lie on the mat.
   armL: {
     hand: [0.04, MAT_TOP + 0.03, -0.165],
     elbow: [-1, 0, -0.3],
-    along: [1, 0, 0],
+    along: [1, -0.13, 0],
     thumb: [0, 0, 1],
+    fist: -0.05,
   },
   armR: {
     hand: [0.04, MAT_TOP + 0.03, 0.165],
     elbow: [-1, 0, 0.3],
-    along: [1, 0, 0],
+    along: [1, -0.13, 0],
     thumb: [0, 0, -1],
+    fist: -0.05,
   },
   legL: { ankle: [-0.748, MAT_TOP + 0.04, -0.1], knee: [0.6, -1, 0], foot: -76 },
   legR: { ankle: [-0.748, MAT_TOP + 0.04, 0.1], knee: [0.6, -1, 0], foot: -76 },

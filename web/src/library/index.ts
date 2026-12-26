@@ -88,3 +88,5 @@ export const exerciseOf = (id: string): Exercise | undefined => byId.get(id);
 export const exercisesOf = (set: ExerciseSet): Exercise[] =>
   set.workouts.flatMap((slug) => bySlug.get(slug) ?? []);
 export const picturePath = ({ slug }: Exercise) => `/library/${slug}.svg`;
+/** For an own exercise without a photo: its part of the body. */
+export const partPath = (part: string) => `/library/part-${part}.svg`;

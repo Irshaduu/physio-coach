@@ -5,7 +5,7 @@ import type { Picture } from './scene.ts';
 const PAINTS: Record<string, string> = {
   arrow: '#34e5a8',
   under: '#0c242080',
-  trace: '#ffffff24',
+  trace: '#8fb8ab57', // lighter than the ground by night, darker by day
   shadow: '#0000002e',
 };
 const GLOW = ['#ff4d3dbf', '#ff5a4766', '#ff5a4700'] as const;

@@ -68,6 +68,16 @@ describe('a new person', () => {
     expect((await readList())[0]?.photo).toMatch(/^blob:/);
   });
 
+  it('sends the part of the body with the very first workout, too', async () => {
+    const id = newId();
+    await saveWorkout({
+      ...{ id, name: 'Wrist curl', description: '', body_part: 'hand' },
+      ...STARTING_NUMBERS,
+    });
+    await sync();
+    expect(server.people[0]?.workouts.get(id)?.body_part).toBe('hand');
+  });
+
   it('asks nothing when nothing waits', async () => {
     await add();
     await sync();

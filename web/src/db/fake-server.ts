@@ -183,9 +183,10 @@ export class FakeServer {
       return nothing();
     }
     const workout = {
-      ...{ id, mine: true, name_ml: '', description_ml: '', body_part: null },
+      ...{ id, mine: true, name_ml: '', description_ml: '' },
       ...{ photo_url: old?.photo_url ?? null, suggested: null },
       ...{ name: String(body.name), description: String(body.description) },
+      body_part: (body.body_part as string | undefined) ?? null,
     };
     person.workouts.set(id, workout);
     return json(200, workout);

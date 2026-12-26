@@ -1,42 +1,37 @@
 import type { V } from '../math.ts';
-import { type Arm, between, type Pose } from '../pose.ts';
+import { between, type Pose } from '../pose.ts';
 import type { Scene } from '../scene.ts';
 import type { Thing } from '../things.ts';
 import { CHAIR, MAT_TOP, ON_FOURS, SIT, stand } from './basics.ts';
+import { arms, FLAT, onMat, SHORT_MAT, way } from './lower-back.ts';
 
-const ON_MAT = MAT_TOP + 0.03;
-/** A hand that lies flat: its fingers are straight. */
-const FLAT = { fist: -0.05 };
-
-/** The same on both sides. `out` is 1 for the left arm and -1 for the right one. */
-const both = (arm: (out: 1 | -1) => Arm) => ({ armL: arm(1), armR: arm(-1) });
-
-/** On hands and knees, the fingers flat on the mat. */
-const FOURS: Pose = {
-  ...ON_FOURS,
-  armL: { ...ON_FOURS.armL, along: [1, -0.13, 0], ...FLAT } as Arm,
-  armR: { ...ON_FOURS.armR, along: [1, -0.13, 0], ...FLAT } as Arm,
-};
-const SHORT_MAT: Thing = { box: [-0.3, 0, 0], size: [1.6, MAT_TOP, 0.64], of: 'mat', near: -2 };
-
-/** The outline of a shoulder blade on the shirt, seen from behind. It goes along with the elbow. */
-function blade(side: 'L' | 'R'): Thing {
-  const out = side === 'L' ? -1 : 1;
-  const at = (x: number, y: number) => ({
-    joint: `elbow${side}` as const,
-    plus: [out * (x - 0.206), y - 1.005, 0.16] as V,
-  });
-  const line = [
-    at(0.135, 1.292),
-    at(0.09, 1.282),
-    at(0.066, 1.25),
-    at(0.064, 1.195),
-    at(0.08, 1.14),
-    at(0.1, 1.125),
-    at(0.122, 1.15),
-    at(0.145, 1.2),
-  ];
-  return { band: line, of: 'wood', width: 0.9, near: 0.3 };
+/** Seen from behind: the shoulders and the elbows go back. */
+const fromBehind = (squeezed: boolean): Pose => ({
+  ...stand(180),
+  chest: [squeezed ? -6 : 0],
+  neck: [squeezed ? 5 : 0],
+  shoulderL: squeezed ? [-0.008, -0.04] : [0, 0.015],
+  shoulderR: squeezed ? [-0.008, -0.04] : [0, 0.015],
+  ...arms((out) => ({
+    hand: [-out * (squeezed ? 0.228 : 0.262), squeezed ? 0.787 : 0.795, 0.01],
+    elbow: [-out * 0.4, 0, 1],
+    thumb: [-out * (squeezed ? 0.8 : 0.3), 0, -1],
+  })),
+});
+/** The outline of a shoulder blade on the shirt. It moves towards the spine. */
+function blade(side: 1 | -1): Thing {
+  const line = (inwards: number, down: number): V[] =>
+    [
+      [0.135, 1.292, 0.085],
+      [0.09, 1.282, 0.1],
+      [0.066, 1.25, 0.105],
+      [0.064, 1.195, 0.105],
+      [0.08, 1.14, 0.1],
+      [0.1, 1.125, 0.095],
+      [0.122, 1.15, 0.088],
+      [0.145, 1.2, 0.075],
+    ].map(([x = 0, y = 0, z = 0]) => [side * (x - inwards), y - down, z]);
+  return { band: line(0, 0), to: { band: line(0.034, 0.008) }, of: 'wood', width: 0.9, near: 0.3 };
 }
 
 /** On the right side with the knees bent: both arms in front, and the upper one opened. */
@@ -54,19 +49,19 @@ const book = (open: boolean): Pose => ({
     ? { raise: 100, to: 98, bend: 4, palm: -10, wrist: [0], ...FLAT }
     : { raise: 90, to: -27, bend: 4, palm: -30, wrist: [-36], ...FLAT },
   armR: {
-    hand: [-0.32, ON_MAT, 0.36],
+    hand: [-0.32, MAT_TOP + 0.03, 0.36],
     elbow: [1, 0, 0],
-    thumb: [-1, 0, 0],
     along: [0, 0, 1],
+    thumb: [-1, 0, 0],
     ...FLAT,
   },
   legR: { ankle: [0.51, MAT_TOP + 0.035, 0.09], knee: [0.2, 0.02, 1], foot: -20 },
   legL: { ankle: [0.51, MAT_TOP + 0.11, 0.09], knee: [0.2, 0.1, 1], foot: -20 },
 });
 
-/** The left arm lies under the body, its shoulder and the head are on the mat. */
+/** The left arm lies under the body, palm up. Its shoulder and the head are on the mat. */
 const THREADED: Pose = {
-  ...FOURS,
+  ...ON_FOURS,
   hips: [-0.328, 0.481, 0],
   tip: 134,
   back: [3, -3, -27],
@@ -75,19 +70,13 @@ const THREADED: Pose = {
   head: [0, -7, -2],
   shoulderL: [0, 0.03],
   armL: {
-    hand: [-0.17, ON_MAT, 0.49],
+    hand: [-0.17, MAT_TOP + 0.03, 0.49],
     elbow: [-1, 0, 0],
-    thumb: [1, 0, 0],
     along: [0, -0.1, 1],
+    thumb: [1, 0, 0],
     ...FLAT,
   },
-  armR: {
-    hand: [0.41, ON_MAT, 0.18],
-    elbow: [0, 1, 0.6],
-    thumb: [0, 0, -1],
-    along: [1, -0.13, 0],
-    ...FLAT,
-  },
+  armR: onMat(0.41, 0.18, 1, [0, 1, 0.6]),
 };
 
 const POST = 0.455;
@@ -99,51 +88,61 @@ const DOORWAY: Thing[] = [
     { box: [side * (POST + 0.28), 0, 0], size: [0.5, 2.03, 0.035], of: 'wall', near: 0.11 },
   ]),
 ];
-/** The forearms stand on the side of the frame where the person comes from. */
-const inDoorway = (chest: number, L: number, R: number, heel = 0): Pose => ({
-  hips: [0, heel ? 0.892 : 0.914, chest],
-  legL: { stand: [0.09, 0, L] },
-  legR: { stand: [-0.09, 0, R], heel },
-  ...both((out) => ({
+/** The forearms stand on the side of the frame where the person comes from. The left foot steps. */
+const inDoorway = (hips: V, step: V): Pose => ({
+  hips,
+  legL: { stand: step },
+  legR: { stand: [-0.09, 0, -0.14] },
+  ...arms((out) => ({
     hand: [out * 0.425, 1.5, -0.06],
     elbow: [out, -1, -0.35],
-    thumb: [-out, 0, 0],
     along: [0, 1, 0],
+    thumb: [-out, 0, 0],
     ...FLAT,
   })),
 });
 
-/** Hands behind the head, elbows out. `x` and `y`: where the wrists are, seen from its middle. */
-const heldHead = (x: number, y: number) =>
-  both((out) => ({
+/** Well back on the chair, hands behind the head. `x` and `y`: the wrists, from its middle. */
+const heldHead = (x: number, y: number): Pose => ({
+  ...SIT,
+  hips: [-0.095, 0.555, 0],
+  ...arms((out) => ({
     hand: { joint: 'head', plus: [x, y, -out * 0.125] },
-    elbow: [0.25, 0.1, -out],
-    thumb: [0, -1, 0],
+    elbow: [0.02, 0.12, -out],
     along: [-0.75, 0.1, out * 0.75],
+    thumb: [0, -1, 0],
     ...FLAT,
-  }));
+  })),
+});
 
 const WALL = -0.112;
 /** Back, head, elbows and hands on the wall. */
 const onWall = (x: number, y: number): Pose => ({
   ...stand(0, { ahead: 0.05 }),
-  ...both((out) => ({
+  ...arms((out) => ({
     hand: [out * x, y, WALL + 0.03],
     elbow: [out, -1, -0.28],
-    thumb: [-out, 0, 0],
     along: [0, 1, 0],
+    thumb: [-out, 0, 0],
     ...FLAT,
   })),
 });
 
 const DOOR = 0.78;
-const TIED: V = [DOOR - 0.065, 1, -0.03];
+const handle = (x: number, near: number): Thing => {
+  const [from, to]: [V, V] = [
+    [x, 1, 0],
+    [x, 1, -0.11],
+  ];
+  return { roll: [from, to], r: 0.012, of: 'steel', near };
+};
+/** Looking to the door. The hands with the band are so far in front and to the side. */
 const row = (x: number, z: number, elbow: V): Pose => ({
   ...stand(90),
   hips: [-0.3, 0.914, 0],
   legL: { stand: [-0.33, 0, -0.1] },
   legR: { stand: [-0.27, 0, 0.1] },
-  ...both((out) => ({
+  ...arms((out) => ({
     hand: [x, 1.07, -out * z],
     elbow: [elbow[0], elbow[1], -out * elbow[2]],
     thumb: [0, 1, 0],
@@ -153,31 +152,14 @@ const row = (x: number, z: number, elbow: V): Pose => ({
 
 export const scenes: Record<string, Scene> = {
   'shoulder-blade-squeeze': {
-    things: [blade('L'), blade('R')],
+    things: [blade(-1), blade(1)],
     view: { down: 12 },
-    poses: [
-      {
-        ...stand(180),
-        ...both(() => ({ raise: 10, to: 90, bend: 10 })),
-        shoulderL: [0, 0.015],
-        shoulderR: [0, 0.015],
-      },
-      {
-        ...stand(180),
-        ...both(() => ({ raise: 15, to: 165, bend: 14, palm: 20 })),
-        chest: [-6],
-        neck: [5],
-        shoulderL: [-0.008, -0.04],
-        shoulderR: [-0.008, -0.04],
-      },
-    ],
+    poses: [fromBehind(false), fromBehind(true)],
     feel: [{ joint: 'chest', plus: [0, 0.05, 0.1], r: 0.085 }],
-    arrows: ([-1, 1] as const).map((side) => ({
-      way: [
-        { joint: 'chest', plus: [side * 0.17, -0.11, 0.15] },
-        { joint: 'chest', plus: [side * 0.045, -0.11, 0.15] },
-      ],
-    })),
+    arrows: [
+      way([-0.17, 1.045, 0.15], [-0.045, 1.045, 0.15]),
+      way([0.17, 1.045, 0.15], [0.045, 1.045, 0.15]),
+    ],
     frame: { at: [0, 1.2], wide: 1.36 },
   },
 
@@ -190,7 +172,7 @@ export const scenes: Record<string, Scene> = {
     // Hands and knees stay where they are, only the back moves.
     poses: [
       {
-        ...FOURS,
+        ...ON_FOURS,
         hips: [-0.312, 0.529, 0],
         tip: 37,
         back: [40],
@@ -200,7 +182,7 @@ export const scenes: Record<string, Scene> = {
         belly: 0,
       },
       {
-        ...FOURS,
+        ...ON_FOURS,
         hips: [-0.311, 0.491, 0],
         tip: 120,
         back: [-45],
@@ -214,28 +196,20 @@ export const scenes: Record<string, Scene> = {
       { joint: 'waist', plus: [0, 0.05, 0.05], r: 0.12 },
       { joint: 'chest', to: 'neck', part: 0.3, plus: [0, 0.06, 0.05], r: 0.12 },
     ],
-    arrows: [
-      {
-        way: [
-          [-0.12, 0.89, 0],
-          [-0.12, 0.7, 0],
-        ],
-        both: true,
-      },
-    ],
+    arrows: [{ ...way([-0.12, 0.89, 0], [-0.12, 0.7, 0]), both: true }],
     frame: { at: [-0.3, 0.4], wide: 1.75 },
   },
 
   'open-book': {
     things: [
       { box: [0, 0, 0.05], size: [1.9, MAT_TOP, 1.1], of: 'mat', near: -2 },
+      // A pillow under the head.
       {
         roll: [
           [-0.54, 0.075, -0.32],
           [-0.54, 0.075, 0],
         ],
         r: 0.055,
-        of: 'cloth',
         near: -0.4,
       },
     ],
@@ -243,7 +217,7 @@ export const scenes: Record<string, Scene> = {
     poses: [book(false), book(true)],
     feel: [{ joint: 'shoulderL', to: 'chest', part: 0.4, plus: [0, 0.03, 0.05], r: 0.13 }],
     arrows: [{ joint: 'palmL', beside: [0, -0.12], from: 0.5, to: 0.92 }],
-    frame: { at: [-0.05, 0.28], wide: 2.25 },
+    frame: { at: [-0.05, 0.36], wide: 2.35 },
   },
 
   'thread-the-needle': {
@@ -251,15 +225,15 @@ export const scenes: Record<string, Scene> = {
     things: [{ box: [-0.2, 0, 0.1], size: [1.62, MAT_TOP, 0.95], of: 'mat', near: -2 }],
     view: { turn: 30, down: 16 },
     poses: [
-      FOURS,
+      ON_FOURS,
       {
-        ...between(FOURS, THREADED, 0.5),
-        // Half-way the little finger is below: the hand turns from palm down to palm up.
+        ...between(ON_FOURS, THREADED, 0.5),
+        // Half-way the thumb is up: the hand turns from palm down to palm up.
         armL: {
-          hand: [-0.06, ON_MAT + 0.01, 0.16],
+          hand: [-0.06, MAT_TOP + 0.04, 0.16],
           elbow: [-1, 0, 0],
-          thumb: [0, 1, 0],
           along: [0.6, -0.1, 1],
+          thumb: [0, 1, 0],
           ...FLAT,
         },
       },
@@ -273,19 +247,16 @@ export const scenes: Record<string, Scene> = {
   'doorway-stretch': {
     things: DOORWAY,
     view: { turn: 16, down: 14 },
-    poses: [inDoorway(-0.12, -0.14, -0.14), inDoorway(0.03, 0.22, -0.2, 12)],
+    poses: [
+      inDoorway([0, 0.914, -0.12], [0.09, 0, -0.14]),
+      inDoorway([0, 0.906, -0.045], [0.09, 0.05, 0.02]),
+      inDoorway([0, 0.897, 0.03], [0.09, 0, 0.19]),
+    ],
     feel: [
       { joint: 'shoulderL', plus: [-0.03, -0.02, 0.06], r: 0.1 },
       { joint: 'shoulderR', plus: [0.03, -0.02, 0.06], r: 0.1 },
     ],
-    arrows: [
-      {
-        way: [
-          [0.29, 0, -0.25],
-          [0.29, 0, 0.4],
-        ],
-      },
-    ],
+    arrows: [way([0.29, 0, -0.25], [0.29, 0, 0.4])],
     frame: { at: [0, 0.94], wide: 2.9 },
   },
 
@@ -293,17 +264,10 @@ export const scenes: Record<string, Scene> = {
     who: 'him',
     things: [CHAIR],
     view: { turn: 18, down: 8 },
+    // Only the upper back bends, over the top of the chair.
     poses: [
-      { ...SIT, hips: [-0.095, 0.555, 0], ...heldHead(-0.07, -0.05) },
-      // Only the upper back bends, over the top of the chair.
-      {
-        ...SIT,
-        hips: [-0.095, 0.555, 0],
-        chest: [-32],
-        neck: [-3],
-        head: [-5],
-        ...heldHead(-0.03, -0.085),
-      },
+      heldHead(-0.07, -0.05),
+      { ...heldHead(-0.03, -0.085), chest: [-32], neck: [-3], head: [-5] },
     ],
     feel: [{ joint: 'chest', to: 'neck', part: 0.5, plus: [0.09, 0.02, 0.03], r: 0.12 }],
     arrows: [{ joint: 'head', beside: [-0.04, 0.2] }],
@@ -318,38 +282,23 @@ export const scenes: Record<string, Scene> = {
       { joint: 'shoulderL', plus: [-0.02, -0.06, 0.05], r: 0.09 },
       { joint: 'shoulderR', plus: [0.02, -0.06, 0.05], r: 0.09 },
     ],
-    arrows: ([1, -1] as const).map((side) => ({
-      way: [
-        [side * 0.62, 1.45, WALL],
-        [side * 0.58, 1.78, WALL],
-      ],
-    })),
+    arrows: [
+      way([0.62, 1.45, WALL], [0.58, 1.78, WALL]),
+      way([-0.62, 1.45, WALL], [-0.58, 1.78, WALL]),
+    ],
     frame: { at: [0, 0.99], wide: 2.8 },
   },
 
   'band-row': {
     who: 'him',
     things: [
-      { box: [DOOR + 0.02, 0, -0.32], size: [0.045, 2.02, 0.8], of: 'wood', near: -1 },
-      { box: [DOOR + 0.02, 0, -1], size: [0.09, 2.12, 0.55], of: 'wall', near: -2 },
-      {
-        roll: [
-          [DOOR - 0.06, 1, 0],
-          [DOOR - 0.06, 1, -0.11],
-        ],
-        r: 0.012,
-        of: 'steel',
-      },
-      {
-        roll: [
-          [DOOR + 0.09, 1, 0],
-          [DOOR + 0.09, 1, -0.11],
-        ],
-        r: 0.012,
-        of: 'steel',
-      },
-      { band: [{ joint: 'gripL' }, TIED], near: -0.1 },
-      { band: [{ joint: 'gripR' }, TIED], near: 0.1 },
+      // A closed door that is seen from its edge, a handle on each side, and the wall behind it.
+      { box: [DOOR + 0.02, 0, -0.32], size: [0.045, 2.02, 0.8], of: 'wood' },
+      { box: [DOOR + 0.02, 0, -1], size: [0.09, 2.12, 0.55], of: 'wall' },
+      handle(DOOR - 0.06, -0.1),
+      handle(DOOR + 0.09, -0.25),
+      { band: [{ joint: 'gripL' }, [DOOR - 0.065, 1, -0.03]], near: -0.1 },
+      { band: [{ joint: 'gripR' }, [DOOR - 0.065, 1, -0.03]], near: 0.1 },
     ],
     view: { turn: 12, down: 10 },
     poses: [

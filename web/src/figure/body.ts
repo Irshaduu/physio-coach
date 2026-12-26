@@ -159,7 +159,7 @@ function leg(skeleton: Skeleton, camera: Camera, look: Look, side: Side): Group[
     {
       z: nearness(camera, [hip, knee]),
       shapes: [
-        ...form(camera, between(hip, knee, [0.082, 0.076, 0.068, 0.06, 0.056]), skin),
+        ...form(camera, between(hip, knee, [0.074, 0.066, 0.06, 0.056], 0.38), skin),
         ...form(camera, between(hip, knee, [0.094, 0.0925, 0.091, 0.088, 0.085], 0, 0.52), shorts, {
           base: 0.2,
           edgeFrom: 0.35,
@@ -202,7 +202,7 @@ function arm(skeleton: Skeleton, camera: Camera, look: Look, side: Side): Group[
     {
       z: nearness(camera, [shoulder, elbow]) + 0.02,
       shapes: [
-        ...form(camera, between(shoulder, elbow, [0.05, 0.048, 0.045, 0.04]), skin),
+        ...form(camera, between(shoulder, elbow, [0.047, 0.045, 0.04], 0.36), skin),
         ...form(camera, between(shoulder, elbow, [0.057, 0.0575, 0.0575, 0.057], 0, 0.48), sleeve, {
           base: 0.15,
           edgeFrom: 0.3,

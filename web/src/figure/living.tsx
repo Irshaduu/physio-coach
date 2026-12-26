@@ -29,7 +29,7 @@ const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').match
 
 /** Where the figure is after so many milliseconds. `rests`: nothing moves any more from here on. */
 function placeAt(
-  { moves, pace }: Scene,
+  { moves, pace, turns }: Scene,
   { act, seconds, from }: { act: Act; seconds: number; from: number },
   ms: number,
 ): { t: number; rests: boolean } {
@@ -46,7 +46,10 @@ function placeAt(
     return { t, rests: over && t > 0.99 };
   }
   if (moves === 'round') {
-    const t = (from + ms / (pace ?? PACE.round)) % 1;
+    const once = pace ?? PACE.round;
+    const half = act === 'show' ? (SHOWN * once) / 2 : seconds * 500;
+    const gone = turns && ms > half ? 2 * half - ms : ms;
+    const t = (((from + gone / once) % 1) + 1) % 1;
     return { t, rests: over && t < 0.02 };
   }
   if (act === 'hold') return moves === 'slow' ? go(1, seconds * 1000) : go(1);
@@ -80,7 +83,7 @@ export function Living({ scene, act, seconds = 5, turnable, className = '' }: Li
     let visible = true;
     let begun: number | null = null;
     const from = place.current;
-    const still = calm();
+    const still = calm() || scene.poses.length < 2; // or there is nothing to move to
 
     draw.current = () => {
       const { width, height } = element;

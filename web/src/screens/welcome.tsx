@@ -93,7 +93,7 @@ function Preview() {
   }, [step]);
   const at = step % (HOLD + RELAX);
   const holds = at > 0 && at <= HOLD;
-  const second = holds ? at : at === 0 ? 1 : HOLD + RELAX - at;
+  const second = holds ? at : at === 0 ? 1 : HOLD + RELAX + 1 - at;
   return (
     <div
       aria-hidden="true"

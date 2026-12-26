@@ -63,6 +63,7 @@ export function Plan({ list }: { list: ListEntry[] }) {
                 name={workoutName(entry.workout, language)}
                 photo={entry.photo}
                 drawn={!entry.workout.mine}
+                part={entry.workout.body_part}
                 text={text}
                 first={index === 0}
                 last={index === list.length - 1}
@@ -95,7 +96,15 @@ export const addressOf = ({ id, mine }: ListEntry['workout']) =>
 
 export function PlanPicture({ entry, className }: { entry: ListEntry; className?: string }) {
   const { workout, photo } = entry;
-  return <Picture name={workout.name} photo={photo} drawn={!workout.mine} className={className} />;
+  return (
+    <Picture
+      name={workout.name}
+      photo={photo}
+      drawn={!workout.mine}
+      part={workout.body_part}
+      className={className}
+    />
+  );
 }
 
 // The cards get their texts from the plan: asking for the language a hundred times is slow.
@@ -140,6 +149,7 @@ type OrderCardProps = {
   name: string;
   photo: string | null;
   drawn: boolean;
+  part: string | null;
   text: Texts;
   first: boolean;
   last: boolean;
@@ -147,10 +157,10 @@ type OrderCardProps = {
 
 /** A move changes only the cards that move. */
 const OrderCard = memo(function OrderCard(props: OrderCardProps) {
-  const { id, name, photo, drawn, text, first, last } = props;
+  const { id, name, text, first, last, ...picture } = props;
   return (
     <div className="surface flex items-center gap-2 p-2.5">
-      <Picture name={name} photo={photo} drawn={drawn} className="w-20 flex-none rounded-field" />
+      <Picture name={name} {...picture} className="w-20 flex-none rounded-field" />
       <strong className="line-clamp-3 min-w-0 flex-1 px-1.5 text-lg leading-snug font-medium wrap-anywhere">
         {name}
       </strong>

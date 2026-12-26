@@ -169,9 +169,9 @@ async function sendEverythingAgain(): Promise<void> {
       const { name, language, daily_goal } = me;
       await lineUp({ kind: 'me', body: { name, language, daily_goal } });
     }
-    for (const { id, mine, name, description } of await db.workouts.toArray()) {
+    for (const { id, mine, name, description, body_part } of await db.workouts.toArray()) {
       if (!mine || refused.has(`workout/${id}`)) continue;
-      await lineUp({ kind: 'workout', id, body: { name, description } });
+      await lineUp({ kind: 'workout', id, body: { name, description, body_part } });
       if (refused.has(`photo/${id}`)) continue;
       if (await db.photos.get(id)) await lineUp({ kind: 'photo', id });
     }
