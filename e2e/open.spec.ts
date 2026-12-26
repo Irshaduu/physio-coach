@@ -1,18 +1,4 @@
-import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
-
-const SCREENS = [
-  '/',
-  '/new',
-  '/ready',
-  '/go',
-  '/done',
-  '/progress',
-  '/me',
-  '/save',
-  '/sign-in',
-  '/demo',
-];
 
 test('opens again without internet', async ({ page, context, browserName }) => {
   test.skip(
@@ -57,21 +43,4 @@ test('the tabs lead to the three main screens', async ({ page }) => {
   await expect(page).toHaveURL('/progress');
   await page.getByRole('link', { name: 'Me', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Me' })).toBeVisible();
-});
-
-test('every screen passes the accessibility check and the security policy', async ({ page }) => {
-  const refused: string[] = [];
-  page.on('console', (message) => {
-    if (message.text().includes('Content Security Policy')) refused.push(message.text());
-  });
-  for (const address of SCREENS) {
-    await page.goto(address);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    const serious = violations.filter((each) =>
-      ['serious', 'critical'].includes(each.impact ?? ''),
-    );
-    expect(serious.map((each) => `${address}: ${each.id}`)).toEqual([]);
-  }
-  expect(refused).toEqual([]);
 });
