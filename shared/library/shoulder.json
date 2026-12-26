@@ -1,0 +1,343 @@
+{
+  "body_part": "shoulder",
+  "workouts": [
+    {
+      "id": "c63ecdec-fb64-5968-823f-7a35fc581cef",
+      "slug": "pendulum",
+      "name": "Swing your arm",
+      "name_ml": "",
+      "also": "Pendulum exercise",
+      "description": "Bend forward and lean on a table with your good arm. Let the sore arm hang loose. Swing it gently, like the pendulum of a clock.",
+      "description_ml": "",
+      "steps": [
+        "Stand next to a table. Lean on it with your good arm.",
+        "Bend forward. Let the sore arm hang down loose.",
+        "Move your body a little, so that the arm swings forward and back.",
+        "Keep the arm loose. The swing is small."
+      ],
+      "steps_ml": [],
+      "feel": "Your shoulder feels light and loose.",
+      "feel_ml": "",
+      "careful": "After an operation, ask first when you may start. Do not lift the arm with its own strength.",
+      "careful_ml": "",
+      "needs": ["table"],
+      "sided": true,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 10,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "af8de5e6-2a26-5116-9ce3-8d910f374788",
+      "slug": "shoulder-rolls",
+      "name": "Shoulder rolls",
+      "name_ml": "",
+      "also": "Shoulder circles",
+      "description": "Sit or stand tall. Roll both shoulders in slow circles: up, back and down.",
+      "description_ml": "",
+      "steps": [
+        "Sit or stand tall. Let your arms hang.",
+        "Lift your shoulders up to your ears.",
+        "Roll them back, and then down.",
+        "Go on in slow, large circles."
+      ],
+      "steps_ml": [],
+      "feel": "The muscles between neck and shoulders get warm and loose.",
+      "feel_ml": "",
+      "careful": "Keep the circles slow and soft.",
+      "careful_ml": "",
+      "needs": [],
+      "sided": false,
+      "moves": "round",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "4b861457-6aff-59ea-b483-fd5da77f5395",
+      "slug": "wall-climb",
+      "name": "Walk your fingers up the wall",
+      "name_ml": "",
+      "also": "Wall climb",
+      "description": "Stand in front of a wall. Walk your fingers up the wall as high as it feels good. Hold there, then walk down again.",
+      "description_ml": "",
+      "steps": [
+        "Stand close to a wall. Put your fingers on it, at the height of your belly.",
+        "Walk your fingers slowly up the wall.",
+        "Stop where it starts to feel tight. Hold it.",
+        "Walk your fingers down again."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch in your shoulder and under your arm.",
+      "feel_ml": "",
+      "careful": "Do not lift your shoulder to your ear. A light pull is fine, sharp pain is not.",
+      "careful_ml": "",
+      "needs": ["wall"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "28d6d4b5-aa95-5c3d-8921-b53fc0f19dbc",
+      "slug": "stick-lift",
+      "name": "Lift a stick over your head",
+      "name_ml": "",
+      "also": "Assisted shoulder flexion",
+      "description": "Lie on your back and hold a stick with both hands. Lift it up and back over your head. The good arm helps the sore arm.",
+      "description_ml": "",
+      "steps": [
+        "Lie on your back with your knees bent.",
+        "Hold a stick, such as a broom handle, with both hands.",
+        "Lift it with straight arms, up and back over your head.",
+        "Hold it, then bring it down slowly."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch in your shoulder.",
+      "feel_ml": "",
+      "careful": "Let the good arm do most of the work. Do not let your lower back lift up.",
+      "careful_ml": "",
+      "needs": ["stick", "mat"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "d0b23420-ed54-5cc6-8bd0-4def3c46b49b",
+      "slug": "stick-side-push",
+      "name": "Push your arm out with a stick",
+      "name_ml": "",
+      "also": "Assisted external rotation",
+      "description": "Lie on your back with your elbows at your sides, bent. Hold a stick. Push with the good arm, so that the other hand moves out to the side.",
+      "description_ml": "",
+      "steps": [
+        "Lie on your back. Bend your elbows and keep them at your sides.",
+        "Hold a stick with both hands.",
+        "Push the stick to the side with your good arm.",
+        "The other hand moves out. Hold it, then come back."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch at the front of your shoulder.",
+      "feel_ml": "",
+      "careful": "The elbow stays at your side. After an operation, ask first how far you may go.",
+      "careful_ml": "",
+      "needs": ["stick", "mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "21ebbfa1-a1c4-5ef5-9c24-6376fe3c8d5b",
+      "slug": "band-pull-apart",
+      "name": "Pull a band apart",
+      "name_ml": "",
+      "also": "External rotation with a band",
+      "description": "Keep your elbows at your sides, bent. Hold a band with both hands. Turn both hands out and pull the band apart.",
+      "description_ml": "",
+      "steps": [
+        "Stand tall. Bend your elbows and keep them at your sides.",
+        "Hold a band with both hands, palms up.",
+        "Turn your hands out to the sides. The elbows stay where they are.",
+        "Hold it, then come back slowly."
+      ],
+      "steps_ml": [],
+      "feel": "The back of your shoulders works.",
+      "feel_ml": "",
+      "careful": "Do not bend your wrists. Take an easy band first.",
+      "careful_ml": "",
+      "needs": ["band"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "d03ef5cb-1f5e-5450-862e-5a3d75a36108",
+      "slug": "band-pull-in",
+      "name": "Pull a band to your belly",
+      "name_ml": "",
+      "also": "Internal rotation with a band",
+      "description": "Tie a band to a door handle beside you. Keep your elbow at your side, bent. Pull your hand in to your belly.",
+      "description_ml": "",
+      "steps": [
+        "Tie a band to a closed door at the height of your elbow.",
+        "Stand with that side to the door. Bend your elbow and keep it at your side.",
+        "Pull your hand in to your belly.",
+        "Hold it, then let it go back slowly."
+      ],
+      "steps_ml": [],
+      "feel": "The front of your shoulder works.",
+      "feel_ml": "",
+      "careful": "Check that the band is tied well. The elbow stays at your side.",
+      "careful_ml": "",
+      "needs": ["band", "door"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "3f4e0f18-5080-5be6-b2d8-cc926d0d7150",
+      "slug": "cross-body-stretch",
+      "name": "Arm across your chest",
+      "name_ml": "",
+      "also": "Cross-body shoulder stretch",
+      "description": "Bring one arm across your chest. Hold it above the elbow with your other hand, and pull it gently to you.",
+      "description_ml": "",
+      "steps": [
+        "Stand or sit tall.",
+        "Bring one arm across your chest.",
+        "Hold it above the elbow with your other hand. Pull it gently to you.",
+        "Hold it and breathe. Then let go."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch at the back of your shoulder.",
+      "feel_ml": "",
+      "careful": "Do not press on the elbow itself.",
+      "careful_ml": "",
+      "needs": [],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "8ec4187c-b037-5b43-9fd5-d9c63d80f711",
+      "slug": "towel-behind-back",
+      "name": "Towel stretch behind your back",
+      "name_ml": "",
+      "also": "Internal rotation stretch",
+      "description": "Hold a towel behind your back, one hand above and one hand below. Pull gently up with the upper hand.",
+      "description_ml": "",
+      "steps": [
+        "Hold a towel over one shoulder, so that it hangs behind your back.",
+        "Take the lower end with your other hand, behind your lower back.",
+        "Pull the towel up gently with the upper hand.",
+        "Hold it, then let go slowly."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch at the front of the lower shoulder.",
+      "feel_ml": "",
+      "careful": "Pull slowly. Not in the first weeks after a shoulder operation.",
+      "careful_ml": "",
+      "needs": ["towel"],
+      "sided": true,
+      "suggested": {
+        "reps": 5,
+        "hold_seconds": 10,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "7dac6a30-5b69-57af-a144-144c82ca4be9",
+      "slug": "sleeper-stretch",
+      "name": "Sleeper stretch",
+      "name_ml": "",
+      "also": "Posterior shoulder stretch",
+      "description": "Lie on your side with the lower arm in front of you, elbow bent. Push the lower hand gently down to the floor.",
+      "description_ml": "",
+      "steps": [
+        "Lie on your side. The lower arm lies in front of you, the elbow bent.",
+        "The lower hand points to the ceiling.",
+        "With your other hand, push it slowly down towards the floor.",
+        "Stop when you feel a stretch. Hold it."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch at the back of your lower shoulder.",
+      "feel_ml": "",
+      "careful": "Push very gently. It must not pinch at the front of the shoulder.",
+      "careful_ml": "",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 10,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "94a03bfd-551e-553a-a2f9-aecd40da548e",
+      "slug": "arm-side-raise",
+      "name": "Lift your arms to the side",
+      "name_ml": "",
+      "also": "Shoulder abduction",
+      "description": "Stand tall. Lift both straight arms out to the sides, up to the height of your shoulders.",
+      "description_ml": "",
+      "steps": [
+        "Stand tall with your arms at your sides.",
+        "Lift both arms out to the sides, with straight elbows.",
+        "Stop at the height of your shoulders. Hold it.",
+        "Lower your arms slowly."
+      ],
+      "steps_ml": [],
+      "feel": "The top and the sides of your shoulders work.",
+      "feel_ml": "",
+      "careful": "Do not lift your shoulders to your ears. Go only as high as it feels good.",
+      "careful_ml": "",
+      "needs": [],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "428755a9-69f8-5537-bcad-bd9a6fc8c83a",
+      "slug": "wall-push-up",
+      "name": "Wall push-up",
+      "name_ml": "",
+      "also": "Standing push-up",
+      "description": "Put your hands on a wall at the height of your chest. Bend your elbows and bring your chest to the wall. Then push back.",
+      "description_ml": "",
+      "steps": [
+        "Stand one step away from a wall. Put your hands on it, at the height of your chest.",
+        "Keep your body straight like a board.",
+        "Bend your elbows and bring your chest to the wall.",
+        "Hold it for a moment, then push back."
+      ],
+      "steps_ml": [],
+      "feel": "Your chest, your shoulders and the back of your arms work.",
+      "feel_ml": "",
+      "careful": "Do not let your belly hang in. Wear shoes that do not slip.",
+      "careful_ml": "",
+      "needs": ["wall"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 2,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    }
+  ]
+}

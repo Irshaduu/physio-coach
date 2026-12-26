@@ -1,0 +1,177 @@
+{
+  "body_part": "balance",
+  "workouts": [
+    {
+      "id": "59987ec9-03c6-54cf-9a6d-304d66b9a28c",
+      "slug": "stand-on-one-leg",
+      "name": "Stand on one leg",
+      "name_ml": "",
+      "also": "Single leg stand",
+      "description": "Stand next to a chair or a wall. Lift one foot off the floor and stand on the other leg. Hold on lightly if you need to.",
+      "description_ml": "",
+      "steps": [
+        "Stand tall next to a firm chair or a wall.",
+        "Lift one foot a little off the floor.",
+        "Look at a point in front of you. Hold it.",
+        "Put the foot down again."
+      ],
+      "steps_ml": [],
+      "feel": "Your ankle, your hip and your balance work.",
+      "feel_ml": "",
+      "careful": "Stay close to something firm. Start with one hand on it.",
+      "careful_ml": "",
+      "needs": ["chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 15,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "6af1478f-d707-5770-84be-d3fd5578e5a5",
+      "slug": "tandem-stand",
+      "name": "One foot in front of the other",
+      "name_ml": "",
+      "also": "Tandem stand",
+      "description": "Stand next to a wall. Put one foot right in front of the other, so that the heel touches the toes. Hold it.",
+      "description_ml": "",
+      "steps": [
+        "Stand tall next to a wall or a chair.",
+        "Put one foot right in front of the other. The heel touches the toes.",
+        "Look straight ahead. Hold it.",
+        "Step back to a normal stand."
+      ],
+      "steps_ml": [],
+      "feel": "Your balance works.",
+      "feel_ml": "",
+      "careful": "Stay close to something firm that you can hold.",
+      "careful_ml": "",
+      "needs": ["wall"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "6eda3714-a076-5cf9-bf6a-7e3aeddc5db3",
+      "slug": "march-on-the-spot",
+      "name": "March on the spot",
+      "name_ml": "",
+      "also": "Standing march",
+      "description": "Stand tall next to a chair. Lift one knee, then the other one, like slow marching.",
+      "description_ml": "",
+      "steps": [
+        "Stand tall. Hold a chair with one hand if you need to.",
+        "Lift one knee, up to the height of your hip or lower.",
+        "Put the foot down, and lift the other knee.",
+        "Go on slowly and with control."
+      ],
+      "steps_ml": [],
+      "feel": "Your hips, your legs and your balance work.",
+      "feel_ml": "",
+      "careful": "Go slowly. A slow march is harder and safer than a fast one.",
+      "careful_ml": "",
+      "needs": ["chair"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "69b123c3-f01a-5ee0-b05c-54107724246c",
+      "slug": "side-steps",
+      "name": "Steps to the side",
+      "name_ml": "",
+      "also": "Side stepping",
+      "description": "Stand tall. Take one step to the side and bring the other foot next to it. Then step back to the other side.",
+      "description_ml": "",
+      "steps": [
+        "Stand tall with your feet together. A wall or a table is near.",
+        "Take one step to the side.",
+        "Bring the other foot next to it.",
+        "Then step back to the other side. Go on slowly."
+      ],
+      "steps_ml": [],
+      "feel": "The sides of your hips and your balance work.",
+      "feel_ml": "",
+      "careful": "Clear the floor first. Do not cross your feet.",
+      "careful_ml": "",
+      "needs": ["wall"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "b1c72221-8847-5d65-a3d1-c23c08435d2f",
+      "slug": "heel-to-toe-walk",
+      "name": "Walk heel to toe",
+      "name_ml": "",
+      "also": "Tandem walk",
+      "description": "Walk along a wall, as if you walk on a line. With each step, the heel touches the toes of the other foot.",
+      "description_ml": "",
+      "steps": [
+        "Stand next to a wall. Look straight ahead.",
+        "Put one heel right in front of the toes of the other foot.",
+        "Go on like this, step by step, as if on a line.",
+        "At the end, turn slowly and walk back."
+      ],
+      "steps_ml": [],
+      "feel": "Your balance and your legs work.",
+      "feel_ml": "",
+      "careful": "Keep one hand near the wall.",
+      "careful_ml": "",
+      "needs": ["wall"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "a6e169c5-c0d6-5c9e-93cd-b72d1266a61a",
+      "slug": "belly-breathing",
+      "name": "Belly breathing",
+      "name_ml": "",
+      "also": "Diaphragm breathing",
+      "description": "Lie on your back with one hand on your belly. Breathe in through your nose, and let your belly rise. Breathe out slowly, and let it sink.",
+      "description_ml": "",
+      "steps": [
+        "Lie on your back with your knees bent. Put one hand on your belly and one on your chest.",
+        "Breathe in through your nose. Your belly rises.",
+        "Breathe out slowly through your mouth. Your belly sinks.",
+        "The hand on your chest hardly moves."
+      ],
+      "steps_ml": [],
+      "feel": "You feel calm. Your belly moves up and down.",
+      "feel_ml": "",
+      "careful": "If you feel dizzy, stop and breathe normally.",
+      "careful_ml": "",
+      "needs": ["mat"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 60,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    }
+  ]
+}

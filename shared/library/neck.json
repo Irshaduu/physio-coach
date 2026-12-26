@@ -1,0 +1,174 @@
+{
+  "body_part": "neck",
+  "workouts": [
+    {
+      "id": "2ed759cc-6d50-59de-b201-3512e8be2c5c",
+      "slug": "chin-tuck",
+      "name": "Chin tuck",
+      "name_ml": "",
+      "also": "Neck retraction",
+      "description": "Sit tall and look ahead. Slide your chin straight back, as if you make a double chin. Do not look up or down.",
+      "description_ml": "",
+      "steps": [
+        "Sit or stand tall. Look straight ahead.",
+        "Slide your chin straight back. Keep your eyes level.",
+        "Hold it and breathe normally.",
+        "Let your head come forward again."
+      ],
+      "steps_ml": [],
+      "feel": "A light stretch at the back of your neck.",
+      "feel_ml": "",
+      "careful": "Move gently. Stop if you feel dizzy, or if pain goes into your arm.",
+      "careful_ml": "",
+      "needs": [],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "adbab049-e64e-5b2e-9c87-c03d87e47a69",
+      "slug": "neck-turn",
+      "name": "Turn your head",
+      "name_ml": "",
+      "also": "Neck rotation",
+      "description": "Sit tall. Turn your head slowly to one side and look over your shoulder. Go only as far as it feels good.",
+      "description_ml": "",
+      "steps": [
+        "Sit tall. Let your shoulders hang loose.",
+        "Turn your head slowly to one side. Keep your chin level.",
+        "Hold it and breathe normally.",
+        "Come back to the middle."
+      ],
+      "steps_ml": [],
+      "feel": "A soft stretch at the side of your neck.",
+      "feel_ml": "",
+      "careful": "Go slowly. Stop if you feel dizzy.",
+      "careful_ml": "",
+      "needs": ["chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 5,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "888fb0e9-b3b7-5168-9651-a0558483fe65",
+      "slug": "neck-side-bend",
+      "name": "Ear to shoulder",
+      "name_ml": "",
+      "also": "Side neck stretch",
+      "description": "Sit tall. Let one ear sink towards your shoulder. Keep both shoulders down.",
+      "description_ml": "",
+      "steps": [
+        "Sit tall and look ahead.",
+        "Let one ear sink slowly towards your shoulder.",
+        "Keep the other shoulder down. Hold and breathe.",
+        "Bring your head up again slowly."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch at the side of your neck, on the other side.",
+      "feel_ml": "",
+      "careful": "Do not pull your head with your hand. Do not lift your shoulder to your ear.",
+      "careful_ml": "",
+      "needs": ["chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "9f6626b4-f635-54f2-84a0-6a7800575842",
+      "slug": "neck-down-up",
+      "name": "Look down, look up",
+      "name_ml": "",
+      "also": "Neck flexion and extension",
+      "description": "Sit tall. Slowly bring your chin towards your chest. Then slowly look up to the ceiling. Keep moving gently.",
+      "description_ml": "",
+      "steps": [
+        "Sit tall with loose shoulders.",
+        "Slowly bring your chin towards your chest.",
+        "Slowly lift your head and look up.",
+        "Go on like this, slowly and without a stop."
+      ],
+      "steps_ml": [],
+      "feel": "A soft stretch at the back and at the front of your neck.",
+      "feel_ml": "",
+      "careful": "Do not drop your head back quickly. Stop if you feel dizzy.",
+      "careful_ml": "",
+      "needs": ["chair"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "2871d48b-bf9c-5c39-8ea5-e5297c92db59",
+      "slug": "nose-to-armpit",
+      "name": "Nose to armpit",
+      "name_ml": "",
+      "also": "Levator scapulae stretch",
+      "description": "Sit tall. Turn your head halfway to one side and look down to your armpit. Your hand on the head may help a little.",
+      "description_ml": "",
+      "steps": [
+        "Sit tall. Turn your head halfway to one side.",
+        "Look down, as if you smell your armpit.",
+        "Lay your hand on the back of your head. Do not pull hard.",
+        "Hold it and breathe. Come up slowly."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch at the back of your neck, down to the shoulder blade.",
+      "feel_ml": "",
+      "careful": "Your hand only rests on the head. Stop if your arm tingles.",
+      "careful_ml": "",
+      "needs": ["chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "5d3fdd93-884b-5d28-bcdc-fab675f507d7",
+      "slug": "neck-press",
+      "name": "Press your head into your hand",
+      "name_ml": "",
+      "also": "Isometric neck exercise",
+      "description": "Put your palm on your forehead. Press your head into your hand. Your hand holds against it, so nothing moves.",
+      "description_ml": "",
+      "steps": [
+        "Sit tall. Put your palm on your forehead.",
+        "Press your head gently into your hand.",
+        "Your hand holds against it. Your head does not move.",
+        "Keep breathing. Then let go slowly."
+      ],
+      "steps_ml": [],
+      "feel": "The muscles at the front of your neck work.",
+      "feel_ml": "",
+      "careful": "Press only a little, about a quarter of your strength. Do not hold your breath.",
+      "careful_ml": "",
+      "needs": ["chair"],
+      "sided": false,
+      "suggested": {
+        "reps": 5,
+        "hold_seconds": 5,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    }
+  ]
+}

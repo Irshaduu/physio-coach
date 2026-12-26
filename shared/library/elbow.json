@@ -1,0 +1,174 @@
+{
+  "body_part": "elbow",
+  "workouts": [
+    {
+      "id": "fbf4d943-b4c8-5e72-828f-5457cc9cb31f",
+      "slug": "elbow-bend",
+      "name": "Bend and straighten your elbow",
+      "name_ml": "",
+      "also": "Elbow flexion and extension",
+      "description": "Bend your elbow and bring your hand to your shoulder. Hold it. Then straighten your arm as far as you can.",
+      "description_ml": "",
+      "steps": [
+        "Sit or stand. Let your arm hang down, palm to the front.",
+        "Bend your elbow and bring your hand to your shoulder.",
+        "Hold it.",
+        "Straighten your arm slowly, as far as it goes."
+      ],
+      "steps_ml": [],
+      "feel": "Your elbow gets loose. You feel a light stretch at the end.",
+      "feel_ml": "",
+      "careful": "Do not push with the other hand. Go only as far as it feels good.",
+      "careful_ml": "",
+      "needs": [],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "2278dcb4-65c6-50da-aaa5-1e03c6275c64",
+      "slug": "palm-up-down",
+      "name": "Turn your palm up and down",
+      "name_ml": "",
+      "also": "Forearm rotation",
+      "description": "Keep your elbow at your side, bent. Turn your palm up to the ceiling and hold it. Then turn it down to the floor.",
+      "description_ml": "",
+      "steps": [
+        "Bend your elbow and keep it at your side. Your palm looks down.",
+        "Turn your palm up to the ceiling.",
+        "Hold it.",
+        "Turn your palm down again."
+      ],
+      "steps_ml": [],
+      "feel": "A light stretch in your forearm.",
+      "feel_ml": "",
+      "careful": "Only the forearm turns. The elbow stays at your side.",
+      "careful_ml": "",
+      "needs": [],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "c097f99f-1eee-5585-8ec2-57f5de4bcec1",
+      "slug": "biceps-curl",
+      "name": "Biceps curl",
+      "name_ml": "",
+      "also": "Elbow flexion with a weight",
+      "description": "Hold a small weight, such as a full water bottle. Bend your elbow slowly and lift it. Then lower it slowly.",
+      "description_ml": "",
+      "steps": [
+        "Stand or sit. Hold a small weight, palm to the front.",
+        "Bend your elbow and lift the weight to your shoulder.",
+        "Hold it for a moment.",
+        "Lower it slowly until your arm is straight."
+      ],
+      "steps_ml": [],
+      "feel": "The front of your upper arm works.",
+      "feel_ml": "",
+      "careful": "The elbow stays at your side. Start with half a kilo.",
+      "careful_ml": "",
+      "needs": ["weight"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 2,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "fdc9da80-2a75-5620-8870-fb21628c781e",
+      "slug": "arm-over-head",
+      "name": "Straighten your arm over your head",
+      "name_ml": "",
+      "also": "Triceps extension",
+      "description": "Hold a small weight behind your head, with your elbow up. Straighten your arm to the ceiling. Then lower it slowly.",
+      "description_ml": "",
+      "steps": [
+        "Sit tall. Lift one arm. Bend the elbow, so that the weight is behind your head.",
+        "Hold that elbow with your other hand.",
+        "Straighten your arm up to the ceiling.",
+        "Hold it for a moment, then lower it slowly."
+      ],
+      "steps_ml": [],
+      "feel": "The back of your upper arm works.",
+      "feel_ml": "",
+      "careful": "Leave this one out if your shoulder hurts when the arm is up.",
+      "careful_ml": "",
+      "needs": ["weight", "chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 2,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "2fbd7471-62c1-544f-bc44-4fec3b0ab5ed",
+      "slug": "slow-wrist-lower",
+      "name": "Lower a weight slowly",
+      "name_ml": "",
+      "also": "Wrist exercise for tennis elbow",
+      "description": "Lay your forearm on a table, palm down, the hand over the edge. Lift the hand with the help of the other one. Then lower it slowly, on its own.",
+      "description_ml": "",
+      "steps": [
+        "Lay your forearm on a table, palm down. The hand with a small weight is over the edge.",
+        "Lift that hand with the help of your other hand.",
+        "Take the other hand away.",
+        "Lower the weight slowly while the voice counts."
+      ],
+      "steps_ml": [],
+      "feel": "The top of your forearm works, up to the elbow.",
+      "feel_ml": "",
+      "careful": "A light ache is fine. If it still hurts the next day, take less weight.",
+      "careful_ml": "",
+      "needs": ["weight", "table"],
+      "sided": true,
+      "moves": "slow",
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "0d51ed20-5c21-56a4-851a-efb2045983f1",
+      "slug": "towel-twist",
+      "name": "Twist a towel",
+      "name_ml": "",
+      "also": "Towel wringing",
+      "description": "Hold a rolled towel with both hands in front of you. Twist it, as if you press water out of it. Hold it, then change the direction.",
+      "description_ml": "",
+      "steps": [
+        "Hold a rolled towel with both hands in front of you.",
+        "Turn one hand forward and the other one back.",
+        "Hold the twist.",
+        "Let go. Next time, twist the other way."
+      ],
+      "steps_ml": [],
+      "feel": "Your forearms and your grip work.",
+      "feel_ml": "",
+      "careful": "Start with a light twist if your elbow is sore.",
+      "careful_ml": "",
+      "needs": ["towel"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    }
+  ]
+}

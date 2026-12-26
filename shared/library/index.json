@@ -1,0 +1,346 @@
+{
+  "starting_numbers": {
+    "reps": 10,
+    "hold_seconds": 5,
+    "rest_seconds": 3,
+    "both_sides": false
+  },
+  "body_parts": [
+    {
+      "id": "neck",
+      "name": "Neck",
+      "name_ml": "കഴുത്ത്",
+      "position": 1
+    },
+    {
+      "id": "shoulder",
+      "name": "Shoulder",
+      "name_ml": "തോൾ",
+      "position": 2
+    },
+    {
+      "id": "elbow",
+      "name": "Elbow",
+      "name_ml": "കൈമുട്ട്",
+      "position": 3
+    },
+    {
+      "id": "hand",
+      "name": "Wrist and hand",
+      "name_ml": "കൈത്തണ്ടയും കൈയും",
+      "position": 4
+    },
+    {
+      "id": "upper-back",
+      "name": "Upper back",
+      "name_ml": "പുറം",
+      "position": 5
+    },
+    {
+      "id": "lower-back",
+      "name": "Lower back",
+      "name_ml": "നടുവ്",
+      "position": 6
+    },
+    {
+      "id": "hip",
+      "name": "Hip",
+      "name_ml": "ഇടുപ്പ്",
+      "position": 7
+    },
+    {
+      "id": "knee",
+      "name": "Knee",
+      "name_ml": "കാൽമുട്ട്",
+      "position": 8
+    },
+    {
+      "id": "foot",
+      "name": "Ankle and foot",
+      "name_ml": "കണങ്കാലും പാദവും",
+      "position": 9
+    },
+    {
+      "id": "balance",
+      "name": "Balance and breathing",
+      "name_ml": "ബാലൻസും ശ്വാസവും",
+      "position": 10
+    }
+  ],
+  "sets": [
+    {
+      "id": "neck-easy",
+      "body_part": "neck",
+      "name": "Neck, gentle start",
+      "name_ml": "",
+      "note": "For a stiff neck.",
+      "note_ml": "",
+      "workouts": [
+        "chin-tuck",
+        "neck-turn",
+        "neck-side-bend",
+        "shoulder-rolls",
+        "shoulder-blade-squeeze"
+      ]
+    },
+    {
+      "id": "desk-break",
+      "body_part": "neck",
+      "name": "Break from the desk",
+      "name_ml": "",
+      "note": "For everybody who sits a lot.",
+      "note_ml": "",
+      "workouts": [
+        "chin-tuck",
+        "neck-side-bend",
+        "chair-back-bend",
+        "doorway-stretch",
+        "wrist-stretch-down"
+      ]
+    },
+    {
+      "id": "shoulder-easy",
+      "body_part": "shoulder",
+      "name": "Shoulder, gentle start",
+      "name_ml": "",
+      "note": "For a stiff or sore shoulder.",
+      "note_ml": "",
+      "workouts": [
+        "pendulum",
+        "stick-lift",
+        "wall-climb",
+        "cross-body-stretch",
+        "shoulder-blade-squeeze"
+      ]
+    },
+    {
+      "id": "shoulder-strong",
+      "body_part": "shoulder",
+      "name": "Strong shoulders",
+      "name_ml": "",
+      "note": "When the pain is almost gone.",
+      "note_ml": "",
+      "workouts": [
+        "band-pull-apart",
+        "band-row",
+        "arm-side-raise",
+        "wall-push-up",
+        "wall-slide"
+      ]
+    },
+    {
+      "id": "elbow-easy",
+      "body_part": "elbow",
+      "name": "Elbow, gentle start",
+      "name_ml": "",
+      "note": "Also for tennis elbow.",
+      "note_ml": "",
+      "workouts": [
+        "elbow-bend",
+        "palm-up-down",
+        "wrist-stretch-down",
+        "slow-wrist-lower",
+        "towel-twist"
+      ]
+    },
+    {
+      "id": "hand-easy",
+      "body_part": "hand",
+      "name": "Loose hands and fingers",
+      "name_ml": "",
+      "note": "For stiff hands. You need nothing.",
+      "note_ml": "",
+      "workouts": [
+        "make-a-fist",
+        "hook-fist",
+        "table-top-fingers",
+        "finger-spread",
+        "thumb-touch"
+      ]
+    },
+    {
+      "id": "hand-strong",
+      "body_part": "hand",
+      "name": "Strong hands",
+      "name_ml": "",
+      "note": "For a better grip.",
+      "note_ml": "",
+      "workouts": [
+        "ball-squeeze",
+        "finger-lift",
+        "wrist-curl",
+        "wrist-side",
+        "prayer-stretch"
+      ]
+    },
+    {
+      "id": "upper-back-easy",
+      "body_part": "upper-back",
+      "name": "Loose upper back",
+      "name_ml": "",
+      "note": "After a long day of sitting.",
+      "note_ml": "",
+      "workouts": [
+        "cat-cow",
+        "open-book",
+        "thread-the-needle",
+        "wall-slide",
+        "child-pose"
+      ]
+    },
+    {
+      "id": "back-easy",
+      "body_part": "lower-back",
+      "name": "Lower back, gentle start",
+      "name_ml": "",
+      "note": "For a stiff or sore back.",
+      "note_ml": "",
+      "workouts": [
+        "pelvic-tilt",
+        "knee-to-chest",
+        "knee-rolls",
+        "cat-cow",
+        "child-pose"
+      ]
+    },
+    {
+      "id": "back-strong",
+      "body_part": "lower-back",
+      "name": "Strong back",
+      "name_ml": "",
+      "note": "When the pain is almost gone.",
+      "note_ml": "",
+      "workouts": [
+        "bridge",
+        "bird-dog",
+        "dead-bug",
+        "side-plank",
+        "plank"
+      ]
+    },
+    {
+      "id": "hip-easy",
+      "body_part": "hip",
+      "name": "Hip, gentle start",
+      "name_ml": "",
+      "note": "Standing, sitting and lying.",
+      "note_ml": "",
+      "workouts": [
+        "buttock-squeeze",
+        "seated-march",
+        "standing-side-leg",
+        "standing-back-leg",
+        "hip-flexor-stretch"
+      ]
+    },
+    {
+      "id": "hip-strong",
+      "body_part": "hip",
+      "name": "Strong hips",
+      "name_ml": "",
+      "note": "All of them lying on a mat.",
+      "note_ml": "",
+      "workouts": [
+        "clamshell",
+        "side-lying-leg-raise",
+        "prone-leg-raise",
+        "bridge",
+        "figure-four"
+      ]
+    },
+    {
+      "id": "knee-easy",
+      "body_part": "knee",
+      "name": "Knee, gentle start",
+      "name_ml": "",
+      "note": "For a stiff or sore knee.",
+      "note_ml": "",
+      "workouts": [
+        "quad-set",
+        "heel-slide",
+        "straight-leg-raise",
+        "seated-knee-extension",
+        "hamstring-stretch"
+      ]
+    },
+    {
+      "id": "knee-strong",
+      "body_part": "knee",
+      "name": "Strong knees",
+      "name_ml": "",
+      "note": "For stairs and long walks.",
+      "note_ml": "",
+      "workouts": [
+        "sit-to-stand",
+        "mini-squat",
+        "step-up",
+        "standing-knee-bend",
+        "heel-raise"
+      ]
+    },
+    {
+      "id": "knee-surgery",
+      "body_part": "knee",
+      "name": "After knee surgery",
+      "name_ml": "",
+      "note": "Show this set to your physiotherapist first.",
+      "note_ml": "",
+      "workouts": [
+        "quad-set",
+        "heel-prop",
+        "short-arc-quad",
+        "straight-leg-raise",
+        "side-lying-leg-raise",
+        "heel-slide",
+        "prone-leg-raise",
+        "assisted-knee-extension",
+        "assisted-knee-flexion"
+      ]
+    },
+    {
+      "id": "ankle-easy",
+      "body_part": "foot",
+      "name": "Ankle, gentle start",
+      "name_ml": "",
+      "note": "For a stiff ankle.",
+      "note_ml": "",
+      "workouts": [
+        "ankle-pump",
+        "ankle-circles",
+        "towel-calf-stretch",
+        "toe-raise",
+        "heel-raise"
+      ]
+    },
+    {
+      "id": "heel-pain",
+      "body_part": "foot",
+      "name": "Sore heel",
+      "name_ml": "",
+      "note": "For pain under the heel.",
+      "note_ml": "",
+      "workouts": [
+        "sole-stretch",
+        "foot-roll",
+        "calf-stretch",
+        "calf-stretch-bent",
+        "towel-curl"
+      ]
+    },
+    {
+      "id": "steady",
+      "body_part": "balance",
+      "name": "Steady on your feet",
+      "name_ml": "",
+      "note": "For a safe walk at any age.",
+      "note_ml": "",
+      "workouts": [
+        "sit-to-stand",
+        "heel-raise",
+        "march-on-the-spot",
+        "tandem-stand",
+        "stand-on-one-leg"
+      ]
+    }
+  ]
+}

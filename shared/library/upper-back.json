@@ -1,0 +1,230 @@
+{
+  "body_part": "upper-back",
+  "workouts": [
+    {
+      "id": "e6a9e18a-f48e-5769-962b-1a14d475d1e0",
+      "slug": "shoulder-blade-squeeze",
+      "name": "Squeeze your shoulder blades",
+      "name_ml": "",
+      "also": "Scapular squeeze",
+      "description": "Sit or stand tall. Pull your shoulder blades back and together, as if you hold a pencil between them.",
+      "description_ml": "",
+      "steps": [
+        "Sit or stand tall. Let your arms hang.",
+        "Pull your shoulder blades back and together.",
+        "Hold it. Keep your shoulders low and breathe.",
+        "Let go slowly."
+      ],
+      "steps_ml": [],
+      "feel": "The muscles between your shoulder blades work.",
+      "feel_ml": "",
+      "careful": "Do not lift your shoulders to your ears.",
+      "careful_ml": "",
+      "needs": [],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "735fb7cf-6b43-569a-81b3-bfc875c5f3cd",
+      "slug": "cat-cow",
+      "name": "Cat and cow",
+      "name_ml": "",
+      "also": "Back flexion and extension",
+      "description": "Kneel on your hands and knees. Make your back round like an angry cat. Then let your belly sink and look ahead. Go on slowly.",
+      "description_ml": "",
+      "steps": [
+        "Kneel on your hands and knees. Hands under the shoulders, knees under the hips.",
+        "Push your back up and make it round. Let your head hang.",
+        "Then let your belly sink slowly and look ahead.",
+        "Go on slowly, with your breath."
+      ],
+      "steps_ml": [],
+      "feel": "Your whole back moves and gets loose.",
+      "feel_ml": "",
+      "careful": "Move only as far as it feels good. Put a pillow under sore knees.",
+      "careful_ml": "",
+      "needs": ["mat"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "b19d3c9f-e5aa-5e7c-90a2-9824b4cd2e30",
+      "slug": "open-book",
+      "name": "Open book",
+      "name_ml": "",
+      "also": "Upper back rotation",
+      "description": "Lie on your side with your knees bent and your arms in front of you. Lift the upper arm and open it to the other side, like a book.",
+      "description_ml": "",
+      "steps": [
+        "Lie on your side, knees bent. Both arms lie in front of you, palms together.",
+        "Lift the upper arm and open it slowly to the other side.",
+        "Your eyes follow your hand. Your knees stay together.",
+        "Hold it and breathe, then close the book."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch over your chest and in your upper back.",
+      "feel_ml": "",
+      "careful": "Your knees stay on the floor. The arm does not have to touch the floor.",
+      "careful_ml": "",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 5,
+        "hold_seconds": 10,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "b469abff-41a2-5284-9c09-bd6549de7062",
+      "slug": "thread-the-needle",
+      "name": "Thread the needle",
+      "name_ml": "",
+      "also": "Upper back rotation, kneeling",
+      "description": "Kneel on your hands and knees. Slide one arm under your body to the other side, until your shoulder comes near the floor.",
+      "description_ml": "",
+      "steps": [
+        "Kneel on your hands and knees.",
+        "Slide one arm under your body to the other side, palm up.",
+        "Let that shoulder and your head sink towards the floor.",
+        "Hold it and breathe, then come back."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch between your shoulder blades and in your shoulder.",
+      "feel_ml": "",
+      "careful": "Do not put weight on your neck.",
+      "careful_ml": "",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 5,
+        "hold_seconds": 10,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "66b0bda5-0249-5ab4-b8bf-0dc09aefbf69",
+      "slug": "doorway-stretch",
+      "name": "Chest stretch in a doorway",
+      "name_ml": "",
+      "also": "Chest muscle stretch",
+      "description": "Stand in a doorway. Put your forearms on both sides of the frame, elbows at shoulder height. Step forward until you feel a stretch.",
+      "description_ml": "",
+      "steps": [
+        "Stand in an open doorway.",
+        "Put both forearms on the frame, with your elbows at the height of your shoulders.",
+        "Take a small step forward with one foot.",
+        "Hold it when you feel a stretch. Breathe."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch across your chest and at the front of your shoulders.",
+      "feel_ml": "",
+      "careful": "Do not arch your lower back. If a shoulder hurts, put your arms lower.",
+      "careful_ml": "",
+      "needs": ["door"],
+      "sided": false,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "8b21343d-722d-5a65-a810-ee8e02ce31c1",
+      "slug": "chair-back-bend",
+      "name": "Bend back over a chair",
+      "name_ml": "",
+      "also": "Upper back extension",
+      "description": "Sit on a chair with your hands behind your head. Bend your upper back slowly back over the top of the chair.",
+      "description_ml": "",
+      "steps": [
+        "Sit well back on a firm chair. Put your hands behind your head.",
+        "Bend your upper back slowly back, over the top of the chair.",
+        "Look up a little. Your lower back does not move.",
+        "Hold it, then come up again."
+      ],
+      "steps_ml": [],
+      "feel": "A stretch at the front of your chest. Your upper back moves.",
+      "feel_ml": "",
+      "careful": "The chair must stand firmly. Do not pull on your neck.",
+      "careful_ml": "",
+      "needs": ["chair"],
+      "sided": false,
+      "suggested": {
+        "reps": 8,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "8f8b76cc-52f6-5f7d-9273-1175b7266bb7",
+      "slug": "wall-slide",
+      "name": "Slide your arms up the wall",
+      "name_ml": "",
+      "also": "Wall slide",
+      "description": "Stand with your back to a wall. Lift your bent arms to the sides, so that they touch the wall. Slide them up, then down.",
+      "description_ml": "",
+      "steps": [
+        "Stand with your back and your head against a wall.",
+        "Lift your arms to the sides, elbows bent, the backs of your hands on the wall.",
+        "Slide your arms slowly up the wall.",
+        "Hold it, then slide them down again."
+      ],
+      "steps_ml": [],
+      "feel": "The muscles around your shoulder blades work. Your chest opens.",
+      "feel_ml": "",
+      "careful": "Your lower back stays near the wall. It is fine if your hands do not touch the wall.",
+      "careful_ml": "",
+      "needs": ["wall"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "e34da5ec-c4b2-558e-abeb-bbd742771e79",
+      "slug": "band-row",
+      "name": "Pull a band to your belly, both arms",
+      "name_ml": "",
+      "also": "Row with a band",
+      "description": "Tie a band to a door handle in front of you. Hold both ends. Pull your elbows back until your hands reach your belly.",
+      "description_ml": "",
+      "steps": [
+        "Tie the middle of a band to a closed door. Stand in front of it.",
+        "Hold one end in each hand, with your arms in front of you.",
+        "Pull your elbows back, close to your body.",
+        "Squeeze your shoulder blades. Hold it, then let go slowly."
+      ],
+      "steps_ml": [],
+      "feel": "The muscles between your shoulder blades and at the back of your arms work.",
+      "feel_ml": "",
+      "careful": "Check that the band is tied well. Do not lean back.",
+      "careful_ml": "",
+      "needs": ["band", "door"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    }
+  ]
+}
