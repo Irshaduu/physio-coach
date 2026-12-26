@@ -6,15 +6,17 @@ import {
   openPhone,
   STARTING_NUMBERS,
   saveProgress,
+  saveRun,
   saveSettings,
   saveWorkout,
   signIn,
   signOut,
   startDemo,
+  withGoogle,
 } from '.';
 import { FakeServer } from './fake-server';
 import { readList } from './read';
-import { db, getSetting } from './schema';
+import { db, getSetting, putSetting } from './schema';
 import { sync } from './sync';
 
 let server: FakeServer;
@@ -84,6 +86,23 @@ describe('signing in', () => {
     server.signedIn = null;
     expect(await signIn('asha', 'right')).toEqual({ ok: true });
     expect(await names()).toEqual(['Hers', 'Mine']);
+  });
+
+  it('never takes somebody without a username for somebody else without one', async () => {
+    const [first, second] = [server.add('one'), server.add('two')]; // both with Google only
+    await signIn('one', 'right');
+    first.me.username = null;
+    await putSetting('me', { ...first.me });
+    server.signedIn = null;
+    await add('Of the first');
+    await sync();
+    server.instead = (question) => {
+      if (question !== 'POST /auth/google') return null;
+      server.signedIn = second;
+      return Response.json({ ...second.me, username: null });
+    };
+    expect(await withGoogle('signed')).toMatchObject({ code: 'others_waiting' });
+    expect(second.workouts.size).toBe(0);
   });
 
   it('changes nothing with a wrong password or without internet', async () => {
@@ -157,6 +176,28 @@ describe('signing out', () => {
     expect(await me()).toMatchObject(nobody);
     expect((await getSetting('guest'))?.id).not.toBe(guest?.id);
     expect(await getSetting('speed')).toBe(1.2); // belongs to the phone
+  });
+
+  it('keeps the reps of a session that was left open', async () => {
+    const [entry] = await readList();
+    const at = '2026-12-26T07:30:00Z';
+    await saveRun({
+      ...{ session_id: newId(), started_at: at, last_active_at: at, utc_offset_minutes: 330 },
+      items: [
+        {
+          ...STARTING_NUMBERS,
+          workout_id: entry?.workout.id ?? '',
+          name: 'Mine',
+          description: '',
+          body_part: null,
+        },
+      ],
+      ...{ index: 9, done: [7] },
+    });
+    expect(await signOut()).toEqual({ ok: true });
+    expect([...(server.people[0]?.sessions.values() ?? [])]).toMatchObject([
+      { done: 7, target: 20 },
+    ]);
   });
 
   it('needs the internet', async () => {

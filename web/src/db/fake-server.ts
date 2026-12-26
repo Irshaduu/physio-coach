@@ -12,6 +12,8 @@ type Person = {
 };
 type Body = Record<string, unknown>;
 
+let lastId = 0;
+
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
@@ -53,6 +55,7 @@ export class FakeServer {
   add(username: string | null, guest_id: string | null = null, secret = ''): Person {
     const person: Person = {
       me: {
+        id: ++lastId,
         username,
         name: '',
         is_guest: !username,

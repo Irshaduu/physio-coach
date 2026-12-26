@@ -1,10 +1,13 @@
 import uuid
 from typing import Literal
 
-from django.http import HttpRequest, HttpResponse
+from django.http import HttpResponse
 from ninja import Router
 
-from config.problems import NotBuilt, answers
+from accounts.people import SignedIn
+from config.problems import answers
+from voice.clips import person_clip, workout_clip
+from workouts.mine import my_workout
 
 router = Router()
 
@@ -20,13 +23,14 @@ _SOUND = {
 
 @router.get("/workouts/{id}/voice/{part}", response=answers(None, 404, 503), openapi_extra=_SOUND)
 def workout_voice(
-    request: HttpRequest, id: uuid.UUID, part: Literal["name", "description"]
+    request: SignedIn, id: uuid.UUID, part: Literal["name", "description"]
 ) -> HttpResponse:
     """My workout's name or description, spoken in Malayalam. Made on the first request."""
-    raise NotBuilt
+    audio = workout_clip(request.user, my_workout(request.user, id), part)
+    return HttpResponse(audio, "audio/mpeg")
 
 
 @router.get("/me/voice", response=answers(None, 404, 503), openapi_extra=_SOUND)
-def my_voice(request: HttpRequest) -> HttpResponse:
+def my_voice(request: SignedIn) -> HttpResponse:
     """My name, spoken in Malayalam. 404 if I have not given one."""
-    raise NotBuilt
+    return HttpResponse(person_clip(request.user), "audio/mpeg")

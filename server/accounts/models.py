@@ -57,3 +57,14 @@ class User(AbstractUser, Stamped):
                 condition=Q(daily_goal__gte=1, daily_goal__lte=3), name="user_daily_goal_1_to_3"
             )
         ]
+
+
+class Counter(models.Model):
+    """How often something happened, for the limits. Only accounts/limits.py touches this table."""
+
+    key = models.CharField(primary_key=True, max_length=200)
+    count = models.PositiveIntegerField()
+    ends_at = models.BigIntegerField(db_index=True)  # in seconds since 1970
+
+    def __str__(self) -> str:
+        return f"{self.key}: {self.count}"
