@@ -321,7 +321,7 @@ describe('screens', () => {
 
     await act(() => deleteWorkout(same.id));
     await waitFor(() => expect(result.current.undo).toEqual({ id: same.id, name: 'Wrist curl' }));
-    expect(result.current.list).toEqual([]);
+    await waitFor(() => expect(result.current.list).toEqual([]));
   });
 
   it('show what the server refused, in the right language', async () => {

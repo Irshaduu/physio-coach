@@ -48,5 +48,5 @@ export async function saveSettings(change: {
 
 /** The user has read the message about a refused change (useSending) and puts it away. */
 export async function dismissProblem(id: number): Promise<void> {
-  await db.problems.delete(id);
+  await db.problems.update(id, { read: true });
 }
