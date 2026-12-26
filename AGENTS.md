@@ -79,5 +79,6 @@ GitHub runs all of it on every push.
 - gTTS can wait forever. Give it one time limit for everything.
 - iPhones play sound only if a tap starts it directly, with nothing awaited before.
 - A phone that opens the app on the home network has no https. There `navigator.locks`, `wakeLock`, the service worker and `crypto.randomUUID` are missing (`src/id.ts` helps).
+- All screens load at once, on purpose. After an update the host no longer has the old files, so a part that is loaded later would be missing.
 - Never run Vercel's build tool here, only `scripts/with-postgres.sh scripts/check-vercel.sh`, which uses a copy.
 - The cloud computer has only Chromium. WebKit, the iPhone's engine, runs on GitHub.

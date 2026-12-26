@@ -2,6 +2,16 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
+import hosting from '../vercel.json' with { type: 'json' };
+
+// The server has to see the address the browser sees, or it refuses every write.
+const proxy = {
+  '/api': { target: process.env.API ?? 'http://127.0.0.1:8010', changeOrigin: false },
+};
+
+const pageHeaders = Object.fromEntries(
+  (hosting.headers[0]?.headers ?? []).map(({ key, value }) => [key, value]),
+);
 
 export default defineConfig(({ mode }) => {
   // The review build runs inside another page: no server, no service worker, no addresses.
@@ -47,11 +57,9 @@ export default defineConfig(({ mode }) => {
     // The same variable the server reads. Empty: the app shows no Google button.
     define: { __GOOGLE_CLIENT_ID__: JSON.stringify(process.env.GOOGLE_CLIENT_ID ?? '') },
     build: { target: ['chrome111', 'safari16.4'] },
-    server: {
-      proxy: { '/api': process.env.API ?? 'http://127.0.0.1:8010' },
-      fs: { allow: ['.', '../shared'] },
-    },
-    preview: { proxy: { '/api': process.env.API ?? 'http://127.0.0.1:8010' } },
+    server: { proxy, fs: { allow: ['.', '../shared'] } },
+    // The whole-app tests run under the same security policy as on the host.
+    preview: { proxy, headers: pageHeaders },
     test: {
       environment: 'jsdom',
       include: ['src/**/*.test.{ts,tsx}'],

@@ -29,10 +29,26 @@ test('opens again without internet', async ({ page, context, browserName }) => {
   await expect(page.getByRole('link', { name: 'Workouts' })).toBeVisible();
 });
 
-test('the app reaches its server', async ({ page }) => {
+test('the app can read from its server and write to it', async ({ page }) => {
   await page.goto('/');
-  const answer = await page.evaluate(async () => (await fetch('/api/health')).json());
-  expect(answer).toEqual({ ok: true });
+  const [health, write] = await page.evaluate(async () => {
+    const health = await (await fetch('/api/health')).json();
+    await fetch('/api/csrf');
+    const token = document.cookie.match(/csrftoken=(\w+)/)?.[1] ?? '';
+    const guest = {
+      id: '6f1c2f4e-0000-4000-8000-000000000000',
+      secret: 's'.repeat(64),
+      language: 'en',
+    };
+    const write = await fetch('/api/auth/guest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token },
+      body: JSON.stringify(guest),
+    });
+    return [health, write.status];
+  });
+  expect(health).toEqual({ ok: true });
+  expect(write).not.toBe(403);
 });
 
 test('the tabs lead to the three main screens', async ({ page }) => {
@@ -43,7 +59,11 @@ test('the tabs lead to the three main screens', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Me' })).toBeVisible();
 });
 
-test('every screen passes the accessibility check', async ({ page }) => {
+test('every screen passes the accessibility check and the security policy', async ({ page }) => {
+  const refused: string[] = [];
+  page.on('console', (message) => {
+    if (message.text().includes('Content Security Policy')) refused.push(message.text());
+  });
   for (const address of SCREENS) {
     await page.goto(address);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -53,4 +73,5 @@ test('every screen passes the accessibility check', async ({ page }) => {
     );
     expect(serious.map((each) => `${address}: ${each.id}`)).toEqual([]);
   }
+  expect(refused).toEqual([]);
 });
