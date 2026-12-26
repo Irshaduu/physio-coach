@@ -44,6 +44,7 @@
 
 /* Sticky buttons only where they leave room: not on a phone held sideways or with very large text. */
 @custom-variant roomy (@media (min-height: 30rem));
+@custom-variant sideways (@media (max-height: 30rem) and (orientation: landscape));
 
 :root {
   --tabs: calc(3.625rem + env(safe-area-inset-bottom)); /* height of the tab bar */

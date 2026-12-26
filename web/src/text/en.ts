@@ -112,6 +112,7 @@ export const en = {
   pause: 'Pause',
   go_on: 'Go on',
   skip: 'Skip',
+  skipped: 'Skipped',
   go_back: 'Go back',
   stop: 'Stop',
   stop_title: 'Stop this session?',

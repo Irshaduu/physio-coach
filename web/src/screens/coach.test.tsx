@@ -1,0 +1,174 @@
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as coach from '../coach';
+import { openPhone, saveSession } from '../db';
+import type { Cue, Item, RunState } from '../engine';
+import { address, open, tap } from './test-tools';
+
+vi.mock('../coach');
+
+const item = (name: string, reps: number): Item => ({
+  workout_id: name,
+  name,
+  description: '',
+  body_part: null,
+  reps,
+  hold_seconds: 10,
+  rest_seconds: 5,
+});
+const HOLD: Cue = {
+  phase: 'hold',
+  item: 1,
+  rep: 3,
+  second: 7,
+  of: 10,
+  say: [{ say: 'number', n: 7 }],
+  wait: 'clock',
+  counts: false,
+};
+const RUNNING: RunState = {
+  status: 'running',
+  index: 40,
+  done: [20, 2],
+  can_go_back: false,
+  away: false,
+};
+const run = (cue: Partial<Cue> = {}, state: Partial<RunState> = {}, spoken = '7') =>
+  vi.mocked(coach.useRun).mockReturnValue({
+    state: { ...RUNNING, ...state },
+    cue: { ...HOLD, ...cue },
+    items: [item('Quad sets', 20), item('Wrist curl', 20)],
+    spoken,
+    seconds_left: 610,
+  });
+
+beforeEach(async () => {
+  await openPhone();
+  vi.mocked(coach.useOpenSession).mockReturnValue(null);
+});
+
+describe('during a session', () => {
+  it('shows what to do now, and how far it is', () => {
+    run();
+    open('/go');
+    expect(screen.getByRole('heading', { name: 'Wrist curl' })).toBeDefined();
+    for (const text of ['7', 'Hold', '3 of 20 times', 'Workout 2 of 2', 'About 11 min left']) {
+      expect(screen.getByText(text)).toBeDefined();
+    }
+  });
+
+  it('names the next workout in the break', () => {
+    run({ phase: 'break', rep: 0, second: 42, of: 60, say: [] }, {}, 'Rest for a minute.');
+    open('/go');
+    expect(screen.getByRole('heading', { name: 'Next: Wrist curl' })).toBeDefined();
+    expect(screen.getByText('Rest')).toBeDefined();
+    expect(screen.getByText('Rest for a minute.')).toBeDefined();
+  });
+
+  it('shows the safety line for as long as the first intro lasts', () => {
+    run({ phase: 'intro', second: 0, say: [{ say: 'phrase', id: 'safety' }] }, {}, 'Workout 1');
+    open('/go');
+    expect(screen.getByText(/^Stop if you feel sharp pain/)).toBeDefined();
+  });
+
+  it('pauses and goes on', async () => {
+    run();
+    const first = open('/go');
+    await tap('Pause');
+    expect(coach.pause).toHaveBeenCalledOnce();
+    first.unmount();
+    run({}, { status: 'paused', away: true });
+    open('/go');
+    expect(screen.getByText('Paused while you were away')).toBeDefined();
+    await tap('Go on');
+    expect(coach.resume).toHaveBeenCalledOnce();
+  });
+
+  it('skips, and offers to go back for a while', async () => {
+    run();
+    const first = open('/go');
+    expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull();
+    await tap('Skip');
+    expect(coach.skip).toHaveBeenCalledOnce();
+    first.unmount();
+    run({}, { can_go_back: true });
+    open('/go');
+    await tap('Go back');
+    expect(coach.goBack).toHaveBeenCalledOnce();
+  });
+});
+
+describe('stopping', () => {
+  it('pauses first, then asks', async () => {
+    run();
+    open('/go');
+    await tap('Stop');
+    expect(coach.pause).toHaveBeenCalledOnce();
+    await tap('Keep going');
+    expect(coach.resume).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(coach.stop).not.toHaveBeenCalled();
+  });
+
+  it('ends and saves', async () => {
+    run();
+    open('/go');
+    await tap('Stop');
+    await tap('End and save');
+    expect(coach.stop).toHaveBeenCalledOnce();
+    expect(address()).toBe('/done');
+    expect(screen.getByRole('heading', { name: 'Good work' })).toBeDefined();
+    expect(screen.getByText('You did 55% of your list.')).toBeDefined();
+  });
+
+  it('says so when nothing was done', async () => {
+    run({}, { done: [0, 0] });
+    open('/go');
+    await tap('Stop');
+    await tap('End and save');
+    expect(screen.getByRole('heading', { name: 'Stopped' })).toBeDefined();
+    expect(screen.queryByRole('link', { name: 'Save my progress' })).toBeNull();
+  });
+});
+
+describe('the end', () => {
+  it('opens Finished by itself, then Progress', async () => {
+    run({}, { status: 'finished', done: [20, 20] });
+    open('/go');
+    await waitFor(() => expect(address()).toBe('/done'));
+    expect(screen.getByRole('heading', { name: 'All done. Well done!' })).toBeDefined();
+    expect(await screen.findByRole('link', { name: 'Save my progress' })).toBeDefined();
+    await tap('Done', 'link');
+    expect(address()).toBe('/progress');
+  });
+
+  it('offers the home screen on Android after a finished session', async () => {
+    await saveSession('6f1c2f4e-0000-4000-8000-000000000009', {
+      started_at: '2026-12-26T08:00:00.000Z',
+      ended_at: '2026-12-26T08:10:00.000Z',
+      utc_offset_minutes: 330,
+      status: 'finished',
+      daily_goal: 1,
+      items: [],
+    });
+    const prompt = vi.fn(async () => {});
+    open('/done');
+    act(() => {
+      window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt }));
+    });
+    await tap('Put the app on my home screen');
+    expect(prompt).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: 'Put the app on my home screen' })).toBeNull();
+  });
+});
+
+it('without a session it leads back, but not in the moment before one starts', () => {
+  vi.useFakeTimers();
+  vi.mocked(coach.useRun).mockReturnValue(null);
+  open('/go');
+  expect(screen.queryByText('No workout is running.')).toBeNull();
+  act(() => vi.advanceTimersByTime(1500));
+  vi.useRealTimers();
+  fireEvent.click(screen.getByRole('link', { name: 'Go to my workouts' }));
+  expect(address()).toBe('/');
+});

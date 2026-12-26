@@ -1,6 +1,174 @@
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { goBack, pause, type RunView, resume, skip, stop, useRun } from '../coach';
+import type { Phase } from '../engine';
 import { useText } from '../text';
-import { Empty } from '../ui/empty';
+import { Button, ButtonLink } from '../ui/button';
+import { Confirm } from '../ui/confirm';
+import { Icon } from '../ui/icon';
+import { Message } from '../ui/message';
+import { Screen, Title } from '../ui/screen';
+import { CountRing } from './count-ring';
+import type { Finish } from './finished';
+
+const sum = (numbers: number[]) => numbers.reduce((total, each) => total + each, 0);
 
 export function CoachScreen() {
-  return <Empty title={useText().title_coach} />;
+  const run = useRun();
+  return run ? <Coach run={run} /> : <NoRun />;
+}
+
+/** Also shown for a moment while a session starts, so it does not say anything at once. */
+function NoRun() {
+  const text = useText();
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), 1500);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <Screen
+      title={text.title_coach}
+      foot={
+        late && (
+          <ButtonLink to="/" replace>
+            {text.to_workouts}
+          </ButtonLink>
+        )
+      }
+    >
+      {late && <p className="text-soft">{text.no_run}</p>}
+    </Screen>
+  );
+}
+
+const COLOURS: Record<Phase, string> = {
+  intro: 'text-ink',
+  ready: 'text-ink',
+  hold: 'text-green',
+  relax: 'text-blue',
+  break: 'text-blue',
+  done: 'text-green',
+};
+
+function Coach({ run }: { run: RunView }) {
+  const text = useText();
+  const navigate = useNavigate();
+  const [stopping, setStopping] = useState(false);
+  const { state, cue, items, spoken } = run;
+  const item = items[cue.item];
+  const done = sum(state.done);
+  const target = sum(items.map((each) => each.reps));
+  const paused = state.status === 'paused';
+  const finished = state.status === 'finished';
+
+  useEffect(() => {
+    if (finished) navigate('/done', { replace: true, state: { done, target } satisfies Finish });
+  }, [finished, done, target, navigate]);
+
+  if (!item) return null;
+  const words: Record<Phase, string> = {
+    intro: text.get_ready,
+    ready: text.get_ready,
+    hold: text.hold,
+    relax: text.relax,
+    break: text.rest,
+    done: text.title_finished,
+  };
+  const phase = paused ? (state.away ? text.paused_away : text.paused) : words[cue.phase];
+  const safety = cue.say.some((line) => line.say === 'phrase' && line.id === 'safety');
+  // What is on the screen already is not written twice.
+  const line = /^\d+$/.test(spoken) || spoken === words[cue.phase] ? '' : spoken;
+
+  return (
+    <main
+      className={`mx-auto flex min-h-dvh w-full max-w-xl flex-col text-center sideways:max-w-4xl ${paused ? 'text-ink' : COLOURS[cue.phase]}`}
+    >
+      <div className="flex flex-1 flex-col items-center gap-2 px-5 pt-[max(0.5rem,env(safe-area-inset-top))]">
+        <div className="flex w-full items-center justify-between gap-3">
+          <p className="text-left leading-snug text-soft">
+            <span className="block font-semibold text-ink">
+              {text.workout_of(cue.item + 1, items.length)}
+            </span>
+            {text.minutes_left(Math.max(1, Math.ceil(run.seconds_left / 60)))}
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              if (!paused) pause();
+              setStopping(true);
+            }}
+            className="min-h-12 flex-none px-2 font-semibold text-soft underline underline-offset-4"
+          >
+            {text.stop}
+          </button>
+        </div>
+        <div
+          aria-hidden="true"
+          className="h-2 w-full flex-none overflow-hidden rounded-field bg-track"
+        >
+          <div
+            className="h-full origin-left bg-green transition-transform"
+            style={{ transform: `scaleX(${target ? done / target : 0})` }}
+          />
+        </div>
+        <div className="flex w-full flex-1 flex-col items-center gap-2 sideways:flex-row sideways:gap-6">
+          <div className="text-ink sideways:hidden">
+            <Title>{cue.phase === 'break' ? text.next_workout(item.name) : item.name}</Title>
+          </div>
+          <CountRing item={item} cue={cue} />
+          <div className="flex w-full flex-col items-center gap-1">
+            <p className="text-3xl leading-tight font-extrabold">{phase}</p>
+            <p className="text-xl font-semibold text-ink">
+              {cue.rep
+                ? text.times_of(cue.rep, item.reps)
+                : text.numbers(item.reps, item.hold_seconds)}
+            </p>
+            <p className="line-clamp-4 min-h-12 text-soft wrap-anywhere">
+              {safety ? text.about_safety : line}
+            </p>
+          </div>
+        </div>
+      </div>
+      <div className="sticky bottom-0 bg-ground px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        <div role="status" className="absolute inset-x-5 bottom-full">
+          {state.can_go_back && (
+            <Message action={text.go_back} onAction={goBack}>
+              {text.skipped}
+            </Message>
+          )}
+        </div>
+        <div className="grid grid-cols-[2fr_1fr] gap-2.5">
+          {paused ? (
+            <Button onClick={resume}>
+              <Icon name="play" size={20} />
+              {text.go_on}
+            </Button>
+          ) : (
+            <Button onClick={pause}>{text.pause}</Button>
+          )}
+          <Button look="second" onClick={skip} className="text-ink">
+            {text.skip}
+          </Button>
+        </div>
+      </div>
+      {stopping && (
+        <Confirm
+          title={text.stop_title}
+          no={text.keep_going}
+          yes={text.end_and_save}
+          onNo={() => {
+            resume();
+            setStopping(false);
+          }}
+          onYes={() => {
+            stop();
+            navigate('/done', { replace: true, state: { done, target } satisfies Finish });
+          }}
+        >
+          {done > 0 && text.stop_more}
+        </Confirm>
+      )}
+    </main>
+  );
 }

@@ -45,7 +45,7 @@ export function Screen({ title, children, foot, back, top, tabbed, wide }: Scree
 }
 
 /** Takes the focus when a screen opens, so that screen readers say where we are. */
-function Title({ children }: { children: ReactNode }) {
+export function Title({ children }: { children: ReactNode }) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus({ preventScroll: true }), []);
   return (
