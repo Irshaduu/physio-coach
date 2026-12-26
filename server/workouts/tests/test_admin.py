@@ -32,11 +32,12 @@ def test_adding_changing_and_deleting_a_ready_made_workout(owner: Phone):
     assert owner.get("/admin/workouts/workout/add/").status_code == 200
     assert owner.post("/admin/workouts/workout/add/", NEW).status_code == 302
     made = Workout.objects.get(name="Wall sit")
-    assert (made.owner, made.suggested_reps) == (None, 5)
+    assert (made.owner, made.suggested_reps, made.suggested_both_sides) == (None, 5, False)
     page = f"/admin/workouts/workout/{made.pk}"
-    assert owner.post(f"{page}/change/", {**NEW, "suggested_reps": 6}).status_code == 302
+    changed = {**NEW, "suggested_reps": 6, "suggested_both_sides": "on"}
+    assert owner.post(f"{page}/change/", changed).status_code == 302
     made.refresh_from_db()
-    assert made.suggested_reps == 6
+    assert (made.suggested_reps, made.suggested_both_sides) == (6, True)
     assert owner.post(f"{page}/delete/", {"post": "yes"}).status_code == 302
     assert not Workout.objects.filter(pk=made.pk).exists()
 

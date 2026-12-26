@@ -42,6 +42,7 @@ def load_library() -> None:
                     key: workout[key]
                     for key in ("name", "name_ml", "description", "description_ml", "static_photo")
                 },
+                "suggested_both_sides": False,
                 **{f"suggested_{key}": value for key, value in workout["suggested"].items()},
             },
         )

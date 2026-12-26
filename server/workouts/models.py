@@ -52,10 +52,11 @@ class Workout(Stamped):
     # Ready-made ones only.
     name_ml = models.CharField(max_length=NAME_LENGTH, blank=True)
     description_ml = models.CharField(max_length=DESCRIPTION_LENGTH, blank=True)
-    static_photo = models.CharField(max_length=100, blank=True, help_text="/library/quad-sets.webp")
+    static_photo = models.CharField(max_length=100, blank=True, help_text="/library/quad-set.svg")
     suggested_reps = models.PositiveSmallIntegerField(null=True, blank=True)
     suggested_hold_seconds = models.PositiveSmallIntegerField(null=True, blank=True)
     suggested_rest_seconds = models.PositiveSmallIntegerField(null=True, blank=True)
+    suggested_both_sides = models.BooleanField(null=True, blank=True)
 
     class Meta:
         constraints = [
@@ -66,9 +67,10 @@ class Workout(Stamped):
                     suggested_reps__isnull=True,
                     suggested_hold_seconds__isnull=True,
                     suggested_rest_seconds__isnull=True,
+                    suggested_both_sides__isnull=True,
                 )
                 | (
-                    Q(owner__isnull=True)
+                    Q(owner__isnull=True, suggested_both_sides__isnull=False)
                     & _between("suggested_reps", REPS)
                     & _between("suggested_hold_seconds", HOLD_SECONDS)
                     & _between("suggested_rest_seconds", REST_SECONDS)
@@ -102,9 +104,12 @@ class ListItem(Stamped):
     )
     workout = models.ForeignKey(Workout, on_delete=models.CASCADE, related_name="list_items")
     position = models.PositiveSmallIntegerField()
-    reps = models.PositiveSmallIntegerField()
+    reps = models.PositiveSmallIntegerField()  # on each side
     hold_seconds = models.PositiveSmallIntegerField()
     rest_seconds = models.PositiveSmallIntegerField()
+    # First one side, then the other. The default is in the database too: while an update is being
+    # built, the version before it still writes here, and does not know this field.
+    both_sides = models.BooleanField(default=False, db_default=False)
 
     class Meta:
         ordering = ["position"]

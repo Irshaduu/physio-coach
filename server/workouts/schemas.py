@@ -10,6 +10,7 @@ class Numbers(Schema):
     reps: int = Field(ge=REPS[0], le=REPS[1])
     hold_seconds: int = Field(ge=HOLD_SECONDS[0], le=HOLD_SECONDS[1])
     rest_seconds: int = Field(ge=REST_SECONDS[0], le=REST_SECONDS[1])
+    both_sides: bool = False  # an older phone does not say it
 
 
 class WorkoutIn(Schema):

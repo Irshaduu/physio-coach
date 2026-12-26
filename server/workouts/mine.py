@@ -59,6 +59,7 @@ def described(workouts: QuerySet[Workout], user: User) -> list[schemas.Workout]:
                     "reps": w.suggested_reps,
                     "hold_seconds": w.suggested_hold_seconds,
                     "rest_seconds": w.suggested_rest_seconds,
+                    "both_sides": w.suggested_both_sides,
                 },
             }
         )
@@ -104,7 +105,7 @@ def save_workout(user: User, workout_id: uuid.UUID, data: schemas.WorkoutIn) -> 
 
 
 def my_list(user: User) -> list[schemas.ListRow]:
-    rows = user.list_items.values("workout_id", "reps", "hold_seconds", "rest_seconds")
+    rows = user.list_items.values(*schemas.ListRow.model_fields)
     return [schemas.ListRow.model_validate(row) for row in rows]
 
 

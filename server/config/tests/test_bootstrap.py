@@ -61,15 +61,18 @@ def test_only_mine_and_what_is_in_my_list(signed_in: Phone, user: User, other: U
     fill(other, 2, 2)
     ListItem.objects.create(user=other, workout_id=ready[1]["id"], position=9, **ROW)
     fill(user, 1, 1)
-    ListItem.objects.create(user=user, workout_id=ready[0]["id"], position=9, **ROW)
+    ListItem.objects.create(
+        user=user, workout_id=ready[0]["id"], position=9, both_sides=True, **ROW
+    )
     answer = signed_in.ask("GET", "/bootstrap").json()
     found = {workout["name"]: workout for workout in answer["workouts"]}
     assert set(found) == {"Workout 0", "Quad Sets"}
     assert found["Workout 0"]["photo_url"].endswith("/photo?v=1")
     expected = {**ready[0], "mine": False, "photo_url": ready[0]["static_photo"]}
     del expected["static_photo"]
+    expected["suggested"] = {**expected["suggested"], "both_sides": False}
     assert found["Quad Sets"] == expected
-    assert [row["workout_id"] for row in answer["list"]][-1] == ready[0]["id"]
+    assert answer["list"][-1] == {"workout_id": ready[0]["id"], "both_sides": True, **ROW}
     assert [(s["done"], s["target"]) for s in answer["sessions"]] == [(21, 40)]
 
 

@@ -19,8 +19,9 @@ def save(phone: Phone, workout_id: Any, name: str = "Wrist curl", **more: Any) -
     return phone.ask("PUT", f"/workouts/{workout_id}", {"name": name, **more})
 
 
-def row(workout_id: Any, reps: int = 12) -> dict[str, Any]:
-    return {"workout_id": str(workout_id), "reps": reps, "hold_seconds": 6, "rest_seconds": 0}
+def row(workout_id: Any, reps: int = 12, *, both_sides: bool = False) -> dict[str, Any]:
+    numbers = {"reps": reps, "hold_seconds": 6, "rest_seconds": 0, "both_sides": both_sides}
+    return {"workout_id": str(workout_id), **numbers}
 
 
 def order(answer: Any) -> list[str]:
@@ -45,6 +46,7 @@ def test_a_new_workout(signed_in: Phone, new_id: uuid.UUID):
     assert Workout.objects.filter(owner__isnull=False).count() == 1
     stored = ListItem.objects.get()
     assert (stored.reps, stored.hold_seconds, stored.rest_seconds) == (20, 10, 5)
+    assert not stored.both_sides
 
 
 def test_changing_a_workout(signed_in: Phone, new_id: uuid.UUID):
@@ -134,21 +136,28 @@ def test_deleting_and_deleting_again(signed_in: Phone, new_id: uuid.UUID):
 
 def test_the_list_is_stored_in_its_order(signed_in: Phone, new_id: uuid.UUID):
     save(signed_in, new_id)
-    rows = [row(READY[3]), row(new_id, 7), row(READY[0])]
+    rows = [row(READY[3], both_sides=True), row(new_id, 7), row(READY[0])]
     for _ in range(3):
         assert signed_in.ask("PUT", "/list", rows).json() == rows
     assert signed_in.ask("PUT", "/list", rows[::-1]).json() == rows[::-1]
+
+
+def test_a_phone_that_does_not_know_both_sides_yet(signed_in: Phone):
+    old = row(READY[0])
+    del old["both_sides"]
+    assert signed_in.ask("PUT", "/list", [old]).json() == [{**old, "both_sides": False}]
 
 
 def test_an_old_list_cannot_hide_a_new_workout(signed_in: Phone):
     old, new, newest = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
     for workout_id in (old, new):
         save(signed_in, workout_id)
-    signed_in.ask("PUT", "/list", [row(new, 33), row(old)])
+    signed_in.ask("PUT", "/list", [row(new, 33, both_sides=True), row(old)])
     save(signed_in, newest)
     answer = signed_in.ask("PUT", "/list", [row(READY[0]), row(old)])  # a phone that was away
     assert order(answer) == [READY[0], str(old), str(new), str(newest)]
     assert [stored["reps"] for stored in answer.json()] == [12, 12, 33, 20]
+    assert [stored["both_sides"] for stored in answer.json()] == [False, False, True, False]
 
 
 def test_an_empty_list_keeps_my_own(signed_in: Phone, new_id: uuid.UUID):
@@ -180,7 +189,15 @@ def test_the_same_list_twice_at_once(user: User):
 
 
 @pytest.mark.parametrize(
-    "rows", [{}, [{}], [{**row("x")}], [row(READY[0], 51)], [{**row(READY[0]), "hold_seconds": 0}]]
+    "rows",
+    [
+        {},
+        [{}],
+        [{**row("x")}],
+        [row(READY[0], 51)],
+        [{**row(READY[0]), "hold_seconds": 0}],
+        [{**row(READY[0]), "both_sides": "left"}],
+    ],
 )
 def test_a_bad_list(signed_in: Phone, rows: Any):
     assert problem(signed_in.ask("PUT", "/list", rows)) == (422, "invalid")

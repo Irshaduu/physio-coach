@@ -24,6 +24,7 @@ class ReadyMadeForm(forms.ModelForm):  # type: ignore[type-arg]
     suggested_reps = _between(REPS)
     suggested_hold_seconds = _between(HOLD_SECONDS)
     suggested_rest_seconds = _between(REST_SECONDS)
+    suggested_both_sides = forms.BooleanField(required=False)  # not ticked means no, never empty
 
 
 @admin.register(Workout)
@@ -40,6 +41,7 @@ class ReadyMadeAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
         "description_ml",
         "static_photo",
         ("suggested_reps", "suggested_hold_seconds", "suggested_rest_seconds"),
+        "suggested_both_sides",
     ]
     list_display = ["name", "name_ml", "body_part"]
     list_filter = ["body_part"]

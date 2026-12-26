@@ -451,15 +451,15 @@ export interface components {
             /** Rest Seconds */
             rest_seconds: number;
             /**
-             * Workout Id
-             * Format: uuid
-             */
-            workout_id: string;
-            /**
              * Both Sides
              * @default false
              */
             both_sides: boolean;
+            /**
+             * Workout Id
+             * Format: uuid
+             */
+            workout_id: string;
         };
         /** Numbers */
         Numbers: {

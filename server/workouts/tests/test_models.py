@@ -9,6 +9,13 @@ from workouts.models import BodyPart, ListItem, Workout
 
 pytestmark = pytest.mark.django_db
 
+SUGGESTED = {
+    "suggested_reps": 5,
+    "suggested_hold_seconds": 5,
+    "suggested_rest_seconds": 0,
+    "suggested_both_sides": False,
+}
+
 
 def make_workout(owner: User | None, **fields: object) -> Workout:
     return Workout.objects.create(id=uuid.uuid4(), owner=owner, **{"name": "Wrist curl", **fields})
@@ -29,7 +36,7 @@ def test_loading_again_changes_nothing_and_repairs_edits():
 
 
 def test_ready_made_workouts_from_the_admin_stay():
-    made = make_workout(None, suggested_reps=5, suggested_hold_seconds=5, suggested_rest_seconds=0)
+    made = make_workout(None, **SUGGESTED)
     load_library()
     assert Workout.objects.filter(id=made.id).exists()
 
@@ -39,14 +46,16 @@ def test_a_workout_needs_a_name(user: User):
         make_workout(user, name="")
 
 
-def test_only_ready_made_workouts_suggest_numbers(user: User):
+@pytest.mark.parametrize("name", SUGGESTED)
+def test_only_ready_made_workouts_suggest_numbers(user: User, name: str):
     with pytest.raises(IntegrityError):
-        make_workout(user, suggested_reps=5)
+        make_workout(user, **{name: SUGGESTED[name]})
 
 
-def test_ready_made_workouts_must_suggest_numbers():
+@pytest.mark.parametrize("name", SUGGESTED)
+def test_ready_made_workouts_must_suggest_numbers(name: str):
     with pytest.raises(IntegrityError):
-        make_workout(None)
+        make_workout(None, **{**SUGGESTED, name: None})
 
 
 def test_a_workout_is_in_the_list_once(user: User):

@@ -2080,6 +2080,11 @@
       "title": "Rest Seconds",
       "type": "integer"
      },
+     "both_sides": {
+      "default": false,
+      "title": "Both Sides",
+      "type": "boolean"
+     },
      "workout_id": {
       "format": "uuid",
       "title": "Workout Id",
@@ -2114,6 +2119,11 @@
       "minimum": 0,
       "title": "Rest Seconds",
       "type": "integer"
+     },
+     "both_sides": {
+      "default": false,
+      "title": "Both Sides",
+      "type": "boolean"
      }
     },
     "required": [
