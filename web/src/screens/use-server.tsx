@@ -29,26 +29,27 @@ function problemText({ code, field }: Refusal, text: Texts): string {
 
 /**
  * Runs something that needs the server, one at a time. `view` shows what went wrong, and the
- * question whether changes of another person may go.
+ * question whether changes that are not online may be lost.
  */
 export function useServer(onDone: () => void) {
   const text = useText();
   const running = useRef(false);
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState<Refusal | null>(null);
-  const [asking, setAsking] = useState<Action | null>(null);
+  const [asking, setAsking] = useState<{ action: Action; leaving: boolean } | null>(null);
 
-  const run = async (action: Action, options: { drop?: boolean } = {}) => {
+  const run = async (action: Action, leaving: boolean, drop = false) => {
     if (running.current) return;
     running.current = true;
     setBusy(true);
     setRefusal(null);
-    const outcome = await action(options);
+    const outcome = await action(drop ? { drop } : {});
     running.current = false;
     setBusy(false);
     if (outcome.ok) onDone();
-    else if (outcome.code === 'others_waiting') setAsking(() => action);
-    else setRefusal(outcome);
+    else if (outcome.code === (leaving ? 'not_sent' : 'others_waiting')) {
+      setAsking({ action, leaving });
+    } else setRefusal(outcome);
   };
 
   const view: ReactNode = (
@@ -58,19 +59,25 @@ export function useServer(onDone: () => void) {
       </div>
       {asking && (
         <Confirm
-          title={text.others_title}
+          title={asking.leaving ? text.sign_out_title : text.others_title}
           no={text.cancel}
-          yes={text.drop_and_go_on}
+          yes={asking.leaving ? text.sign_out_anyway : text.drop_and_go_on}
           onNo={() => setAsking(null)}
           onYes={() => {
             setAsking(null);
-            void run(asking, { drop: true });
+            void run(asking.action, asking.leaving, true);
           }}
         >
-          {text.others_more}
+          {asking.leaving ? text.sign_out_more : text.others_more}
         </Confirm>
       )}
     </>
   );
-  return { run: (action: Action) => void run(action), busy, view };
+  return {
+    run: (action: Action) => void run(action, false),
+    /** For signing out, where the changes in question are the user's own. */
+    leave: (action: Action) => void run(action, true),
+    busy,
+    view,
+  };
 }

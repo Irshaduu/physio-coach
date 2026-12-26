@@ -42,16 +42,18 @@ export function ReadyScreen() {
           return (
             <li key={workout.id} className="flex items-center gap-3.5 rounded-card bg-card p-2.5">
               <PhotoTile name={name} photo={workout.photo_url} />
-              <strong className="min-w-0 flex-1 text-lg leading-snug wrap-anywhere">{name}</strong>
-              <button
-                type="button"
-                aria-label={text.add_name(name)}
-                onClick={() => void addReady([workout.id])}
-                className="flex min-h-12 flex-none items-center gap-1.5 rounded-field px-2 font-semibold text-green"
-              >
-                <Icon name="plus" size={20} />
-                {text.add}
-              </button>
+              <div className="min-w-0 flex-1">
+                <strong className="block text-lg leading-snug wrap-anywhere">{name}</strong>
+                <button
+                  type="button"
+                  aria-label={text.add_name(name)}
+                  onClick={() => void addReady([workout.id])}
+                  className="-mb-1.5 flex min-h-12 w-full items-center gap-1.5 rounded-field font-semibold text-green"
+                >
+                  <Icon name="plus" size={20} />
+                  {text.add}
+                </button>
+              </div>
             </li>
           );
         })}

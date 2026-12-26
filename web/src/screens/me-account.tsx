@@ -35,7 +35,7 @@ export function AccountPart({ me }: { me: Me }) {
             <p className="text-soft wrap-anywhere">{text.signed_in_as(me.username ?? '')}</p>
           </div>
           {HAS_GOOGLE && !me.has_google && <AddGoogle />}
-          <Button look="second" aria-disabled={server.busy} onClick={() => server.run(signOut)}>
+          <Button look="second" aria-disabled={server.busy} onClick={() => server.leave(signOut)}>
             {server.busy ? text.please_wait : text.sign_out}
           </Button>
         </>

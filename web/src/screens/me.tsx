@@ -57,7 +57,7 @@ function KeepSafe() {
         <p>{text.keep_safe_more}</p>
       </div>
       <ButtonLink to="/save">{text.title_save}</ButtonLink>
-      <ButtonLink look="text" to="/sign-in" className="-my-1 text-ink">
+      <ButtonLink look="text" to="/sign-in" className="-my-1 !text-ink">
         {text.have_account}
       </ButtonLink>
     </section>

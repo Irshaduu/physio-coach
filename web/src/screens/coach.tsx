@@ -6,7 +6,6 @@ import { useText } from '../text';
 import { Button, ButtonLink } from '../ui/button';
 import { Confirm } from '../ui/confirm';
 import { Icon } from '../ui/icon';
-import { Message } from '../ui/message';
 import { Screen, Title } from '../ui/screen';
 import { CountRing } from './count-ring';
 import type { Finish } from './finished';
@@ -75,10 +74,12 @@ function Coach({ run }: { run: RunView }) {
     break: text.rest,
     done: text.title_finished,
   };
-  const phase = paused ? (state.away ? text.paused_away : text.paused) : words[cue.phase];
+  const phase = paused ? text.paused : words[cue.phase];
   const safety = cue.say.some((line) => line.say === 'phrase' && line.id === 'safety');
-  // What is on the screen already is not written twice.
-  const line = /^\d+$/.test(spoken) || spoken === words[cue.phase] ? '' : spoken;
+  let line = spoken;
+  if (paused) line = state.away ? text.paused_away : '';
+  else if (safety) line = text.about_safety;
+  else if (/^\d+$/.test(spoken) || spoken === phase) line = ''; // it is on the screen already
 
   return (
     <main
@@ -86,19 +87,30 @@ function Coach({ run }: { run: RunView }) {
     >
       <div className="flex flex-1 flex-col items-center gap-2 px-5 pt-[max(0.5rem,env(safe-area-inset-top))]">
         <div className="flex w-full items-center justify-between gap-3">
-          <p className="text-left leading-snug text-soft">
-            <span className="block font-semibold text-ink">
-              {text.workout_of(cue.item + 1, items.length)}
-            </span>
-            {text.minutes_left(Math.max(1, Math.ceil(run.seconds_left / 60)))}
-          </p>
+          {state.can_go_back ? (
+            <button
+              type="button"
+              onClick={goBack}
+              className="-ml-1.5 flex min-h-12 items-center gap-1.5 pr-2 text-lg font-semibold text-green"
+            >
+              <Icon name="back" size={20} />
+              {text.go_back}
+            </button>
+          ) : (
+            <p className="text-left leading-snug text-soft">
+              <span className="block font-semibold text-ink">
+                {text.workout_of(cue.item + 1, items.length)}
+              </span>
+              {text.minutes_left(Math.max(1, Math.ceil(run.seconds_left / 60)))}
+            </p>
+          )}
           <button
             type="button"
             onClick={() => {
               if (!paused) pause();
               setStopping(true);
             }}
-            className="min-h-12 flex-none px-2 font-semibold text-soft underline underline-offset-4"
+            className="-mr-2 min-h-12 flex-none px-2 font-semibold text-soft underline underline-offset-4"
           >
             {text.stop}
           </button>
@@ -124,20 +136,11 @@ function Coach({ run }: { run: RunView }) {
                 ? text.times_of(cue.rep, item.reps)
                 : text.numbers(item.reps, item.hold_seconds)}
             </p>
-            <p className="line-clamp-4 min-h-12 text-soft wrap-anywhere">
-              {safety ? text.about_safety : line}
-            </p>
+            <p className="line-clamp-4 min-h-12 text-soft wrap-anywhere">{line}</p>
           </div>
         </div>
       </div>
       <div className="sticky bottom-0 bg-ground px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div role="status" className="absolute inset-x-5 bottom-full">
-          {state.can_go_back && (
-            <Message action={text.go_back} onAction={goBack}>
-              {text.skipped}
-            </Message>
-          )}
-        </div>
         <div className="grid grid-cols-[2fr_1fr] gap-2.5">
           {paused ? (
             <Button onClick={resume}>

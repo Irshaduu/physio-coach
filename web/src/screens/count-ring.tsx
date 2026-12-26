@@ -12,7 +12,7 @@ export function CountRing({ item, cue }: { item: RunView['items'][number]; cue: 
   return (
     <div className="grid max-h-67 min-h-44 w-full flex-1 basis-44 place-items-center [container-type:size] sideways:w-67 sideways:flex-none sideways:self-stretch">
       <div className="relative size-[min(100cqw,100cqh)]">
-        <div className="absolute inset-[6.5%] grid place-items-center overflow-hidden rounded-full bg-deep-green text-count leading-none font-extrabold text-green">
+        <div className="absolute inset-[6.5%] grid place-items-center overflow-hidden rounded-full bg-deep-green text-count-long leading-none font-extrabold text-green">
           {photo ? (
             <img src={photo} alt="" className="size-full object-cover" />
           ) : (
@@ -37,7 +37,7 @@ export function CountRing({ item, cue }: { item: RunView['items'][number]; cue: 
         </svg>
         {cue.second > 0 && (
           <p
-            className={`absolute inset-0 grid place-items-center leading-none font-extrabold tracking-tighter text-ink tabular-nums ${cue.second > 99 ? 'text-[6rem]' : 'text-count'}`}
+            className={`absolute inset-0 grid place-items-center leading-none font-extrabold tracking-tighter text-ink tabular-nums ${cue.second > 99 ? 'text-count-long' : 'text-count'}`}
           >
             {cue.second}
           </p>

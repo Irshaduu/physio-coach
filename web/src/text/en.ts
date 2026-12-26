@@ -53,7 +53,7 @@ export const en = {
   start: 'Start',
   start_again: 'Start again',
   continue: 'Continue',
-  open_session: (name: string, done: number, target: number) => `${name}, ${done} of ${target}`,
+  done_of: (done: number, target: number) => `${done} of ${target}`,
   list_length: (count: number, minutes: number) =>
     `${count} ${count === 1 ? 'workout' : 'workouts'}${minutes ? `, about ${minutes} min` : ''}`,
   numbers: (reps: number, hold: number) =>
@@ -112,7 +112,6 @@ export const en = {
   pause: 'Pause',
   go_on: 'Go on',
   skip: 'Skip',
-  skipped: 'Skipped',
   go_back: 'Go back',
   stop: 'Stop',
   stop_title: 'Stop this session?',
@@ -189,6 +188,10 @@ export const en = {
   add_google: 'Add Google',
   add_google_more: 'Then you can sign in even if you forget your password.',
   sign_out: 'Sign out',
+  sign_out_title: 'Sign out anyway?',
+  sign_out_more:
+    'Some of your changes could not be saved online. If you sign out now, they are lost.',
+  sign_out_anyway: 'Sign out anyway',
   delete_everything: 'Delete everything',
   delete_everything_title: 'Delete everything?',
   delete_everything_more:

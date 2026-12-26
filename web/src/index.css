@@ -36,6 +36,8 @@
   --text-3xl: 1.8125rem; /* 29, Hold and Relax */
   --text-count: 7rem; /* 112, the number during a workout */
 
+  --text-count-long: 6rem; /* 96, for numbers with three digits */
+
   --radius-*: initial;
   --radius-card: 1.125rem;
   --radius-field: 0.875rem;
@@ -67,6 +69,7 @@
     font-weight: 800;
     letter-spacing: -0.025em;
     line-height: 1.2;
+    text-wrap: balance;
   }
 
   button,

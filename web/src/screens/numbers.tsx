@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LIMITS, type WorkoutDraft } from '../db';
 import { useText } from '../text';
 import { NumberStepper } from '../ui/number-stepper';
@@ -13,6 +13,10 @@ type NumbersProps = {
 export function Numbers({ draft, change, startOpen }: NumbersProps) {
   const text = useText();
   const [open, setOpen] = useState(startOpen);
+  const numbers = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open && !startOpen) numbers.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [open, startOpen]);
   if (!open) {
     return (
       <div className="flex items-center justify-between gap-3 rounded-card bg-card py-1 pr-2 pl-4">
@@ -31,7 +35,10 @@ export function Numbers({ draft, change, startOpen }: NumbersProps) {
     );
   }
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(6.25rem,1fr))] gap-2">
+    <div
+      ref={numbers}
+      className="grid scroll-mb-26 grid-cols-[repeat(auto-fit,minmax(6.25rem,1fr))] gap-2"
+    >
       {(['reps', 'hold_seconds', 'rest_seconds'] as const).map((key) => (
         <NumberStepper
           key={key}

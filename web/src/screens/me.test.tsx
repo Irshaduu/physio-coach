@@ -127,6 +127,17 @@ describe('leaving', () => {
     await waitFor(() => expect(address()).toBe('/'));
   });
 
+  it('asks before changes are lost that cannot be sent', async () => {
+    changed.me = { is_guest: false, username: 'asha' };
+    vi.mocked(phone.signOut).mockResolvedValueOnce({ ok: false, code: 'not_sent' });
+    vi.mocked(phone.signOut).mockResolvedValueOnce({ ok: true });
+    open('/me');
+    await tap('Sign out');
+    await tap('Sign out anyway');
+    expect(phone.signOut).toHaveBeenLastCalledWith({ drop: true });
+    await waitFor(() => expect(address()).toBe('/'));
+  });
+
   it('asks before it deletes everything', async () => {
     vi.mocked(phone.deleteAccount).mockResolvedValue({ ok: true });
     open('/me');

@@ -21,7 +21,7 @@ export function Choice<T extends string | number>(props: ChoiceProps<T>) {
           <label
             key={option.value}
             lang={option.lang}
-            className="relative grid min-h-12 cursor-pointer place-items-center rounded-field px-1 text-center font-semibold text-soft has-checked:bg-raised has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-green"
+            className="relative grid min-h-12 cursor-pointer place-items-center rounded-field px-2.5 text-center font-semibold text-soft has-checked:bg-raised has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-green"
           >
             <input
               type="radio"

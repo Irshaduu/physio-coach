@@ -67,7 +67,7 @@ describe('my workouts', () => {
     await add('Wrist curl');
     vi.mocked(coach.useOpenSession).mockReturnValue({ name: 'Quad sets', done: 7, target: 20 });
     open();
-    await tap('Continue Quad sets, 7 of 20');
+    await tap('Continue Quad sets 7 of 20');
     expect(coach.continueSession).toHaveBeenCalledOnce();
     expect(address()).toBe('/go');
   });

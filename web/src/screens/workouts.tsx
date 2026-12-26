@@ -65,13 +65,13 @@ export function WorkoutsScreen() {
   );
 }
 
-const CARD = 'flex min-h-21 w-full items-center gap-3.5 rounded-card bg-card p-2.5';
+const CARD = 'flex min-h-21 w-full items-center rounded-card bg-card p-2.5';
 
 function WorkoutCard({ entry }: { entry: ListEntry }) {
   const text = useText();
   const name = workoutName(entry.workout, useLanguage());
   return (
-    <Link to={`/workouts/${entry.workout.id}`} className={`${CARD} pr-3.5`}>
+    <Link to={`/workouts/${entry.workout.id}`} className={`${CARD} gap-3.5`}>
       <PhotoTile name={name} photo={entry.photo} />
       <span className="min-w-0 flex-1">
         <strong className="line-clamp-2 text-lg leading-snug wrap-anywhere">{name}</strong>{' '}
@@ -87,9 +87,9 @@ function OrderCard({ entry, first, last }: { entry: ListEntry; first: boolean; l
   const name = workoutName(entry.workout, useLanguage());
   const arrow = 'grid h-14 w-12 flex-none place-items-center text-green aria-disabled:opacity-25';
   return (
-    <div className={`${CARD} gap-1`}>
+    <div className={CARD}>
       <PhotoTile name={name} photo={entry.photo} />
-      <strong className="ml-2 line-clamp-2 min-w-0 flex-1 text-lg leading-snug wrap-anywhere">
+      <strong className="mx-2 line-clamp-3 min-w-0 flex-1 text-lg leading-snug wrap-anywhere">
         {name}
       </strong>
       <button
@@ -143,8 +143,9 @@ function StartButtons({ open, canStart }: { open: OpenSession; canStart: boolean
         <Icon name="play" size={20} />
         <span className="min-w-0">
           {text.continue}{' '}
-          <span className="line-clamp-1 text-base font-semibold wrap-anywhere">
-            {text.open_session(open.name, open.done, open.target)}
+          <span className="flex justify-center gap-2 text-base font-semibold">
+            <span className="truncate">{open.name}</span>{' '}
+            <span className="flex-none">{text.done_of(open.done, open.target)}</span>
           </span>
         </span>
       </Button>
