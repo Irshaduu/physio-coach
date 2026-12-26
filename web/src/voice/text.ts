@@ -5,6 +5,13 @@ import { lines } from './lines';
 
 export type Words = { language: Language; items: Item[]; person: string };
 
+const WORDS_A_SECOND = 2.5;
+
+/** How many milliseconds it takes to say or to read this. */
+export function timeFor(text: string, speed = 1): number {
+  return (text.trim().split(/\s+/).length / WORDS_A_SECOND / speed) * 1000;
+}
+
 /** What one piece says. Empty when there is nothing to say, such as the name of a nameless user. */
 export function textOf(line: Line, { language, items, person }: Words): string {
   if (line.say === 'phrase') return lines[line.id][language];

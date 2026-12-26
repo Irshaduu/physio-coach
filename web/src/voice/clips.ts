@@ -33,7 +33,7 @@ export function fixedClip(text: string): Promise<ArrayBuffer> {
   const file = clipFile(text);
   const known = loaded.get(file);
   if (known) return known;
-  const clip = load(FOLDER + file);
+  const clip = load(file);
   loaded.set(file, clip);
   clip.catch(() => loaded.delete(file));
   return clip;
@@ -60,16 +60,21 @@ export async function loadFixedClips(): Promise<void> {
   }
 }
 
-async function load(address: string): Promise<ArrayBuffer> {
+async function load(file: string): Promise<ArrayBuffer> {
+  const address = FOLDER + file;
   const cache = await openKept();
-  const kept = await cache?.match(address).catch(() => undefined);
-  if (kept) return kept.arrayBuffer();
+  if (cache) loaded.delete(file); // it need not stay in memory as well
+  const kept = await cache
+    ?.match(address)
+    .then((answer) => answer?.arrayBuffer())
+    .catch(() => undefined);
+  if (kept) return kept;
   const answer = await fetch(address, { signal: AbortSignal.timeout(TOO_LONG) });
   if (!answer.ok || !answer.headers.get('Content-Type')?.startsWith('audio/')) {
     throw new Error(`No sound at ${address}`);
   }
   const bytes = await answer.arrayBuffer();
-  await cache?.put(address, new Response(bytes)).catch(() => {});
+  cache?.put(address, new Response(bytes)).catch(() => {});
   return bytes;
 }
 

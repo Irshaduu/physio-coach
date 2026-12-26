@@ -4,7 +4,7 @@ import { useList, useMe } from '../db';
 import { type Cue, type Item, type RunState, secondsLeft } from '../engine';
 import { useLanguage } from '../text';
 import { loadFixedClips, textOf, wholeText } from '../voice';
-import { getOpen, getView, look, subscribe } from './session';
+import { getOpen, getView, look, pause, subscribe } from './session';
 import { itemsOf, stepsOf } from './steps';
 
 export { endedSession } from './ended';
@@ -30,12 +30,15 @@ export type RunView = {
 
 const AFTER_THE_SCREEN = 1500;
 
+let watching = 0; // how many places show the session
+
 /**
  * The session on the Coach screen, also after its end. Null when there is none, and for a moment
- * after startSession and continueSession.
+ * after startSession and continueSession. Leaving the screen pauses, so the screen need not.
  */
 export function useRun(): RunView | null {
   const view = useSyncExternalStore(subscribe, getView);
+  useEffect(watch, []);
   const language = useLanguage();
   const person = useMe()?.name ?? '';
   const stored = view?.items;
@@ -53,6 +56,17 @@ export function useRun(): RunView | null {
     const spoken = cue.wait === 'voice' ? wholeText(cue.say, { language, person, items }) : '';
     return { ...view, items, spoken };
   }, [view, items, language, person]);
+}
+
+/** React may take a screen away and put it back at once. Only when it stays away, that is leaving. */
+function watch(): () => void {
+  watching++;
+  return () => {
+    watching--;
+    queueMicrotask(() => {
+      if (!watching) pause();
+    });
+  };
 }
 
 /** A session that was left open, for Continue: "Quad sets, 7 of 20". */

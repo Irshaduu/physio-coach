@@ -125,11 +125,6 @@ export const lines = {
     en: 'You are on the right track.',
     ml: 'നിങ്ങൾ ശരിയായ വഴിയിലാണ്.',
   },
-  middle_tired: {
-    when: 'middle',
-    en: 'If you feel tired, take a deeper breath.',
-    ml: 'ക്ഷീണം തോന്നുന്നുണ്ടെങ്കിൽ ദീർഘമായി ഒന്ന് ശ്വാസമെടുക്കൂ.',
-  },
   middle_may_rest: {
     when: 'middle',
     en: 'You can pause and rest whenever you need to.',

@@ -26,6 +26,8 @@ export type Open = { item: Item; done: number };
 let live: Live | null = null; // in this app, also when it is over
 let left: { run: Run; open: Open } | null = null; // found on the phone
 let starting = false;
+let wish: 'pause' | 'stop' | null = null; // pressed while it was starting
+let onPhone: string | null = null; // the session that the phone is known to have
 let saving: Promise<void> = Promise.resolve(); // one after the other
 
 let view: View | null = null;
@@ -93,23 +95,40 @@ export function resume(): void {
   mine.runner.resume();
 }
 
-export const pause = () => live?.runner.pause();
-export const skip = () => live?.runner.skip();
-export const goBack = () => live?.runner.goBack();
-export const stop = () => live?.runner.stop();
+export function pause(): void {
+  if (starting) wish = 'pause';
+  else live?.runner.pause();
+}
+
+export function skip(): void {
+  const mine = openLive();
+  if (mine && tooOld(mine.run)) mine.runner.stop();
+  else mine?.runner.skip();
+}
+
+export function goBack(): void {
+  live?.runner.goBack();
+}
+
+export function stop(): void {
+  if (starting) wish = 'stop';
+  else live?.runner.stop();
+}
 
 /** Finds a session that was left open, and closes one that is too old to go on. */
 export async function look(): Promise<void> {
   await saving;
   const run = await loadRun();
   const mine = openLive();
-  if (mine && mine.state.status === 'paused' && run?.session_id !== mine.run.session_id) {
+  const known = mine?.state.status === 'paused' && onPhone === mine.run.session_id;
+  if (known && run?.session_id !== onPhone) {
     forget(); // somebody else uses this phone now, or another tab ended it
   } else if (mine) {
     if (tooOld(mine.run)) mine.runner.stop();
     return;
   }
   left = null;
+  onPhone = run?.session_id ?? null;
   if (run && tooOld(run)) end(run, 'stopped');
   else if (run) {
     const cues = stepsOf(run.items);
@@ -123,6 +142,7 @@ export async function look(): Promise<void> {
 
 /** Only one at a time, so a double tap starts one session. */
 function begin(work: () => Promise<void>) {
+  wish = null;
   if (starting || live?.state.status === 'running') return;
   voice.unlock();
   starting = true;
@@ -167,6 +187,7 @@ function play(run: Run, firstSession: boolean) {
   left = null;
   starting = false;
   runner.start({ index, done });
+  if (wish) runner[wish]();
 }
 
 function changed(mine: Live, state: RunState) {
@@ -185,7 +206,13 @@ function changed(mine: Live, state: RunState) {
   const paused = state.status === 'paused' && before.status !== 'paused';
   const jumped = state.index !== before.index && state.index !== before.index + 1;
   if (state.status === 'finished' || state.status === 'stopped') end(mine.run, state.status);
-  else if (paused || jumped || state.done !== before.done) save(() => saveRun(mine.run));
+  else if (paused || jumped || state.done !== before.done) {
+    const kept = mine.run;
+    save(async () => {
+      await saveRun(kept);
+      onPhone = kept.session_id;
+    });
+  }
   publish();
 }
 

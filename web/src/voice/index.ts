@@ -2,9 +2,9 @@ import { readClip } from '../db';
 import type { Line, Speaker } from '../engine';
 import { FIXED, fixedClip } from './clips';
 import { type PhoneVoice, phoneVoice, unlockPhoneVoice } from './phone';
-import { type Playing, within } from './playing';
+import { type Playing, quiet, within } from './playing';
 import { playSound, tone } from './sound';
-import { textOf, type Words, wholeText } from './text';
+import { textOf, timeFor, type Words, wholeText } from './text';
 
 export { loadFixedClips } from './clips';
 export { textOf, wholeText } from './text';
@@ -48,13 +48,16 @@ export function createVoice(manner: () => Promise<Manner>): Speaker & { unlock()
       now = start();
       return now ? now.ended : false;
     };
+    /** When the voice is missing: a tone, and time to read the text on the screen. */
+    const show = async (text: string, sound = true) => {
+      if (sound) await hear(() => playSound(tone(TONE)));
+      await hear(() => quiet(timeFor(text)));
+    };
 
     known = await within(TO_READ, manner(), known);
     if (known.language === 'en') {
       const text = wholeText(lines, known);
-      if (text && !(await hear(() => phoneVoice(text, known)))) {
-        await hear(() => playSound(tone(TONE)));
-      }
+      if (text && !(await hear(() => phoneVoice(text, known)))) await show(text);
       return;
     }
 
@@ -64,9 +67,9 @@ export function createVoice(manner: () => Promise<Manner>): Speaker & { unlock()
       const text = textOf(line, known);
       if (!text) continue;
       const clip = await within(TO_FETCH, clipOf(line, text), null);
-      if (clip && (await hear(() => playSound(new Blob([clip]), known.speed)))) continue;
+      if (clip && (await hear(() => playSound(mp3(clip), known.speed)))) continue;
       if (await hear(() => phoneVoice(text, known))) continue;
-      if (!toned) await hear(() => playSound(tone(TONE)));
+      await show(text, !toned);
       toned = true;
     }
   }
@@ -82,6 +85,8 @@ export function createVoice(manner: () => Promise<Manner>): Speaker & { unlock()
     },
   };
 }
+
+const mp3 = (clip: ArrayBuffer) => new Blob([clip], { type: 'audio/mpeg' });
 
 /** The Malayalam sound of one piece, or null. */
 async function clipOf(line: Line, text: string): Promise<ArrayBuffer | null> {

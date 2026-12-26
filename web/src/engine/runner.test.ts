@@ -208,6 +208,17 @@ describe('skip and go back', () => {
     expect(last()).toMatchObject({ done: [6, 0], can_go_back: false });
   });
 
+  it('never counts a rep twice, however often somebody goes back', async () => {
+    speech = 1000;
+    from(find('ready', 6), [5, 0]);
+    runner.skip();
+    await clock.pass(5500); // the first rep of the next workout is done
+    expect(last()).toMatchObject({ done: [5, 1], can_go_back: true });
+    runner.goBack();
+    await clock.pass(600_000);
+    expect(last()).toMatchObject({ status: 'finished', done: [20, 2] });
+  });
+
   it('offers it for six seconds, and not after the end', async () => {
     from(find('hold', 6, 4));
     runner.skip();

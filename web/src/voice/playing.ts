@@ -37,6 +37,14 @@ export function playing(start: (end: End, limit: Limit) => () => void): Playing 
   return { ended, stop: () => end(true) };
 }
 
+/** Time to read what is on the screen. */
+export function quiet(ms: number): Playing {
+  return playing((_, limit) => {
+    limit(ms, () => true);
+    return () => {};
+  });
+}
+
 /** The answer, or `instead` when it fails or takes too long. */
 export function within<T>(ms: number, answer: Promise<T>, instead: T): Promise<T> {
   return new Promise((resolve) => {

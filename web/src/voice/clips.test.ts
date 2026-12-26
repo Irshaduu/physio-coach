@@ -9,8 +9,8 @@ async function phone({ cache = true, internet = true } = {}) {
   vi.resetModules();
   const kept = new Map<string, Response>();
   const store = {
-    match: async (address: string) => kept.get(address)?.clone(),
-    put: async (address: string, answer: Response) => void kept.set(address, answer),
+    match: async (address: string): Promise<Response | undefined> => kept.get(address)?.clone(),
+    put: async (address: string, answer: Response): Promise<void> => void kept.set(address, answer),
     keys: async () => [...kept.keys()].map((address) => ({ url: `http://phone${address}` })),
     delete: async ({ url }: { url: string }) => kept.delete(url.replace('http://phone', '')),
   };
@@ -21,7 +21,7 @@ async function phone({ cache = true, internet = true } = {}) {
   });
   vi.stubGlobal('fetch', asked);
   const clips = await import('./clips');
-  return { ...clips, kept, asked };
+  return { ...clips, kept, store, asked };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -75,6 +75,20 @@ describe('keeping them on the phone', () => {
     await expect(fixedClip(lines.hold.ml)).rejects.toThrow();
     asked.mockResolvedValue(new Response('x', { headers: { 'Content-Type': 'audio/mpeg' } }));
     expect((await fixedClip(lines.hold.ml)).byteLength).toBe(1);
+  });
+
+  it('gives the sound also when keeping it hangs', async () => {
+    const { fixedClip, store } = await phone();
+    store.put = () => new Promise(() => {});
+    expect((await fixedClip(lines.hold.ml)).byteLength).toBeGreaterThan(0);
+  });
+
+  it('asks the internet when the kept file cannot be read', async () => {
+    const { fixedClip, store, asked } = await phone();
+    const broken = { arrayBuffer: () => Promise.reject(new Error('NotReadableError')) };
+    store.match = async () => broken as unknown as Response;
+    expect((await fixedClip(lines.hold.ml)).byteLength).toBeGreaterThan(0);
+    expect(asked).toHaveBeenCalledTimes(1);
   });
 
   it('does not take a web page for a sound', async () => {
