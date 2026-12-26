@@ -34,7 +34,11 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
   const language = useLanguage();
   const goBack = useBack();
   const of = entry?.workout.id ?? 'new';
-  const [draft, setDraft] = useState(() => kept?.draft ?? firstDraft(entry));
+  const [draft, setDraft] = useState(() => {
+    // Always an ID of its own, or two tabs with the same half-filled form would make one workout.
+    if (kept) return entry ? kept.draft : { ...kept.draft, id: newId() };
+    return firstDraft(entry);
+  });
   const latest = useRef({ draft, photo: kept?.photo }); // also for what is typed while it saves
   const keep = () => {
     const { draft, photo } = latest.current;

@@ -1,4 +1,4 @@
-import { type MouseEvent, useEffect, useLayoutEffect, useRef } from 'react';
+import { type MouseEvent, useEffect, useRef } from 'react';
 import {
   BrowserRouter,
   MemoryRouter,
@@ -66,17 +66,14 @@ function OpenSignIn() {
  */
 function useNoSecondTap() {
   const { pathname } = useLocation();
-  const opened = useRef(0);
-  const last = useRef({ x: 0, y: 0 });
-  useLayoutEffect(() => {
-    if (pathname) opened.current = performance.now();
-  }, [pathname]);
+  const last = useRef({ pathname, x: 0, y: 0, at: Number.NEGATIVE_INFINITY });
   return (event: MouseEvent) => {
     if (!event.detail) return; // a key, or a screen reader
     const { clientX: x, clientY: y } = event;
-    const near = Math.hypot(x - last.current.x, y - last.current.y) < 48;
-    last.current = { x, y };
-    if (!near || performance.now() - opened.current > 400) return;
+    const before = last.current;
+    last.current = { pathname, x, y, at: performance.now() };
+    const near = Math.hypot(x - before.x, y - before.y) < 48;
+    if (!near || pathname === before.pathname || last.current.at - before.at > 1000) return;
     event.preventDefault();
     event.stopPropagation();
   };

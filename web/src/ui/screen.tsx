@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useText } from '../text';
 import { Icon } from './icon';
@@ -47,7 +47,7 @@ export function Screen({ title, children, foot, back, top, tabbed, wide }: Scree
 /** Takes the focus when a screen opens, so that screen readers say where we are. */
 export function Title({ children }: { children: ReactNode }) {
   const title = useRef<HTMLHeadingElement>(null);
-  useEffect(() => title.current?.focus({ preventScroll: true }), []);
+  useLayoutEffect(() => title.current?.focus({ preventScroll: true }), []);
   return (
     <h1 ref={title} tabIndex={-1} className="outline-none wrap-anywhere">
       {children}
