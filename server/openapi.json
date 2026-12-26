@@ -2265,6 +2265,17 @@
       "maxLength": 300,
       "title": "Description",
       "type": "string"
+     },
+     "body_part": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body Part"
      }
     },
     "required": [

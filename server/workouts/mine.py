@@ -11,7 +11,7 @@ from accounts.people import lock
 from config.problems import Refused
 from workouts import schemas
 from workouts.library import starting_numbers
-from workouts.models import ListItem, Workout
+from workouts.models import BodyPart, ListItem, Workout
 
 MAX_WORKOUTS = 200
 
@@ -73,20 +73,27 @@ def one(user: User, workout_id: uuid.UUID) -> schemas.Workout:
     return found[0]
 
 
-def save_workout(user: User, workout_id: uuid.UUID, name: str, description: str) -> None:
+def save_workout(user: User, workout_id: uuid.UUID, data: schemas.WorkoutIn) -> None:
     """Makes or changes my workout. A new one goes to the end of my list."""
+    # A newer phone may know more body parts. That is no reason to refuse its workout.
+    part = BodyPart.objects.filter(pk=data.body_part).first() if data.body_part else None
     try:
         with transaction.atomic():
             user = lock(user)
             workout = my_workout_or_gone(user, workout_id)
             if workout:
-                workout.name, workout.description = name, description
-                workout.save(update_fields=["name", "description", "updated_at"])
+                workout.name, workout.description = data.name, data.description
+                workout.body_part = part
+                workout.save(update_fields=["name", "description", "body_part", "updated_at"])
                 return
             if user.workouts.count() >= MAX_WORKOUTS:
                 raise Refused(422, "invalid", f"{MAX_WORKOUTS} workouts are the most.")
             workout = Workout.objects.create(
-                pk=workout_id, owner=user, name=name, description=description
+                pk=workout_id,
+                owner=user,
+                name=data.name,
+                description=data.description,
+                body_part=part,
             )
             last = user.list_items.aggregate(last=Max("position"))["last"] or 0
             ListItem.objects.create(

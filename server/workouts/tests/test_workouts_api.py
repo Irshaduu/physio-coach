@@ -56,6 +56,23 @@ def test_changing_a_workout(signed_in: Phone, new_id: uuid.UUID):
     assert ListItem.objects.get().reps == 12
 
 
+def test_the_body_part_of_my_workout(signed_in: Phone, new_id: uuid.UUID):
+    save(signed_in, new_id)
+    assert save(signed_in, new_id, body_part="knee").json()["body_part"] == "knee"
+    assert signed_in.ask("GET", "/bootstrap").json()["workouts"][0]["body_part"] == "knee"
+    assert save(signed_in, new_id, body_part=None).json()["body_part"] is None
+    assert save(signed_in, uuid.uuid4(), body_part="knee").json()["body_part"] == "knee"
+
+
+@pytest.mark.parametrize("part", ["eye", "", "\x00", "\ud83d", "x" * 10_000])
+def test_a_body_part_the_server_does_not_know(signed_in: Phone, new_id: uuid.UUID, part: str):
+    """A newer phone knows more of them. It must not lose the workout over that."""
+    for _ in range(2):  # a new workout, and the same one changed
+        answer = save(signed_in, new_id, "Eye roll", body_part=part)
+        assert (answer.status_code, answer.json()["body_part"]) == (200, None)
+    assert Workout.objects.get(pk=new_id).name == "Eye roll"
+
+
 @pytest.mark.django_db(transaction=True)
 def test_the_same_workout_sent_twice_at_once(user: User, new_id: uuid.UUID):
     phones = [phone_of(user), phone_of(user)]

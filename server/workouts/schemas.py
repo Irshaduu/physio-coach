@@ -15,6 +15,7 @@ class Numbers(Schema):
 class WorkoutIn(Schema):
     name: Text = Field(min_length=1, max_length=NAME_LENGTH)
     description: Text = Field("", max_length=DESCRIPTION_LENGTH)
+    body_part: Text | None = None  # stored as None if the server does not know it
 
 
 class Workout(Schema):

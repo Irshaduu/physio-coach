@@ -29,7 +29,7 @@ _PICTURE = {
 @router.put("/workouts/{id}", response=answers(Workout, 404))
 def put_workout(request: SignedIn, id: uuid.UUID, data: WorkoutIn) -> Workout:
     """Makes or changes my workout. 404 if the ID is somebody else's."""
-    save_workout(request.user, id, data.name, data.description)
+    save_workout(request.user, id, data)
     return one(request.user, id)
 
 
