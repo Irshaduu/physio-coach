@@ -32,7 +32,10 @@ export async function saveRun(run: Run | null): Promise<void> {
 export async function readClip(of: string, part: ClipPart): Promise<ArrayBuffer | null> {
   const clip = await db.clips.get([of, part]);
   if (!clip) return null;
-  const text =
-    part === 'person' ? (await getSetting('me'))?.name : (await db.workouts.get(of))?.[part];
-  return clip.text === text ? clip.bytes : null; // it says something old
+  return clip.text === (await textOf(of, part)) ? clip.bytes : null; // or it says something old
+}
+
+/** What this clip has to say at the moment. */
+export async function textOf(of: string, part: ClipPart): Promise<string | undefined> {
+  return part === 'person' ? (await getSetting('me'))?.name : (await db.workouts.get(of))?.[part];
 }

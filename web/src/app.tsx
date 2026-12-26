@@ -43,14 +43,14 @@ export function App() {
 
 /**
  * The server wants the password again. Opens Sign in once; whoever goes back can use the app, and
- * what they do waits on the phone. Never in the middle of a workout.
+ * what they do waits on the phone. Never in the middle of something.
  */
 function OpenSignIn() {
   const needed = useNeedsSignIn();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const asked = useRef(false);
-  const busy = pathname === '/go' || pathname === '/done';
+  const busy = !['/', '/progress', '/me'].includes(pathname); // a workout, or a half-filled form
   useEffect(() => {
     if (!needed) asked.current = false;
     if (!needed || busy || asked.current) return;

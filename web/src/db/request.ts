@@ -22,23 +22,27 @@ export async function ask<T>(method: string, path: string, body?: unknown): Prom
     if (answer.ok || answer.code !== 'csrf') return answer;
     await call('GET', '/csrf'); // the cookie was old, or belonged to somebody who signed out
     return await read<T>(await call(method, path, body));
-  } catch {
-    return NO_ANSWER;
+  } catch (error) {
+    const tooSlow = body instanceof FormData && (error as Error)?.name === 'TimeoutError';
+    // A photo this line cannot carry counts as a try, or it would hold up everything behind it.
+    return tooSlow ? { ok: false, status: 504, code: 'server_error' } : NO_ANSWER;
   }
 }
 
-/** A picture or a clip. Null if it is not there, or there is no internet. */
+type Bytes = { type: string; bytes: ArrayBuffer };
+
+/** A picture or a clip. `none`: the server does not have it. */
 export async function askBytes(
   address: string,
   kind: 'image/' | 'audio/',
-): Promise<{ type: string; bytes: ArrayBuffer } | null> {
+): Promise<Bytes | 'none' | 'no_answer'> {
   try {
     const response = await fetch(address, { signal: AbortSignal.timeout(WAIT_MS) });
     const type = response.headers.get('Content-Type') ?? '';
-    if (!response.ok || !type.startsWith(kind)) return null;
+    if (!response.ok || !type.startsWith(kind)) return 'none';
     return { type, bytes: await response.arrayBuffer() };
   } catch {
-    return null;
+    return 'no_answer';
   }
 }
 

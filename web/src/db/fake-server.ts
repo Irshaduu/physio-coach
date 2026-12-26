@@ -95,6 +95,7 @@ export class FakeServer {
 
   private guest({ id, secret }: Body): Response {
     const known = this.people.find((each) => each.guest_id === id);
+    if (known && known === this.signedIn) return json(200, { me: known.me, created: false });
     if (known && !known.me.is_guest) return problem(409, 'saved');
     if (!known && this.signedIn?.me.is_guest) {
       Object.assign(this.signedIn, { guest_id: id, secret });

@@ -52,7 +52,6 @@ export type Change =
 export type OutboxRow = {
   seq: number;
   address: string; // changes to the same address replace each other while they wait
-  account: string; // only this account may send it
   sending: 0 | 1;
   tries: number;
   change: Change;

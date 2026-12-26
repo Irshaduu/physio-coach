@@ -1,10 +1,9 @@
 /** Keeps the phone and the server the same. Runs by itself; no screen ever waits for it. */
-import { liveQuery } from 'dexie';
 import type { Bootstrap, Me } from '../api/types';
 import { getMissing } from './downloads';
 import { locked } from './lock';
 import { openPhone } from './me';
-import { queue } from './outbox';
+import { addressOf, lineUp, onNewChange } from './outbox';
 import { type Answer, ask, isSignedOut } from './request';
 import { db, getSetting, putSetting, write } from './schema';
 import { type Sent, sendWaiting } from './send';
@@ -15,6 +14,8 @@ const HOUR = 60 * 60 * 1000;
 
 let running: Promise<void> | null = null;
 let again = false;
+let downloading: Promise<void> | null = null;
+let downloadAgain = false;
 let retry: ReturnType<typeof setTimeout> | undefined;
 
 /** Call once, when the app starts. */
@@ -25,9 +26,7 @@ export function startSync(): void {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void sync();
   });
-  liveQuery(() => db.outbox.count()).subscribe((count) => {
-    if (count) void syncUnlessSignedOut();
-  });
+  onNewChange(() => void syncUnlessSignedOut());
 }
 
 /** Sends what waits and, at most once an hour, asks for everything. */
@@ -38,14 +37,28 @@ export function sync(): Promise<void> {
       while (again) {
         again = false;
         await locked(() => meet());
-        await getMissing();
       }
     } finally {
       running = null;
       await planRetry();
     }
   })();
-  return running;
+  return running.then(download); // pictures and clips never hold up what somebody has saved
+}
+
+function download(): Promise<void> {
+  downloadAgain = true;
+  downloading ??= (async () => {
+    try {
+      while (downloadAgain) {
+        downloadAgain = false;
+        await getMissing();
+      }
+    } finally {
+      downloading = null;
+    }
+  })();
+  return downloading;
 }
 
 async function syncUnlessSignedOut(): Promise<void> {
@@ -80,7 +93,13 @@ export async function meet({ now = false } = {}): Promise<Sent> {
     if (everything.ok) {
       const newPhone = unsure && !(await getSetting('bootstrap_at'));
       const end = await store(everything.data);
-      if (end === 'other') return signOutHere();
+      if (end === 'other') {
+        if (!(await getSetting('me'))?.is_guest) return introduce();
+        const left = await ask('POST', '/auth/sign-out'); // a demo that was never opened here
+        if (!left.ok) return left.code === 'no_internet' ? 'no_internet' : 'later';
+        unsure = true;
+        continue;
+      }
       if (newPhone && everything.data.me.is_guest) await askForGuest(); // gives it this phone's key
       if (end === 'stored') return 'sent';
       wanted = true;
@@ -115,14 +134,12 @@ export async function introduce(): Promise<Sent> {
     await db.settings.delete('guest_asked');
     return 'sent';
   }
-  if (answer.code === 'saved') {
-    await db.settings.delete('guest_asked');
-    return signOutHere(); // this guest is a real account by now
-  }
+  if (answer.status > 0 && answer.status < 500) await db.settings.delete('guest_asked');
+  if (answer.code === 'saved') return signOutHere(); // this guest is a real account by now
   return answer.code === 'no_internet' ? 'no_internet' : 'later';
 }
 
-async function askForGuest(): Promise<Answer<{ me: Me; created: boolean }>> {
+export async function askForGuest(): Promise<Answer<{ me: Me; created: boolean }>> {
   const guest = await getSetting('guest');
   const language = (await getSetting('me'))?.language;
   return ask('POST', '/auth/guest', { ...guest, language });
@@ -140,31 +157,30 @@ async function signOutHere(): Promise<'signed_out'> {
  */
 async function sendEverythingAgain(): Promise<void> {
   await write(async () => {
-    const refused = new Set(
-      (await db.problems.toArray()).flatMap(({ change }) => ('id' in change ? [change.id] : [])),
-    );
+    const refused = new Set((await db.problems.toArray()).map((row) => addressOf(row.change)));
     const gone = await db.outbox.filter(({ change }) => change.kind.endsWith('_gone')).toArray();
     await db.outbox.clear();
-    for (const { change } of gone) await queue(change);
+    for (const { change } of gone) await lineUp(change);
     const me = await getSetting('me');
     if (me) {
       const { name, language, daily_goal } = me;
-      await queue({ kind: 'me', body: { name, language, daily_goal } });
+      await lineUp({ kind: 'me', body: { name, language, daily_goal } });
     }
     for (const { id, mine, name, description } of await db.workouts.toArray()) {
-      if (!mine || refused.has(id)) continue;
-      await queue({ kind: 'workout', id, body: { name, description } });
-      if (await db.photos.get(id)) await queue({ kind: 'photo', id });
+      if (!mine || refused.has(`workout/${id}`)) continue;
+      await lineUp({ kind: 'workout', id, body: { name, description } });
+      if (refused.has(`photo/${id}`)) continue;
+      if (await db.photos.get(id)) await lineUp({ kind: 'photo', id });
     }
     for (const { id, items, ended_at, done: _, target: __, ...rest } of await db.sessions
       .orderBy('started_at')
       .toArray()) {
-      if (!items || !ended_at || refused.has(id)) continue;
-      await queue({ kind: 'session', id, body: { ...rest, items, ended_at } });
+      if (!items || !ended_at || refused.has(`session/${id}`)) continue;
+      await lineUp({ kind: 'session', id, body: { ...rest, items, ended_at } });
     }
     const rows = await db.list.orderBy('position').toArray();
     if (rows.length) {
-      await queue({ kind: 'list', body: rows.map(({ position: _, ...row }) => row) });
+      await lineUp({ kind: 'list', body: rows.map(({ position: _, ...row }) => row) });
     }
     await db.settings.delete('guest_asked');
   });
@@ -173,7 +189,8 @@ async function sendEverythingAgain(): Promise<void> {
 /** Somebody who has only looked around so far. */
 async function isNobodyYet(): Promise<boolean> {
   const { me, signed_out } = await readState();
-  return !!me?.is_guest && !signed_out && !(await db.outbox.count());
+  if (!me?.is_guest || signed_out || (await db.outbox.count())) return false;
+  return !(await db.workouts.count()) && !(await db.sessions.count());
 }
 
 async function isOld(): Promise<boolean> {
