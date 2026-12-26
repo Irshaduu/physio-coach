@@ -20,6 +20,7 @@ function addressOf(change: Change): string {
  */
 export async function queue(change: Change): Promise<void> {
   const address = addressOf(change);
+  await db.problems.filter((row) => addressOf(row.change) === address).delete(); // a new try
   const waiting = await db.outbox
     .where('address')
     .equals(address)

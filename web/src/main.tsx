@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app';
-import { openPhone } from './db';
+import { openPhone, startSync } from './db';
 import './index.css';
 import './update'; // opens without internet from now on
 
@@ -11,6 +11,7 @@ async function start() {
     await fillPhone();
   }
   await openPhone();
+  startSync();
 }
 
 void start();

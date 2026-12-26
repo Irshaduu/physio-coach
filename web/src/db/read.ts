@@ -38,7 +38,7 @@ export function useSessions(): SessionTotal[] | undefined {
 }
 
 export function useMe(): Me | undefined {
-  return useLiveQuery(() => getSetting('me'));
+  return useLiveQuery(readMe);
 }
 
 /** What the server does not have yet, and what it refused. */
@@ -47,7 +47,7 @@ export function useSending(): { waiting: number; problems: { id: number; text: s
     const language = (await getSetting('me'))?.language ?? phoneLanguage();
     return {
       waiting: await db.outbox.count(),
-      problems: (await db.problems.toArray()).map((row) => ({
+      problems: (await db.problems.filter((row) => !row.read).toArray()).map((row) => ({
         id: row.seq,
         text: problemText(row, texts[language]),
       })),
@@ -66,12 +66,30 @@ export function useUndo(): { id: string; name: string } | null {
   return undo ?? null;
 }
 
+/** True when the server wants a password before it takes anything more from this phone. */
+export function useNeedsSignIn(): boolean {
+  return useLiveQuery(async () => !!(await getSetting('signed_out'))) ?? false;
+}
+
 export function useSettings(): { voice: string | null; speed: number } {
-  const settings = useLiveQuery(async () => ({
+  return useLiveQuery(readSettings) ?? { voice: null, speed: 1 };
+}
+
+// The same for the coach, which is not a screen.
+
+export function readMe(): Promise<Me | undefined> {
+  return getSetting('me');
+}
+
+export async function readSettings(): Promise<{ voice: string | null; speed: number }> {
+  return {
     voice: (await getSetting('voice')) ?? null,
     speed: (await getSetting('speed')) ?? 1,
-  }));
-  return settings ?? { voice: null, speed: 1 };
+  };
+}
+
+export async function hasSessions(): Promise<boolean> {
+  return (await db.sessions.count()) > 0;
 }
 
 export async function readList(): Promise<ListEntry[]> {

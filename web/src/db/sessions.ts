@@ -7,11 +7,10 @@ import { type ClipPart, db, getSetting, putSetting, write } from './schema';
 export async function saveSession(id: string, session: SessionIn): Promise<void> {
   await write(async () => {
     if (await db.sessions.get(id)) return;
-    const { items, ended_at: _, ...rest } = session;
+    const { items } = session;
     await db.sessions.add({
-      ...rest,
+      ...session,
       id,
-      items,
       done: items.reduce((sum, item) => sum + item.done_reps, 0),
       target: items.reduce((sum, item) => sum + item.target_reps, 0),
     });
