@@ -17,7 +17,7 @@ def _between(field: str, limits: tuple[int, int]) -> Q:
 
 
 class BodyPart(Stamped):
-    """The sections of the ready-made workouts. Only "knee" for now."""
+    """The sections of the ready-made workouts, such as "knee". An own workout may name one too."""
 
     id = models.SlugField(primary_key=True, max_length=20)
     name = models.CharField(max_length=40)
@@ -37,7 +37,7 @@ class Workout(Stamped):
     With an owner it is somebody's own. Without one it is ready-made and for everybody.
     """
 
-    id = models.UUIDField(primary_key=True)  # made on the phone, or fixed in shared/library.json
+    id = models.UUIDField(primary_key=True)  # made on the phone, or fixed in shared/library/
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

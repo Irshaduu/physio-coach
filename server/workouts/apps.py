@@ -16,5 +16,5 @@ class WorkoutsConfig(AppConfig):
     name = "workouts"
 
     def ready(self) -> None:
-        # After every `migrate` the ready-made workouts match shared/library.json.
+        # After every `migrate` the ready-made workouts match shared/library/.
         post_migrate.connect(_load_library, sender=self)

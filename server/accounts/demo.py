@@ -3,15 +3,15 @@
 import random
 import uuid
 from datetime import UTC, datetime, time, timedelta, timezone
-from typing import Any
 
 from django.db import transaction
 
 from accounts.models import User
 from history.models import SessionItem, WorkoutSession
-from workouts.library import library
+from workouts.library import ReadyMade, workouts_of_set
 from workouts.models import ListItem
 
+SET = "knee-easy"  # a list that a visitor can try, and not the whole library
 DAILY_GOAL = 3
 TIMES = (time(9, 30), time(14, 0), time(19, 45))  # morning, afternoon and evening each count once
 INDIA = timedelta(hours=5, minutes=30)
@@ -20,7 +20,7 @@ INDIA = timedelta(hours=5, minutes=30)
 @transaction.atomic
 def make_demo() -> User:
     user = User.objects.create_user(f"demo-{uuid.uuid4()}", is_demo=True, daily_goal=DAILY_GOAL)
-    workouts = library()["workouts"]
+    workouts = workouts_of_set(SET)
     ListItem.objects.bulk_create(
         ListItem(user=user, workout_id=w["id"], position=position, **w["suggested"])
         for position, w in enumerate(workouts, start=1)
@@ -48,11 +48,12 @@ def plan(seed: int) -> list[tuple[int, time, int]]:
     return sessions
 
 
-def _add_history(user: User, workouts: list[dict[str, Any]]) -> None:
+def _add_history(user: User, workouts: list[ReadyMade]) -> None:
     """Today stays empty, so the visitor's own first session is today's."""
     zone = timezone(INDIA)
     today = datetime.now(UTC).astimezone(zone).date()
-    target = sum(w["suggested"]["reps"] for w in workouts)
+    numbers = [w["suggested"] for w in workouts]
+    targets = [each["reps"] * (2 if each["both_sides"] else 1) for each in numbers]
     sessions, items = [], []
     for days_ago, at, percent in plan(user.pk):
         started_at = datetime.combine(today - timedelta(days=days_ago), at, zone)
@@ -66,9 +67,9 @@ def _add_history(user: User, workouts: list[dict[str, Any]]) -> None:
             daily_goal=DAILY_GOAL,
         )
         sessions.append(session)
-        left = round(target * percent / 100)
-        for position, w in enumerate(workouts, start=1):
-            done = min(w["suggested"]["reps"], left)
+        left = round(sum(targets) * percent / 100)
+        for position, (w, target) in enumerate(zip(workouts, targets, strict=True), start=1):
+            done = min(target, left)
             left -= done
             items.append(
                 SessionItem(
@@ -76,7 +77,7 @@ def _add_history(user: User, workouts: list[dict[str, Any]]) -> None:
                     position=position,
                     workout_id=w["id"],
                     name=w["name"],
-                    target_reps=w["suggested"]["reps"],
+                    target_reps=target,
                     hold_seconds=w["suggested"]["hold_seconds"],
                     done_reps=done,
                 )

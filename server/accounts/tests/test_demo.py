@@ -5,10 +5,12 @@ from typing import Any
 import pytest
 from django.utils import timezone
 
+from accounts import demo
 from accounts.demo import TIMES, plan
 from accounts.models import User
 from conftest import Phone, phone_of, problem
 from history.models import WorkoutSession
+from workouts.library import workouts_of_set
 
 pytestmark = pytest.mark.django_db
 
@@ -25,7 +27,8 @@ def day_scores(user: User) -> list[int]:
     return [round(sum(days[day].values()) / 3) for day in sorted(days)]
 
 
-def test_ten_days_that_climb():
+def test_ten_days_that_climb(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setattr(demo, "plan", lambda _: plan(1))  # not a different climb at every run
     phone = Phone()
     me = phone.ask("POST", "/demo").json()
     assert (me["is_demo"], me["is_guest"], me["daily_goal"]) == (True, False, 3)
@@ -34,9 +37,20 @@ def test_ten_days_that_climb():
     assert len(scores) == 10
     assert max(scores[:3]) < 60 < 70 <= min(scores[-4:])
     assert scores[-1] >= 90
-    assert user.list_items.count() == 9
     assert WorkoutSession.objects.count() == 29
     assert not WorkoutSession.objects.filter(ended_at__gt=timezone.now()).exists()
+
+
+def test_a_few_exercises_and_not_the_whole_library():
+    Phone().ask("POST", "/demo")
+    easy = workouts_of_set("knee-easy")
+    rows = User.objects.get().list_items.all()
+    assert [str(row.workout_id) for row in rows] == [workout["id"] for workout in easy]
+    numbers = ("reps", "hold_seconds", "rest_seconds", "both_sides")
+    assert list(rows.values(*numbers)) == [workout["suggested"] for workout in easy]
+    targets = [(row.workout_id, row.reps * (2 if row.both_sides else 1)) for row in rows]
+    for session in WorkoutSession.objects.all():
+        assert list(session.items.values_list("workout_id", "target_reps")) == targets
 
 
 @pytest.mark.parametrize("seed", range(20))

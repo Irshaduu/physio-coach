@@ -45,7 +45,7 @@ def test_a_new_workout(signed_in: Phone, new_id: uuid.UUID):
     }
     assert Workout.objects.filter(owner__isnull=False).count() == 1
     stored = ListItem.objects.get()
-    assert (stored.reps, stored.hold_seconds, stored.rest_seconds) == (20, 10, 5)
+    assert (stored.reps, stored.hold_seconds, stored.rest_seconds) == (10, 5, 3)
     assert not stored.both_sides
 
 
@@ -121,7 +121,7 @@ def test_other_peoples_and_ready_made_ones(user: User, other: User, method: str)
         answer = phone_of(user).ask(method, f"/workouts/{workout_id}", {"name": "Mine now"})
         assert problem(answer) == (404, "not_found")
     assert Workout.objects.get(pk=theirs.pk).name == "Neck turn"
-    assert Workout.objects.filter(owner=None).count() == 9
+    assert Workout.objects.filter(owner=None).count() == len(READY)
 
 
 def test_deleting_and_deleting_again(signed_in: Phone, new_id: uuid.UUID):
@@ -156,7 +156,7 @@ def test_an_old_list_cannot_hide_a_new_workout(signed_in: Phone):
     save(signed_in, newest)
     answer = signed_in.ask("PUT", "/list", [row(READY[0]), row(old)])  # a phone that was away
     assert order(answer) == [READY[0], str(old), str(new), str(newest)]
-    assert [stored["reps"] for stored in answer.json()] == [12, 12, 33, 20]
+    assert [stored["reps"] for stored in answer.json()] == [12, 12, 33, 10]
     assert [stored["both_sides"] for stored in answer.json()] == [False, False, True, False]
 
 
@@ -185,7 +185,7 @@ def test_the_same_list_twice_at_once(user: User):
     rows = [row(workout_id) for workout_id in READY]
     answers = at_once(*[lambda phone=phone: phone.ask("PUT", "/list", rows) for phone in phones])
     assert [answer.status_code for answer in answers] == [200, 200]
-    assert ListItem.objects.count() == 9
+    assert ListItem.objects.count() == len(READY)
 
 
 @pytest.mark.parametrize(

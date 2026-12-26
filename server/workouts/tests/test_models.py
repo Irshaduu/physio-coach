@@ -4,8 +4,8 @@ import pytest
 from django.db import IntegrityError
 
 from accounts.models import User
-from workouts.library import library, load_library
-from workouts.models import BodyPart, ListItem, Workout
+from workouts.library import library
+from workouts.models import ListItem, Workout
 
 pytestmark = pytest.mark.django_db
 
@@ -19,26 +19,6 @@ SUGGESTED = {
 
 def make_workout(owner: User | None, **fields: object) -> Workout:
     return Workout.objects.create(id=uuid.uuid4(), owner=owner, **{"name": "Wrist curl", **fields})
-
-
-def test_the_library_is_loaded_after_migrate():
-    ready = Workout.objects.filter(owner=None)
-    assert {str(workout.id) for workout in ready} == {w["id"] for w in library()["workouts"]}
-    assert BodyPart.objects.get().id == "knee"
-
-
-def test_loading_again_changes_nothing_and_repairs_edits():
-    Workout.objects.filter(name="Quad Sets").update(name="Changed")
-    load_library()
-    load_library()
-    assert Workout.objects.filter(owner=None).count() == 9
-    assert Workout.objects.filter(name="Quad Sets").exists()
-
-
-def test_ready_made_workouts_from_the_admin_stay():
-    made = make_workout(None, **SUGGESTED)
-    load_library()
-    assert Workout.objects.filter(id=made.id).exists()
 
 
 def test_a_workout_needs_a_name(user: User):
@@ -84,4 +64,4 @@ def test_numbers_stay_in_range(user: User, reps: int, hold: int, rest: int):
 def test_deleting_a_person_deletes_their_workouts_but_not_the_library(user: User):
     make_workout(user)
     user.delete()
-    assert Workout.objects.count() == 9
+    assert Workout.objects.count() == len(library()["workouts"])

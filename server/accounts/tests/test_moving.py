@@ -7,7 +7,7 @@ import pytest
 from accounts.models import User
 from conftest import Phone, at_once, phone_of
 from history.models import WorkoutSession
-from workouts.library import library
+from workouts.library import workouts_of_set
 from workouts.models import ListItem, Workout, WorkoutPhoto
 
 pytestmark = pytest.mark.django_db
@@ -35,7 +35,7 @@ def put(
 
 @pytest.fixture
 def ready() -> list[str]:
-    return [workout["id"] for workout in library()["workouts"]]
+    return [workout["id"] for workout in workouts_of_set("knee-surgery")]
 
 
 @pytest.fixture

@@ -29,8 +29,8 @@ class ReadyMadeForm(forms.ModelForm):  # type: ignore[type-arg]
 
 @admin.register(Workout)
 class ReadyMadeAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
-    """Workouts from shared/library.json can be looked at. An edit here would be gone at the next
-    `migrate`, so they are changed in the file."""
+    """Workouts from shared/library/ can be looked at. An edit here would be gone at the next
+    `migrate`, so they are changed in their file."""
 
     actions = None  # deleting many at once would not ask has_delete_permission for each one
     form = ReadyMadeForm

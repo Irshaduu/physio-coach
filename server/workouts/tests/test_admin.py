@@ -47,7 +47,7 @@ def test_a_mistake_is_shown_and_not_stored(owner: Phone, wrong: dict[str, Any]):
     answer = owner.post("/admin/workouts/workout/add/", {**NEW, **wrong})
     assert answer.status_code == 200
     assert "errorlist" in answer.content.decode()
-    assert Workout.objects.count() == 9
+    assert Workout.objects.count() == len(library()["workouts"])
 
 
 def test_what_comes_from_the_file_is_only_shown(owner: Phone):

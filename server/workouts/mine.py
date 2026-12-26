@@ -1,6 +1,7 @@
 """Reading and writing somebody's workouts and list."""
 
 import uuid
+from typing import Any
 
 from django.db import IntegrityError, transaction
 from django.db.models import F, Max, Q, QuerySet
@@ -10,7 +11,7 @@ from accounts.models import User
 from accounts.people import lock
 from config.problems import Refused
 from workouts import schemas
-from workouts.library import starting_numbers
+from workouts.library import library
 from workouts.models import BodyPart, ListItem, Workout
 
 MAX_WORKOUTS = 200
@@ -98,7 +99,7 @@ def save_workout(user: User, workout_id: uuid.UUID, data: schemas.WorkoutIn) -> 
             )
             last = user.list_items.aggregate(last=Max("position"))["last"] or 0
             ListItem.objects.create(
-                user=user, workout=workout, position=last + 1, **starting_numbers()
+                user=user, workout=workout, position=last + 1, **library()["starting_numbers"]
             )
     except IntegrityError as error:  # somebody else took the same ID at the same moment
         raise Http404 from error
@@ -118,16 +119,14 @@ def save_list(user: User, rows: list[schemas.ListRow]) -> None:
     user = lock(user)
     known = visible(user).filter(pk__in=[row.workout_id for row in rows])
     allowed = set(known.values_list("pk", flat=True))
-    new: dict[uuid.UUID, dict[str, int]] = {}
+    new: dict[uuid.UUID, dict[str, Any]] = {}
     for row in rows:
         if row.workout_id in allowed:
             new.setdefault(row.workout_id, row.model_dump(exclude={"workout_id"}))
 
     own = user.workouts.order_by("created_at").values_list("pk", flat=True)
-    left_out = dict.fromkeys((pk for pk in own if pk not in new), starting_numbers())
-    for row in my_list(user):
-        if row.workout_id in left_out:
-            left_out[row.workout_id] = row.model_dump(exclude={"workout_id"})
+    had = {row.workout_id: row.model_dump(exclude={"workout_id"}) for row in my_list(user)}
+    left_out = {pk: had.get(pk, library()["starting_numbers"]) for pk in own if pk not in new}
 
     user.list_items.all().delete()
     ListItem.objects.bulk_create(

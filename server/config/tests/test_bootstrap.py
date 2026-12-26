@@ -57,7 +57,7 @@ def test_a_new_person_gets_empty_lists(signed_in: Phone):
 
 
 def test_only_mine_and_what_is_in_my_list(signed_in: Phone, user: User, other: User):
-    ready = library()["workouts"]
+    ready: list[Any] = library()["workouts"]
     fill(other, 2, 2)
     ListItem.objects.create(user=other, workout_id=ready[1]["id"], position=9, **ROW)
     fill(user, 1, 1)
@@ -66,12 +66,14 @@ def test_only_mine_and_what_is_in_my_list(signed_in: Phone, user: User, other: U
     )
     answer = signed_in.ask("GET", "/bootstrap").json()
     found = {workout["name"]: workout for workout in answer["workouts"]}
-    assert set(found) == {"Workout 0", "Quad Sets"}
+    assert set(found) == {"Workout 0", "Chin tuck"}
     assert found["Workout 0"]["photo_url"].endswith("/photo?v=1")
-    expected = {**ready[0], "mine": False, "photo_url": ready[0]["static_photo"]}
-    del expected["static_photo"]
-    expected["suggested"] = {**expected["suggested"], "both_sides": False}
-    assert found["Quad Sets"] == expected
+    texts = ("name", "description", "name_ml", "description_ml")
+    assert found["Chin tuck"] == {
+        "mine": False,
+        "photo_url": "/library/chin-tuck.svg",
+        **{key: ready[0][key] for key in ("id", "body_part", "suggested", *texts)},
+    }
     assert answer["list"][-1] == {"workout_id": ready[0]["id"], "both_sides": True, **ROW}
     assert [(s["done"], s["target"]) for s in answer["sessions"]] == [(21, 40)]
 
