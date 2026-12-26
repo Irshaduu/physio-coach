@@ -133,6 +133,13 @@ describe('stopping', () => {
     expect(screen.getByText('You did 55% of your list.')).toBeDefined();
   });
 
+  it('does not say "You stopped" while it still asks', async () => {
+    run({}, { done: [0, 0] });
+    open('/go');
+    await tap('Stop');
+    expect(screen.getByRole('dialog').textContent).not.toContain('You stopped');
+  });
+
   it('says so when nothing was done', async () => {
     run({}, { done: [0, 0] });
     open('/go');
