@@ -134,19 +134,27 @@ def test_the_pieces_of_a_long_description_share_one_limit(
     """Each piece alone is fast enough. All of them together are not."""
     settings.VOICE_MAKER = "gtts"
     monkeypatch.setattr(makers, "LIMIT_SECONDS", 1.0)
-    limits = []
+    sent: list[dict[str, Any]] = []
 
     def send(self: requests.Session, request: Any, **options: Any) -> requests.Response:
-        limits.append(options["timeout"])
+        sent.append(options)
         time.sleep(0.6)
         answer = requests.Response()
-        answer.status_code, answer.request, answer.url = 200, request, request.url
-        answer._content_consumed = True
+        answer.status_code = 200
         answer._content = b'["wrb.fr","jQ1olc","[\\"eA==\\"]"]'
         return answer
 
     monkeypatch.setattr(requests.Session, "send", send)
     Workout.objects.filter(pk=workout.pk).update(name="Short", description="പതുക്കെ " * 37)
     assert clip(signed_in, workout).content == b"x"
+    sent.clear()
     assert problem(clip(signed_in, workout, "description")) == (503, "voice_unavailable")
-    assert set(limits) == {1.0}
+    time.sleep(0.5)
+    assert len(sent) == 2  # of at least three: nothing is sent when nobody waits any more
+    assert sent[1]["timeout"] < 0.5 < sent[0]["timeout"] <= 1
+    assert all(options["verify"] for options in sent)  # it must really be Google
+
+
+def test_the_tests_never_reach_google(signed_in: Phone, workout: Workout, settings: Any):
+    settings.VOICE_MAKER = "gtts"
+    assert problem(clip(signed_in, workout)) == (503, "voice_unavailable")

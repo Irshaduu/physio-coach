@@ -1,10 +1,14 @@
 """Who makes the Malayalam clips. VOICE_MAKER in the settings chooses one by its name here."""
 
+import base64
 import logging
+import re
+import time
 from collections.abc import Callable
 from queue import Empty, Queue
 from threading import Thread
 
+import requests
 from django.conf import settings
 from gtts import gTTS
 
@@ -24,8 +28,20 @@ def fake(text: str) -> bytes:
 
 def google_translate(text: str) -> bytes:
     """Google's free voice. It speaks long texts in pieces, one request after the other."""
-    # This limit is for one request. It ends one that hangs after nobody waits for it any more.
-    return b"".join(gTTS(text, lang="ml", timeout=LIMIT_SECONDS).stream())
+    end = time.monotonic() + LIMIT_SECONDS
+    clip = b""
+    # gTTS only writes the requests. It would send them without checking that Google answers.
+    for piece in gTTS(text, lang="ml")._prepare_requests():
+        left = end - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("Nobody waits for the rest any more")
+        answer = requests.post(piece.url, piece.body, headers=piece.headers, timeout=left)
+        answer.raise_for_status()
+        sound = re.search(r'jQ1olc","\[\\"(.*?)\\"', answer.text)
+        if not sound:
+            raise ValueError("Google sent no sound")
+        clip += base64.b64decode(sound[1])
+    return clip
 
 
 MAKERS: dict[str, Maker] = {"fake": fake, "gtts": google_translate}
