@@ -1,7 +1,7 @@
 import { newId, newSecret } from '../id';
 import { phoneLanguage } from '../text/texts';
 import { queue } from './outbox';
-import { getSetting, putSetting, write } from './schema';
+import { db, getSetting, putSetting, write } from './schema';
 import { finishDeletes } from './workouts';
 
 /** Runs when the app opens. Makes a guest of somebody new, without asking anything. */
@@ -43,4 +43,9 @@ export async function saveSettings(change: {
     if (change.voice !== undefined) await putSetting('voice', change.voice);
     if (change.speed !== undefined) await putSetting('speed', change.speed);
   });
+}
+
+/** The user has read the message about a refused change (useSending) and puts it away. */
+export async function dismissProblem(id: number): Promise<void> {
+  await db.problems.delete(id);
 }

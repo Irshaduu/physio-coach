@@ -5,7 +5,7 @@
  */
 export { READY } from './library';
 export { LIMITS, STARTING_NUMBERS } from './limits';
-export { openPhone, saveMe, saveSettings } from './me';
+export { dismissProblem, openPhone, saveMe, saveSettings } from './me';
 export {
   useList,
   useMe,

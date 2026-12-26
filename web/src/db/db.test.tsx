@@ -4,6 +4,7 @@ import { newId } from '../id';
 import {
   addReady,
   deleteWorkout,
+  dismissProblem,
   loadRun,
   moveWorkout,
   openPhone,
@@ -330,5 +331,7 @@ describe('screens', () => {
     await db.problems.add({ change, name: 'Wrist curl', code: 'not_a_photo' });
     const { result } = renderHook(() => useSending());
     await waitFor(() => expect(result.current.problems[0]?.text).toContain('ഫോട്ടോ'));
+    await act(() => dismissProblem(result.current.problems[0]?.id ?? 0));
+    await waitFor(() => expect(result.current.problems).toEqual([]));
   });
 });
