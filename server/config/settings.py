@@ -36,6 +36,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "config.problems.refuse_large",
     "django.middleware.csp.ContentSecurityPolicyMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -69,12 +70,6 @@ DATABASES = {
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Limits are counted here. In the database, because on the host two requests rarely meet the same
-# server process. The table is made by accounts/migrations/0002_cache_table.py.
-CACHES = {
-    "default": {"BACKEND": "django.core.cache.backends.db.DatabaseCache", "LOCATION": "cache"}
-}
-
 # --- Accounts ---
 
 AUTH_USER_MODEL = "accounts.User"
@@ -86,6 +81,8 @@ AUTH_PASSWORD_VALIDATORS = [
     for name in ("CommonPasswordValidator", "NumericPasswordValidator")
 ]
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 365  # signed in for a year
+# New guests and demos from one address. Mobile networks put many people behind one address.
+NEW_GUESTS_PER_HOUR = int(os.environ.get("NEW_GUESTS_PER_HOUR", "60"))
 
 # --- Safety ---
 
@@ -105,6 +102,7 @@ SECURE_CSP = {
     "frame-ancestors": [CSP.NONE],
 }
 DATA_UPLOAD_MAX_MEMORY_SIZE = 256 * 1024  # JSON. Photos have their own limit
+MAX_REQUEST_BYTES = 4_500_000  # anything. The host has the same limit
 
 # --- The rest ---
 

@@ -1,11 +1,13 @@
 """How the API says that something is wrong: always the same shape, always with a code."""
 
+from collections.abc import Callable
 from typing import Any, Literal
 
+from django.conf import settings
 from django.core.exceptions import RequestDataTooBig
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from ninja import NinjaAPI, Schema
-from ninja.errors import AuthenticationError, HttpError, Throttled, ValidationError
+from ninja.errors import AuthenticationError, HttpError, ValidationError
 
 Code = Literal[
     # Any address
@@ -57,8 +59,23 @@ def answers(good: Any, *own: int, status: int = 200) -> dict[int, Any]:
     return {status: good} | dict.fromkeys(sorted({401, 403, 413, 422, 429, *own}), Problem)
 
 
+TOO_LARGE = Problem(code="too_large", detail="That is too much at once.")
+
+
 def _json(problem: Problem, status: int) -> JsonResponse:
     return JsonResponse(problem.model_dump(), status=status)
+
+
+def refuse_large(get_response: Callable[[HttpRequest], Any]) -> Callable[[HttpRequest], Any]:
+    """Middleware: says no to a huge upload before any of it is read."""
+
+    def answer(request: HttpRequest) -> Any:
+        size = request.META.get("CONTENT_LENGTH") or ""
+        if size.isdigit() and int(size) > settings.MAX_REQUEST_BYTES:
+            return _json(TOO_LARGE, 413)
+        return get_response(request)
+
+    return answer
 
 
 def csrf_failure(request: HttpRequest, reason: str = "") -> HttpResponse:
@@ -97,8 +114,4 @@ def add_problem_handlers(api: NinjaAPI) -> None:
 
     @api.exception_handler(RequestDataTooBig)
     def too_large(request: HttpRequest, error: RequestDataTooBig) -> HttpResponse:
-        return _json(Problem(code="too_large", detail="That is too much at once."), 413)
-
-    @api.exception_handler(Throttled)
-    def too_many(request: HttpRequest, error: Throttled) -> HttpResponse:
-        return _json(Problem(code="too_many", detail="Too many tries. Wait a little."), 429)
+        return _json(TOO_LARGE, 413)
