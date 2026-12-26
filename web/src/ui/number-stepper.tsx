@@ -21,7 +21,7 @@ export function NumberStepper({ label, value, min, max, onChange }: NumberSteppe
   };
 
   return (
-    <div className="flex flex-col rounded-card bg-card px-1 pt-2.5 pb-1 text-center">
+    <div className="flex flex-col rounded-card bg-card px-0.5 pt-2.5 pb-1 text-center">
       <label className="flex flex-1 flex-col">
         <span className="flex-1 text-sm leading-tight text-soft">{label}</span>
         <input

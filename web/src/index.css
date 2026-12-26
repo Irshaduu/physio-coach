@@ -27,16 +27,18 @@
   --color-blue: #5fd0f7; /* Relax */
   --color-red: #ff9d92; /* problems */
 
-  --text-*: initial;
+  --spacing: 4px; /* not rem: with larger text the room should go to the words, not the gaps */
+
+  --text-*: initial; /* the biggest ones stop growing where a word would not fit any more */
   --text-sm: 0.875rem; /* 14, small labels; nothing is smaller */
   --text-base: 1rem; /* 16 */
   --text-lg: 1.125rem; /* 18, names and buttons */
   --text-xl: 1.25rem; /* 20 */
-  --text-2xl: 1.6875rem; /* 27, titles */
-  --text-3xl: 1.8125rem; /* 29, Hold and Relax */
-  --text-count: 7rem; /* 112, the number during a workout */
+  --text-2xl: min(1.6875rem, 9vw); /* 27, titles */
+  --text-3xl: min(1.8125rem, 12vw); /* 29, Hold and Relax */
+  --text-count: min(7rem, 34vw); /* 112, the number during a workout */
 
-  --text-count-long: 6rem; /* 96, for numbers with three digits */
+  --text-count-long: min(6rem, 30vw); /* 96, for numbers with three digits */
 
   --radius-*: initial;
   --radius-card: 1.125rem;
@@ -50,7 +52,7 @@
 @custom-variant sideways (@media (max-height: 30rem) and (orientation: landscape));
 
 :root {
-  --tabs: calc(3.625rem + env(safe-area-inset-bottom)); /* height of the tab bar */
+  --tabs: calc(58px + env(safe-area-inset-bottom)); /* height of the tab bar */
 }
 
 /* Touch areas: at least h-12 (48). Main button min-h-15 (60), second button min-h-13.5 (54). */
@@ -60,6 +62,7 @@
     color-scheme: dark;
     background: var(--color-ground);
     color: var(--color-ink);
+    overflow-wrap: break-word;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }

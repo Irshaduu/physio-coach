@@ -44,7 +44,7 @@ export function AccountForm({ isNew, or, submit, send, onDone, ...props }: Accou
   return (
     <>
       {google && (
-        <div className="grid gap-2 text-center">
+        <div className="grid grid-cols-1 gap-2 text-center">
           <GoogleButton
             onCredential={(credential) => server.run((options) => withGoogle(credential, options))}
             onMissing={() => setGoogle(false)}
@@ -53,7 +53,7 @@ export function AccountForm({ isNew, or, submit, send, onDone, ...props }: Accou
           <h2 className="mt-3 text-left font-semibold">{or}</h2>
         </div>
       )}
-      <form onSubmit={onSubmit} noValidate className="grid gap-3.5">
+      <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-3.5">
         <div>
           <label htmlFor="username" className="mb-1.5 block font-semibold">
             {text.username}

@@ -38,13 +38,13 @@ export function WorkoutsScreen() {
           <button
             type="button"
             onClick={() => setOrdering(!order)}
-            className="min-h-12 font-semibold text-soft underline underline-offset-4"
+            className="min-h-12 min-w-12 text-right font-semibold text-soft underline underline-offset-4"
           >
             {order ? text.order_done : text.change_order}
           </button>
         )}
       </div>
-      <ul className="grid gap-3">
+      <ul className="grid grid-cols-1 gap-3">
         {list.map((entry, index) => (
           <li key={entry.workout.id}>
             {order ? (

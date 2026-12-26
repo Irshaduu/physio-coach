@@ -94,7 +94,7 @@ export function WorkoutForm({ entry }: { entry?: ListEntry }) {
         </>
       }
     >
-      <form id="workout" onSubmit={save} noValidate className="grid gap-3.5">
+      <form id="workout" onSubmit={save} noValidate className="grid grid-cols-1 gap-3.5">
         {ready ? (
           <>
             {entry.photo && (

@@ -29,7 +29,7 @@ export function Confirm({ title, children, no, yes, onNo, onYes }: ConfirmProps)
       }}
       className="m-auto w-[min(100%-2.5rem,24rem)] rounded-card border border-line bg-card p-5 text-ink backdrop:bg-ground/80"
     >
-      <div className="grid gap-3">
+      <div className="grid grid-cols-1 gap-3">
         <h2 className="text-xl font-bold">{title}</h2>
         {children && <p className="text-soft">{children}</p>}
         <Button onClick={onNo}>{no}</Button>

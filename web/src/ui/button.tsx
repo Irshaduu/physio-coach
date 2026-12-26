@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import { Link, type LinkProps } from 'react-router';
 
 const SHAPE =
-  'flex w-full items-center justify-center gap-2.5 text-center transition-transform active:scale-[.985] aria-disabled:opacity-50';
+  'flex w-full items-center justify-center gap-2.5 text-center wrap-anywhere transition-transform active:scale-[.985] aria-disabled:opacity-50';
 const LOOKS = {
   main: 'min-h-15 rounded-card bg-green px-4 py-2 text-lg font-extrabold text-on-green',
   second: 'min-h-13.5 rounded-card border-[1.5px] border-line px-4 py-2 text-lg font-semibold',

@@ -35,7 +35,7 @@ export function Screen({ title, children, foot, back, top, tabbed, wide }: Scree
       </div>
       {foot && (
         <div
-          className={`z-10 grid gap-2.5 bg-ground px-5 pt-3 roomy:sticky ${tabbed ? 'bottom-(--tabs) pb-3' : 'bottom-0 pb-[max(1rem,env(safe-area-inset-bottom))]'}`}
+          className={`z-10 grid grid-cols-1 gap-2.5 bg-ground px-5 pt-3 roomy:sticky ${tabbed ? 'bottom-(--tabs) pb-3' : 'bottom-0 pb-[max(1rem,env(safe-area-inset-bottom))]'}`}
         >
           {foot}
         </div>

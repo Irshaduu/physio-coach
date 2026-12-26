@@ -17,7 +17,7 @@ export function AccountPart({ me }: { me: Me }) {
 
   if (me.is_demo) {
     return (
-      <section className="grid gap-3">
+      <section className="grid grid-cols-1 gap-3">
         <p className="text-soft">{text.is_demo}</p>
         {server.view}
         <Button look="second" aria-disabled={server.busy} onClick={() => server.run(leaveDemo)}>
@@ -27,7 +27,7 @@ export function AccountPart({ me }: { me: Me }) {
     );
   }
   return (
-    <section className="grid gap-3">
+    <section className="grid grid-cols-1 gap-3">
       {!me.is_guest && (
         <>
           <div>
@@ -68,7 +68,7 @@ function AddGoogle() {
   const server = useServer(() => {});
   const [state, setState] = useState<'closed' | 'open' | 'missing'>('closed');
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-1 gap-2">
       <p className="text-soft">{text.add_google_more}</p>
       {state === 'open' ? (
         <GoogleButton

@@ -16,12 +16,12 @@ export function Choice<T extends string | number>(props: ChoiceProps<T>) {
   return (
     <fieldset>
       <legend className={quiet ? 'sr-only' : 'mb-2 font-semibold'}>{label}</legend>
-      <div className="grid auto-cols-fr grid-flow-col rounded-field bg-card p-1">
+      <div className="flex flex-wrap rounded-field bg-card p-1">
         {options.map((option) => (
           <label
             key={option.value}
             lang={option.lang}
-            className="relative grid min-h-12 cursor-pointer place-items-center rounded-field px-2.5 text-center font-semibold text-soft has-checked:bg-raised has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-green"
+            className="relative grid min-h-12 flex-[1_1_5rem] cursor-pointer place-items-center rounded-field px-2.5 text-center font-semibold text-soft has-checked:bg-raised has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-green"
           >
             <input
               type="radio"

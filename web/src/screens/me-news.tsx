@@ -14,9 +14,9 @@ export function MeNews() {
   const stuck = useLasting(waiting > 0);
   if (!update && !stuck && !problems.length) return null;
   return (
-    <div className="grid gap-2.5">
+    <div className="grid grid-cols-1 gap-2.5">
       {update && (
-        <div className="grid gap-3 rounded-card bg-card p-4">
+        <div className="grid grid-cols-1 gap-3 rounded-card bg-card p-4">
           <p className="font-semibold">{text.update_ready}</p>
           <Button look="second" onClick={updateNow}>
             {text.update_now}

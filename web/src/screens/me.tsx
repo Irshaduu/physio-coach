@@ -18,7 +18,7 @@ export function MeScreen() {
   return (
     <Screen tabbed title={text.title_me}>
       {me && (
-        <div className="grid gap-6">
+        <div className="grid grid-cols-1 gap-6">
           <MeNews />
           {me.is_guest && <KeepSafe />}
           <NameField me={me} />
@@ -35,7 +35,7 @@ export function MeScreen() {
             <summary className="flex min-h-13.5 cursor-pointer items-center font-semibold">
               {text.about}
             </summary>
-            <div className="grid gap-3 pb-4 text-soft">
+            <div className="grid grid-cols-1 gap-3 pb-4 text-soft">
               <p>{text.about_safety}</p>
               <p>{text.about_private}</p>
               <p>{text.about_delete}</p>
@@ -51,7 +51,7 @@ export function MeScreen() {
 function KeepSafe() {
   const text = useText();
   return (
-    <section className="grid gap-3 rounded-card bg-deep-green p-4">
+    <section className="grid grid-cols-1 gap-3 rounded-card bg-deep-green p-4">
       <div>
         <h2 className="text-lg font-bold">{text.keep_safe}</h2>
         <p>{text.keep_safe_more}</p>

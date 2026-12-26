@@ -86,7 +86,7 @@ function Coach({ run }: { run: RunView }) {
       className={`mx-auto flex min-h-dvh w-full max-w-xl flex-col text-center sideways:max-w-4xl ${paused ? 'text-ink' : COLOURS[cue.phase]}`}
     >
       <div className="flex flex-1 flex-col items-center gap-2 px-5 pt-[max(0.5rem,env(safe-area-inset-top))]">
-        <div className="flex w-full items-center justify-between gap-3">
+        <div className="flex w-full items-center justify-between gap-x-3">
           {state.can_go_back ? (
             <button
               type="button"
@@ -101,7 +101,9 @@ function Coach({ run }: { run: RunView }) {
               <span className="block font-semibold text-ink">
                 {text.workout_of(cue.item + 1, items.length)}
               </span>
-              {text.minutes_left(Math.max(1, Math.ceil(run.seconds_left / 60)))}
+              <span className="not-roomy:sr-only">
+                {text.minutes_left(Math.max(1, Math.ceil(run.seconds_left / 60)))}
+              </span>
             </p>
           )}
           <button
@@ -110,7 +112,7 @@ function Coach({ run }: { run: RunView }) {
               if (!paused) pause();
               setStopping(true);
             }}
-            className="-mr-2 min-h-12 flex-none px-2 font-semibold text-soft underline underline-offset-4"
+            className="-mr-2 min-h-12 flex-none px-2 text-[min(var(--text-base),4.5vw)] font-semibold text-soft underline underline-offset-4"
           >
             {text.stop}
           </button>
@@ -124,12 +126,12 @@ function Coach({ run }: { run: RunView }) {
             style={{ transform: `scaleX(${target ? done / target : 0})` }}
           />
         </div>
-        <div className="flex w-full flex-1 flex-col items-center gap-2 sideways:flex-row sideways:gap-6">
-          <div className="text-ink sideways:hidden">
+        <div className="flex w-full flex-1 flex-col items-center gap-2 sideways:grid sideways:grid-cols-[auto_1fr] sideways:gap-x-6">
+          <div className="text-ink sideways:self-end">
             <Title>{cue.phase === 'break' ? text.next_workout(item.name) : item.name}</Title>
           </div>
           <CountRing item={item} cue={cue} />
-          <div className="flex w-full flex-col items-center gap-1">
+          <div className="flex w-full flex-col items-center gap-1 sideways:self-start">
             <p className="text-3xl leading-tight font-extrabold">{phase}</p>
             <p className="text-xl font-semibold text-ink">
               {cue.rep
@@ -141,16 +143,18 @@ function Coach({ run }: { run: RunView }) {
         </div>
       </div>
       <div className="sticky bottom-0 bg-ground px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="grid grid-cols-[2fr_1fr] gap-2.5">
+        <div className="flex gap-2.5 not-roomy:flex-wrap">
           {paused ? (
-            <Button onClick={resume}>
+            <Button onClick={resume} className="flex-[2_1_10rem]">
               <Icon name="play" size={20} />
               {text.go_on}
             </Button>
           ) : (
-            <Button onClick={pause}>{text.pause}</Button>
+            <Button onClick={pause} className="flex-[2_1_10rem]">
+              {text.pause}
+            </Button>
           )}
-          <Button look="second" onClick={skip} className="text-ink">
+          <Button look="second" onClick={skip} className="min-w-max flex-[1_1_6rem] text-ink">
             {text.skip}
           </Button>
         </div>

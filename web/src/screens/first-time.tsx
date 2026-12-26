@@ -36,7 +36,7 @@ export function FirstTime() {
         </>
       }
     >
-      <ol className="my-auto grid gap-4">
+      <ol className="my-auto grid grid-cols-1 gap-4">
         {steps.map(([step, more], index) => (
           <li key={step} className="flex items-center gap-4">
             <span

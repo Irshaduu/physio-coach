@@ -36,7 +36,7 @@ export function ReadyScreen() {
       }
     >
       {ready && <p className="text-soft">{ready.length ? text.ready_intro : text.ready_none}</p>}
-      <ul className="grid gap-3">
+      <ul className="grid grid-cols-1 gap-3">
         {ready?.map((workout) => {
           const name = workoutName(workout, language);
           return (

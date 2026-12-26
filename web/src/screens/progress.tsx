@@ -83,7 +83,7 @@ function Overview({ all }: { all: Day[] }) {
     [text.good_days, `${good}%`],
   ];
   return (
-    <section className="mt-1 grid gap-3.5">
+    <section className="mt-1 grid grid-cols-1 gap-3.5">
       <h2 className={isLong ? 'sr-only' : 'font-semibold'}>{text.chart_title}</h2>
       {isLong && (
         <Choice
@@ -118,13 +118,13 @@ function History({ all }: { all: Day[] }) {
   const [count, setCount] = useState(MONTH);
   const newest = useMemo(() => all.toReversed(), [all]);
   return (
-    <section className="mt-2 grid gap-2.5">
+    <section className="mt-2 grid grid-cols-1 gap-2.5">
       <h2 className="text-xl font-bold">{text.history}</h2>
-      <ul className="grid gap-2.5">
+      <ul className="grid grid-cols-1 gap-2.5">
         {newest.slice(0, count).map((day) => (
           <li key={day.date} className="rounded-card bg-card px-4 py-3">
-            <div className="flex items-baseline justify-between gap-3">
-              <h3 className="font-semibold">{longDay(day.date, language)}</h3>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+              <h3 className="min-w-0 font-semibold">{longDay(day.date, language)}</h3>
               <p className="text-xl font-bold">{day.score}%</p>
             </div>
             {day.sessions.map((session) => (
