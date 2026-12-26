@@ -1,5 +1,14 @@
 /** The one session of this app: starting it, saving it, and finding it again. */
-import { hasSessions, loadRun, readList, readMe, readSettings, saveRun, saveSession } from '../db';
+import {
+  endRun,
+  hasSessions,
+  loadRun,
+  readList,
+  readMe,
+  readPhoneId,
+  readSettings,
+  saveRun,
+} from '../db';
 import {
   type Clock,
   type Cue,
@@ -160,6 +169,7 @@ async function startNew() {
   const now = new Date();
   const items = itemsOf(list);
   const run: Run = {
+    phone_id: await readPhoneId(),
     session_id: newId(),
     started_at: now.toISOString(),
     utc_offset_minutes: -now.getTimezoneOffset(),
@@ -209,8 +219,11 @@ function changed(mine: Live, state: RunState) {
   else if (paused || jumped || state.done !== before.done) {
     const kept = mine.run;
     save(async () => {
-      await saveRun(kept);
-      onPhone = kept.session_id;
+      if (await saveRun(kept)) onPhone = kept.session_id;
+      else if (mine === live) {
+        forget(); // another tab gave this phone to somebody else
+        publish();
+      }
     });
   }
   publish();
@@ -220,9 +233,7 @@ function changed(mine: Live, state: RunState) {
 function end(run: Run, status: 'finished' | 'stopped') {
   left = null;
   save(async () => {
-    const session = endedSession(run, status, (await readMe())?.daily_goal ?? 1);
-    if (session) await saveSession(run.session_id, session);
-    if ((await loadRun())?.session_id === run.session_id) await saveRun(null);
+    await endRun(run, endedSession(run, status, (await readMe())?.daily_goal ?? 1));
   });
 }
 

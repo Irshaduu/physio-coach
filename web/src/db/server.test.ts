@@ -4,6 +4,7 @@ import {
   deleteAccount,
   leaveDemo,
   openPhone,
+  readPhoneId,
   STARTING_NUMBERS,
   saveProgress,
   saveRun,
@@ -182,6 +183,7 @@ describe('signing out', () => {
     const [entry] = await readList();
     const at = '2026-12-26T07:30:00Z';
     await saveRun({
+      phone_id: await readPhoneId(),
       ...{ session_id: newId(), started_at: at, last_active_at: at, utc_offset_minutes: 330 },
       items: [
         {

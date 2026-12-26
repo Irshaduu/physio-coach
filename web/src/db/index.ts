@@ -31,7 +31,7 @@ export {
   startDemo,
   withGoogle,
 } from './server';
-export { loadRun, readClip, saveRun, saveSession } from './sessions';
+export { endRun, loadRun, readClip, readPhoneId, saveRun, saveSession } from './sessions';
 export { startSync } from './sync';
 export type { ListEntry, Outcome, WorkoutDraft } from './types';
 export { addReady, deleteWorkout, moveWorkout, saveWorkout, undoDelete } from './workouts';

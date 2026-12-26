@@ -23,9 +23,27 @@ export async function loadRun(): Promise<Run | null> {
   return (await getSetting('run')) ?? null;
 }
 
-export async function saveRun(run: Run | null): Promise<void> {
-  if (run) await putSetting('run', run);
-  else await db.settings.delete('run');
+/** Which person the phone belongs to at the moment. A run keeps it. */
+export async function readPhoneId(): Promise<string> {
+  return (await getSetting('phone_id')) ?? '';
+}
+
+/** False: another tab has emptied the phone for somebody else, so nothing was saved. */
+export async function saveRun(run: Run): Promise<boolean> {
+  return write(async () => {
+    if (run.phone_id !== (await readPhoneId())) return false;
+    await putSetting('run', run);
+    return true;
+  });
+}
+
+/** Keeps what was done, if anything, and forgets the run, unless another one took its place. */
+export async function endRun(run: Run, session: SessionIn | null): Promise<void> {
+  await write(async () => {
+    if (run.phone_id !== (await readPhoneId())) return;
+    if (session) await saveSession(run.session_id, session);
+    if ((await loadRun())?.session_id === run.session_id) await db.settings.delete('run');
+  });
 }
 
 /** The Malayalam clip of a workout (by its ID) or of my name ('me'). Null if there is none yet. */

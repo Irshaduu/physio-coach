@@ -10,8 +10,8 @@ export type Refusal = {
 export type Answer<T> = { ok: true; data: T } | Refusal;
 
 const NO_ANSWER: Refusal = { ok: false, status: 0, code: 'no_internet' };
-const WAIT_MS = 30_000;
-const WAIT_PHOTO_MS = 90_000;
+const WAIT_MS = 15_000;
+const WAIT_PHOTO_MS = 60_000;
 
 /** Asks the server. `body` is sent as JSON, a FormData as it is. */
 export async function ask<T>(method: string, path: string, body?: unknown): Promise<Answer<T>> {

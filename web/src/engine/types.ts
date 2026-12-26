@@ -47,6 +47,7 @@ export type RunState = {
 
 /** What the phone keeps of a running session. */
 export type Run = {
+  phone_id: string; // from readPhoneId(): nobody else ever sees this run
   session_id: string;
   started_at: string;
   utc_offset_minutes: number;
