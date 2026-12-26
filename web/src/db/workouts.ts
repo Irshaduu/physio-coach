@@ -60,9 +60,10 @@ export async function addReady(ids: string[], numbers?: Numbers): Promise<void> 
       const ready = READY.find((workout) => workout.id === id);
       if (!ready?.suggested) continue;
       await db.workouts.put(ready);
-      if (await db.list.get(id)) continue;
-      const position = await nextPosition();
-      await db.list.add({ workout_id: id, position, ...(numbers ?? ready.suggested) });
+      const row = await db.list.get(id); // also there when it was taken off a moment ago
+      if (row && !numbers) continue;
+      const position = row?.position ?? (await nextPosition());
+      await db.list.put({ workout_id: id, position, ...(numbers ?? ready.suggested) });
     }
     await queueList();
   });

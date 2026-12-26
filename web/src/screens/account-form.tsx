@@ -4,6 +4,7 @@ import { useText } from '../text';
 import { Button } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { GoogleButton, HAS_GOOGLE } from '../ui/google-button';
+import { Tick } from '../ui/tick';
 import { useServer } from './use-server';
 
 type AccountFormProps = {
@@ -87,15 +88,7 @@ export function AccountForm({ isNew, or, submit, send, onDone, ...props }: Accou
             aria-describedby={isNew ? 'password-rule' : undefined}
             onChange={(event) => setPassword(event.target.value)}
           />
-          <label className="flex min-h-12 items-center gap-3">
-            <input
-              type="checkbox"
-              checked={visible}
-              onChange={(event) => setVisible(event.target.checked)}
-              className="size-5 accent-go"
-            />
-            {text.show_password}
-          </label>
+          <Tick label={text.show_password} on={visible} onChange={setVisible} />
           {isNew && !missing && !server.refused && (
             <p id="password-rule" className="text-soft">
               {text.password_rule}

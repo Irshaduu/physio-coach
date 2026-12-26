@@ -27,6 +27,7 @@ export const ml: Texts = {
   back: 'പിന്നോട്ട്',
   cancel: 'വേണ്ട',
   close: 'ശരി',
+  change: 'മാറ്റാം',
   language: 'ഭാഷ',
   optional: 'നിർബന്ധമില്ല',
   undo: 'തിരിച്ചു വെക്കാം',
@@ -114,7 +115,7 @@ export const ml: Texts = {
   feel: 'എവിടെയാണ് അനുഭവപ്പെടുക',
   careful: 'ശ്രദ്ധിക്കുക',
   needs: 'വേണ്ട സാധനങ്ങൾ',
-  need_nothing: 'ഒരു സാധനവും വേണ്ട',
+  need_nothing: 'ഒന്നും വേണ്ട',
   need: {
     ball: 'ചെറിയ പന്ത്',
     band: 'എക്സർസൈസ് ബാൻഡ്',
@@ -254,7 +255,7 @@ export const ml: Texts = {
   look: 'നിറം',
   look_dark: 'ഇരുണ്ടത്',
   look_light: 'തെളിഞ്ഞത്',
-  look_auto: 'ഫോണിലെപ്പോലെ',
+  look_auto: 'ഓട്ടോ',
   about: 'ആപ്പിനെയും സ്വകാര്യതയെയും കുറിച്ച്',
   about_safety: lines.safety.ml, // the coach says the same
   about_private:

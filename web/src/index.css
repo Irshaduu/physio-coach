@@ -63,6 +63,7 @@
   --radius-card: 1.625rem;
   --radius-field: 1.0625rem;
   --radius-small: 0.75rem;
+  --radius-tick: 0.4375rem;
   --radius-full: 9999px;
 
   --shadow-*: initial;

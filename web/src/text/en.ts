@@ -28,6 +28,7 @@ export const en = {
   back: 'Back',
   cancel: 'Cancel',
   close: 'OK',
+  change: 'Change',
   language: 'Language',
   optional: 'optional',
   undo: 'Undo',
@@ -118,7 +119,7 @@ export const en = {
   feel: 'Where you feel it',
   careful: 'Be careful',
   needs: 'You need',
-  need_nothing: 'You need nothing',
+  need_nothing: 'Nothing',
   need: {
     ball: 'a small ball',
     band: 'an exercise band',
@@ -260,7 +261,7 @@ export const en = {
   look: 'Look',
   look_dark: 'Dark',
   look_light: 'Light',
-  look_auto: 'Like the phone',
+  look_auto: 'Auto',
   about: 'About and privacy',
   about_safety: lines.safety.en, // the coach says the same
   about_private:

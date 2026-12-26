@@ -18,7 +18,10 @@ export async function fillPhone(): Promise<void> {
     ['Wrist curl', 'Rest your arm on the table. Lift the ball slowly, then lower it.'],
     ['Finger stretch', ''],
   ] as const) {
-    await saveWorkout({ id: newId(), name, description, ...STARTING_NUMBERS });
+    await saveWorkout({
+      ...{ id: newId(), name, description, body_part: 'hand' },
+      ...STARTING_NUMBERS,
+    });
   }
 
   const today = new Date().setHours(7, 30, 0, 0);

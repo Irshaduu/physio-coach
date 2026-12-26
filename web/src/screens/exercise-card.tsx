@@ -1,5 +1,8 @@
+import { type PointerEvent, useState } from 'react';
 import { Link } from 'react-router';
 import { addReady, deleteWorkout, staticAddress } from '../db';
+import { Living } from '../figure/living';
+import { SCENES } from '../figure/scenes';
 import { type Exercise, picturePath } from '../library';
 import { exerciseName, type Language, type Texts } from '../text';
 import { Icon } from '../ui/icon';
@@ -15,15 +18,20 @@ type ExerciseCardProps = {
 /** An exercise of the library. The round button puts it into the plan, the rest opens it. */
 export function ExerciseCard({ exercise, added, text, language }: ExerciseCardProps) {
   const name = exerciseName(exercise, language);
+  // With a mouse, a look is enough to see how it goes: the coach moves while it is over the card.
+  const [moving, setMoving] = useState(false);
+  const scene = moving && SCENES[exercise.slug];
+  const over = (event: PointerEvent) => setMoving(event.pointerType === 'mouse');
   return (
-    <div className="surface relative h-full overflow-hidden transition-transform duration-200 ease-out active:scale-[.985]">
+    <div
+      onPointerEnter={over}
+      onPointerLeave={() => setMoving(false)}
+      className="surface relative h-full overflow-hidden transition-transform duration-200 ease-out active:scale-[.985]"
+    >
       <Link to={`/exercises/${exercise.id}`} className="block h-full rounded-card">
-        <Picture
-          name={name}
-          photo={staticAddress(picturePath(exercise))}
-          drawn
-          className="w-full"
-        />
+        <Picture name={name} photo={staticAddress(picturePath(exercise))} drawn className="w-full">
+          {scene && <Living scene={scene} act="show" className="stage absolute inset-0" />}
+        </Picture>
         <span className="block p-3.5 pt-3 pb-4">
           <strong className="line-clamp-3 leading-snug font-medium wrap-anywhere">{name}</strong>{' '}
           <span className="mt-1 block text-sm leading-snug text-soft">

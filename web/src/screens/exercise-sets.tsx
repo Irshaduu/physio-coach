@@ -29,6 +29,8 @@ export function ExerciseSets({ sets, mine, text, language }: SetsProps) {
   );
 }
 
+const SHOWN = 3; // pictures: a large one and two beside it
+
 function SetCard({ set, mine, text, language }: Omit<SetsProps, 'sets'> & { set: ExerciseSet }) {
   const exercises = exercisesOf(set);
   const missing = exercises.filter(({ id }) => !mine.has(id));
@@ -36,15 +38,21 @@ function SetCard({ set, mine, text, language }: Omit<SetsProps, 'sets'> & { set:
   const name = ml ? set.name_ml || set.name : set.name;
   return (
     <div className="surface flex h-full flex-col overflow-hidden">
-      <div className="stage grid grid-cols-3">
-        {exercises.slice(0, 3).map((exercise) => (
+      <div className="grid grid-cols-3 gap-0.5">
+        {exercises.slice(0, SHOWN).map((exercise, index) => (
           <Picture
             key={exercise.id}
             name={exercise.name}
             photo={staticAddress(picturePath(exercise))}
             drawn
-            className="bg-none!"
-          />
+            className={index ? '' : 'col-span-2 row-span-2'}
+          >
+            {index === SHOWN - 1 && exercises.length > SHOWN && (
+              <span className="absolute inset-0 grid place-items-center bg-ground/70 text-xl font-semibold">
+                +{exercises.length - SHOWN}
+              </span>
+            )}
+          </Picture>
         ))}
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">

@@ -25,11 +25,7 @@ export function ProgressScreen() {
             <Today day={all.find((day) => day.date === today())} />
             {all.length > 0 && <Overview all={all} />}
           </div>
-          {all.length > 0 && (
-            <div className="grid grid-cols-1 gap-5 desk:row-span-2">
-              <MonthCalendar all={all} />
-            </div>
-          )}
+          {all.length > 0 && <MonthCalendar all={all} />}
           {all.length ? <History all={all} /> : <NoHistory />}
         </div>
       )}
@@ -148,9 +144,9 @@ function History({ all }: { all: Day[] }) {
   const rest = useDeferredValue(true, false); // first what is in sight
   const newest = useMemo(() => all.toReversed(), [all]);
   return (
-    <section className="grid min-w-0 grid-cols-1 gap-3">
+    <section className="grid min-w-0 grid-cols-1 gap-3 desk:col-span-2">
       <h2>{text.history}</h2>
-      <ul className="grid grid-cols-1 gap-2.5 broad:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-2.5 desk:grid-cols-2 broad:grid-cols-3">
         {newest.slice(0, rest ? count : 5).map((day) => (
           <li key={day.date} className="surface flex items-start gap-4 px-4 py-3.5">
             <Ring part={day.score / 100} thick={11} className="mt-0.5 size-11 flex-none">

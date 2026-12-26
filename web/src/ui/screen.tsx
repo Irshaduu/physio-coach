@@ -56,6 +56,18 @@ export function Foot(props: { tabbed?: boolean; clear?: boolean; children: React
   );
 }
 
+/**
+ * The main button as the last part of the page itself: on a computer it then stands in its column,
+ * on a phone it stays in sight as in `Foot`.
+ */
+export function InnerFoot({ children }: { children: ReactNode }) {
+  return (
+    <div className="pointer-events-none z-10 -mx-5 mt-auto grid grid-cols-1 gap-2 bg-linear-to-t from-ground from-65% to-transparent px-5 pt-8 pb-[max(1rem,env(safe-area-inset-bottom))] *:pointer-events-auto roomy:sticky roomy:bottom-0 desk:tall:bg-none desk:mx-0 desk:-mt-6 desk:px-0 desk:pt-6 desk:pb-8">
+      {children}
+    </div>
+  );
+}
+
 /** Takes the focus when a screen opens, so that screen readers say where we are. */
 export function Title({ children, className = '' }: { children: ReactNode; className?: string }) {
   const title = useRef<HTMLHeadingElement>(null);
