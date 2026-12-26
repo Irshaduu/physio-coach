@@ -15,6 +15,7 @@ export async function openPhone(): Promise<void> {
       name: '',
       is_guest: true,
       is_demo: false,
+      has_google: false,
       language: phoneLanguage(),
       daily_goal: 1,
     });

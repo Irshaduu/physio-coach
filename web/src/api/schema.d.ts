@@ -353,6 +353,8 @@ export interface components {
             is_guest: boolean;
             /** Is Demo */
             is_demo: boolean;
+            /** Has Google */
+            has_google: boolean;
             /**
              * Language
              * @enum {string}

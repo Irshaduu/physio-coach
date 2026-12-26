@@ -1778,6 +1778,10 @@
       "title": "Is Demo",
       "type": "boolean"
      },
+     "has_google": {
+      "title": "Has Google",
+      "type": "boolean"
+     },
      "language": {
       "enum": [
        "en",
@@ -1801,6 +1805,7 @@
      "name",
      "is_guest",
      "is_demo",
+     "has_google",
      "language",
      "daily_goal"
     ],
