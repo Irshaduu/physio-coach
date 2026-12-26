@@ -1,64 +1,154 @@
 @import "tailwindcss";
 
+/* Lexend was made to be easy to read, also for people who read slowly or in a second language. */
 @font-face {
-  font-family: "Inter";
-  src: url("./fonts/inter-latin.woff2") format("woff2");
+  font-family: "Lexend";
+  src: url("./fonts/lexend-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
-  unicode-range: U+0-24F, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212;
+  unicode-range: U+0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Anek Malayalam";
+  src: url("./fonts/anek-malayalam.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+D00-D7F, U+200C-200D, U+25CC;
 }
 
 /* The design values. Only these colours, text sizes and corners exist: bg-card, text-soft, … */
 @theme {
   --color-*: initial;
-  --color-ground: #0d1117; /* the page */
-  --color-card: #171e29;
-  --color-raised: #2a3546; /* the chosen one of several */
-  --color-track: #212b3a; /* the empty part of a ring or bar */
-  --color-line: #39465a;
-  --color-dash: #4a5a70; /* dashed borders: "add something here" */
-  --color-ink: #f3f6fb; /* text */
-  --color-soft: #b3bfd0; /* second text */
-  --color-faint: #8592a6; /* examples inside empty fields, nothing else */
-  --color-green: #00e5a0; /* the main button, Hold, links */
-  --color-on-green: #04251b;
-  --color-deep-green: #12382c;
-  --color-dull-green: #3f7f6c; /* bars of days that were not good */
-  --color-blue: #5fd0f7; /* Relax */
-  --color-red: #ff9d92; /* problems */
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-ground: #07130f; /* the page */
+  --color-card: #0f211b;
+  --color-raised: #1a332a; /* the chosen one of several, round buttons */
+  --color-line: #ffffff17; /* the edge of cards and fields */
+  --color-strong: #4d6b60; /* edges that have to be seen */
+  --color-track: #ffffff1f; /* the empty part of a ring or bar */
+  --color-ink: #eff8f4; /* text */
+  --color-soft: #a7beb5; /* second text */
+  --color-faint: #7f978d; /* examples inside empty fields, nothing else */
+  /* What happens has a colour, everywhere: hold, relax, rest between two exercises. */
+  --color-green: #3ce9ad; /* also links and what is chosen */
+  --color-sky: #7fcbff;
+  --color-amber: #ffcb69;
+  --color-coral: #ff9c89; /* stop, delete, problems */
+  --color-violet: #c0b3ff; /* the coach cheers */
+  --color-go: #3ce9ad; /* the main button */
+  --color-go-top: #6df5c8;
+  --color-on-go: #03251a;
+  --color-stage: #143831; /* behind the coach: a floor in the light of a lamp */
+  --color-stage-light: #21574d;
+  --color-stage-dark: #0c2420;
 
   --spacing: 4px; /* not rem: with larger text the room should go to the words, not the gaps */
 
   --text-*: initial; /* the biggest ones stop growing where a word would not fit any more */
   --text-sm: 0.875rem; /* 14, small labels; nothing is smaller */
+  --text-tab: min(0.875rem, 4.4vw); /* four in a row, also with very large text */
   --text-base: 1rem; /* 16 */
   --text-lg: 1.125rem; /* 18, names and buttons */
-  --text-xl: 1.25rem; /* 20 */
-  --text-2xl: min(1.6875rem, 9vw); /* 27, titles */
-  --text-3xl: min(1.8125rem, 12vw); /* 29, Hold and Relax */
-  --text-4xl: min(2.75rem, 12vw); /* 44, Hold and Relax on taller phones */
+  --text-xl: min(1.3125rem, 7vw); /* 21, titles of sections */
+  --text-2xl: min(1.6875rem, 8.4vw); /* 27, titles */
+  --text-3xl: min(2.125rem, 9.6vw); /* 34, Hold and Relax */
+  --text-4xl: min(2.75rem, 11.5vw); /* 44, the first words of the app */
   /* The number during a workout grows with its ring, and is never smaller than 96. */
-  --text-count: max(96px, 45.7cqmin);
-
-  --text-count-long: max(96px, 32cqmin); /* three digits */
+  --text-count: max(96px, 37cqmin);
+  --text-count-long: max(96px, 30cqmin); /* three digits */
 
   --radius-*: initial;
-  --radius-card: 1.125rem;
-  --radius-field: 0.875rem;
+  --radius-card: 1.625rem;
+  --radius-field: 1.0625rem;
+  --radius-small: 0.75rem;
+  --radius-full: 9999px;
 
-  --font-sans: "Inter", system-ui, "Noto Sans Malayalam", "Malayalam Sangam MN", sans-serif;
+  --shadow-*: initial;
+  --shadow-card: inset 0 1px 0 #ffffff0d, 0 18px 40px -28px #000000cc;
+  --shadow-go: inset 0 1px 0 #ffffff80, 0 14px 34px -14px #3ce9adb3;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-in: enter 0.5s var(--ease-out) backwards;
+  --animate-pop: pop 0.6s var(--ease-out) backwards;
+
+  --font-sans: "Lexend", "Anek Malayalam", system-ui, sans-serif;
+}
+
+/* By day the same idea: paper instead of night. src/theme.ts sets this. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ground: #f1f7f4;
+  --color-card: #ffffff;
+  --color-raised: #e0ede7;
+  --color-line: #0b211a1a;
+  --color-strong: #7d978c;
+  --color-track: #0b211a1f;
+  --color-ink: #0b211a;
+  --color-soft: #486058;
+  --color-faint: #5f766d;
+  --color-green: #00704d;
+  --color-sky: #0b62a0;
+  --color-amber: #855400;
+  --color-coral: #b8351f;
+  --color-violet: #5a45c4;
+  --color-go: #25d39b;
+  --color-go-top: #5be8bb;
+  --color-stage: #d3ebe0;
+  --color-stage-light: #eefaf4;
+  --color-stage-dark: #bcdccd;
+  --shadow-card: 0 1px 2px #0b211a0f, 0 18px 40px -30px #0b211a66;
+  --shadow-go: inset 0 1px 0 #ffffff99, 0 14px 30px -16px #0f9f6fb3;
 }
 
 /* Sticky buttons only where they leave room: not on a phone held sideways or with very large text. */
 @custom-variant roomy (@media (min-height: 30rem));
 @custom-variant tall (@media (min-height: 46rem));
 @custom-variant sideways (@media (max-height: 30rem) and (orientation: landscape));
+/* A computer or a large tablet: the tabs become a bar at the side. */
+@custom-variant desk (@media (min-width: 62rem) and (min-height: 30rem));
+/* Everything smaller: desk turned around. */
+@custom-variant pocket (@media (max-width: 61.99rem), (max-height: 29.99rem));
+@custom-variant broad (@media (min-width: 84rem) and (min-height: 30rem));
 
 :root {
-  --tabs: calc(58px + env(safe-area-inset-bottom)); /* height of the tab bar */
+  --tabs: calc(66px + env(safe-area-inset-bottom)); /* height of the tab bar */
+  --side: 0px; /* width of the side bar */
+}
+
+@media (min-width: 62rem) and (min-height: 30rem) {
+  :root {
+    --tabs: 0px;
+    --side: 256px;
+  }
 }
 
 /* Touch areas: at least h-12 (48). Main button min-h-15 (60), second button min-h-13.5 (54). */
+
+@utility surface {
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  outline: 1px solid var(--color-line);
+  outline-offset: -1px;
+}
+
+@utility stage {
+  background: radial-gradient(
+    ellipse 75% 70% at 50% 42%,
+    var(--color-stage-light) 0%,
+    var(--color-stage) 55%,
+    var(--color-stage-dark) 100%
+  );
+}
+
+/* Hidden, but still there for scrolling with a finger or a wheel. */
+@utility no-bar {
+  scrollbar-width: none;
+}
 
 @layer base {
   html {
@@ -67,16 +157,56 @@
     background: var(--color-ground);
     color: var(--color-ink);
     overflow-wrap: break-word;
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* A soft light from above, as in the first version. It stands still while the page scrolls. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(
+        ellipse 60rem 26rem at calc(50% + var(--side) / 2) -8rem,
+        color-mix(in srgb, var(--color-go) 17%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        ellipse 44rem 30rem at 100% 108%,
+        color-mix(in srgb, var(--color-sky) 9%, transparent),
+        transparent 70%
+      );
+    pointer-events: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
   h1 {
     font-size: var(--text-2xl);
-    font-weight: 800;
-    letter-spacing: -0.025em;
-    line-height: 1.2;
-    text-wrap: balance;
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.16;
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.25;
+  }
+
+  /* Malayalam letters are taller and need more room between the lines. */
+  :lang(ml) :is(h1, h2, h3) {
+    letter-spacing: 0;
+    line-height: 1.32;
   }
 
   button,
@@ -85,17 +215,40 @@
     touch-action: manipulation; /* no waiting for a double tap */
   }
 
+  button {
+    cursor: pointer;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-green);
-    outline-offset: 2px;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-go);
+    color: var(--color-on-go);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
   }
 }
 
 /* color-mix came with the oldest browsers that can run the app (Chrome 111, iOS 16.4). */
 .old-browser {
   padding: 1.5rem;
-  color: #f3f6fb;
-  background: #0d1117;
+  color: #eff8f4;
+  background: #07130f;
 }
 
 @supports (color: color-mix(in srgb, red, blue)) {
@@ -110,6 +263,7 @@
   ::before,
   ::after {
     animation-duration: 0.01ms;
+    animation-delay: 0s;
     transition-duration: 0.01ms;
   }
 }

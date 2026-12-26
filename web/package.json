@@ -18,6 +18,7 @@
     "check:style": "biome check ..",
     "check:size": "node scripts/check-size.mjs",
     "fix": "biome check --write ..",
+    "draw": "node scripts/draw.mjs",
     "test": "vitest run",
     "api:types": "npx -y -p typescript@5 -p openapi-typescript@7.13.0 openapi-typescript ../server/openapi.json -o src/api/schema.d.ts",
     "e2e": "playwright test --config ../e2e/playwright.config.ts"

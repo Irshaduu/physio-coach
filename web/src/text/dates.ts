@@ -26,6 +26,21 @@ export function longDay(date: string, language: Language): string {
   return format(language, { weekday: 'long', day: 'numeric', month: 'long', year }, new Date(date));
 }
 
+/** "2026-12-25" as "F". */
+export function weekday(date: string, language: Language): string {
+  return format(language, { weekday: 'narrow' }, new Date(date));
+}
+
+/** "2026-12-25" as "December 2026". */
+export function monthOf(date: string, language: Language): string {
+  return format(language, { month: 'long', year: 'numeric' }, new Date(date));
+}
+
+/** So many days before a date. */
+export function before(date: string, count: number): string {
+  return new Date(Date.parse(date) - count * 86_400_000).toISOString().slice(0, 10);
+}
+
 /** The time on the user's own clock when the session started. */
 export function startTime(session: SessionTotal, language: Language): string {
   const local = Date.parse(session.started_at) + session.utc_offset_minutes * 60_000;

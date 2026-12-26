@@ -101,6 +101,69 @@ describe('the steps of a session', () => {
   });
 });
 
+describe('a workout for both sides', () => {
+  const both = item('raise', { reps: 2, hold_seconds: 1, rest_seconds: 2, both_sides: true });
+
+  it('does all times with one side, gives time to turn around, then the other side', () => {
+    const cues = buildCues([both], options);
+    const said = cues.filter((cue) => cue.wait === 'voice').map((cue) => words(cue.say));
+    expect(said.slice(1)).toEqual([
+      'rep, 1',
+      'hold',
+      'relax',
+      'rep, 2',
+      'hold',
+      'relax',
+      'other_side',
+      'rep, 1',
+      'hold',
+      'relax',
+      'late_with_you, rep, 2', // the fourth time in all
+      'hold',
+      'last_relax',
+      'person, done',
+    ]);
+    expect(cues.filter((cue) => cue.phase === 'switch' && cue.wait === 'clock')).toHaveLength(5);
+  });
+
+  it('counts each side from one, and all times together', () => {
+    const cues = buildCues([both], options);
+    const finished = cues.filter((cue) => cue.counts);
+    expect(finished.map(({ side, rep, done }) => [side, rep, done])).toEqual([
+      [1, 1, 1],
+      [1, 2, 2],
+      [2, 1, 3],
+      [2, 2, 4],
+    ]);
+    // Between two times nothing is lost, whatever the coach says or shows there.
+    const done = cues.filter(({ phase }) => phase !== 'done').map((cue) => cue.done);
+    expect(done).toEqual(done.toSorted((a, b) => a - b));
+  });
+
+  it('is skipped as a whole', () => {
+    const cues = buildCues([both, item('curl')], options);
+    const middle = cues.findIndex((cue) => cue.phase === 'hold');
+    expect(cues[skipFrom(cues, middle)]).toMatchObject({ phase: 'intro', item: 1 });
+  });
+
+  it('gets its encouraging lines by the share of both sides', () => {
+    const found = encouragements([{ ...both, reps: 10 }]).map(({ id }) => id.split('_')[0]);
+    expect(found).toEqual(['early', 'early', 'middle', 'late', 'late']);
+  });
+});
+
+describe('a workout that moves', () => {
+  const start = (moves: Item['moves']) =>
+    buildCues([item('pump', { moves })], options).find((cue) => cue.phase === 'hold')?.say;
+
+  it('says so instead of "Hold"', () => {
+    expect(words(start('back') ?? [])).toBe('go');
+    expect(words(start('round') ?? [])).toBe('go');
+    expect(words(start('slow') ?? [])).toBe('slowly');
+    expect(words(start(undefined) ?? [])).toBe('hold');
+  });
+});
+
 describe('encouraging lines', () => {
   it('come before every fourth rep and fit the share that is done', () => {
     const at = (reps: number) =>
@@ -151,6 +214,6 @@ describe('finding the way', () => {
     );
     const minutes = secondsLeft(buildCues(plan, options), 0) / 60;
     expect(minutes).toBeGreaterThan(55);
-    expect(minutes).toBeLessThan(65);
+    expect(minutes).toBeLessThan(66);
   });
 });

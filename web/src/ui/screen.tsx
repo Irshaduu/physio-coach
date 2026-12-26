@@ -11,64 +11,76 @@ type ScreenProps = {
   back?: boolean;
   /** Above the title. */
   top?: ReactNode;
+  /** Beside the title. */
+  side?: ReactNode;
   /** Lies above the tabs. */
   tabbed?: boolean;
-  /** Uses more of a computer's width. */
+  /** Uses a computer's width. */
   wide?: boolean;
 };
 
-export function Screen({ title, children, foot, back, top, tabbed, wide }: ScreenProps) {
+export function Screen(props: ScreenProps) {
+  const { title, children, foot, back, top, side, tabbed, wide } = props;
   useLayoutEffect(() => {
     document.documentElement.scrollTop = 0;
   }, []);
   return (
     <main
-      className={`mx-auto flex w-full flex-1 flex-col ${wide ? 'max-w-4xl' : 'max-w-xl'} ${tabbed ? '' : 'min-h-dvh'}`}
+      className={`mx-auto flex w-full flex-1 flex-col ${wide ? 'max-w-xl desk:max-w-6xl' : 'max-w-xl'} ${tabbed ? '' : 'min-h-dvh'}`}
     >
       <div
-        className={`flex flex-1 flex-col gap-3.5 px-5 pb-4 ${back || top ? 'pt-3' : 'pt-[max(1.75rem,env(safe-area-inset-top))]'}`}
+        className={`flex flex-1 animate-in flex-col gap-4 px-5 pb-6 desk:px-10 desk:pt-10 desk:pb-12 ${back ? 'pt-3' : 'pt-[max(1.25rem,env(safe-area-inset-top))]'}`}
       >
         {back && <Back />}
         {top}
-        <Title>{title}</Title>
+        <header className="flex items-center justify-between gap-4">
+          <Title>{title}</Title>
+          {side}
+        </header>
         {children}
       </div>
-      {foot && (
-        <div
-          className={`z-10 grid grid-cols-1 gap-2.5 bg-ground px-5 pt-3 roomy:sticky ${tabbed ? 'bottom-(--tabs) pb-3' : 'bottom-0 pb-[max(1rem,env(safe-area-inset-bottom))]'}`}
-        >
-          {foot}
-        </div>
-      )}
+      {foot && <Foot tabbed={tabbed}>{foot}</Foot>}
     </main>
   );
 }
 
+/** Stays at the bottom while the rest scrolls below it and fades away. `clear`: it is empty now. */
+export function Foot(props: { tabbed?: boolean; clear?: boolean; children: ReactNode }) {
+  const { tabbed, clear, children } = props;
+  return (
+    <div
+      className={`pointer-events-none z-10 grid grid-cols-1 gap-2 px-5 *:pointer-events-auto roomy:sticky desk:px-10 ${clear ? '' : 'bg-linear-to-t from-ground from-65% to-transparent pt-8 desk:bg-none'} ${tabbed ? 'bottom-(--tabs) pb-3 desk:pb-8' : 'bottom-0 pb-[max(1rem,env(safe-area-inset-bottom))] desk:pb-8'}`}
+    >
+      {children}
+    </div>
+  );
+}
+
 /** Takes the focus when a screen opens, so that screen readers say where we are. */
-export function Title({ children }: { children: ReactNode }) {
+export function Title({ children, className = '' }: { children: ReactNode; className?: string }) {
   const title = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => title.current?.focus({ preventScroll: true }), []);
   return (
-    <h1 ref={title} tabIndex={-1} className="outline-none wrap-anywhere">
+    <h1 ref={title} tabIndex={-1} className={`min-w-0 outline-none wrap-anywhere ${className}`}>
       {children}
     </h1>
   );
 }
 
-/** Goes to the screen before, or to Workouts if this one was opened by its address. */
+/** Goes to the screen before, or to Today if this one was opened by its address. */
 export function useBack(): () => void {
   const navigate = useNavigate();
   const { key } = useLocation();
   return () => (key === 'default' ? navigate('/', { replace: true }) : navigate(-1));
 }
 
-function Back() {
+export function Back({ className = '' }: { className?: string }) {
   const text = useText();
   return (
     <button
       type="button"
       onClick={useBack()}
-      className="-ml-1.5 flex min-h-12 items-center gap-1.5 self-start pr-4 text-lg font-semibold text-green"
+      className={`-ml-2 flex min-h-12 items-center gap-1.5 self-start rounded-full pr-4 pl-2 font-medium text-green ${className}`}
     >
       <Icon name="back" size={20} />
       {text.back}

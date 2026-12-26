@@ -14,14 +14,14 @@ export function Choice<T extends string | number>(props: ChoiceProps<T>) {
   const { label, quiet, value, options, onChange } = props;
   const name = useId();
   return (
-    <fieldset>
-      <legend className={quiet ? 'sr-only' : 'mb-2 font-semibold'}>{label}</legend>
-      <div className="flex rounded-field bg-card p-1 not-roomy:flex-wrap">
+    <fieldset className="min-w-0">
+      <legend className={quiet ? 'sr-only' : 'mb-2 font-medium'}>{label}</legend>
+      <div className="flex rounded-full bg-ground/70 p-1 outline outline-line -outline-offset-1 not-roomy:flex-wrap">
         {options.map((option) => (
           <label
             key={option.value}
             lang={option.lang}
-            className="relative grid min-h-12 flex-[1_1_5rem] cursor-pointer place-items-center rounded-field px-2.5 text-center font-semibold text-soft has-checked:bg-raised has-checked:text-ink has-focus-visible:outline-3 has-focus-visible:outline-green"
+            className="relative grid min-h-12 flex-[1_1_4.5rem] cursor-pointer place-items-center rounded-full px-2.5 text-center font-medium text-soft has-checked:bg-raised has-checked:text-ink has-checked:shadow-card has-checked:outline has-checked:outline-line has-focus-visible:outline-3 has-focus-visible:outline-green"
           >
             <input
               type="radio"

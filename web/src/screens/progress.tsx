@@ -1,20 +1,17 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useMe, useSessions } from '../db';
-import { type Day, days, GOOD, sessionScore, summary } from '../progress';
+import { type Day, days, GOOD, sessionScore, streak, summary } from '../progress';
 import { useLanguage, useText } from '../text';
-import { longDay, startTime, today } from '../text/dates';
-import { Button } from '../ui/button';
+import { before, longDay, startTime, today } from '../text/dates';
+import { Button, ButtonLink } from '../ui/button';
 import { Choice } from '../ui/choice';
 import { Icon } from '../ui/icon';
+import { Ring } from '../ui/ring';
 import { Screen } from '../ui/screen';
 import { DayChart } from './day-chart';
+import { MonthCalendar } from './month-calendar';
 
 const MONTH = 30;
-
-/** So many days before a date. */
-function before(date: string, count: number): string {
-  return new Date(Date.parse(date) - count * 86_400_000).toISOString().slice(0, 10);
-}
 
 export function ProgressScreen() {
   const text = useText();
@@ -23,19 +20,34 @@ export function ProgressScreen() {
   return (
     <Screen tabbed wide title={text.title_progress}>
       {all && (
-        <>
-          <Today day={all.find((day) => day.date === today())} />
-          {all.length ? (
-            <>
-              <Overview all={all} />
-              <History all={all} />
-            </>
-          ) : (
-            <p className="text-soft">{text.no_history}</p>
+        <div className="grid grid-cols-1 gap-5 desk:grid-cols-[minmax(0,1fr)_21rem] desk:items-start desk:gap-7">
+          <div className="grid min-w-0 grid-cols-1 gap-5">
+            <Today day={all.find((day) => day.date === today())} />
+            {all.length > 0 && <Overview all={all} />}
+          </div>
+          {all.length > 0 && (
+            <div className="grid grid-cols-1 gap-5 desk:row-span-2">
+              <MonthCalendar all={all} />
+            </div>
           )}
-        </>
+          {all.length ? <History all={all} /> : <NoHistory />}
+        </div>
       )}
     </Screen>
+  );
+}
+
+function NoHistory() {
+  const text = useText();
+  return (
+    <div className="grid justify-items-center gap-4 rounded-card border-[1.5px] border-strong border-dashed p-7 text-center">
+      <p className="max-w-sm text-soft text-pretty">{text.no_history}</p>
+      <div className="w-full max-w-xs">
+        <ButtonLink look="second" to="/">
+          {text.to_plan}
+        </ButtonLink>
+      </div>
+    </div>
   );
 }
 
@@ -47,24 +59,21 @@ function Today({ day }: { day: Day | undefined }) {
   const atNight = day && !day.parts; // saved, but such a session never counted for the day
   const goals = { 1: text.goal_1, 2: text.goal_2, 3: text.goal_3 };
   return (
-    <section className="flex items-center gap-4 rounded-card bg-card p-4.5">
+    <section className="surface flex items-center gap-5 p-5 desk:p-7">
+      <Ring part={(day?.score ?? 0) / 100} className="size-24 flex-none desk:size-28">
+        <span className="text-xl font-semibold tabular-nums">{day?.score ?? 0}%</span>
+      </Ring>
       <div className="min-w-0 flex-1">
-        <h2 className="text-xl font-bold">
+        <h2>
           {done ? text.sessions_today(done, goal) : atNight ? text.today : text.nothing_today}
         </h2>
-        {done > 0 && day && <p className="font-semibold">{text.today_score(day.score)}</p>}
-        {done < goal && <p className="mt-0.5 text-soft">{atNight ? text.at_night : goals[goal]}</p>}
+        {done < goal && <p className="mt-1 text-soft">{atNight ? text.at_night : goals[goal]}</p>}
       </div>
-      {day && day.score >= GOOD && (
-        <span className="text-green">
-          <Icon name="done" size={36} />
-        </span>
-      )}
     </section>
   );
 }
 
-/** The chart and the three numbers, for the last 30 days or for all. */
+/** The four numbers and the chart, for the last 30 days or for all. */
 function Overview({ all }: { all: Day[] }) {
   const text = useText();
   const now = today();
@@ -79,37 +88,55 @@ function Overview({ all }: { all: Day[] }) {
   const tenDays = before(now, 9);
   const isShort = start > tenDays; // fewer than ten would be very wide bars
   const { active, average, good } = summary(shown);
+  const inARow = streak(
+    all.map(({ date }) => date),
+    now,
+  );
   const facts = [
+    [text.days_in_a_row(inARow), inARow],
     [text.active_days, active],
     [text.average, `${average}%`],
     [text.good_days, `${good}%`],
   ];
   return (
-    <section className="mt-1 grid grid-cols-1 gap-3.5">
-      <h2 className={isLong ? 'sr-only' : 'font-semibold'}>{text.chart_title}</h2>
-      {isLong && (
-        <Choice
-          quiet
-          label={text.chart_range}
-          value={range}
-          options={[
-            { value: 'month', name: text.last_30 },
-            { value: 'all', name: text.all_days },
-          ]}
-          onChange={setRange}
-        />
-      )}
-      <DayChart days={shown} from={isShort ? tenDays : start} to={now} />
-      <p className="text-soft">{text.good_day}</p>
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(6.25rem,1fr))] gap-2 text-center">
-        {facts.map(([name, value]) => (
-          <div key={name} className="flex flex-col-reverse rounded-card bg-card px-1 py-3">
-            <dt className="text-sm text-soft">{name}</dt>
-            <dd className="text-2xl font-bold">{value}</dd>
+    <>
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {facts.map(([name, value], index) => (
+          <div key={name} className="surface flex flex-col-reverse justify-end p-4">
+            <dt className="text-sm leading-snug text-soft">{name}</dt>
+            <dd
+              className={`flex items-center gap-1.5 text-2xl font-semibold tabular-nums ${index ? '' : 'text-amber'}`}
+            >
+              {index === 0 && <Icon name="flame" size={24} />}
+              {value}
+            </dd>
           </div>
         ))}
       </dl>
-    </section>
+      <section className="surface grid grid-cols-1 gap-4 p-5 desk:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2>{text.chart_title}</h2>
+            <p className="text-sm text-soft">{text.good_day}</p>
+          </div>
+          {isLong && (
+            <div className="w-full sm:w-72">
+              <Choice
+                quiet
+                label={text.chart_range}
+                value={range}
+                options={[
+                  { value: 'month', name: text.last_30 },
+                  { value: 'all', name: text.all_days },
+                ]}
+                onChange={setRange}
+              />
+            </div>
+          )}
+        </div>
+        <DayChart days={shown} from={isShort ? tenDays : start} to={now} />
+      </section>
+    </>
   );
 }
 
@@ -121,23 +148,34 @@ function History({ all }: { all: Day[] }) {
   const rest = useDeferredValue(true, false); // first what is in sight
   const newest = useMemo(() => all.toReversed(), [all]);
   return (
-    <section className="mt-2 grid grid-cols-1 gap-2.5">
-      <h2 className="text-xl font-bold">{text.history}</h2>
-      <ul className="grid grid-cols-1 gap-2.5">
+    <section className="grid min-w-0 grid-cols-1 gap-3">
+      <h2>{text.history}</h2>
+      <ul className="grid grid-cols-1 gap-2.5 broad:grid-cols-2">
         {newest.slice(0, rest ? count : 5).map((day) => (
-          <li key={day.date} className="rounded-card bg-card px-4 py-3">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <h3 className="min-w-0 font-semibold">{longDay(day.date, language)}</h3>
-              <p className="text-xl font-bold">{day.score}%</p>
-            </div>
-            {day.sessions.map((session) => (
-              <p key={session.id} className="flex justify-between gap-3 text-soft">
-                <span>
-                  {text.session_line(startTime(session, language), session.done, session.target)}
+          <li key={day.date} className="surface flex items-start gap-4 px-4 py-3.5">
+            <Ring part={day.score / 100} thick={11} className="mt-0.5 size-11 flex-none">
+              {day.score >= GOOD && (
+                <span className="text-green">
+                  <Icon name="done" size={18} />
                 </span>
-                {day.sessions.length > 1 && <span>{sessionScore(session)}%</span>}
-              </p>
-            ))}
+              )}
+            </Ring>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <h3 className="min-w-0 font-medium">{longDay(day.date, language)}</h3>
+                <p className="text-lg font-semibold tabular-nums">{day.score}%</p>
+              </div>
+              {day.sessions.map((session) => (
+                <p key={session.id} className="flex justify-between gap-3 text-sm text-soft">
+                  <span>
+                    {text.session_line(startTime(session, language), session.done, session.target)}
+                  </span>
+                  {day.sessions.length > 1 && (
+                    <span className="tabular-nums">{sessionScore(session)}%</span>
+                  )}
+                </p>
+              ))}
+            </div>
           </li>
         ))}
       </ul>

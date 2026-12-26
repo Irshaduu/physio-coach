@@ -30,12 +30,9 @@ export function AccountPart({ me }: { me: Me }) {
     <section className="grid grid-cols-1 gap-3">
       {!me.is_guest && (
         <>
-          <div>
-            <h2 className="font-semibold">{text.account}</h2>
-            <p className="text-soft wrap-anywhere">
-              {me.username ? text.signed_in_as(me.username) : text.signed_in_google}
-            </p>
-          </div>
+          <p className="text-soft wrap-anywhere">
+            {me.username ? text.signed_in_as(me.username) : text.signed_in_google}
+          </p>
           {HAS_GOOGLE && !me.has_google && <AddGoogle />}
           <Button look="second" aria-disabled={server.busy} onClick={() => server.leave(signOut)}>
             {server.busy ? text.please_wait : text.sign_out}
@@ -83,7 +80,7 @@ function AddGoogle() {
         </Button>
       )}
       {state === 'missing' && (
-        <p role="alert" className="text-red">
+        <p role="alert" className="text-coral">
           {text.error_no_internet}
         </p>
       )}

@@ -56,7 +56,7 @@ export function useServer(onDone: () => void) {
 
   const view: ReactNode = (
     <>
-      <div role="alert" className="text-red empty:hidden">
+      <div role="alert" className="text-coral empty:hidden">
         {refusal && problemText(refusal, text)}
       </div>
       {asking && (

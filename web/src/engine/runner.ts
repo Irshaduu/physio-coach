@@ -76,7 +76,7 @@ export function createRunner({ cues, clock, speaker, onChange }: RunnerOptions):
 
   function leave(cue: Cue) {
     const { done } = state;
-    const more = done.map((reps, item) => (item === cue.item ? Math.max(reps, cue.rep) : reps));
+    const more = done.map((reps, item) => (item === cue.item ? Math.max(reps, cue.done) : reps));
     enter(state.index + 1, { done: cue.counts ? more : done });
   }
 

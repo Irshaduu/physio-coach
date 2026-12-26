@@ -147,11 +147,11 @@ function solveArm({ at, frames, hands }: Skeleton, side: Side, arm: Arm): void {
   at[`wrist${side}`] = go(at[`elbow${side}`], [fore, BODY.foreArm]);
 
   // The palm looks to the body when the arm hangs and the thumb points to the front.
-  let palm = mul(cross(fore, thumb), -out);
+  let palm = mul(cross(fore, thumb), out);
   let along = 'hand' in arm && arm.along ? unit(arm.along) : fore;
   if ('hand' in arm && arm.along) {
     thumb = square(thumb, along, frames.top.u);
-    palm = mul(cross(along, thumb), -out);
+    palm = mul(cross(along, thumb), out);
   }
   const [bend, sideways = 0] = arm.wrist ?? [0];
   along = add(mul(along, cos(bend)), mul(palm, sin(bend)));
@@ -160,6 +160,8 @@ function solveArm({ at, frames, hands }: Skeleton, side: Side, arm: Arm): void {
   thumb = square(thumb, along, palm);
   hands[side] = { along, thumb, palm, fist: arm.fist ?? 0.12, fingers: arm.fingers };
   at[`palm${side}`] = go(at[`wrist${side}`], [along, BODY.palm]);
+  // The middle of the closed hand: a stick, a band or a bottle goes through here.
+  at[`grip${side}`] = go(at[`wrist${side}`], [along, 0.085], [palm, 0.034]);
 }
 
 function solveLeg({ at, frames, feet, knees }: Skeleton, side: Side, leg: Leg): void {
@@ -205,7 +207,8 @@ function solveLeg({ at, frames, feet, knees }: Skeleton, side: Side, leg: Leg): 
     }
     // The foot starts square to the shin, on the side to which the knee looks.
     const foot = leg.foot ?? 0;
-    const ahead = square(knee, shin, thigh);
+    // Turned with the shin, so that it is right for a knee that is bent all the way, too.
+    const ahead = add(mul(knee, dot(thigh, shin)), mul(thigh, -dot(knee, shin)));
     along = add(mul(ahead, cos(foot)), mul(shin, -sin(foot)));
     up = add(mul(shin, -cos(foot)), mul(ahead, -sin(foot)));
   }

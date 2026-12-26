@@ -12,16 +12,17 @@ import { useNeedsSignIn, useNotSaved } from './db';
 import { CoachScreen } from './screens/coach';
 import { DemoScreen } from './screens/demo';
 import { EditScreen } from './screens/edit';
+import { ExerciseScreen } from './screens/exercise';
+import { ExercisesScreen } from './screens/exercises';
 import { FinishedScreen } from './screens/finished';
 import { MeScreen } from './screens/me';
 import { ProgressScreen } from './screens/progress';
-import { ReadyScreen } from './screens/ready';
 import { SaveScreen } from './screens/save';
 import { SignInScreen } from './screens/sign-in';
-import { WorkoutsScreen } from './screens/workouts';
+import { TodayScreen } from './screens/today';
 import { useLanguage, useText } from './text';
 import { review } from './text/review';
-import { TabBar } from './ui/tab-bar';
+import { Shell } from './ui/shell';
 
 const REVIEW = import.meta.env.MODE === 'review';
 /** The review build runs inside another page, so it keeps its addresses to itself. */
@@ -51,7 +52,7 @@ function OpenSignIn() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const asked = useRef(false);
-  const busy = !['/', '/progress', '/me'].includes(pathname); // a workout, or a half-filled form
+  const busy = !['/', '/exercises', '/progress', '/me'].includes(pathname); // a workout, or a half-filled form
   useEffect(() => {
     if (!needed) asked.current = false;
     if (!needed || busy || asked.current) return;
@@ -66,7 +67,7 @@ function NotSaved() {
   const text = useText();
   if (!useNotSaved()) return null;
   return (
-    <p role="alert" className="sticky top-0 z-10 bg-red px-4 py-2 text-center text-ground">
+    <p role="alert" className="sticky top-0 z-30 bg-coral px-4 py-2 text-center text-ground">
       {text.save_failed}
     </p>
   );
@@ -96,18 +97,19 @@ export function Screens() {
     <div className="contents" onClickCapture={useNoSecondTap()}>
       <NotSaved />
       <Routes>
-        <Route element={<TabBar />}>
-          <Route index element={<WorkoutsScreen />} />
+        <Route element={<Shell />}>
+          <Route index element={<TodayScreen />} />
+          <Route path="exercises" element={<ExercisesScreen />} />
+          <Route path="exercises/:id" element={<ExerciseScreen />} />
           <Route path="progress" element={<ProgressScreen />} />
           <Route path="me" element={<MeScreen />} />
+          <Route path="new" element={<EditScreen />} />
+          <Route path="workouts/:id" element={<EditScreen />} />
+          <Route path="save" element={<SaveScreen />} />
+          <Route path="sign-in" element={<SignInScreen />} />
         </Route>
-        <Route path="new" element={<EditScreen />} />
-        <Route path="workouts/:id" element={<EditScreen />} />
-        <Route path="ready" element={<ReadyScreen />} />
         <Route path="go" element={<CoachScreen />} />
         <Route path="done" element={<FinishedScreen />} />
-        <Route path="save" element={<SaveScreen />} />
-        <Route path="sign-in" element={<SignInScreen />} />
         <Route path="demo" element={<DemoScreen />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -117,5 +119,5 @@ export function Screens() {
 
 function ReviewNote() {
   const text = review[useLanguage()];
-  return <p className="bg-deep-green px-4 py-2 text-center text-sm">{text.note}</p>;
+  return <p className="bg-raised px-4 py-2 text-center text-sm">{text.note}</p>;
 }

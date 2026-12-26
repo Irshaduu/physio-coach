@@ -1,8 +1,11 @@
 import { readdirSync, statSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { lines, type Phrase } from './lines';
+import { READY } from '../db';
+import { lines, numbers, type Phrase } from './lines';
 
 const SOUNDS = 'public/voice/ml';
+/** The files that every session needs. */
+const GENERAL = new Set([...Object.values(lines).map(({ ml }) => ml), ...numbers.map(String)]).size;
 
 /** A phone with an empty place for files, and an internet that has every file. */
 async function phone({ cache = true, internet = true } = {}) {
@@ -37,40 +40,49 @@ describe('the Malayalam files', () => {
   it('hold a sound, and are small', () => {
     const sizes = readdirSync(SOUNDS).map((file) => statSync(`${SOUNDS}/${file}`).size);
     expect(Math.min(...sizes)).toBeGreaterThan(1000);
-    expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(2.5 * 1024 * 1024);
+    expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(4 * 1024 * 1024);
   });
 });
 
 describe('keeping them on the phone', () => {
   it('gets each file once, and then works without internet', async () => {
-    const { FIXED, fixedClip, loadFixedClips, clipFile, asked, kept } = await phone();
-    await Promise.all([loadFixedClips(), loadFixedClips()]);
-    expect(asked).toHaveBeenCalledTimes(FIXED.size);
-    expect(kept.size).toBe(FIXED.size);
+    const { fixedClip, loadFixedClips, clipFile, asked, kept } = await phone();
+    await Promise.all([loadFixedClips([]), loadFixedClips([])]);
+    expect(asked).toHaveBeenCalledTimes(GENERAL);
+    expect(kept.size).toBe(GENERAL);
     asked.mockRejectedValue(new TypeError('no internet'));
-    await loadFixedClips();
+    await loadFixedClips([]);
     const sound = new TextDecoder().decode(await fixedClip(lines.hold.ml));
     expect(sound).toContain(clipFile(lines.hold.ml));
-    expect(asked).toHaveBeenCalledTimes(FIXED.size);
+    expect(asked).toHaveBeenCalledTimes(GENERAL);
+  });
+
+  it('gets the names of my workouts only, also of one that is added while it loads', async () => {
+    const { loadFixedClips, kept } = await phone();
+    const [mine, added] = READY.map(({ id }) => id) as [string, string];
+    const loading = loadFixedClips([mine]);
+    await loadFixedClips([mine, added]);
+    await loading;
+    expect(kept.size).toBe(GENERAL + 4); // two names and two descriptions
   });
 
   it('forgets the files of old texts', async () => {
     const { loadFixedClips, kept } = await phone();
     kept.set('/voice/ml/00000000.mp3', new Response('old'));
-    await loadFixedClips();
+    await loadFixedClips([]);
     expect(kept.has('/voice/ml/00000000.mp3')).toBe(false);
   });
 
   it('does without a place on the phone', async () => {
-    const { FIXED, fixedClip, loadFixedClips, asked } = await phone({ cache: false });
-    await loadFixedClips();
+    const { fixedClip, loadFixedClips, asked } = await phone({ cache: false });
+    await loadFixedClips([]);
     expect((await fixedClip(lines.hold.ml)).byteLength).toBeGreaterThan(0);
-    expect(asked).toHaveBeenCalledTimes(FIXED.size);
+    expect(asked).toHaveBeenCalledTimes(GENERAL);
   });
 
   it('gives up quietly without internet and tries again the next time', async () => {
     const { fixedClip, loadFixedClips, asked } = await phone({ internet: false });
-    await loadFixedClips();
+    await loadFixedClips([]);
     expect(asked).toHaveBeenCalledTimes(1);
     await expect(fixedClip(lines.hold.ml)).rejects.toThrow();
     asked.mockResolvedValue(new Response('x', { headers: { 'Content-Type': 'audio/mpeg' } }));

@@ -55,6 +55,18 @@ export function summary(days: Day[]): Summary {
   };
 }
 
+/** How many days in a row have a session, up to today. A day that is not over yet breaks nothing. */
+export function streak(dates: string[], today: string): number {
+  const all = new Set(dates);
+  const DAY = 86_400_000;
+  const back = (count: number) =>
+    new Date(Date.parse(today) - count * DAY).toISOString().slice(0, 10);
+  const first = all.has(today) ? 0 : 1;
+  let count = 0;
+  while (all.has(back(first + count))) count++;
+  return count;
+}
+
 /** `best`: of each part of the day. As many as the goal count, and a missing one is 0. */
 function dayScore(best: number[], goal: number): number {
   const counted = best.sort((a, b) => b - a).slice(0, goal);

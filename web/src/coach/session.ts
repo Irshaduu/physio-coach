@@ -148,7 +148,7 @@ export async function look(): Promise<void> {
   onPhone = run?.session_id ?? null;
   if (run && tooOld(run)) end(run, 'stopped');
   else if (run) {
-    const cues = stepsOf(run.items, run.first_session);
+    const cues = stepsOf(run.items, run);
     const cue = cues[comeBackTo(cues, run.index)] as Cue;
     const item = run.items[cue.item];
     if (cue.phase === 'done') end(run, 'finished');
@@ -183,6 +183,7 @@ async function startNew() {
     utc_offset_minutes: -now.getTimezoneOffset(),
     items,
     first_session: !(await hasSessions()),
+    break_seconds: (await readSettings()).break_seconds,
     index: 0,
     done: items.map(() => 0),
     last_active_at: now.toISOString(),
@@ -191,7 +192,7 @@ async function startNew() {
 }
 
 function play(run: Run) {
-  const cues = stepsOf(run.items, run.first_session);
+  const cues = stepsOf(run.items, run);
   const index = comeBackTo(cues, run.index);
   const runner = createRunner({
     cues,

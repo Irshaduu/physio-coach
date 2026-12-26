@@ -4,8 +4,8 @@ import { expect, it, vi } from 'vitest';
 import '../screens/test-tools';
 import { Choice } from './choice';
 import { Confirm } from './confirm';
+import { firstLetter } from './first-letter';
 import { NumberStepper } from './number-stepper';
-import { firstLetter } from './photo-tile';
 
 function Times({ start = 20 }: { start?: number }) {
   const [value, setValue] = useState(start);

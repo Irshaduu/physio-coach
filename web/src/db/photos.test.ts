@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest';
 import { newId } from '../id';
-import { STARTING_NUMBERS } from './limits';
+import { STARTING_NUMBERS } from '../library';
 import { readList } from './read';
 import { db } from './schema';
 import { saveWorkout } from './workouts';

@@ -1,11 +1,12 @@
 import type { ListEntry } from '../db';
-import { buildCues, type Cue, type Item } from '../engine';
+import { buildCues, type Cue, type Item, type Run } from '../engine';
+import { exerciseOf } from '../library';
 
-const BREAK_SECONDS = 60;
+const OLD_BREAK = 60; // in sessions that were started before people could choose it
 
 /** The list as the engine wants it. */
 export function itemsOf(list: ListEntry[]): Item[] {
-  return list.map(({ workout, reps, hold_seconds, rest_seconds }) => ({
+  return list.map(({ workout, reps, hold_seconds, rest_seconds, both_sides }) => ({
     workout_id: workout.id,
     name: workout.name,
     description: workout.description,
@@ -13,12 +14,17 @@ export function itemsOf(list: ListEntry[]): Item[] {
     reps,
     hold_seconds,
     rest_seconds,
+    both_sides,
+    moves: exerciseOf(workout.id)?.moves,
   }));
 }
 
-export function stepsOf(items: Item[], firstSession = false): Cue[] {
+export function stepsOf(
+  items: Item[],
+  { first_session: firstSession = false, break_seconds: breakSeconds = OLD_BREAK }: Partial<Run>,
+): Cue[] {
   const pick = (count: number) => Math.floor(Math.random() * count);
-  return buildCues(items, { breakSeconds: BREAK_SECONDS, firstSession, pick });
+  return buildCues(items, { breakSeconds, firstSession, pick });
 }
 
 /**
@@ -30,7 +36,8 @@ export function comeBackTo(cues: Cue[], index: number): number {
   if (!left) return 0;
   if (left.phase === 'hold') {
     return cues.findIndex(
-      ({ phase, item, rep }) => phase === 'ready' && item === left.item && rep === left.rep,
+      ({ phase, item, side, rep }) =>
+        phase === 'ready' && item === left.item && side === left.side && rep === left.rep,
     );
   }
   return cues.findIndex(({ phase }, at) => at >= index && phase !== 'relax' && phase !== 'break');

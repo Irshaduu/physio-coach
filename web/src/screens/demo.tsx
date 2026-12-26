@@ -40,7 +40,7 @@ export function DemoScreen() {
           <>
             {failed && <Button onClick={() => void start()}>{text.try_again}</Button>}
             <ButtonLink look={failed ? 'second' : 'main'} to="/" replace>
-              {text.to_workouts}
+              {text.to_plan}
             </ButtonLink>
           </>
         )

@@ -39,14 +39,18 @@ export async function saveMe(choice: {
   });
 }
 
-/** The voice and its speed belong to this phone, so the server never hears of them. */
+/** The voice, its speed and the rests belong to this phone, so the server never hears of them. */
 export async function saveSettings(change: {
   voice?: string | null;
   speed?: number;
+  break_seconds?: number;
 }): Promise<void> {
   await write(async () => {
     if (change.voice !== undefined) await putSetting('voice', change.voice);
     if (change.speed !== undefined) await putSetting('speed', change.speed);
+    if (change.break_seconds !== undefined) {
+      await putSetting('break_seconds', change.break_seconds);
+    }
   });
 }
 

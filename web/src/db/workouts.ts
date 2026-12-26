@@ -1,4 +1,4 @@
-import type { Workout } from '../api/types';
+import type { Numbers, Workout } from '../api/types';
 import { newId } from '../id';
 import { READY } from './library';
 import { LIMITS, tidy } from './limits';
@@ -17,14 +17,14 @@ export async function saveWorkout(draft: WorkoutDraft, photo?: Blob | null): Pro
   const name = tidy(draft.name, LIMITS.name);
   const description = tidy(draft.description, LIMITS.description);
   if (!name) throw new Error('A workout needs a name');
-  const { id } = draft;
+  const { id, body_part = null, both_sides = false } = draft;
   const bytes = photo ? await photo.arrayBuffer() : null; // before the transaction, or it would end
 
   await write(async () => {
     const old = await db.workouts.get(id);
     if (!old || old.mine) {
-      await db.workouts.put({ ...(old ?? emptyWorkout(id)), name, description });
-      await queue({ kind: 'workout', id, body: { name, description } });
+      await db.workouts.put({ ...(old ?? emptyWorkout(id)), name, description, body_part });
+      await queue({ kind: 'workout', id, body: { name, description, body_part } });
       if (photo && bytes) {
         await db.photos.put({
           workout_id: id,
@@ -46,21 +46,23 @@ export async function saveWorkout(draft: WorkoutDraft, photo?: Blob | null): Pro
       reps: within(draft.reps, LIMITS.reps),
       hold_seconds: within(draft.hold_seconds, LIMITS.hold_seconds),
       rest_seconds: within(draft.rest_seconds, LIMITS.rest_seconds),
+      both_sides,
     });
     await queueList();
   });
   void navigator.storage?.persist?.(); // asks the browser to keep the data
 }
 
-/** Puts ready-made workouts at the end of my list, with the numbers they suggest. */
-export async function addReady(ids: string[]): Promise<void> {
+/** Puts ready-made workouts at the end of my list, with these numbers or those they suggest. */
+export async function addReady(ids: string[], numbers?: Numbers): Promise<void> {
   await write(async () => {
     for (const id of ids) {
       const ready = READY.find((workout) => workout.id === id);
       if (!ready?.suggested) continue;
       await db.workouts.put(ready);
       if (await db.list.get(id)) continue;
-      await db.list.add({ workout_id: id, position: await nextPosition(), ...ready.suggested });
+      const position = await nextPosition();
+      await db.list.add({ workout_id: id, position, ...(numbers ?? ready.suggested) });
     }
     await queueList();
   });

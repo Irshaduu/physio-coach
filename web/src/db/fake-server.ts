@@ -1,6 +1,7 @@
 /** A made-up server for the tests of sending. It keeps the promises of the real one. */
 import { vi } from 'vitest';
 import type { Bootstrap, ListRow, Me, SessionIn, SessionTotal, Workout } from '../api/types';
+import { STARTING_NUMBERS } from '../library';
 
 type Person = {
   me: Me;
@@ -150,7 +151,7 @@ export class FakeServer {
       const listed = new Set(person.list.map((row) => row.workout_id));
       for (const missing of person.workouts.keys()) {
         if (listed.has(missing)) continue;
-        person.list.push({ workout_id: missing, reps: 20, hold_seconds: 10, rest_seconds: 5 });
+        person.list.push({ workout_id: missing, ...STARTING_NUMBERS });
       }
       return json(200, person.list);
     }

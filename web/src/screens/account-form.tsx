@@ -50,12 +50,12 @@ export function AccountForm({ isNew, or, submit, send, onDone, ...props }: Accou
             onMissing={() => setGoogle(false)}
           />
           {isNew && <p className="text-soft">{text.google_safe}</p>}
-          <h2 className="mt-3 text-left font-semibold">{or}</h2>
+          <h2 className="mt-3 text-left text-base font-medium">{or}</h2>
         </div>
       )}
       <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-3.5">
         <div>
-          <label htmlFor="username" className="mb-1.5 block font-semibold">
+          <label htmlFor="username" className="mb-2 block font-medium">
             {text.username}
           </label>
           <input
@@ -71,7 +71,7 @@ export function AccountForm({ isNew, or, submit, send, onDone, ...props }: Accou
           />
         </div>
         <div>
-          <label htmlFor="password" className="mb-1.5 block font-semibold">
+          <label htmlFor="password" className="mb-2 block font-medium">
             {text.password}
           </label>
           <input
@@ -92,7 +92,7 @@ export function AccountForm({ isNew, or, submit, send, onDone, ...props }: Accou
               type="checkbox"
               checked={visible}
               onChange={(event) => setVisible(event.target.checked)}
-              className="size-5 accent-green"
+              className="size-5 accent-go"
             />
             {text.show_password}
           </label>
@@ -103,7 +103,7 @@ export function AccountForm({ isNew, or, submit, send, onDone, ...props }: Accou
           )}
         </div>
         {missing && (
-          <p role="alert" className="text-red">
+          <p role="alert" className="text-coral">
             {missing}
           </p>
         )}

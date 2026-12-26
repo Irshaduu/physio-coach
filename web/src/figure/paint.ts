@@ -1,8 +1,10 @@
+import type { Shape } from './body.ts';
 import type { Picture } from './scene.ts';
 
 /** The colours that do not belong to a thing: they show what happens. */
 const PAINTS: Record<string, string> = {
   arrow: '#34e5a8',
+  under: '#0c242080',
   trace: '#ffffff24',
   shadow: '#0000002e',
 };
@@ -11,15 +13,31 @@ const STOPS = [0, 0.55, 1] as const;
 
 const colour = (name: string) => PAINTS[name] ?? name;
 
+/** A line that is followed by the form it goes around: together they are one path in the file. */
+function joined(shapes: Shape[]): (Shape & { under?: Shape })[] {
+  return shapes.flatMap((shape, index) => {
+    const [before, next] = [shapes[index - 1], shapes[index + 1]];
+    if (next && !shape.fill && next.d === shape.d && next.fill) return [];
+    const under = before && !before.fill && before.d === shape.d && shape.fill ? before : undefined;
+    return [{ ...shape, under }];
+  });
+}
+
 /** The picture as a file. */
 export function svg({ shapes, box }: Picture): string {
   const stops = GLOW.map(
     (paint, index) => `<stop offset="${STOPS[index]}" stop-color="${paint}"/>`,
   );
   const glow = `<defs><radialGradient id="g">${stops.join('')}</radialGradient></defs>`;
-  const paths = shapes.map(({ d, fill, line, width = 0, opacity }) => {
+  const paths = joined(shapes).map(({ d, fill, line, width = 0, opacity, under }) => {
     const inside = fill === 'glow' ? 'url(#g)' : fill ? colour(fill) : 'none';
     const outline = line ? ` stroke="${colour(line)}" stroke-width="${+width.toFixed(2)}"` : '';
+    if (under) {
+      // The line belongs below its own form.
+      const edge = `stroke="${under.line}" stroke-opacity="${under.opacity ?? 1}"`;
+      const thick = `stroke-width="${+(under.width ?? 0).toFixed(2)}"`;
+      return `<path d="${d}" fill="${inside}" ${edge} ${thick} paint-order="stroke"/>`;
+    }
     const pale = opacity ? ` opacity="${opacity}"` : '';
     return `<path d="${d}" fill="${inside}"${outline}${pale}/>`;
   });

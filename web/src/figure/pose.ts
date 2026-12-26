@@ -122,13 +122,13 @@ export type JointName =
   | 'chest'
   | 'neck'
   | 'head'
-  | `${'shoulder' | 'elbow' | 'wrist' | 'palm' | 'hip' | 'knee' | 'ankle' | 'ball' | 'toe' | 'heel'}${'L' | 'R'}`;
+  | `${'shoulder' | 'elbow' | 'wrist' | 'palm' | 'grip' | 'hip' | 'knee' | 'ankle' | 'ball' | 'toe' | 'heel'}${'L' | 'R'}`;
 
 /** Something between two poses. Both must describe each arm and leg in the same way. */
-export function between(from: Pose, to: Pose, t: number): Pose {
+export function between<T>(from: T, to: T, t: number): T {
   if (t <= 0) return from;
   if (t >= 1) return to;
-  return blend(from, to, t) as Pose;
+  return blend(from, to, t) as T;
 }
 
 function blend(a: unknown, b: unknown, t: number): unknown {

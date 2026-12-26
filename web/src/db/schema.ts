@@ -76,6 +76,7 @@ export type Settings = {
   guest: { id: string; secret: string };
   voice: string | null; // the phone's own voice, by name; null = the best one
   speed: number;
+  break_seconds: number; // the rest between two exercises
   run: Run; // the running session
   draft: { of: string; draft: WorkoutDraft; photo: DraftPhoto }; // the form typed in last
   bootstrap_at: string; // when the server last sent everything

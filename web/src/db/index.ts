@@ -3,9 +3,11 @@
  * without internet. The names here are a contract: change them only together with everybody who
  * uses them.
  */
+
+export { STARTING_NUMBERS } from '../library';
 export { forgetDraft, keepDraft, readDraft } from './draft';
-export { READY } from './library';
-export { LIMITS, STARTING_NUMBERS } from './limits';
+export { READY, staticAddress } from './library';
+export { LIMITS } from './limits';
 export { dismissProblem, openPhone, saveMe, saveSettings } from './me';
 export {
   hasSessions,

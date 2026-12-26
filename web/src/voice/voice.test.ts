@@ -151,7 +151,7 @@ it('says and shows whole lines', () => {
   expect(whole(intro)).toBe('Asha. Workout 2. Curl');
   expect(whole(intro, { person: '' })).toBe('Workout 2. Curl');
   expect(whole([{ say: 'phrase', id: 'rest' }, { say: 'phrase', id: 'next_up' }, ...NAME])).toBe(
-    'Rest for a minute. Next up: Curl',
+    'Take a short rest. Next up: Curl',
   );
   const ready = db.READY[0] as (typeof db.READY)[number];
   const quad: Line[] = [{ say: 'name', workout_id: ready.id }];

@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { goBack, pause, type RunView, resume, skip, stop, useOpenSession, useRun } from '../coach';
-import type { Phase } from '../engine';
-import { useText } from '../text';
-import { Button, ButtonLink } from '../ui/button';
+import { type Cue, type Phase, repsOf } from '../engine';
+import { type Language, useLanguage, useText } from '../text';
+import { ButtonLink } from '../ui/button';
 import { Confirm } from '../ui/confirm';
-import { Icon } from '../ui/icon';
+import { Icon, type IconName } from '../ui/icon';
 import { Screen, Title } from '../ui/screen';
+import { lines } from '../voice/lines';
 import { ContinueButton } from './continue-button';
-import { CountRing } from './count-ring';
 import type { Finish } from './finished';
+import { type Light, PhaseLight } from './phase-light';
+import { SessionBar, Times } from './session-parts';
+import { SessionRing } from './session-ring';
 
 const sum = (numbers: number[]) => numbers.reduce((total, each) => total + each, 0);
 
@@ -38,7 +41,7 @@ function NoRun() {
           <>
             {open && <ContinueButton open={open} />}
             <ButtonLink look={open ? 'second' : 'main'} to="/" replace>
-              {text.to_workouts}
+              {text.to_plan}
             </ButtonLink>
           </>
         )
@@ -60,17 +63,33 @@ function useFirstTap() {
   };
 }
 
-const COLOURS: Record<Phase, string> = {
-  intro: 'text-ink',
-  ready: 'text-ink',
-  hold: 'text-green',
-  relax: 'text-blue',
-  break: 'text-blue',
-  done: 'text-green',
+/** Every phase has its light, so that a look from across the room is enough. */
+const LIGHTS: Record<Phase, Light> = {
+  intro: null,
+  ready: null,
+  hold: 'green',
+  relax: 'sky',
+  switch: 'violet',
+  break: 'amber',
+  done: 'green',
 };
+const COLOURS = {
+  green: 'text-green',
+  sky: 'text-sky',
+  amber: 'text-amber',
+  violet: 'text-violet',
+};
+
+/** The encouraging line of this step, if it has one. */
+function cheerOf({ say }: Cue, language: Language): string | undefined {
+  for (const line of say) {
+    if (line.say === 'phrase' && 'when' in lines[line.id]) return lines[line.id][language];
+  }
+}
 
 function Coach({ run }: { run: RunView }) {
   const text = useText();
+  const language = useLanguage();
   const navigate = useNavigate();
   const [stopping, setStopping] = useState(false);
   const onceSkip = useFirstTap();
@@ -78,116 +97,108 @@ function Coach({ run }: { run: RunView }) {
   const { state, cue, items, spoken } = run;
   const item = items[cue.item];
   const done = sum(state.done);
-  const target = sum(items.map((each) => each.reps));
+  const target = sum(items.map(repsOf));
   const paused = state.status === 'paused';
-  // On the last workout Skip would end the session. Only Stop does that, and it asks first.
+  // On the last exercise Skip would end the session. Only Stop does that, and it asks first.
   const canSkip = cue.phase === 'break' || cue.item < items.length - 1;
   const finished = state.status === 'finished';
 
   useEffect(() => {
     if (finished) navigate('/done', { replace: true, state: { done, target } satisfies Finish });
   }, [finished, done, target, navigate]);
+  useSpaceKey(!stopping, oncePause(paused ? resume : pause));
 
   if (!item) return null;
+  const go = item.moves === 'slow' ? text.slowly : item.moves ? text.keep_moving : text.hold;
   const words: Record<Phase, string> = {
     intro: text.get_ready,
     ready: text.get_ready,
-    hold: text.hold,
+    hold: go,
     relax: text.relax,
+    switch: text.other_side,
     break: text.rest,
-    done: text.title_finished,
+    done: text.finished_all,
   };
-  const phase = paused ? text.paused : words[cue.phase];
-  const safety = cue.say.some((line) => line.say === 'phrase' && line.id === 'safety');
-  let line = spoken;
+  const word = paused ? text.paused : words[cue.phase];
+  const cheer = cheerOf(cue, language);
+  // Only what is not on the screen already.
+  let line = cheer ?? '';
   if (paused) line = state.away ? text.paused_away : '';
-  else if (safety) line = text.about_safety;
-  else if (/^\d+$/.test(spoken) || spoken === phase) line = ''; // it is on the screen already
+  else if (cue.say.some((each) => each.say === 'phrase' && each.id === 'safety')) {
+    line = text.about_safety;
+  } else if (cue.phase === 'intro') line = item.description;
+  else if (cue.phase === 'relax' && !cue.of) line = spoken;
+  const light = paused ? null : LIGHTS[cue.phase];
 
   return (
     <main
-      className={`mx-auto flex min-h-dvh w-full max-w-xl flex-col text-center sideways:max-w-4xl ${paused ? 'text-ink' : COLOURS[cue.phase]}`}
+      className={`mx-auto flex h-dvh min-h-[33rem] w-full max-w-xl flex-col sideways:h-auto sideways:max-w-5xl desk:max-w-6xl ${light ? COLOURS[light] : 'text-ink'}`}
     >
-      <div className="flex flex-1 flex-col items-center gap-2 px-5 pt-[max(0.5rem,env(safe-area-inset-top))]">
-        <div className="flex w-full items-center justify-between gap-x-3 not-roomy:flex-wrap">
+      <PhaseLight light={light} />
+      <div className="px-5 pt-[max(0.75rem,env(safe-area-inset-top))] desk:px-10 desk:pt-8">
+        <SessionBar items={items} done={state.done} at={cue.item} />
+        <div className="mt-2 flex min-h-12 items-center justify-between gap-x-3 text-soft">
+          <p className="font-medium text-ink">{text.workout_of(cue.item + 1, items.length)}</p>
           {state.can_go_back ? (
             <button
               type="button"
               onClick={goBack}
-              className="min-h-12 text-left leading-snug font-semibold text-green underline underline-offset-4"
+              className="min-h-12 rounded-full bg-raised px-5 font-medium text-green outline outline-line"
             >
               {text.go_back}
             </button>
           ) : (
-            <p className="text-left leading-snug text-soft">
-              <span className="block font-semibold text-ink">
-                {text.workout_of(cue.item + 1, items.length)}
-              </span>
-              <span className="not-roomy:sr-only">
-                {text.minutes_left(Math.max(1, Math.ceil(run.seconds_left / 60)))}
-              </span>
+            <p className="text-right">
+              {text.minutes_left(Math.max(1, Math.ceil(run.seconds_left / 60)))}
             </p>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              if (!paused) pause();
-              setStopping(true);
-            }}
-            className="-mr-2 min-h-12 flex-none px-2 font-semibold text-soft underline underline-offset-4"
-          >
-            {text.stop}
-          </button>
-        </div>
-        <div
-          aria-hidden="true"
-          className="h-2 w-full flex-none overflow-hidden rounded-field bg-track"
-        >
-          <div
-            className="h-full origin-left bg-green transition-transform"
-            style={{ transform: `scaleX(${target ? done / target : 0})` }}
-          />
-        </div>
-        <div className="flex w-full flex-1 flex-col items-center gap-2 [container-type:inline-size] sideways:grid sideways:grid-cols-[auto_1fr] sideways:gap-x-6">
-          <div className="text-ink sideways:self-end">
-            <Title>{cue.phase === 'break' ? text.next_workout(item.name) : item.name}</Title>
-          </div>
-          <CountRing item={item} cue={cue} />
-          <div className="flex w-full flex-col items-center gap-1 sideways:self-start">
-            <p className="text-3xl leading-tight font-extrabold tall:text-4xl">{phase}</p>
-            <p className="text-lg font-semibold text-ink tall:text-xl">
-              {cue.rep
-                ? text.times_of(cue.rep, item.reps)
-                : text.numbers(item.reps, item.hold_seconds)}
-            </p>
-            <div className="h-18 tall:h-24">
-              <p className="line-clamp-3 text-soft wrap-anywhere tall:line-clamp-4">{line}</p>
-            </div>
-          </div>
         </div>
       </div>
-      <div className="sticky bottom-0 bg-ground px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <div className="flex gap-2.5 not-roomy:flex-wrap">
-          {paused ? (
-            <Button onClick={oncePause(resume)} className="flex-[2_1_10rem]">
-              <Icon name="play" size={20} />
-              {text.continue}
-            </Button>
-          ) : (
-            <Button onClick={oncePause(pause)} className="flex-[2_1_10rem]">
-              {text.pause}
-            </Button>
-          )}
-          {canSkip && (
-            <Button
-              look="second"
-              onClick={onceSkip(skip)}
-              className="min-w-max flex-[1_1_6rem] text-ink"
-            >
-              {text.skip}
-            </Button>
-          )}
+      <div className="flex min-h-0 flex-1 flex-col px-5 text-center sideways:grid sideways:grid-cols-2 sideways:gap-x-8 desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:grid-rows-[1fr_auto_1fr] desk:gap-x-14 desk:px-10">
+        <div className="mt-1 text-ink desk:col-start-2 desk:row-start-1 desk:self-end desk:text-left sideways:self-end">
+          <Title className="desk:text-4xl">
+            {cue.phase === 'break' ? text.next_workout(item.name) : item.name}
+          </Title>
         </div>
+        <div className="grid min-h-44 flex-1 place-items-center py-2 [container-type:size] desk:col-start-1 desk:row-span-3 desk:row-start-1 sideways:col-start-1 sideways:row-span-3 sideways:row-start-1 sideways:min-h-72">
+          <div className="w-[min(100cqw,100cqh-1.5rem,38rem)]">
+            <SessionRing item={item} cue={cue} paused={paused} />
+          </div>
+        </div>
+        <div className="grid justify-items-center gap-1 desk:col-start-2 desk:row-start-2 desk:my-6 desk:justify-items-start desk:text-left">
+          <p className="text-3xl leading-tight font-semibold desk:text-4xl">{word}</p>
+          <Times item={item} cue={cue} />
+        </div>
+        <div className="grid min-h-16 content-start justify-items-center pt-1.5 tall:min-h-19 desk:col-start-2 desk:row-start-3 desk:justify-items-start desk:text-left">
+          <p
+            className={`line-clamp-3 text-pretty wrap-anywhere desk:line-clamp-5 desk:text-lg ${cheer && !paused ? 'text-violet' : 'text-soft'}`}
+          >
+            {line}
+          </p>
+        </div>
+      </div>
+      <div className="flex items-start justify-center gap-7 px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink desk:pb-10">
+        <Control
+          icon="stop"
+          name={text.stop}
+          className="bg-coral/15 text-coral outline-coral/30"
+          onClick={() => {
+            if (!paused) pause();
+            setStopping(true);
+          }}
+        />
+        {paused ? (
+          <Control large icon="play" name={text.continue} onClick={oncePause(resume)} />
+        ) : (
+          <Control large icon="pause" name={text.pause} onClick={oncePause(pause)} />
+        )}
+        <Control
+          icon="skip"
+          name={text.skip}
+          className={canSkip ? 'bg-raised outline-line' : 'invisible'}
+          disabled={!canSkip}
+          onClick={onceSkip(skip)}
+        />
       </div>
       {stopping && (
         <Confirm
@@ -207,5 +218,52 @@ function Coach({ run }: { run: RunView }) {
         </Confirm>
       )}
     </main>
+  );
+}
+
+/** On a computer the space bar pauses and goes on, unless a button has the focus. */
+function useSpaceKey(on: boolean, act: () => void): void {
+  const latest = useRef(act);
+  useEffect(() => {
+    latest.current = act;
+  });
+  useEffect(() => {
+    if (!on) return;
+    const press = (event: KeyboardEvent) => {
+      const free = !(event.target instanceof Element && event.target.closest('button, a, dialog'));
+      if (event.key !== ' ' || event.repeat || !free) return;
+      event.preventDefault();
+      latest.current();
+    };
+    window.addEventListener('keydown', press);
+    return () => window.removeEventListener('keydown', press);
+  }, [on]);
+}
+
+type ControlProps = {
+  icon: IconName;
+  name: string;
+  onClick: () => void;
+  large?: boolean;
+  disabled?: boolean;
+  className?: string;
+};
+
+/** Round, as on a music player, with its name below it. */
+function Control({ icon, name, onClick, large, disabled, className = '' }: ControlProps) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      className={`group grid w-24 justify-items-center gap-1.5 rounded-field text-sm leading-tight font-medium ${className.includes('invisible') ? 'invisible' : ''}`}
+    >
+      <span
+        className={`grid place-items-center rounded-full transition-transform duration-200 ease-out group-active:scale-90 ${large ? 'size-20 bg-linear-to-b from-go-top to-go text-on-go shadow-go' : `mt-2.5 size-15 outline -outline-offset-1 ${className}`}`}
+      >
+        <Icon name={icon} size={large ? 38 : 26} />
+      </span>
+      {name}
+    </button>
   );
 }

@@ -6,6 +6,8 @@ export type ListEntry = {
   reps: number;
   hold_seconds: number;
   rest_seconds: number;
+  /** First one side, then the other. */
+  both_sides: boolean;
   photo: string | null;
 };
 
@@ -14,9 +16,11 @@ export type WorkoutDraft = {
   id: string;
   name: string;
   description: string;
+  body_part?: string | null;
   reps: number;
   hold_seconds: number;
   rest_seconds: number;
+  both_sides?: boolean;
 };
 
 /** The photo of a form that is not saved yet. undefined: as it was. null: removed. */

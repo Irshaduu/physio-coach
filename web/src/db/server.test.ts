@@ -199,7 +199,7 @@ describe('signing out', () => {
     });
     expect(await signOut()).toEqual({ ok: true });
     expect([...(server.people[0]?.sessions.values() ?? [])]).toMatchObject([
-      { done: 7, target: 20 },
+      { done: 7, target: 10 },
     ]);
   });
 

@@ -1,7 +1,7 @@
 /** Everything the Coach screen uses. It adds the phone to the engine: screen lock, voice, saving. */
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
-import { type ListEntry, useMe } from '../db';
-import { type Cue, type Item, type RunState, secondsLeft } from '../engine';
+import { type ListEntry, useList, useMe, useSettings } from '../db';
+import { type Cue, type Item, type RunState, repsOf, secondsLeft } from '../engine';
 import { useLanguage } from '../text';
 import { loadFixedClips, textOf, wholeText } from '../voice';
 import { getOpen, getView, look, pause, subscribe } from './session';
@@ -71,30 +71,40 @@ function watch(): () => void {
 }
 
 /** A session that was left open, for Continue: "Quad sets, 7 of 20". */
-export function useOpenSession(): { name: string; done: number; target: number } | null {
+export function useOpenSession(): {
+  workout_id: string;
+  name: string;
+  done: number;
+  target: number;
+} | null {
   const open = useSyncExternalStore(subscribe, getOpen);
   const language = useLanguage();
   useEffect(() => void look(), []);
+  const mine = useList()
+    ?.map(({ workout }) => workout.id)
+    .join();
   // The first screen uses this, so here is the place to get the Malayalam voice, a little later.
   useEffect(() => {
-    if (language !== 'ml') return;
-    const timer = setTimeout(loadFixedClips, AFTER_THE_SCREEN);
+    if (language !== 'ml' || mine === undefined) return;
+    const timer = setTimeout(() => void loadFixedClips(mine.split(',')), AFTER_THE_SCREEN);
     return () => clearTimeout(timer);
-  }, [language]);
+  }, [language, mine]);
   if (!open) return null;
   const { item, done } = open;
   const line = { say: 'name', workout_id: item.workout_id } as const;
   return {
+    workout_id: item.workout_id,
     name: textOf(line, { language, person: '', items: [item] }),
     done,
-    target: item.reps,
+    target: repsOf(item),
   };
 }
 
 /** How long the whole list takes, for "about 62 min". */
 export function useListMinutes(list: ListEntry[] | undefined): number {
+  const { break_seconds } = useSettings();
   return useMemo(() => {
     if (!list?.length) return 0;
-    return Math.max(1, Math.round(secondsLeft(stepsOf(itemsOf(list)), 0) / 60));
-  }, [list]);
+    return Math.max(1, Math.round(secondsLeft(stepsOf(itemsOf(list), { break_seconds }), 0) / 60));
+  }, [list, break_seconds]);
 }

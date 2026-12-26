@@ -63,15 +63,17 @@ export async function becomeMe(me: Me): Promise<void> {
   });
 }
 
-/** Forgets the person. The voice and its speed stay: they belong to the phone. */
+/** Forgets the person. The voice, its speed and the rests stay: they belong to the phone. */
 export async function clearPhone(): Promise<void> {
   await write(async () => {
     const voice = await getSetting('voice');
     const speed = await getSetting('speed');
+    const break_seconds = await getSetting('break_seconds');
     await Promise.all(db.tables.map((table) => table.clear()));
     await putSetting('phone_id', newId());
     if (voice !== undefined) await putSetting('voice', voice);
     if (speed !== undefined) await putSetting('speed', speed);
+    if (break_seconds !== undefined) await putSetting('break_seconds', break_seconds);
   });
 }
 

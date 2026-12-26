@@ -16,8 +16,8 @@ export function MeNews() {
   return (
     <div className="grid grid-cols-1 gap-2.5">
       {update && (
-        <div className="grid grid-cols-1 gap-3 rounded-card bg-card p-4">
-          <p className="font-semibold">{text.update_ready}</p>
+        <div className="surface grid grid-cols-1 gap-3 p-5">
+          <p className="font-medium">{text.update_ready}</p>
           <Button look="second" onClick={updateNow}>
             {text.update_now}
           </Button>
@@ -26,19 +26,19 @@ export function MeNews() {
       {problems.map((problem) => (
         <div
           key={problem.id}
-          className="flex items-center justify-between gap-3 rounded-card border border-red py-1 pr-1 pl-4"
+          className="flex items-center justify-between gap-3 rounded-card border border-coral py-1 pr-1 pl-4"
         >
           <p className="min-w-0 py-2 wrap-anywhere">{problem.text}</p>
           <button
             type="button"
             onClick={() => void dismissProblem(problem.id)}
-            className="min-h-12 min-w-12 flex-none px-3 font-semibold underline underline-offset-4"
+            className="min-h-12 min-w-12 flex-none px-3 font-medium text-green"
           >
             {text.close}
           </button>
         </div>
       ))}
-      {stuck && <p className="rounded-card bg-card p-4 text-soft">{text.waiting(waiting)}</p>}
+      {stuck && <p className="surface p-5 text-soft">{text.waiting(waiting)}</p>}
     </div>
   );
 }

@@ -8,7 +8,7 @@ import type { Side, Skeleton } from './skeleton.ts';
 
 /**
  * One coloured piece of the picture. A colour is a value, or one of the paints of the picture:
- * `glow`, `arrow`, `trace` and `shadow`.
+ * `glow`, `arrow`, `under`, `trace` and `shadow`.
  */
 export type Shape = {
   d: string;
@@ -125,14 +125,14 @@ function torso({ at, frames, belly: air }: Skeleton, camera: Camera, look: Look)
 }
 
 /** Far arms and legs are darker, so that nobody takes them for the near ones. */
-function isFar({ at }: Skeleton, camera: Camera, joint: V): boolean {
-  return camera.see(joint).z < camera.see(at.waist).z - 0.05;
+function isFar(camera: Camera, joint: V, middle: V): boolean {
+  return camera.see(joint).z < camera.see(middle).z - 0.05;
 }
 
 function leg(skeleton: Skeleton, camera: Camera, look: Look, side: Side): Group[] {
   const { at, feet, knees, frames } = skeleton;
   const [hip, knee, ankle] = [at[`hip${side}`], at[`knee${side}`], at[`ankle${side}`]];
-  const far = isFar(skeleton, camera, hip);
+  const far = isFar(camera, hip, at.hips);
   const skin = far ? look.far : look.skin;
   const shorts = far ? look.shortsFar : look.shorts;
   const calf = go(mix(knee, ankle, 0.3), [knees[side], -0.012]);
@@ -194,7 +194,7 @@ function leg(skeleton: Skeleton, camera: Camera, look: Look, side: Side): Group[
 function arm(skeleton: Skeleton, camera: Camera, look: Look, side: Side): Group[] {
   const { at, hands } = skeleton;
   const [shoulder, elbow, wrist] = [at[`shoulder${side}`], at[`elbow${side}`], at[`wrist${side}`]];
-  const far = isFar(skeleton, camera, shoulder);
+  const far = isFar(camera, shoulder, at.neck);
   const skin = far ? look.far : look.skin;
   const sleeve = far ? look.shirtFar : look.shirt;
   const low = after(camera, [shoulder, elbow], [elbow, wrist]) + 0.02;

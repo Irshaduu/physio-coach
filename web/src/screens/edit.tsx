@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { Navigate, useParams } from 'react-router';
 import { readDraft, useWorkout } from '../db';
+import { exerciseOf } from '../library';
 import { useText } from '../text';
 import { ButtonLink } from '../ui/button';
 import { Screen } from '../ui/screen';
@@ -9,7 +10,9 @@ import { type Kept, WorkoutForm } from './workout-form';
 /** Both /new and /workouts/:id: the same form, empty or filled. */
 export function EditScreen() {
   const { id } = useParams();
-  return id ? <ChangeWorkout key={id} id={id} /> : <NewWorkout />;
+  if (!id) return <NewWorkout />;
+  if (exerciseOf(id)) return <Navigate to={`/exercises/${id}`} replace />;
+  return <ChangeWorkout key={id} id={id} />;
 }
 
 /** What was typed here before and not saved. undefined: still reading. */
@@ -40,7 +43,7 @@ function ChangeWorkout({ id }: { id: string }) {
       foot={
         entry === null && (
           <ButtonLink to="/" replace>
-            {text.to_workouts}
+            {text.to_plan}
           </ButtonLink>
         )
       }

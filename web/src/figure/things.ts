@@ -3,14 +3,13 @@ import { form, nearness } from './body.ts';
 import type { Camera } from './camera.ts';
 import { along, curve } from './hull.ts';
 import { THINGS } from './look.ts';
-import { add, dot, mul, spin, type V } from './math.ts';
-import type { Place } from './pose.ts';
-import { type Joints, placeOf } from './skeleton.ts';
+import { add, cross, dot, mul, spin, sub, unit, type V } from './math.ts';
+import { between, type Place } from './pose.ts';
+import { type Joints, placeOf, type Side } from './skeleton.ts';
 
 export type Material = keyof typeof THINGS;
 
-/** What the figure uses, or lies, sits and leans on. */
-export type Thing =
+type Still =
   | {
       /** A box: the middle of its ground, its size (wide, high, deep), and how far it is turned. */
       box: V;
@@ -23,14 +22,29 @@ export type Thing =
   | { roll: [Place, Place]; r: number; of?: Material; near?: number }
   | { ball: Place; r: number; of?: Material; near?: number }
   | { band: Place[]; of?: Material; width?: number; near?: number }
+  /**
+   * A towel from one end to the other, through the hands that hold it. `wrung`: it gets folds as
+   * soon as the two hands turn against each other.
+   */
+  | { towel: Place[]; wrung?: true; width?: number; near?: number }
+  /** A full water bottle in this closed hand, as a small weight. It turns with the hand. */
+  | { bottle: Side; near?: number }
   | { chair: V; turned?: number; high?: number; near?: number }
   /** A bed or a table: the middle of its ground, and its size. */
   | { bed: V; size: V; near?: number }
   | { table: V; size: V; near?: number };
 
+/**
+ * What the figure uses, or lies, sits and leans on. Of a thing that moves, `to` says what is
+ * different in the last pose.
+ */
+export type Thing = Still & { to?: Partial<Still> };
+
 const UP: V = [0, 1, 0];
 
-export function draw(thing: Thing, camera: Camera, at: Joints): Group[] {
+/** A thing at a moment between the first pose (0) and the last one (1). */
+export function draw(first: Thing, camera: Camera, at: Joints, t = 0): Group[] {
+  const thing = first.to ? between(first, { ...first, ...first.to } as Thing, t) : first;
   const near = thing.near ?? 0;
   if ('box' in thing)
     return [box(camera, thing.box, thing.size, thing.of ?? 'wood', thing.turned, near)];
@@ -53,6 +67,14 @@ export function draw(thing: Thing, camera: Camera, at: Joints): Group[] {
     const shapes = form(camera, [{ p, r: thing.r }], THINGS[thing.of ?? 'ball']);
     return [{ z: camera.see(p).z + near, shapes }];
   }
+  if ('bottle' in thing) return bottle(camera, at, thing.bottle, near);
+  if ('towel' in thing) {
+    const places = thing.towel.map((place) => placeOf(at, place));
+    const width = thing.width ?? 13;
+    const shapes = towel(places.map(camera.see), width);
+    if (thing.wrung) shapes.push(...folds(camera, at, width));
+    return [{ z: nearness(camera, places) + near, shapes }];
+  }
   const places = thing.band.map((place) => placeOf(at, place));
   const { light, edge } = THINGS[thing.of ?? 'band'];
   const d = curve(places.map(camera.see));
@@ -66,6 +88,85 @@ export function draw(thing: Thing, camera: Camera, at: Joints): Group[] {
       ],
     },
   ];
+}
+
+/** It goes through the fist, with the cap on the thumb's side. */
+function bottle(camera: Camera, at: Joints, side: Side, near: number): Group[] {
+  const [wrist, grip] = [at[`wrist${side}`], at[`grip${side}`]];
+  const ahead = unit(sub(at[`palm${side}`], wrist));
+  const thumb = mul(unit(cross(ahead, sub(grip, wrist))), side === 'R' ? 1 : -1);
+  const part = (from: number, to: number, r: number, of: Material) =>
+    form(
+      camera,
+      [from, to].map((far) => ({ p: add(grip, mul(thumb, far)), r })),
+      THINGS[of],
+    );
+  const cap = part(0.095, 0.107, 0.0135, 'cloth');
+  const z = camera.see(grip).z + near;
+  const whole = { z, shapes: [...cap, ...part(-0.075, 0.07, 0.027, 'ball')] };
+  // Seen from one end, that half is in front of the fingers.
+  const towards = dot(thumb, camera.to);
+  if (Math.abs(towards) < 0.35) return [whole];
+  const half =
+    towards > 0 ? [...part(0.05, 0.07, 0.027, 'ball'), ...cap] : part(-0.075, -0.05, 0.027, 'ball');
+  return [whole, { z: z + 0.14, shapes: half }];
+}
+
+type Spot = { x: number; y: number };
+
+/** A strip of cloth with straight ends, and two stripes across each of them. */
+function towel(points: Spot[], width: number): Shape[] {
+  const { light, edge } = THINGS.cloth;
+  const half = width / 2;
+  const ends = [points, points.toReversed()].map(([end, next]) => {
+    const { x, y } = end as Spot;
+    const [a, b] = [x - (next as Spot).x, y - (next as Spot).y];
+    const far = Math.hypot(a, b) || 1;
+    // A line across the towel, so far from its end.
+    return (out: number, wide: number) =>
+      [wide, -wide].map((side) => ({
+        x: x + (a * out - b * side) / far,
+        y: y + (b * out + a * side) / far,
+      }));
+  });
+  const hems = ends.map((across) =>
+    along([...across(half, half), ...across(0, half).toReversed()], true),
+  );
+  const d = curve(points);
+  return [
+    ...hems.map((hem): Shape => ({ d: hem, line: edge, width: 2.4, opacity: 0.6 })),
+    { d, line: edge, width: width + 2.4, opacity: 0.6 },
+    { d, line: light, width },
+    ...hems.map((hem): Shape => ({ d: hem, fill: light })),
+    ...ends.flatMap((across) =>
+      [half - 3, half - 6.5].map(
+        (out): Shape => ({ d: curve(across(out, half - 1)), line: THINGS.ball.light, width: 1.8 }),
+      ),
+    ),
+  ];
+}
+
+/** The folds between the hands lean the more, the further the hands have turned. */
+function folds(camera: Camera, at: Joints, width: number): Shape[] {
+  const [a, b] = [sub(at.wristR, at.gripR), sub(at.wristL, at.gripL)];
+  const twist = Math.atan2(dot(unit(sub(at.gripL, at.gripR)), cross(a, b)), dot(a, b));
+  const [from, to] = [camera.see(at.gripR), camera.see(at.gripL)];
+  const [x, y] = [to.x - from.x, to.y - from.y];
+  const far = Math.hypot(x, y) || 1;
+  const half = width / 2 / far;
+  return [0.24, 0.37, 0.5, 0.63, 0.76].map((part) => {
+    const lean = half * twist;
+    const spot = (side: number) => ({
+      x: from.x + x * (part + side * lean) - y * side * half,
+      y: from.y + y * (part + side * lean) + x * side * half,
+    });
+    return {
+      d: curve([spot(-0.9), spot(0.9)]),
+      line: THINGS.cloth.edge,
+      width: 1.6,
+      opacity: Math.min(0.8, Math.abs(twist) * 0.6) + 0.01,
+    };
+  });
 }
 
 /** The sides of a box that can be seen, the top one the lightest. */

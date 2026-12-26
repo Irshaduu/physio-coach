@@ -17,7 +17,7 @@ export function SaveScreen() {
         title={me.is_demo ? text.title_demo : text.saved_title}
         foot={
           <ButtonLink to="/" replace>
-            {text.to_workouts}
+            {text.to_plan}
           </ButtonLink>
         }
       >

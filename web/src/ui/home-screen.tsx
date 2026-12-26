@@ -63,8 +63,8 @@ export function HomeScreenOffer() {
   }
   if (isIphone() && !me.is_guest) {
     return (
-      <div className="rounded-card bg-card p-4 text-left">
-        <p className="font-semibold">{text.home_screen_iphone}</p>
+      <div className="rounded-field bg-raised p-4 text-left">
+        <p className="font-medium">{text.home_screen_iphone}</p>
         <p className="mt-1 text-soft">{text.home_screen_iphone_how}</p>
       </div>
     );

@@ -1,0 +1,238 @@
+import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router';
+import { useList, useUndo } from '../db';
+import { BODY_PARTS, type BodyPart, EXERCISES, type Exercise, SETS } from '../library';
+import { useLanguage, useText } from '../text';
+import { FIELD } from '../ui/field';
+import { Icon } from '../ui/icon';
+import { Foot, Screen } from '../ui/screen';
+import { UndoMessage } from '../ui/undo-message';
+import { BodyMap } from './body-map';
+import { ExerciseCard } from './exercise-card';
+import { ExerciseSets } from './exercise-sets';
+import { find } from './find-exercise';
+
+const GRID =
+  'grid grid-cols-2 gap-3 desk:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desk:gap-4';
+const SAMPLE = 6; // of every part, while none is chosen; on a phone four
+
+export function ExercisesScreen() {
+  const text = useText();
+  const list = useList();
+  const gone = useUndo();
+  const mine = useMemo(() => new Set(list?.map(({ workout }) => workout.id)), [list]);
+  const [params, setParams] = useSearchParams();
+  const chosen = BODY_PARTS.find(({ id }) => id === params.get('part')) ?? null;
+  const [typed, setTyped] = useState('');
+  const words = useDeferredValue(typed.trim());
+  const choose = (part: string | null) => {
+    setTyped('');
+    setParams(part ? { part } : {}, { replace: true });
+  };
+
+  let shown = <EveryPart mine={mine} onChoose={choose} />;
+  if (words) shown = <Found words={words} mine={mine} />;
+  else if (chosen) shown = <OnePart part={chosen} mine={mine} />;
+  return (
+    <>
+      <Screen
+        tabbed
+        wide
+        title={text.tab_exercises}
+        side={
+          <Link
+            to="/new"
+            aria-label={text.welcome_own}
+            className="flex min-h-12 flex-none items-center gap-2 rounded-full bg-raised px-4 font-medium outline outline-line -outline-offset-1"
+          >
+            <Icon name="plus" size={18} />
+            {text.own_short}
+          </Link>
+        }
+      >
+        <div className="grid grid-cols-1 gap-6 desk:grid-cols-[21rem_minmax(0,1fr)] desk:items-start desk:gap-8">
+          <div className="grid min-w-0 grid-cols-1 gap-4 desk:sticky desk:top-10">
+            <SearchField typed={typed} onType={setTyped} />
+            <div className={words || chosen ? 'hidden desk:block' : ''}>
+              <BodyMap chosen={chosen?.id ?? null} onChoose={choose} />
+            </div>
+            {!words && chosen && <PartChips chosen={chosen.id} onChoose={choose} />}
+          </div>
+          <div className="grid min-w-0 grid-cols-1 gap-8">{shown}</div>
+        </div>
+      </Screen>
+      <Foot tabbed clear={!gone}>
+        <UndoMessage />
+      </Foot>
+    </>
+  );
+}
+
+function SearchField({ typed, onType }: { typed: string; onType: (words: string) => void }) {
+  const text = useText();
+  return (
+    <div className="relative">
+      <span className="pointer-events-none absolute inset-y-0 left-4 grid place-items-center text-soft">
+        <Icon name="search" />
+      </span>
+      <input
+        type="search"
+        aria-label={text.search}
+        value={typed}
+        placeholder={text.search_example}
+        enterKeyHint="search"
+        autoComplete="off"
+        onChange={(event) => onType(event.target.value)}
+        className={`${FIELD} rounded-full! pl-12`}
+      />
+    </div>
+  );
+}
+
+/** On a phone the map makes room for the exercises, and the parts stay one tap away. */
+function PartChips({
+  chosen,
+  onChoose,
+}: {
+  chosen: string;
+  onChoose: (part: string | null) => void;
+}) {
+  const text = useText();
+  const language = useLanguage();
+  const row = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    // Not scrollIntoView: that would move the whole page as well.
+    const now = row.current?.querySelector<HTMLElement>(`[data-part="${chosen}"]`);
+    if (!row.current || !now) return;
+    row.current.scrollLeft = now.offsetLeft - (row.current.clientWidth - now.offsetWidth) / 2;
+  }, [chosen]);
+  const chip =
+    'min-h-12 flex-none snap-start rounded-full bg-raised px-4 font-medium outline outline-line -outline-offset-1 aria-pressed:bg-go aria-pressed:text-on-go';
+  return (
+    <div
+      ref={row}
+      className="no-bar relative -mx-5 flex snap-x scroll-px-5 gap-2 overflow-x-auto px-5 py-0.5 desk:hidden"
+    >
+      <button type="button" aria-pressed={false} onClick={() => onChoose(null)} className={chip}>
+        {text.all_parts}
+      </button>
+      {BODY_PARTS.map((part) => (
+        <button
+          key={part.id}
+          type="button"
+          data-part={part.id}
+          aria-pressed={part.id === chosen}
+          onClick={() => onChoose(part.id)}
+          className={chip}
+        >
+          {language === 'ml' ? part.name_ml : part.name}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+type CardsProps = { exercises: Exercise[]; mine: Set<string>; sample?: boolean };
+
+function Cards({ exercises, mine, sample }: CardsProps) {
+  const text = useText();
+  const language = useLanguage();
+  return (
+    <ul className={GRID}>
+      {exercises.map((exercise) => (
+        <li key={exercise.id} className={sample ? 'pocket:nth-[n+5]:hidden' : ''}>
+          <ExerciseCard
+            exercise={exercise}
+            added={mine.has(exercise.id)}
+            text={text}
+            language={language}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function OnePart({ part, mine }: { part: BodyPart; mine: Set<string> }) {
+  const text = useText();
+  const language = useLanguage();
+  const exercises = EXERCISES.filter(({ body_part }) => body_part === part.id);
+  const sets = SETS.filter(({ body_part }) => body_part === part.id);
+  return (
+    <>
+      <ExerciseSets sets={sets} mine={mine} text={text} language={language} />
+      <section>
+        <h2 className="mb-3">
+          {language === 'ml' ? part.name_ml : part.name}{' '}
+          <span className="font-normal text-soft">{exercises.length}</span>
+        </h2>
+        <Cards exercises={exercises} mine={mine} />
+      </section>
+      <OwnExercise />
+    </>
+  );
+}
+
+function EveryPart({ mine, onChoose }: { mine: Set<string>; onChoose: (part: string) => void }) {
+  const text = useText();
+  const language = useLanguage();
+  const rest = useDeferredValue(true, false); // first what is in sight
+  return (
+    <>
+      {(rest ? BODY_PARTS : BODY_PARTS.slice(0, 2)).map((part) => {
+        const exercises = EXERCISES.filter(({ body_part }) => body_part === part.id);
+        return (
+          <section key={part.id}>
+            <div className="mb-2 flex items-center justify-between gap-3">
+              <h2>{language === 'ml' ? part.name_ml : part.name}</h2>
+              <button
+                type="button"
+                onClick={() => {
+                  onChoose(part.id);
+                  document.documentElement.scrollTop = 0;
+                }}
+                className="-mr-3 min-h-12 flex-none rounded-full px-3 font-medium text-green"
+              >
+                {text.see_all(exercises.length)}
+              </button>
+            </div>
+            <Cards exercises={exercises.slice(0, SAMPLE)} mine={mine} sample />
+          </section>
+        );
+      })}
+      <OwnExercise />
+    </>
+  );
+}
+
+function Found({ words, mine }: { words: string; mine: Set<string> }) {
+  const text = useText();
+  const found = useMemo(() => find(words), [words]);
+  return (
+    <section>
+      <p role="status" className="mb-3 text-soft">
+        {found.length ? text.exercises_count(found.length) : text.search_none}
+      </p>
+      <Cards exercises={found} mine={mine} />
+      {!found.length && <OwnExercise />}
+    </section>
+  );
+}
+
+function OwnExercise() {
+  const text = useText();
+  return (
+    <Link
+      to="/new"
+      className="flex items-center gap-4 rounded-card border-[1.5px] border-strong border-dashed p-5"
+    >
+      <span className="grid size-12 flex-none place-items-center rounded-full bg-raised text-green">
+        <Icon name="camera" />
+      </span>
+      <span>
+        <strong className="block text-lg font-medium">{text.own_title}</strong>
+        <span className="text-soft">{text.own_more}</span>
+      </span>
+    </Link>
+  );
+}

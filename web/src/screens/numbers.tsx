@@ -1,51 +1,48 @@
-import { useEffect, useRef, useState } from 'react';
-import { LIMITS, type WorkoutDraft } from '../db';
+import type { Numbers as Amount } from '../api/types';
+import { LIMITS } from '../db';
 import { useText } from '../text';
 import { NumberStepper } from '../ui/number-stepper';
+import { Switch } from '../ui/switch';
 
 type NumbersProps = {
-  draft: WorkoutDraft;
-  change: (some: Partial<WorkoutDraft>) => void;
-  startOpen: boolean;
+  amount: Amount;
+  change: (some: Partial<Amount>) => void;
+  /** It can be done with one side and then with the other. */
+  sided: boolean;
+  /** It goes on moving instead of being held. */
+  moves?: boolean;
 };
 
-/** One line that is right for most people. Change opens the three numbers. */
-export function Numbers({ draft, change, startOpen }: NumbersProps) {
+/** How often, how long, and on which sides. */
+export function Numbers({ amount, change, sided, moves }: NumbersProps) {
   const text = useText();
-  const [open, setOpen] = useState(startOpen);
-  const numbers = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (open && !startOpen) numbers.current?.scrollIntoView?.({ block: 'nearest' });
-  }, [open, startOpen]);
-  if (!open) {
-    return (
-      <div className="flex items-center justify-between gap-x-3 rounded-card not-roomy:flex-wrap bg-card py-1 pr-2 pl-4">
-        <p>
-          {text.numbers(draft.reps, draft.hold_seconds)}, {text.numbers_rest(draft.rest_seconds)}
-        </p>
-        <button
-          type="button"
-          aria-label={text.change_numbers}
-          onClick={() => setOpen(true)}
-          className="min-h-12 flex-none px-2 font-semibold text-green underline underline-offset-4"
-        >
-          {text.change}
-        </button>
-      </div>
-    );
-  }
+  const rows = [
+    ['reps', 'repeat', text.reps],
+    ['hold_seconds', 'hold', moves ? text.move_seconds : text.hold_seconds],
+    ['rest_seconds', 'rest', text.rest_seconds],
+  ] as const;
   return (
-    <div ref={numbers} className="grid grid-cols-[repeat(auto-fit,minmax(6.25rem,1fr))] gap-2">
-      {(['reps', 'hold_seconds', 'rest_seconds'] as const).map((key) => (
+    <div className="surface grid grid-cols-1 gap-1.5 px-4 py-3">
+      {rows.map(([key, icon, label]) => (
         <NumberStepper
           key={key}
-          label={text[key]}
-          value={draft[key]}
+          icon={icon}
+          label={label}
+          unit={key === 'reps' ? undefined : text.seconds_short}
+          value={amount[key]}
           min={LIMITS[key].min}
           max={LIMITS[key].max}
           onChange={(value) => change({ [key]: value })}
         />
       ))}
+      {sided && (
+        <Switch
+          label={text.both_sides}
+          more={text.both_sides_more}
+          on={amount.both_sides}
+          onChange={(both_sides) => change({ both_sides })}
+        />
+      )}
     </div>
   );
 }

@@ -127,6 +127,12 @@ function bonesOf(
   more: number,
   bends: readonly number[],
 ): Group[] {
+  if (camera.line > 1.4 && bends.slice(1).every((bend) => bend < 35)) {
+    // From far away nobody sees the joints of a straight finger.
+    const balls = places.map((p, index) => ({ p, r: sizes[index] as number, t: index ? 1 : 0 }));
+    const shapes = form(camera, balls, skin, { base: 0.5, edgeFrom: 0.5 });
+    return [{ z: nearness(camera, places) + more, shapes }];
+  }
   return places.slice(1).map((end, bone) => {
     const start = places[bone] as V;
     const straight = bone === 0 || (bends[bone] ?? 0) < 35;

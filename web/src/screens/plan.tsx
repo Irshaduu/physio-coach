@@ -1,0 +1,171 @@
+import { memo, useDeferredValue, useLayoutEffect, useState } from 'react';
+import { Link } from 'react-router';
+import { type ListEntry, moveWorkout } from '../db';
+import { exerciseOf } from '../library';
+import { type Texts, useLanguage, useText, workoutName } from '../text';
+import { RoundButton } from '../ui/button';
+import { Icon } from '../ui/icon';
+import { Picture } from '../ui/stage';
+
+/** My exercises, in the order in which the coach goes through them. */
+export function Plan({ list }: { list: ListEntry[] }) {
+  const text = useText();
+  const language = useLanguage();
+  const rest = useDeferredValue(list); // a long plan: first what is in sight, then the others
+  const [ordering, setOrdering] = useState(false);
+  useLayoutEffect(() => {
+    const card = saved && document.getElementById(saved);
+    if (!card) return; // not read yet, or the end of a long plan, which comes a moment later
+    card.scrollIntoView({ block: 'center' });
+    saved = null;
+  });
+
+  const order = ordering && list.length > 1;
+  return (
+    <section>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <h2>{text.my_plan}</h2>
+        <div className="flex gap-2">
+          {list.length > 1 &&
+            (order ? (
+              <button
+                type="button"
+                onClick={() => setOrdering(false)}
+                className="min-h-12 rounded-full bg-raised px-5 font-medium text-green outline outline-line"
+              >
+                {text.order_done}
+              </button>
+            ) : (
+              <RoundButton
+                icon="order"
+                name={text.change_order}
+                onClick={() => setOrdering(true)}
+              />
+            ))}
+          <Link
+            to="/exercises"
+            aria-label={text.add_exercise}
+            title={text.add_exercise}
+            className="grid size-12 place-items-center rounded-full bg-raised text-green outline outline-line -outline-offset-1"
+          >
+            <Icon name="plus" />
+          </Link>
+        </div>
+      </div>
+      <ol
+        className={`grid grid-cols-1 gap-2.5 ${order ? '' : 'desk:grid-cols-2 desk:gap-4 broad:grid-cols-3'}`}
+      >
+        {(rest ? list : list.slice(0, 10)).map((entry, index) => (
+          <li key={entry.workout.id} id={entry.workout.id} className="min-w-0">
+            {order ? (
+              <OrderCard
+                id={entry.workout.id}
+                name={workoutName(entry.workout, language)}
+                photo={entry.photo}
+                drawn={!entry.workout.mine}
+                text={text}
+                first={index === 0}
+                last={index === list.length - 1}
+              />
+            ) : (
+              <PlanCard
+                entry={entry}
+                name={workoutName(entry.workout, language)}
+                text={text}
+                number={index + 1}
+              />
+            )}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+let saved: string | null = null;
+
+/** The plan opens at this exercise next time. Without it, a new one would be far below, unseen. */
+export function openPlanAt(id: string): void {
+  saved = id;
+}
+
+/** Ready-made ones open with their steps, own ones as a form. */
+export const addressOf = ({ id, mine }: ListEntry['workout']) =>
+  mine ? `/workouts/${id}` : `/exercises/${id}`;
+
+export function PlanPicture({ entry, className }: { entry: ListEntry; className?: string }) {
+  const { workout, photo } = entry;
+  return <Picture name={workout.name} photo={photo} drawn={!workout.mine} className={className} />;
+}
+
+// The cards get their texts from the plan: asking for the language a hundred times is slow.
+type PlanCardProps = { entry: ListEntry; name: string; text: Texts; number: number };
+
+function PlanCard({ entry, name, text, number }: PlanCardProps) {
+  const moves = exerciseOf(entry.workout.id)?.moves;
+  return (
+    <Link
+      to={addressOf(entry.workout)}
+      className="surface flex h-full items-center gap-3.5 p-2.5 transition-transform duration-200 ease-out active:scale-[.985] desk:flex-col desk:items-stretch desk:gap-0 desk:p-0"
+    >
+      <span className="relative flex-none">
+        <PlanPicture
+          entry={entry}
+          className="w-26 rounded-field desk:w-full desk:rounded-b-none desk:rounded-t-card"
+        />
+        <span
+          aria-hidden="true"
+          className="absolute top-1.5 left-1.5 grid size-6.5 place-items-center rounded-full bg-ground/80 text-sm font-semibold text-ink desk:top-3 desk:left-3 desk:size-8"
+        >
+          {number}
+        </span>
+      </span>
+      <span className="min-w-0 flex-1 desk:p-4">
+        <strong className="line-clamp-2 text-lg leading-snug font-medium wrap-anywhere">
+          {name}
+        </strong>{' '}
+        <span className="mt-0.5 block text-sm leading-snug text-soft">
+          {text.numbers({ ...entry, moves })}
+        </span>
+      </span>
+      <span className="text-soft desk:hidden">
+        <Icon name="next" size={20} />
+      </span>
+    </Link>
+  );
+}
+
+type OrderCardProps = {
+  id: string;
+  name: string;
+  photo: string | null;
+  drawn: boolean;
+  text: Texts;
+  first: boolean;
+  last: boolean;
+};
+
+/** A move changes only the cards that move. */
+const OrderCard = memo(function OrderCard(props: OrderCardProps) {
+  const { id, name, photo, drawn, text, first, last } = props;
+  return (
+    <div className="surface flex items-center gap-2 p-2.5">
+      <Picture name={name} photo={photo} drawn={drawn} className="w-20 flex-none rounded-field" />
+      <strong className="line-clamp-3 min-w-0 flex-1 px-1.5 text-lg leading-snug font-medium wrap-anywhere">
+        {name}
+      </strong>
+      <RoundButton
+        icon="up"
+        name={text.move_up(name)}
+        aria-disabled={first}
+        onClick={() => void moveWorkout(id, -1)}
+      />
+      <RoundButton
+        icon="down"
+        name={text.move_down(name)}
+        aria-disabled={last}
+        onClick={() => void moveWorkout(id, 1)}
+      />
+    </div>
+  );
+});

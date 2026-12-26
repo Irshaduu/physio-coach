@@ -8,7 +8,8 @@ const WAYS = Array.from({ length: STEPS }, (_, step) => {
 });
 const FULL = 2 * Math.PI;
 
-export const round = (value: number) => Math.round(value * 10) / 10;
+/** Exact enough for a fingertip from close by. */
+export const round = (value: number) => Math.round(value * 100) / 100;
 const spot = (x: number, y: number) => `${round(x)} ${round(y)}`;
 
 /**
@@ -60,9 +61,10 @@ function leaving(from: Disc, to: Disc, near: number): number {
 }
 
 function whole({ x, y, r }: Disc, flat: number): string {
-  const size = `${round(r)} ${round(r * flat)}`;
-  const [left, right] = [spot(x - r, y * flat), spot(x + r, y * flat)];
-  return `M${left}A${size} 0 1 1 ${right}A${size} 0 1 1 ${left}Z`;
+  // Both halves from the same numbers, or rounding would make them bulge.
+  const [wide, high] = [round(r), round(r * flat)];
+  const half = (way: 1 | -1) => `a${wide} ${high} 0 1 1 ${round(2 * wide * way)} 0`;
+  return `M${spot(x - wide, y * flat)}${half(1)}${half(-1)}Z`;
 }
 
 /** A path along points; closed for a surface. */

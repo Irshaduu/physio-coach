@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './app';
 import { openPhone, startSync } from './db';
 import './index.css';
+import './theme'; // dark or light, before anything is painted
 import './update'; // opens without internet from now on
 
 async function start() {

@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { useText } from '../text';
-import { Icon } from './icon';
+import { Icon, type IconName } from './icon';
 
 type NumberStepperProps = {
   label: string;
+  /** After the number: "s". */
+  unit?: string;
+  icon?: IconName;
   value: number;
   min: number;
   max: number;
@@ -11,7 +14,8 @@ type NumberStepperProps = {
 };
 
 /** Less and more by tapping, or any number by typing. It never gives back a number out of range. */
-export function NumberStepper({ label, value, min, max, onChange }: NumberStepperProps) {
+export function NumberStepper(props: NumberStepperProps) {
+  const { label, unit, icon, value, min, max, onChange } = props;
   const text = useText();
   const [typed, setTyped] = useState<string | null>(null); // only while typing
   const change = (next: number) => onChange(Math.min(max, Math.max(min, next)));
@@ -19,43 +23,59 @@ export function NumberStepper({ label, value, min, max, onChange }: NumberSteppe
     setTyped(null);
     change(value + by);
   };
+  const button =
+    'grid size-12 flex-none place-items-center rounded-full bg-raised text-ink outline outline-line -outline-offset-1 transition-transform duration-200 ease-out active:scale-90 aria-disabled:opacity-35';
 
   return (
-    <div className="flex flex-col rounded-card bg-card px-0.5 pt-2.5 pb-1 text-center">
-      <label className="flex flex-1 flex-col">
-        <span className="flex-1 text-sm leading-tight text-soft">{label}</span>
-        <input
-          inputMode="numeric"
-          autoComplete="off"
-          value={typed ?? value}
-          onFocus={(event) => event.target.select()}
-          onChange={(event) => {
-            const digits = event.target.value.replace(/\D/g, '');
-            setTyped(digits);
-            if (digits) change(Number(digits));
-          }}
-          onBlur={() => setTyped(null)}
-          className="h-12 w-full rounded-field bg-transparent text-center text-2xl font-bold tabular-nums"
-        />
+    <div className="flex items-center gap-x-3 gap-y-1 not-roomy:flex-wrap">
+      {icon && (
+        <span className="text-soft">
+          <Icon name={icon} size={20} />
+        </span>
+      )}
+      <label htmlFor={`number-${label}`} className="min-w-0 flex-1 font-medium leading-snug">
+        {label}
       </label>
-      <div className="grid grid-cols-2 text-green">
+      <div className="flex flex-none items-center">
         <button
           type="button"
           aria-label={text.less(label)}
           aria-disabled={value <= min}
           onClick={() => step(-1)}
-          className="grid h-12 place-items-center rounded-field aria-disabled:opacity-30"
+          className={button}
         >
-          <Icon name="minus" />
+          <Icon name="minus" size={20} />
         </button>
+        <span className="flex w-18 items-baseline justify-center">
+          <input
+            id={`number-${label}`}
+            inputMode="numeric"
+            autoComplete="off"
+            value={typed ?? value}
+            size={Math.max(1, String(typed ?? value).length)}
+            onFocus={(event) => event.target.select()}
+            onChange={(event) => {
+              const digits = event.target.value.replace(/\D/g, '');
+              setTyped(digits);
+              if (digits) change(Number(digits));
+            }}
+            onBlur={() => setTyped(null)}
+            className="h-12 min-w-12 rounded-small bg-transparent text-center text-xl font-semibold tabular-nums"
+          />
+          {unit && (
+            <span aria-hidden="true" className="-ml-2 text-sm text-soft">
+              {unit}
+            </span>
+          )}
+        </span>
         <button
           type="button"
           aria-label={text.more(label)}
           aria-disabled={value >= max}
           onClick={() => step(1)}
-          className="grid h-12 place-items-center rounded-field aria-disabled:opacity-30"
+          className={button}
         >
-          <Icon name="plus" />
+          <Icon name="plus" size={20} />
         </button>
       </div>
     </div>

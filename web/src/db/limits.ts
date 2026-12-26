@@ -1,5 +1,3 @@
-import library from '../../../shared/library.json';
-
 /** The same limits as on the server; a test compares them with server/openapi.json. */
 export const LIMITS = {
   name: 80,
@@ -17,6 +15,3 @@ export function tidy(text: string, longest: number): string {
     .slice(0, longest)
     .replace(/[\uD800-\uDBFF]$/, '');
 }
-
-/** What a new workout starts with: 20 times, hold 10 s, rest 5 s. */
-export const STARTING_NUMBERS = library.starting_numbers;

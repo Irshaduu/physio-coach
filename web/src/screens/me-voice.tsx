@@ -5,6 +5,7 @@ import { useLanguage, useText } from '../text';
 import { Button } from '../ui/button';
 import { Choice } from '../ui/choice';
 import { FIELD } from '../ui/field';
+import { Icon } from '../ui/icon';
 
 const SPEEDS = { slow: 0.8, normal: 1, fast: 1.2 };
 
@@ -16,7 +17,7 @@ export function VoiceChoices() {
     <>
       {voices.length > 1 && (
         <div>
-          <label htmlFor="voice" className="mb-2 block font-semibold">
+          <label htmlFor="voice" className="mb-2 block font-medium">
             {text.voice}
           </label>
           <select
@@ -42,6 +43,9 @@ export function VoiceChoices() {
         onChange={(next) => void saveSettings({ speed: next })}
       />
       <Button look="second" onClick={tryVoice}>
+        <span className="text-green">
+          <Icon name="play" size={20} />
+        </span>
         {text.hear_voice}
       </Button>
     </>

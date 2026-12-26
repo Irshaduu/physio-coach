@@ -74,7 +74,7 @@ describe('making and changing a workout', () => {
     await saveWorkout(draft(), photo('first'));
     await reopen();
     const [entry] = await readList();
-    expect(entry).toMatchObject({ workout: { name: 'Wrist curl', mine: true }, reps: 20 });
+    expect(entry).toMatchObject({ workout: { name: 'Wrist curl', mine: true }, reps: 10 });
     expect(entry?.photo).toMatch(/^blob:/);
     expect(new TextDecoder().decode((await db.photos.toArray())[0]?.bytes)).toBe('first');
   });
@@ -85,7 +85,7 @@ describe('making and changing a workout', () => {
     await saveWorkout(draft('Two'));
     expect(await waiting()).toEqual(['workout', 'photo', 'workout', 'list']);
     const rows = await db.outbox.toArray();
-    expect(rows.at(-1)?.change).toMatchObject({ kind: 'list', body: [{ reps: 20 }, { reps: 20 }] });
+    expect(rows.at(-1)?.change).toMatchObject({ kind: 'list', body: [{ reps: 10 }, { reps: 10 }] });
   });
 
   it('makes one workout of a double tap', async () => {
@@ -137,32 +137,32 @@ describe('making and changing a workout', () => {
 });
 
 describe('ready-made workouts', () => {
-  const [quad, heel] = READY.map((workout) => workout.id) as [string, string];
+  const [chin, turn] = READY.map((workout) => workout.id) as [string, string];
 
   it('come with their own numbers, and once', async () => {
-    await addReady([quad, heel]);
-    await addReady([quad]);
-    expect(await names()).toEqual(['Quad Sets', 'Heel Props']);
-    expect((await readList())[0]).toMatchObject({ ...READY[0]?.suggested });
-    expect((await readList())[0]?.photo).toBe('/library/quad-sets.webp');
+    await addReady([chin, turn]);
+    await addReady([chin]);
+    expect(await names()).toEqual(['Chin tuck', 'Turn your head']);
+    expect((await readList())[1]).toMatchObject({ ...READY[1]?.suggested, both_sides: true });
+    expect((await readList())[0]?.photo).toBe('/library/chin-tuck.svg');
     expect(await waiting()).toEqual(['list']);
   });
 
   it('change only in their numbers', async () => {
-    await addReady([quad]);
-    await saveWorkout({ ...draft('Mine now', quad), reps: 7 });
-    expect((await readList())[0]).toMatchObject({ workout: { name: 'Quad Sets' }, reps: 7 });
+    await addReady([chin]);
+    await saveWorkout({ ...draft('Mine now', chin), reps: 7 });
+    expect((await readList())[0]).toMatchObject({ workout: { name: 'Chin tuck' }, reps: 7 });
     expect(await waiting()).toEqual(['list']);
   });
 
   it('can be added again after they were deleted', async () => {
-    await addReady([quad]);
-    await deleteWorkout(quad);
+    await addReady([chin]);
+    await deleteWorkout(chin);
     await finishDeletes();
     expect(await names()).toEqual([]);
     expect(await waiting()).toEqual(['list']);
-    await addReady([quad]);
-    expect(await names()).toEqual(['Quad Sets']);
+    await addReady([chin]);
+    expect(await names()).toEqual(['Chin tuck']);
   });
 });
 
@@ -348,13 +348,13 @@ describe('screens', () => {
     await waitFor(() =>
       expect(result.current).toMatchObject({ list: [], sessions: [], missing: null }),
     );
-    expect(result.current.ready).toHaveLength(9);
+    expect(result.current.ready).toHaveLength(100);
 
     const same = draft();
     await act(() => saveWorkout(same));
     await act(() => saveSettings({ speed: 1.2 }));
     await waitFor(() => expect(result.current.list).toHaveLength(1));
-    await waitFor(() => expect(result.current.settings).toEqual({ voice: null, speed: 1.2 }));
+    await waitFor(() => expect(result.current.settings).toMatchObject({ voice: null, speed: 1.2 }));
     expect(result.current.sending.waiting).toBe(2);
 
     await act(() => deleteWorkout(same.id));

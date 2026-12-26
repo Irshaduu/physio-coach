@@ -49,8 +49,16 @@ export const SIT: Pose = {
   face: 90,
   legL: { stand: [0.37, 0, -0.1] },
   legR: { stand: [0.37, 0, 0.1] },
-  armL: { hand: { joint: 'kneeL', plus: [-0.13, 0.085, 0.01] }, elbow: [-1, -0.4, -0.5] },
-  armR: { hand: { joint: 'kneeR', plus: [-0.13, 0.085, -0.01] }, elbow: [-1, -0.4, 0.5] },
+  armL: {
+    hand: { joint: 'kneeL', plus: [-0.13, 0.085, 0.01] },
+    elbow: [-1, -0.4, -0.5],
+    thumb: [0, 0, 1],
+  },
+  armR: {
+    hand: { joint: 'kneeR', plus: [-0.13, 0.085, -0.01] },
+    elbow: [-1, -0.4, 0.5],
+    thumb: [0, 0, -1],
+  },
 };
 /** The same from the front. */
 export const CHAIR_FRONT: Thing = { chair: [0, 0, -0.03] };
@@ -58,8 +66,16 @@ export const SIT_FRONT: Pose = {
   hips: [0, SEAT + 0.105, -0.04],
   legL: { stand: [0.11, 0, 0.37] },
   legR: { stand: [-0.11, 0, 0.37] },
-  armL: { hand: { joint: 'kneeL', plus: [0.01, 0.085, -0.13] }, elbow: [0.6, -0.4, -1] },
-  armR: { hand: { joint: 'kneeR', plus: [-0.01, 0.085, -0.13] }, elbow: [-0.6, -0.4, -1] },
+  armL: {
+    hand: { joint: 'kneeL', plus: [0.01, 0.085, -0.13] },
+    elbow: [0.6, -0.4, -1],
+    thumb: [-1, 0, 0],
+  },
+  armR: {
+    hand: { joint: 'kneeR', plus: [-0.01, 0.085, -0.13] },
+    elbow: [-0.6, -0.4, -1],
+    thumb: [1, 0, 0],
+  },
 };
 
 const HIGH = MAT_TOP + 0.1;
@@ -87,41 +103,42 @@ export const ON_FRONT: Pose = {
   face: -90,
   tip: 90,
   neck: [-8],
-  armL: { hand: [-0.72, MAT_TOP + 0.03, 0.05], elbow: [-0.5, 0, 1], thumb: [0, 1, -0.4] },
-  armR: { hand: [-0.72, MAT_TOP + 0.03, -0.05], elbow: [-0.5, 0, -1], thumb: [0, 1, 0.4] },
+  armL: { hand: [-0.72, MAT_TOP + 0.03, 0.05], elbow: [-0.5, 0, 1], thumb: [1, 0, 0] },
+  armR: { hand: [-0.72, MAT_TOP + 0.03, -0.05], elbow: [-0.5, 0, -1], thumb: [1, 0, 0] },
   legL: { raise: 0, foot: -75 },
   legR: { raise: 0, foot: -75 },
 };
 
 /** On the right side, looking at the viewer, head to the left on the lower arm, knees bent. */
 export const ON_SIDE: Pose = {
-  hips: [0, MAT_TOP + 0.115, 0],
+  hips: [0, MAT_TOP + 0.16, 0],
   roll: -90,
-  neck: [0, 10],
-  armR: { raise: 165, to: 20, bend: 120 },
+  back: [0, 6],
+  neck: [0, 2],
+  armR: { raise: 165, bend: 120 },
   armL: { raise: 50, bend: 70, turn: -40 },
-  legR: { ankle: [0.42, 0.075, 0.02], knee: [0.2, -0.15, 1] },
+  legR: { ankle: [0.42, 0.075, 0.02], knee: [0.2, -0.05, 1] },
   legL: { ankle: [0.42, 0.155, 0.03], knee: [0.2, 0, 1] },
 };
 
-/** On hands and knees, looking to the right. L is the far side. */
+/** On hands and knees, looking to the right: hands under the shoulders. L is the far side. */
 export const ON_FOURS: Pose = {
-  hips: [-0.32, MAT_TOP + 0.5, 0],
+  hips: [-0.319, 0.511, 0],
   face: 90,
-  tip: 82,
+  tip: 80,
   neck: [-12],
   armL: {
-    hand: [0.17, MAT_TOP + 0.03, -0.17],
+    hand: [0.04, MAT_TOP + 0.03, -0.165],
     elbow: [-1, 0, -0.3],
     along: [1, 0, 0],
     thumb: [0, 0, 1],
   },
   armR: {
-    hand: [0.17, MAT_TOP + 0.03, 0.17],
+    hand: [0.04, MAT_TOP + 0.03, 0.165],
     elbow: [-1, 0, 0.3],
     along: [1, 0, 0],
     thumb: [0, 0, -1],
   },
-  legL: { ankle: [-0.72, MAT_TOP + 0.045, -0.1], knee: [0.6, -1, 0], foot: -72 },
-  legR: { ankle: [-0.72, MAT_TOP + 0.045, 0.1], knee: [0.6, -1, 0], foot: -72 },
+  legL: { ankle: [-0.748, MAT_TOP + 0.04, -0.1], knee: [0.6, -1, 0], foot: -76 },
+  legR: { ankle: [-0.748, MAT_TOP + 0.04, 0.1], knee: [0.6, -1, 0], foot: -76 },
 };

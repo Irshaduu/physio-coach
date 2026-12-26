@@ -61,14 +61,17 @@ export function usePhoto(
 export function PhotoField({ photo }: { photo: ReturnType<typeof usePhoto> }) {
   const text = useText();
   return (
-    <fieldset aria-label={`${text.photo}, ${text.optional}`}>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] items-center gap-2.5">
+    <fieldset className="min-w-0">
+      <legend className="mb-2 font-medium">
+        {text.photo} <span className="font-normal text-soft">({text.optional})</span>
+      </legend>
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] items-center gap-3">
         {photo.url ? (
           <>
             <img
               src={photo.url}
               alt={text.photo_mine}
-              className="h-24 w-full rounded-card object-cover"
+              className="aspect-4/3 w-full rounded-card object-cover"
             />
             <Button look="second" onClick={photo.remove}>
               {text.remove_photo}
@@ -81,7 +84,7 @@ export function PhotoField({ photo }: { photo: ReturnType<typeof usePhoto> }) {
           </>
         )}
       </div>
-      <p role="status" className={photo.state === 'failed' ? 'text-red' : 'text-soft'}>
+      <p role="status" className={photo.state === 'failed' ? 'text-coral' : 'text-soft'}>
         {photo.state === 'busy' && text.photo_busy}
         {photo.state === 'failed' && text.photo_failed}
       </p>
@@ -99,8 +102,10 @@ type PhotoInputProps = {
 /** Two buttons, because newer Android versions hide the camera in the picture chooser. */
 function PhotoInput({ icon, name, pick, camera }: PhotoInputProps) {
   return (
-    <label className="relative grid min-h-23 cursor-pointer place-content-center justify-items-center gap-1.5 rounded-card border-[1.5px] border-dash border-dashed p-2 text-center font-semibold has-focus-visible:outline-3 has-focus-visible:outline-green">
-      <Icon name={icon} size={24} />
+    <label className="relative grid min-h-28 cursor-pointer place-content-center justify-items-center gap-2 rounded-card border-[1.5px] border-strong border-dashed p-3 text-center font-medium has-focus-visible:outline-3 has-focus-visible:outline-green">
+      <span className="text-green">
+        <Icon name={icon} size={28} />
+      </span>
       {name}
       <input
         type="file"

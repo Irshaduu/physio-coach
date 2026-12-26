@@ -76,8 +76,12 @@ export function useNeedsSignIn(): boolean {
   return useLiveQuery(async () => !!(await getSetting('signed_out'))) ?? false;
 }
 
-export function useSettings(): { voice: string | null; speed: number } {
-  return useLiveQuery(readSettings) ?? { voice: null, speed: 1 };
+/** What belongs to this phone and not to the person. */
+export type PhoneSettings = { voice: string | null; speed: number; break_seconds: number };
+const USUAL: PhoneSettings = { voice: null, speed: 1, break_seconds: 30 };
+
+export function useSettings(): PhoneSettings {
+  return useLiveQuery(readSettings) ?? USUAL;
 }
 
 // The same for the coach, which is not a screen.
@@ -86,10 +90,11 @@ export function readMe(): Promise<Me | undefined> {
   return getSetting('me');
 }
 
-export async function readSettings(): Promise<{ voice: string | null; speed: number }> {
+export async function readSettings(): Promise<PhoneSettings> {
   return {
-    voice: (await getSetting('voice')) ?? null,
-    speed: (await getSetting('speed')) ?? 1,
+    voice: (await getSetting('voice')) ?? USUAL.voice,
+    speed: (await getSetting('speed')) ?? USUAL.speed,
+    break_seconds: (await getSetting('break_seconds')) ?? USUAL.break_seconds,
   };
 }
 
@@ -101,13 +106,14 @@ export async function readList(): Promise<ListEntry[]> {
   const rows = await db.list.orderBy('position').toArray();
   const workouts = new Map((await db.workouts.toArray()).map((workout) => [workout.id, workout]));
   const photos = await photoAddresses();
-  return rows.flatMap(({ workout_id, position: _, ...numbers }) => {
+  // Lists from before "both sides" do not say it.
+  return rows.flatMap(({ workout_id, position: _, both_sides = false, ...numbers }) => {
     const workout = workouts.get(workout_id);
     if (!workout || workout.deleted_at) return [];
     const photo = workout.mine
       ? (photos.get(workout_id) ?? null)
       : staticAddress(workout.photo_url);
-    return [{ workout, ...numbers, photo }];
+    return [{ workout, ...numbers, both_sides, photo }];
   });
 }
 

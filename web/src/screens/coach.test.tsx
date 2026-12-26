@@ -19,12 +19,14 @@ const item = (name: string, reps: number): Item => ({
 const HOLD: Cue = {
   phase: 'hold',
   item: 1,
+  side: 1,
   rep: 3,
   second: 7,
   of: 10,
   say: [{ say: 'number', n: 7 }],
   wait: 'clock',
   counts: false,
+  done: 2,
 };
 const RUNNING: RunState = {
   status: 'running',

@@ -455,6 +455,11 @@ export interface components {
              * Format: uuid
              */
             workout_id: string;
+            /**
+             * Both Sides
+             * @default false
+             */
+            both_sides: boolean;
         };
         /** Numbers */
         Numbers: {
@@ -464,6 +469,11 @@ export interface components {
             hold_seconds: number;
             /** Rest Seconds */
             rest_seconds: number;
+            /**
+             * Both Sides
+             * @default false
+             */
+            both_sides: boolean;
         };
         /** SessionTotal */
         SessionTotal: {
@@ -526,6 +536,8 @@ export interface components {
              * @default
              */
             description: string;
+            /** Body Part */
+            body_part?: string | null;
         };
         /** SessionIn */
         SessionIn: {

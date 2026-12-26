@@ -27,11 +27,11 @@ export function Confirm({ title, children, no, yes, onNo, onYes }: ConfirmProps)
         event.preventDefault();
         onNo();
       }}
-      className="m-auto w-[min(100%-2.5rem,24rem)] rounded-card border border-line bg-card p-5 text-ink backdrop:bg-ground/80"
+      className="surface m-auto mb-[max(1rem,env(safe-area-inset-bottom))] w-[min(100%-1.5rem,26rem)] animate-in p-6 text-ink backdrop:bg-black/70 sm:mb-auto"
     >
       <div className="grid grid-cols-1 gap-3">
-        <h2 className="text-xl font-bold">{title}</h2>
-        {children && <p className="text-soft">{children}</p>}
+        <h2>{title}</h2>
+        {children && <p className="mb-2 text-soft">{children}</p>}
         <Button onClick={onNo}>{no}</Button>
         <Button look="second" onClick={onYes}>
           {yes}

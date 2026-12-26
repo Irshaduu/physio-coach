@@ -1,5 +1,5 @@
 import type { SessionIn } from '../api/types';
-import type { Run } from '../engine';
+import { type Run, repsOf } from '../engine';
 
 /** What stays of a run that is over, or null when not one rep was finished. */
 export function endedSession(
@@ -17,7 +17,7 @@ export function endedSession(
     items: run.items.map((item, index) => ({
       workout_id: item.workout_id,
       name: item.name,
-      target_reps: item.reps,
+      target_reps: repsOf(item),
       hold_seconds: item.hold_seconds,
       done_reps: run.done[index] ?? 0,
     })),

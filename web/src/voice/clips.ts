@@ -2,18 +2,20 @@
 import { READY } from '../db';
 import { lines, numbers } from './lines';
 
-/** Everything that has a file, the most needed first. */
-export const FIXED = new Set([
-  ...Object.values(lines).map((line) => line.ml),
-  ...numbers.map(String),
-  ...READY.flatMap((workout) => [workout.name_ml, workout.description_ml]),
-]);
+/** What every session needs. */
+const GENERAL = [...Object.values(lines).map((line) => line.ml), ...numbers.map(String)];
+const textsOf = (workouts: typeof READY) =>
+  workouts.flatMap((workout) => [workout.name_ml, workout.description_ml]);
+
+/** Everything that has a file. */
+export const FIXED = new Set([...GENERAL, ...textsOf(READY)].filter(Boolean));
 
 const FOLDER = `${import.meta.env.BASE_URL}voice/ml/`;
 const KEPT = 'physiocoach-voice-1';
 const TOO_LONG = 20_000;
 
 const loaded = new Map<string, Promise<ArrayBuffer>>();
+let wanted: string[] = [];
 let loading = false;
 
 /**
@@ -39,9 +41,13 @@ export function fixedClip(text: string): Promise<ArrayBuffer> {
   return clip;
 }
 
-/** Gets all files that are not on the phone yet, one by one. Stops without internet. */
-export async function loadFixedClips(): Promise<void> {
-  if (loading) return;
+/**
+ * Gets the files that a session with these workouts needs and that are not on the phone yet, one by
+ * one. All hundred workouts together would be megabytes that nobody hears. Stops without internet.
+ */
+export async function loadFixedClips(workouts: string[]): Promise<void> {
+  wanted = [...GENERAL, ...textsOf(READY.filter(({ id }) => workouts.includes(id)))];
+  if (loading) return; // it goes on with what is wanted now
   loading = true;
   try {
     const cache = await openKept();
@@ -52,7 +58,11 @@ export async function loadFixedClips(): Promise<void> {
       if (files.has(file)) kept.add(file);
       else await cache?.delete(request);
     }
-    for (const text of FIXED) if (!kept.has(clipFile(text))) await fixedClip(text);
+    const next = () => wanted.find((text) => text && !kept.has(clipFile(text)));
+    for (let text = next(); text; text = next()) {
+      await fixedClip(text);
+      kept.add(clipFile(text));
+    }
   } catch {
     // No internet, or no room. The next call goes on from here.
   } finally {

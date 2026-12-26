@@ -1,0 +1,148 @@
+import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
+import { startSession, useListMinutes, useOpenSession } from '../coach';
+import { type ListEntry, useList, useMe, useUndo } from '../db';
+import { Living } from '../figure/living';
+import { SCENES } from '../figure/scenes';
+import { exerciseOf } from '../library';
+import { useLanguage, useText, workoutName } from '../text';
+import { longDay, today } from '../text/dates';
+import { Button } from '../ui/button';
+import { Icon } from '../ui/icon';
+import { Foot, Screen } from '../ui/screen';
+import { UndoMessage } from '../ui/undo-message';
+import { ContinueButton, type OpenSession } from './continue-button';
+import { Plan, PlanPicture } from './plan';
+import { Tip } from './tip';
+import { Week } from './week';
+import { Welcome } from './welcome';
+
+export function TodayScreen() {
+  const list = useList();
+  const open = useOpenSession();
+  const minutes = useListMinutes(list);
+  const greeting = useGreeting();
+  const language = useLanguage();
+  const start = useRef<HTMLDivElement>(null);
+  const far = useOutOfSight(start);
+  const gone = useUndo();
+
+  if (!list) return <main className="flex-1" />; // still reading: not the welcome yet
+  if (!list.length && !open) return <Welcome />;
+
+  return (
+    <>
+      <Screen
+        tabbed
+        wide
+        title={greeting}
+        top={<p className="-mb-3.5 text-soft">{longDay(today(), language)}</p>}
+      >
+        <div className="grid grid-cols-1 gap-x-7 gap-y-6 desk:grid-cols-[minmax(0,1fr)_19.5rem] desk:items-start">
+          <aside className="grid grid-cols-1 gap-6 desk:col-start-2 desk:row-span-2 desk:row-start-1">
+            <Week />
+            <div className="pocket:hidden">
+              <Tip />
+            </div>
+          </aside>
+          <div ref={start}>
+            <Hero list={list} open={open} minutes={minutes} />
+          </div>
+          <Plan list={list} />
+          <div className="desk:hidden">
+            <Tip />
+          </div>
+        </div>
+      </Screen>
+      <Foot tabbed clear={!gone && !far}>
+        <UndoMessage />
+        {far && list.length > 0 && (
+          <div className="animate-in desk:hidden">
+            {open ? <ContinueButton open={open} /> : <StartButton />}
+          </div>
+        )}
+      </Foot>
+    </>
+  );
+}
+
+/** Good morning, Asha. */
+function useGreeting(): string {
+  const text = useText();
+  const name = useMe()?.name ?? '';
+  const hour = new Date().getHours();
+  if (hour >= 4 && hour < 12) return text.good_morning(name);
+  return hour >= 12 && hour < 17 ? text.good_afternoon(name) : text.good_evening(name);
+}
+
+type HeroProps = { list: ListEntry[]; open: OpenSession; minutes: number };
+
+/** What comes now: the coach shows the first exercise, or the one where somebody stopped. */
+function Hero({ list, open, minutes }: HeroProps) {
+  const text = useText();
+  const language = useLanguage();
+  const entry = (open && list.find((each) => each.workout.id === open.workout_id)) ?? list[0];
+  const exercise = entry && exerciseOf(entry.workout.id);
+  const scene = exercise && SCENES[exercise.slug];
+  return (
+    <section className="surface grid grid-cols-1 overflow-hidden desk:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+      <div className="stage relative h-[21dvh] min-h-28 tall:h-[27dvh] desk:order-last desk:h-72">
+        {scene ? (
+          <Living scene={scene} act="show" className="size-full" />
+        ) : (
+          entry && <PlanPicture entry={entry} className="size-full" />
+        )}
+      </div>
+      <div className="grid content-center gap-4 p-5 desk:p-8">
+        <div>
+          <h2 className="desk:text-2xl">{open ? text.go_on : text.todays_session}</h2>
+          <p className="mt-1 text-soft">
+            {text.exercises_count(list.length)}, {text.minutes(minutes)}
+          </p>
+          {entry && !open && (
+            <p className="mt-1 line-clamp-1 text-soft pocket:hidden">
+              {text.next_workout(workoutName(entry.workout, language))}
+            </p>
+          )}
+        </div>
+        <div className="grid grid-cols-1 gap-1.5">
+          {open && <ContinueButton open={open} />}
+          {list.length > 0 && <StartButton again={!!open} />}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function StartButton({ again }: { again?: boolean }) {
+  const text = useText();
+  const navigate = useNavigate();
+  return (
+    <Button
+      look={again ? 'text' : 'main'}
+      onClick={() => {
+        startSession(); // first: the voice has to start inside the tap
+        navigate('/go');
+      }}
+    >
+      {!again && <Icon name="play" size={24} />}
+      {again ? text.start_again : text.start}
+    </Button>
+  );
+}
+
+/** True as soon as somebody has scrolled past it. */
+function useOutOfSight(what: React.RefObject<HTMLElement | null>): boolean {
+  const [far, setFar] = useState(false);
+  const shown = !!what.current;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: it is there only once the plan is read
+  useEffect(() => {
+    if (!what.current || !('IntersectionObserver' in window)) return;
+    const sight = new IntersectionObserver(([entry]) => {
+      setFar(!!entry && !entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    sight.observe(what.current);
+    return () => sight.disconnect();
+  }, [what, shown]);
+  return far;
+}

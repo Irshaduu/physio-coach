@@ -18,10 +18,10 @@ export function ContinueButton({ open }: { open: NonNullable<OpenSession> }) {
         if (pathname !== '/go') navigate('/go');
       }}
     >
-      <Icon name="play" size={20} />
-      <span className="min-w-0">
+      <Icon name="play" size={24} />
+      <span className="min-w-0 leading-tight">
         {text.continue}{' '}
-        <span className="flex justify-center gap-2 text-base font-semibold">
+        <span className="flex justify-center gap-2 text-sm font-medium">
           <span className="truncate">{open.name}</span>{' '}
           <span className="flex-none">{text.done_of(open.done, open.target)}</span>
         </span>

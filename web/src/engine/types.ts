@@ -1,4 +1,5 @@
 /** The coach's contract: a session is one flat list of steps ("cues"), made before it starts. */
+import type { Moves } from '../library';
 import type { PhraseId } from '../voice/lines';
 
 export type Item = {
@@ -9,6 +10,8 @@ export type Item = {
   reps: number;
   hold_seconds: number;
   rest_seconds: number;
+  both_sides?: boolean; // all reps with one side, then all with the other
+  moves?: Moves; // it goes on while the seconds count, instead of being held
 };
 
 /** One spoken piece. The voice knows how to say it in each language. */
@@ -18,16 +21,18 @@ export type Line =
   | { say: 'name' | 'description'; workout_id: string }
   | { say: 'person' }; // the user's own name
 
-export type Phase = 'intro' | 'ready' | 'hold' | 'relax' | 'break' | 'done';
+export type Phase = 'intro' | 'ready' | 'hold' | 'relax' | 'switch' | 'break' | 'done';
 
 export type Cue = {
   phase: Phase;
   item: number; // which workout, from 0. In a break: the next one
-  rep: number; // 0 before the first
+  side: 1 | 2; // 2 after changing sides
+  rep: number; // of this side; 0 before the first
   second: number; // the big number; 0 = show none
   of: number; // length of this phase in seconds, for the ring
   say: Line[]; // in order; may be empty
   wait: 'voice' | 'clock'; // goes on after the voice, or after exactly one second
+  done: number; // how many reps of this workout are finished after this step, on both sides
   counts: boolean; // true on the step that completes a rep
 };
 
@@ -53,6 +58,7 @@ export type Run = {
   utc_offset_minutes: number;
   items: Item[];
   first_session: boolean; // it began with the safety line, one step more
+  break_seconds?: number; // as it was when it started; 60 in older ones
   index: number;
   done: number[];
   last_active_at: string;
