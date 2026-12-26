@@ -15,6 +15,7 @@ export {
   readMe,
   readSettings,
   useFinishedOnce,
+  useHasSessions,
   useList,
   useMe,
   useNeedsSignIn,

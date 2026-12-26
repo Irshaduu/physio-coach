@@ -49,7 +49,7 @@ export function Foot(props: { tabbed?: boolean; clear?: boolean; children: React
   const { tabbed, clear, children } = props;
   return (
     <div
-      className={`pointer-events-none z-10 grid grid-cols-1 gap-2 px-5 *:pointer-events-auto roomy:sticky desk:px-10 ${clear ? '' : 'bg-linear-to-t from-ground from-65% to-transparent pt-8 desk:bg-none'} ${tabbed ? 'bottom-(--tabs) pb-3 desk:pb-8' : 'bottom-0 pb-[max(1rem,env(safe-area-inset-bottom))] desk:pb-8'}`}
+      className={`pointer-events-none z-10 mx-auto grid w-full max-w-xl grid-cols-1 gap-2 px-5 *:pointer-events-auto roomy:sticky desk:max-w-6xl desk:px-10 ${clear ? '' : 'bg-linear-to-t from-ground from-65% to-transparent pt-8 desk:bg-none'} ${tabbed ? 'bottom-(--tabs) pb-3 desk:pb-8' : 'bottom-0 pb-[max(1rem,env(safe-area-inset-bottom))] desk:pb-8'}`}
     >
       {children}
     </div>

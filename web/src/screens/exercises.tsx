@@ -1,8 +1,9 @@
 import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { useList, useUndo } from '../db';
+import { useHasSessions, useList, useUndo } from '../db';
 import { BODY_PARTS, type BodyPart, EXERCISES, type Exercise, SETS } from '../library';
 import { useLanguage, useText } from '../text';
+import { ButtonLink } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Foot, Screen } from '../ui/screen';
@@ -20,6 +21,8 @@ export function ExercisesScreen() {
   const text = useText();
   const list = useList();
   const gone = useUndo();
+  // Somebody new has chosen something, and has to find the way to Start.
+  const ready = useHasSessions() === false && !!list?.length;
   const mine = useMemo(() => new Set(list?.map(({ workout }) => workout.id)), [list]);
   const [params, setParams] = useSearchParams();
   const chosen = BODY_PARTS.find(({ id }) => id === params.get('part')) ?? null;
@@ -61,8 +64,18 @@ export function ExercisesScreen() {
           <div className="grid min-w-0 grid-cols-1 gap-8">{shown}</div>
         </div>
       </Screen>
-      <Foot tabbed clear={!gone}>
+      <Foot tabbed clear={!gone && !ready}>
         <UndoMessage />
+        {ready && (
+          <div className="animate-in desk:ml-auto desk:w-80">
+            <ButtonLink to="/">
+              {text.to_plan}
+              <span className="rounded-full bg-on-go/15 px-3 py-0.5 tabular-nums">
+                {list.length}
+              </span>
+            </ButtonLink>
+          </div>
+        )}
       </Foot>
     </>
   );

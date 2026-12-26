@@ -37,6 +37,11 @@ export function useSessions(): SessionTotal[] | undefined {
   return useLiveQuery(() => db.sessions.orderBy('started_at').toArray());
 }
 
+/** Whether there was a session on this phone before. undefined: still reading. */
+export function useHasSessions(): boolean | undefined {
+  return useLiveQuery(hasSessions);
+}
+
 /** Whether any session was ever finished. */
 export function useFinishedOnce(): boolean {
   return !!useLiveQuery(() => db.sessions.filter((each) => each.status === 'finished').first());
