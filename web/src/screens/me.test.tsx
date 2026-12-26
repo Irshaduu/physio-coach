@@ -60,6 +60,15 @@ describe('who sees what', () => {
   });
 });
 
+it.each([
+  ['asha', 'Signed in as asha'],
+  [null, 'Signed in with Google'],
+])('an account named %s reads "%s"', async (username, words) => {
+  changed.me = { is_guest: false, username };
+  open('/me');
+  expect(await screen.findByText(words)).toBeDefined();
+});
+
 describe('my choices', () => {
   it('save themselves', async () => {
     open('/me');

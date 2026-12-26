@@ -185,6 +185,7 @@ export const en = {
   about_delete: 'You can delete everything at any time, at the bottom of this screen.',
   account: 'Account',
   signed_in_as: (name: string) => `Signed in as ${name}`,
+  signed_in_google: 'Signed in with Google',
   add_google: 'Add Google',
   add_google_more: 'Then you can sign in even if you forget your password.',
   sign_out: 'Sign out',
@@ -231,7 +232,8 @@ export const en = {
   error_username: 'The username needs 3 to 30 letters or numbers.',
   error_weak_password: 'This password is too easy. Use at least 8 characters, not only numbers.',
   error_google_refused: 'Google did not confirm it. Please try again.',
-  error_other_google: 'This account has another Google account already.',
+  error_other_google:
+    'This Google account cannot be added. It belongs to another account, or yours has one already.',
   error_too_many: 'Too many tries. Please wait a few minutes.',
   error_other: 'That did not work. Please try again.',
   username_missing: 'Type your username.',
