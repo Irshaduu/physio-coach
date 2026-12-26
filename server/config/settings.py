@@ -64,11 +64,8 @@ TEMPLATES = [  # only the admin uses templates
 
 # --- Data ---
 
-_database_url = required("DATABASE_URL", local="sqlite")
 DATABASES = {
-    "default": {"ENGINE": "django.db.backends.sqlite3", "NAME": SERVER / "db.sqlite3"}
-    if _database_url == "sqlite"
-    else database(_database_url)
+    "default": database(required("DATABASE_URL", local=f"sqlite:///{SERVER / 'db.sqlite3'}"))
 }
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 

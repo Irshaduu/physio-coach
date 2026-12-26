@@ -55,6 +55,11 @@ def test_database_address_on_this_machine():
     assert database("postgresql://postgres@/postgres?host=/run/pg")["HOST"] == "/run/pg"
 
 
-def test_only_postgresql_addresses():
+@pytest.mark.parametrize("path", ["/srv/a b.sqlite3", "C:/Users/me/a.sqlite3"])
+def test_a_file_for_development(path: str):
+    assert database(f"sqlite:///{path}")["NAME"] == path
+
+
+def test_no_other_databases():
     with pytest.raises(ImproperlyConfigured):
         database("mysql://db.example/app")

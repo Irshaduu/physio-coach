@@ -23,7 +23,21 @@ def required(name: str, local: str) -> str:
 
 
 def database(url: str) -> dict[str, Any]:
-    """Django's settings for a PostgreSQL address such as postgresql://user:password@host/name."""
+    """Django's settings for an address such as postgresql://user:password@host/name.
+
+    For development and tests also a file: sqlite:////full/path, or sqlite:///C:/path on Windows.
+    """
+    if url.startswith("sqlite:///"):
+        return {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": url.removeprefix("sqlite:///"),
+            # Several requests at once wait for each other instead of failing.
+            "OPTIONS": {
+                "transaction_mode": "IMMEDIATE",
+                "timeout": 20,
+                "init_command": "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL;",
+            },
+        }
     parts = urlsplit(url)
     if parts.scheme not in {"postgres", "postgresql"}:
         raise ImproperlyConfigured("DATABASE_URL must start with postgresql://")

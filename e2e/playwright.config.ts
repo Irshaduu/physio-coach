@@ -1,8 +1,19 @@
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 
-/** The whole app, built, in a phone-sized browser. Run it from web/: npm run build && npm run e2e */
+/**
+ * The whole app: the built phone app with its own server and an empty database, in a phone-sized
+ * browser. Run it from web/: npm run build && npm run e2e
+ */
 const PORT = Number(process.env.E2E_PORT ?? 4173);
+const SERVER_PORT = PORT + 1;
+
+const data = resolve(__dirname, '../web/node_modules/.e2e');
+if (!process.env.TEST_WORKER_INDEX) {
+  rmSync(data, { recursive: true, force: true });
+  mkdirSync(data, { recursive: true });
+}
 
 // The cloud computer comes with its own Chromium, and without WebKit (the iPhone's browser).
 const OWN = '/opt/pw-browsers/chromium';
@@ -21,10 +32,21 @@ export default defineConfig({
     { name: 'android', use: { ...devices['Pixel 7'], launchOptions: { executablePath } } },
     ...(executablePath ? [] : [{ name: 'iphone', use: { ...devices['iPhone 14'] } }]),
   ],
-  webServer: {
-    command: `npm run preview -- --port ${PORT} --strictPort`,
-    cwd: '../web',
-    url: `http://localhost:${PORT}`,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: `uv run server/manage.py migrate -v0 && uv run server/manage.py runserver ${SERVER_PORT} --noreload`,
+      cwd: resolve(__dirname, '..'),
+      env: { DATABASE_URL: `sqlite:///${data}/e2e.sqlite3`, VOICE_MAKER: 'fake' },
+      url: `http://127.0.0.1:${SERVER_PORT}/api/health`,
+      stderr: 'ignore', // it writes a line for every request
+      reuseExistingServer: false,
+    },
+    {
+      command: `npm run preview -- --port ${PORT} --strictPort`,
+      cwd: resolve(__dirname, '../web'),
+      env: { API: `http://127.0.0.1:${SERVER_PORT}` },
+      url: `http://localhost:${PORT}`,
+      reuseExistingServer: false,
+    },
+  ],
 });

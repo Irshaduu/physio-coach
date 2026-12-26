@@ -29,6 +29,12 @@ test('opens again without internet', async ({ page, context, browserName }) => {
   await expect(page.getByRole('link', { name: 'Workouts' })).toBeVisible();
 });
 
+test('the app reaches its server', async ({ page }) => {
+  await page.goto('/');
+  const answer = await page.evaluate(async () => (await fetch('/api/health')).json());
+  expect(answer).toEqual({ ok: true });
+});
+
 test('the tabs lead to the three main screens', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Progress' }).click();

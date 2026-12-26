@@ -25,5 +25,11 @@ fi
 for file in index.html sw.js static/admin/css/base.css library/quad-sets.webp; do
   test -f "$published/$file" || { echo "Missing in the published folder: $file" >&2; exit 1; }
 done
-echo "Good: $(find "$published" -type f | wc -l) files published, none of them Python;" \
-  "server part $(du -sm .vercel/output/functions/api/index.func | cut -f1) MB."
+size=$(python3 - <<'PYTHON'
+import json, os
+with open(".vercel/output/functions/api/index.func/.vc-config.json") as file:
+    files = json.load(file)["filePathMap"].values()
+print(round(sum(os.path.getsize(path) for path in files) / 1e6))
+PYTHON
+)
+echo "Good: $(find "$published" -type f | wc -l) files published, none of them Python. Server part $size MB of 250."
