@@ -52,3 +52,16 @@ def test_the_goal_and_the_offset_make_sense(user: User):
 def test_no_offset_beyond_a_day(user: User):
     with pytest.raises(IntegrityError):
         make_session(user, utc_offset_minutes=2000)
+
+
+@pytest.mark.parametrize(("target", "done"), [(0, 0), (101, 0), (100, 101)])
+def test_no_more_than_fifty_times_on_each_side(user: User, target: int, done: int):
+    with pytest.raises(IntegrityError):
+        SessionItem.objects.create(
+            session=make_session(user),
+            position=1,
+            name="Wrist curl",
+            target_reps=target,
+            hold_seconds=10,
+            done_reps=done,
+        )

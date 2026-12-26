@@ -7,7 +7,8 @@ from pydantic import AwareDatetime
 
 from accounts.schemas import DailyGoal
 from config.text import Text
-from workouts.models import HOLD_SECONDS, NAME_LENGTH, REPS
+from history.models import MOST_REPS
+from workouts.models import HOLD_SECONDS, NAME_LENGTH
 
 Status = Literal["finished", "stopped"]
 # With a time zone. A phone's clock can be very wrong, but the database has to be able to store it.
@@ -19,9 +20,9 @@ Moment = Annotated[
 class SessionItem(Schema):
     workout_id: uuid.UUID | None
     name: Text = Field(min_length=1, max_length=NAME_LENGTH)
-    target_reps: int = Field(ge=REPS[0], le=REPS[1])
+    target_reps: int = Field(ge=1, le=MOST_REPS)  # both sides together
     hold_seconds: int = Field(ge=HOLD_SECONDS[0], le=HOLD_SECONDS[1])
-    done_reps: int = Field(ge=0, le=REPS[1])
+    done_reps: int = Field(ge=0, le=MOST_REPS)
 
 
 class SessionIn(Schema):

@@ -96,6 +96,12 @@ def test_an_unknown_workout_keeps_its_name(signed_in: Phone, new_id: uuid.UUID, 
     assert not SessionItem.objects.exclude(workout=None).exists()
 
 
+def test_fifty_times_on_each_side(signed_in: Phone, new_id: uuid.UUID):
+    data = session(item(target_reps=100, done_reps=100), item(target_reps=100, done_reps=51))
+    answer = send(signed_in, new_id, data).json()
+    assert (answer["done"], answer["target"]) == (151, 200)
+
+
 def test_somebody_elses_session(signed_in: Phone, new_id: uuid.UUID, other: User):
     send(phone_of(other), new_id, session())
     assert problem(send(signed_in, new_id, session())) == (404, "not_found")
@@ -108,7 +114,9 @@ def test_somebody_elses_session(signed_in: Phone, new_id: uuid.UUID, other: User
         {"items": [item()] * 301},
         {"items": [item(name=" ")]},
         {"items": [item(done_reps=-1)]},
-        {"items": [item(target_reps=51)]},
+        {"items": [item(done_reps=101)]},
+        {"items": [item(target_reps=0)]},
+        {"items": [item(target_reps=101)]},
         {"started_at": "yesterday"},
         {"started_at": "2026-12-26T07:30:00"},
         {"started_at": "0001-01-01T00:00:00+14:00"},

@@ -3,7 +3,9 @@ from django.db import models
 from django.db.models import Q
 
 from config.stamps import Stamped
-from workouts.models import NAME_LENGTH, Workout
+from workouts.models import NAME_LENGTH, REPS, Workout
+
+MOST_REPS = 2 * REPS[1]  # of one workout in a session: first one side, then the other
 
 
 class WorkoutSession(Stamped):
@@ -55,7 +57,12 @@ class SessionItem(Stamped):
     class Meta:
         ordering = ["position"]
         constraints = [
-            models.UniqueConstraint(fields=["session", "position"], name="one_item_per_position")
+            models.UniqueConstraint(fields=["session", "position"], name="one_item_per_position"),
+            models.CheckConstraint(
+                condition=Q(target_reps__gte=1, target_reps__lte=MOST_REPS)
+                & Q(done_reps__gte=0, done_reps__lte=MOST_REPS),
+                name="session_item_reps_in_range",
+            ),
         ]
 
     def __str__(self) -> str:

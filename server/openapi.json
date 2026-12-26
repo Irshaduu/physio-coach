@@ -2350,7 +2350,7 @@
       "type": "string"
      },
      "target_reps": {
-      "maximum": 50,
+      "maximum": 100,
       "minimum": 1,
       "title": "Target Reps",
       "type": "integer"
@@ -2362,7 +2362,7 @@
       "type": "integer"
      },
      "done_reps": {
-      "maximum": 50,
+      "maximum": 100,
       "minimum": 0,
       "title": "Done Reps",
       "type": "integer"
