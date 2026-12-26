@@ -22,7 +22,7 @@ The first version knew only my nine exercises. This one is for everybody: people
 - **Your own workouts.** Only a name is needed. A description and a photo help.
 - **English and Malayalam**, on every screen and in the voice.
 - **Without internet.** Everything is on the phone first. What you did is sent when the phone is online again, exactly once.
-- **Without an account.** Later, one tap keeps your progress for all your phones.
+- **Without an account.** Later you can save your progress and have it on all your phones.
 - **Private.** No email, no tracking, no ads. Photos are seen by their owner only, and the place and time are taken out of them.
 
 It is not medical advice. Stop if you feel sharp pain.
@@ -47,10 +47,10 @@ flowchart LR
 Three decisions, and why:
 
 1. **The phone comes first, the server second.** Screens read and write the phone's own tables, so no tap waits for the internet. The phone also makes the IDs. If an answer is lost and something is sent twice, nothing is stored twice.
-2. **A session is one flat list of steps**, made before it starts: say this, count that, one second each. Pause, skip, going back and finding the place again after the app was closed are all just positions in that list. Ten holds take ten seconds, to within 50 milliseconds, whatever the voice does.
+2. **A session is one flat list of steps**, made before it starts: say this, count that, one second each. Pause, skip, going back and finding the place again after the app was closed are all just positions in that list. A ten-second hold takes ten seconds, to within 50 milliseconds, whatever the voice does.
 3. **The voice may fail, the workout may not.** Saved sounds, then the phone's own voice, then a tone and the text on the screen. Each has a time limit, so the count never waits for a voice that does not answer.
 
-The whole first load is under 150 KB. It runs on free plans, so nothing is asked on a timer and a whole session is a single request.
+The code of the first load is under 150 KB. It is made for free plans: nothing is asked while nothing waits, and a whole session is a single request.
 
 | Folder | What is in it |
 |---|---|
@@ -59,11 +59,11 @@ The whole first load is under 150 KB. It runs on free plans, so nothing is asked
 | `shared/` | The nine ready-made knee workouts, read by both |
 | `e2e/` | Tests of the whole app in a real browser: lost answers, a server that is down, two phones, two tabs |
 
-Every push runs all tests on SQLite and PostgreSQL, in Chromium and in WebKit, the iPhone's engine, with an accessibility check of every screen.
+Every push runs the server's tests on SQLite and PostgreSQL, and the whole app in Chromium and in WebKit, the iPhone's engine, with an accessibility check of every screen.
 
 ## Try it on your computer
 
-You need [Node](https://nodejs.org) 22 or newer and [uv](https://docs.astral.sh/uv/getting-started/installation/). Then, on Windows, macOS or Linux:
+You need [Node](https://nodejs.org) 22.22 or newer and [uv](https://docs.astral.sh/uv/getting-started/installation/). Then, on Windows, macOS or Linux:
 
 ```bash
 git clone https://github.com/Irshaduu/physio-coach.git

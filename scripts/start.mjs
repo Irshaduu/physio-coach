@@ -14,7 +14,8 @@ const top = fileURLToPath(new URL('..', import.meta.url));
 const [APP, SERVER] = [4173, 8010];
 const options = { cwd: top, stdio: 'inherit', shell: process.platform === 'win32' };
 
-if (Number(process.versions.node.split('.')[0]) < 22) fail('Please install Node 22 or newer.');
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major < 22 || (major === 22 && minor < 22)) fail('Please install Node 22.22 or newer.');
 if (spawnSync('uv', ['--version'], { ...options, stdio: 'ignore' }).status !== 0) {
   fail('Please install uv first: https://docs.astral.sh/uv/getting-started/installation/');
 }

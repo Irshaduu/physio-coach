@@ -85,7 +85,9 @@ function WorkoutCard({ entry, name, text }: WorkoutCardProps) {
     <Link to={`/workouts/${entry.workout.id}`} className={`${CARD} gap-3.5`}>
       <PhotoTile name={name} photo={entry.photo} />
       <span className="min-w-0 flex-1">
-        <strong className="line-clamp-2 text-lg leading-snug wrap-anywhere">{name}</strong>{' '}
+        <strong className="-mb-1 line-clamp-2 pb-1 text-lg leading-snug wrap-anywhere">
+          {name}
+        </strong>{' '}
         <span className="block text-soft">{text.numbers(entry.reps, entry.hold_seconds)}</span>
       </span>
       <Icon name="next" size={20} />
@@ -109,7 +111,7 @@ const OrderCard = memo(function OrderCard(props: OrderCardProps) {
   return (
     <div className={CARD}>
       <PhotoTile name={name} photo={photo} />
-      <strong className="mx-2 line-clamp-3 min-w-0 flex-1 text-lg leading-snug wrap-anywhere">
+      <strong className="mx-2 line-clamp-3 min-w-0 pb-1 flex-1 text-lg leading-snug wrap-anywhere">
         {name}
       </strong>
       <button
