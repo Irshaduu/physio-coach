@@ -102,6 +102,8 @@ function wait(ms) {
 
 async function answers() {
   try {
+    // The server first: asked through the page, it would print errors until it is awake.
+    await fetch(`http://127.0.0.1:${SERVER}/api/health`);
     return (await fetch(`http://localhost:${APP}/api/health`)).ok;
   } catch {
     return false;
