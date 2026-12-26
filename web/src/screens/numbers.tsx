@@ -19,7 +19,7 @@ export function Numbers({ draft, change, startOpen }: NumbersProps) {
   }, [open, startOpen]);
   if (!open) {
     return (
-      <div className="flex flex-wrap items-center justify-between gap-x-3 rounded-card bg-card py-1 pr-2 pl-4">
+      <div className="flex items-center justify-between gap-x-3 rounded-card not-roomy:flex-wrap bg-card py-1 pr-2 pl-4">
         <p>
           {text.numbers(draft.reps, draft.hold_seconds)}, {text.numbers_rest(draft.rest_seconds)}
         </p>

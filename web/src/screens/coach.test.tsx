@@ -84,8 +84,18 @@ describe('during a session', () => {
     expect(coach.resume).toHaveBeenCalledOnce();
   });
 
-  it('skips, and offers to go back for a while', async () => {
+  it('has no Skip on the last workout, where it would end the session', () => {
     run();
+    const last = open('/go');
+    expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+    last.unmount();
+    run({ phase: 'break' }); // before the last one
+    open('/go');
+    expect(screen.getByRole('button', { name: 'Skip' })).toBeDefined();
+  });
+
+  it('skips, and offers to go back for a while', async () => {
+    run({ item: 0 });
     const first = open('/go');
     expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull();
     await tap('Skip');

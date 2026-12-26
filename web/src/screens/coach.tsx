@@ -59,6 +59,8 @@ function Coach({ run }: { run: RunView }) {
   const done = sum(state.done);
   const target = sum(items.map((each) => each.reps));
   const paused = state.status === 'paused';
+  // On the last workout Skip would end the session. Only Stop does that, and it asks first.
+  const canSkip = cue.phase === 'break' || cue.item < items.length - 1;
   const finished = state.status === 'finished';
 
   useEffect(() => {
@@ -154,9 +156,11 @@ function Coach({ run }: { run: RunView }) {
               {text.pause}
             </Button>
           )}
-          <Button look="second" onClick={skip} className="min-w-max flex-[1_1_6rem] text-ink">
-            {text.skip}
-          </Button>
+          {canSkip && (
+            <Button look="second" onClick={skip} className="min-w-max flex-[1_1_6rem] text-ink">
+              {text.skip}
+            </Button>
+          )}
         </div>
       </div>
       {stopping && (
