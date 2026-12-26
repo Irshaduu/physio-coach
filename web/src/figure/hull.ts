@@ -1,12 +1,10 @@
 /** A round spot of the picture. */
 export type Disc = { x: number; y: number; r: number };
 
-const STEPS = 64;
-const WAYS = Array.from({ length: STEPS }, (_, step) => {
-  const angle = (2 * Math.PI * step) / STEPS;
-  return [Math.cos(angle), Math.sin(angle)] as const;
-});
 const FULL = 2 * Math.PI;
+const STEPS = 64;
+const COS = Float64Array.from({ length: STEPS }, (_, step) => Math.cos((FULL * step) / STEPS));
+const SIN = Float64Array.from({ length: STEPS }, (_, step) => Math.sin((FULL * step) / STEPS));
 
 /** Exact enough for a fingertip from close by. */
 export const round = (value: number) => Math.round(value * 100) / 100;
@@ -19,14 +17,7 @@ const spot = (x: number, y: number) => `${round(x)} ${round(y)}`;
 export function band(discs: Disc[], flat = 1): string {
   // In every direction one disc reaches furthest. Where that changes, the band leaves one disc in
   // a straight line for the next.
-  const furthest = WAYS.map(([c, s]) => {
-    let [best, reach] = [0, Number.NEGATIVE_INFINITY];
-    for (const [index, { x, y, r }] of discs.entries()) {
-      const far = x * c + y * s + r;
-      if (far > reach) [best, reach] = [index, far];
-    }
-    return best;
-  });
+  const furthest = furthestIn(discs);
   const changes: { to: Disc; angle: number }[] = [];
   for (let step = 0; step < STEPS; step++) {
     const from = discs[furthest[step] as number] as Disc;
@@ -44,6 +35,30 @@ export function band(discs: Disc[], flat = 1): string {
     path += `A${round(to.r)} ${round(to.r * flat)} 0 ${turn > Math.PI ? 1 : 0} 1 ${at(end)}`;
   }
   return `${path}Z`;
+}
+
+/**
+ * For each step around the circle, the disc that reaches furthest there. This is where most of the
+ * time goes when the coach moves, sixty times a second, so it is written for speed.
+ */
+function furthestIn(discs: Disc[]): Uint8Array {
+  const found = new Uint8Array(STEPS);
+  const count = discs.length;
+  for (let step = 0; step < STEPS; step++) {
+    const c = COS[step] as number;
+    const s = SIN[step] as number;
+    let best = 0;
+    let reach = Number.NEGATIVE_INFINITY;
+    for (let index = 0; index < count; index++) {
+      const disc = discs[index] as Disc;
+      const far = disc.x * c + disc.y * s + disc.r;
+      if (far <= reach) continue;
+      best = index;
+      reach = far;
+    }
+    found[step] = best;
+  }
+  return found;
 }
 
 /** The direction in which both discs reach equally far, at this step or just after it. */
