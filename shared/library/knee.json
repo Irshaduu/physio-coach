@@ -89,8 +89,8 @@
       ],
       "feel": "Your knee bends. A light pull at the front is fine.",
       "feel_ml": "മുട്ട് മടങ്ങും. മുട്ടിന്റെ മുന്നിൽ ചെറിയ വലിവ് സാരമില്ല.",
-      "careful": "Slide slowly. Do not pull with your hands after an operation, unless you were told to.",
-      "careful_ml": "പതുക്കെ നീക്കുക. ഓപ്പറേഷൻ കഴിഞ്ഞവർ, പറഞ്ഞിട്ടുണ്ടെങ്കിൽ മാത്രം കൈകൊണ്ട് വലിക്കുക.",
+      "careful": "Slide slowly. Do not pull with your hands after an operation, unless your physiotherapist told you to.",
+      "careful_ml": "പതുക്കെ നീക്കുക. ഓപ്പറേഷൻ കഴിഞ്ഞവർ ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം കൈകൊണ്ട് വലിക്കുക.",
       "needs": ["mat"],
       "sided": true,
       "suggested": {
@@ -403,8 +403,8 @@
       "name": "Back of thigh stretch",
       "name_ml": "തുടയുടെ പിൻഭാഗത്തെ സ്ട്രെച്ച്",
       "also": "Hamstring stretch",
-      "description": "Lie on your back. Put a towel around one foot. Lift that leg with a straight knee and pull it gently to you.",
-      "description_ml": "മലർന്നു കിടക്കുക. ഒരു പാദത്തിൽ തോർത്ത് ചുറ്റിപ്പിടിക്കുക. മുട്ട് മടക്കാതെ ആ കാൽ ഉയർത്തി പതുക്കെ അടുത്തേക്ക് വലിക്കുക.",
+      "description": "Lie on your back. Put a towel around one foot. Lift that leg with the knee almost straight, and pull it gently to you.",
+      "description_ml": "മലർന്നു കിടക്കുക. ഒരു പാദത്തിൽ തോർത്ത് ചുറ്റിപ്പിടിക്കുക. മുട്ട് ഏതാണ്ട് നിവർത്തി ആ കാൽ ഉയർത്തി പതുക്കെ അടുത്തേക്ക് വലിക്കുക.",
       "steps": [
         "Lie on your back. Put a long towel around the sole of one foot. You may bend the other knee.",
         "Lift that leg. The knee is almost straight.",

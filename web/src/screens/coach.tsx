@@ -137,10 +137,10 @@ function Coach({ run }: { run: RunView }) {
 
   return (
     <main
-      className={`mx-auto flex h-dvh min-h-[33rem] w-full max-w-xl flex-col sideways:h-auto sideways:max-w-5xl desk:max-w-6xl ${light ? COLOURS[light] : 'text-ink'}`}
+      className={`mx-auto flex h-dvh min-h-[33rem] w-full max-w-xl flex-col sideways:grid sideways:min-h-0 sideways:max-w-5xl sideways:grid-cols-2 sideways:grid-rows-[auto_auto_auto_minmax(0,1fr)_auto] sideways:gap-x-6 desk:max-w-6xl ${light ? COLOURS[light] : 'text-ink'}`}
     >
       <PhaseLight light={light} />
-      <div className="px-5 pt-[max(0.75rem,env(safe-area-inset-top))] desk:px-10 desk:pt-8">
+      <div className="px-5 pt-[max(0.75rem,env(safe-area-inset-top))] sideways:col-span-2 desk:px-10 desk:pt-8">
         <SessionBar items={items} done={state.done} at={cue.item} />
         <div className="mt-2 flex min-h-12 items-center justify-between gap-x-3 text-soft">
           <p className="font-medium text-ink">{text.workout_of(cue.item + 1, items.length)}</p>
@@ -159,25 +159,26 @@ function Coach({ run }: { run: RunView }) {
           )}
         </div>
       </div>
-      {/* On the smallest phones, or with very large text, the middle scrolls. The buttons stay. */}
-      <div className="no-bar flex min-h-0 flex-1 flex-col overflow-y-auto px-5 text-center sideways:grid sideways:grid-cols-2 sideways:gap-x-8 desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:grid-rows-[1fr_auto_1fr] desk:gap-x-14 desk:px-10">
-        <div className="mt-1 text-ink desk:col-start-2 desk:row-start-1 desk:self-end desk:text-left sideways:self-end">
-          <Title className="desk:text-4xl">
+      {/* On the smallest phones, or with very large text, the middle scrolls. The buttons stay. On a
+          phone held sideways the coach has the left half, and everything else the right one. */}
+      <div className="no-bar flex min-h-0 flex-1 flex-col overflow-y-auto px-5 text-center sideways:contents desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:grid-rows-[1fr_auto_1fr] desk:gap-x-14 desk:px-10">
+        <div className="mt-1 text-ink sideways:col-start-2 sideways:row-start-2 sideways:pr-5 sideways:text-center desk:col-start-2 desk:row-start-1 desk:self-end desk:text-left">
+          <Title className="sideways:line-clamp-1 sideways:text-xl desk:text-4xl">
             {cue.phase === 'break' ? text.next_workout(item.name) : item.name}
           </Title>
         </div>
-        <div className="grid min-h-44 flex-1 place-items-center py-2 [container-type:size] desk:col-start-1 desk:row-span-3 desk:row-start-1 sideways:col-start-1 sideways:row-span-3 sideways:row-start-1 sideways:min-h-72">
+        <div className="grid min-h-44 flex-1 place-items-center py-2 [container-type:size] sideways:col-start-1 sideways:row-span-4 sideways:row-start-2 sideways:min-h-0 desk:col-start-1 desk:row-span-3 desk:row-start-1">
           <div className="w-[min(100cqw,100cqh-1.5rem,38rem)]">
             <SessionRing item={item} cue={cue} paused={paused} />
           </div>
         </div>
-        <div className="grid justify-items-center gap-1 desk:col-start-2 desk:row-start-2 desk:my-6 desk:justify-items-start desk:text-left">
+        <div className="grid justify-items-center gap-1 sideways:col-start-2 sideways:row-start-3 sideways:pr-5 desk:col-start-2 desk:row-start-2 desk:my-6 desk:justify-items-start desk:text-left">
           {!explains && (
             <p className="text-3xl leading-tight font-semibold desk:text-4xl">{word}</p>
           )}
           <Times item={item} cue={cue} />
         </div>
-        <div className="grid min-h-16 content-start justify-items-center pt-1.5 tall:min-h-19 desk:col-start-2 desk:row-start-3 desk:justify-items-start desk:text-left">
+        <div className="grid min-h-16 content-start justify-items-center pt-1.5 sideways:no-bar sideways:col-start-2 sideways:row-start-4 sideways:min-h-0 sideways:overflow-y-auto sideways:pr-5 sideways:text-center tall:min-h-19 desk:col-start-2 desk:row-start-3 desk:justify-items-start desk:text-left">
           <p
             className={`line-clamp-4 text-pretty wrap-anywhere tall:line-clamp-6 desk:text-lg ${cheer && !paused ? 'text-violet' : 'text-soft'}`}
           >
@@ -186,7 +187,7 @@ function Coach({ run }: { run: RunView }) {
           {careful && <Careful id={item.workout_id} always={resting} />}
         </div>
       </div>
-      <div className="flex items-start justify-center gap-7 px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink desk:pb-10">
+      <div className="flex items-start justify-center gap-7 px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink sideways:col-start-2 sideways:row-start-5 sideways:pb-2 desk:pb-10">
         <Control
           icon="stop"
           name={text.stop}

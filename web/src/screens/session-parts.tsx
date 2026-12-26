@@ -40,7 +40,7 @@ export function Times({ item, cue }: { item: Item; cue: Cue }) {
         {item.both_sides && <span className="text-soft">, {text.side_of(cue.side)}</span>}
       </p>
       {reps <= MOST && (
-        <div aria-hidden="true" className="flex gap-4 py-1.5">
+        <div aria-hidden="true" className="flex gap-4 py-1.5 sideways:hidden">
           {sides.map((side) => (
             <span key={side} className="flex gap-1.5">
               {Array.from({ length: reps }, (_, index) => {
