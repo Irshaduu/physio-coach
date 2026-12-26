@@ -1,7 +1,7 @@
 import type { Workout } from '../api/types';
 import { newId } from '../id';
 import { READY } from './library';
-import { LIMITS } from './limits';
+import { LIMITS, tidy } from './limits';
 import { forgetPhotoChanges, queue } from './outbox';
 import { db, write } from './schema';
 import type { WorkoutDraft } from './types';
@@ -13,8 +13,8 @@ const UNDO_MS = 6000;
  * Of a ready-made workout only the numbers change.
  */
 export async function saveWorkout(draft: WorkoutDraft, photo?: Blob | null): Promise<void> {
-  const name = draft.name.trim().slice(0, LIMITS.name);
-  const description = draft.description.trim().slice(0, LIMITS.description);
+  const name = tidy(draft.name, LIMITS.name);
+  const description = tidy(draft.description, LIMITS.description);
   if (!name) throw new Error('A workout needs a name');
   const { id } = draft;
   const bytes = photo ? await photo.arrayBuffer() : null; // before the transaction, or it would end

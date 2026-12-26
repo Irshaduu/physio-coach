@@ -113,6 +113,14 @@ describe('making and changing a workout', () => {
     expect(await waiting()).toEqual(['workout', 'list', 'workout', 'list']);
   });
 
+  it('never cuts an emoji in two', async () => {
+    await openPhone();
+    await saveWorkout(draft(`${'x'.repeat(79)}💪`));
+    await saveMe({ name: ` ${'x'.repeat(59)}💪` });
+    expect(await names()).toEqual(['x'.repeat(79)]);
+    expect((await getSetting('me'))?.name).toBe('x'.repeat(59));
+  });
+
   it('needs a name and keeps numbers in range', async () => {
     await expect(saveWorkout(draft('  '))).rejects.toThrow();
     await saveWorkout({ ...draft(' Curl '), reps: 500, hold_seconds: 0, rest_seconds: -3 });

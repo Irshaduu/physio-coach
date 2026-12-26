@@ -1,5 +1,6 @@
 import { newId, newSecret } from '../id';
 import { phoneLanguage } from '../text/texts';
+import { LIMITS, tidy } from './limits';
 import { queue } from './outbox';
 import { db, getSetting, putSetting, write } from './schema';
 import { finishDeletes } from './workouts';
@@ -22,11 +23,13 @@ export async function openPhone(): Promise<void> {
   });
 }
 
-export async function saveMe(change: {
+export async function saveMe(choice: {
   name?: string;
   language?: 'en' | 'ml';
   daily_goal?: 1 | 2 | 3;
 }): Promise<void> {
+  const change = { ...choice };
+  if (change.name !== undefined) change.name = tidy(change.name, LIMITS.person);
   await write(async () => {
     const me = await getSetting('me');
     if (!me) return;
