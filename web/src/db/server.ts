@@ -80,7 +80,8 @@ export async function startDemo(): Promise<Outcome> {
     if ((await db.workouts.count()) || (await db.sessions.count()) || (await db.outbox.count())) {
       return { ok: false, code: 'not_sent' };
     }
-    const answer = await askToBecome('/demo');
+    const utc_offset_minutes = -new Date().getTimezoneOffset();
+    const answer = await askToBecome('/demo', { utc_offset_minutes });
     if (!answer.ok) return refused(answer);
     if (!(await replaceMe(answer.data))) {
       await ask('POST', '/auth/sign-out'); // something was saved meanwhile, and stays

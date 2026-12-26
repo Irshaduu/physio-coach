@@ -31,6 +31,10 @@ class GuestOut(Schema):
     created: bool  # True: the server has nothing of this guest, so the phone sends all it has
 
 
+class DemoIn(Schema):
+    utc_offset_minutes: int = Field(ge=-840, le=840)  # so that "today" is the visitor's
+
+
 class GoogleIn(Schema):
     credential: str = Field(min_length=1, max_length=4096)
 

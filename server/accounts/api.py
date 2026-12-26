@@ -12,7 +12,7 @@ from accounts.guests import count_new_guest, enter_as_guest
 from accounts.limits import address, count, uncount
 from accounts.models import User
 from accounts.people import SignedIn, enter, lock, me
-from accounts.schemas import GoogleIn, GuestIn, GuestOut, Me, MeChange, SaveIn, SignInIn
+from accounts.schemas import DemoIn, GoogleIn, GuestIn, GuestOut, Me, MeChange, SaveIn, SignInIn
 from accounts.sign_in import (
     QUARTER,
     WRONG_PER_ADDRESS,
@@ -94,12 +94,12 @@ def delete_me(request: SignedIn) -> Status[None]:
 
 @router.post("/demo", auth=None, response=answers(Me))
 @decorate_view(csrf_protect)
-def demo(request: HttpRequest) -> Me:
+def demo(request: HttpRequest, data: DemoIn | None = None) -> Me:
     """An account for a visitor, with ten days of sample history. Deleted after a day."""
     if isinstance(request.user, User) and request.user.is_demo:
         return me(request.user)
     count_new_guest(request)
-    user = make_demo()
+    user = make_demo(data.utc_offset_minutes) if data else make_demo()
     clean_up()
     enter(request, user)
     request.session.set_expiry(DEMO_DAYS * 24 * 60 * 60)

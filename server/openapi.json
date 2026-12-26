@@ -728,7 +728,24 @@
     "description": "An account for a visitor, with ten days of sample history. Deleted after a day.",
     "tags": [
      "accounts"
-    ]
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/DemoIn"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     },
+     "required": false
+    }
    }
   },
   "/api/bootstrap": {
@@ -2020,6 +2037,21 @@
      }
     },
     "title": "MeChange",
+    "type": "object"
+   },
+   "DemoIn": {
+    "properties": {
+     "utc_offset_minutes": {
+      "maximum": 840,
+      "minimum": -840,
+      "title": "Utc Offset Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "utc_offset_minutes"
+    ],
+    "title": "DemoIn",
     "type": "object"
    },
    "Bootstrap": {

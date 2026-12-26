@@ -41,6 +41,30 @@ def test_ten_days_that_climb(monkeypatch: pytest.MonkeyPatch):
     assert not WorkoutSession.objects.filter(ended_at__gt=timezone.now()).exists()
 
 
+@pytest.mark.parametrize("offset", [-480, 330, 780])
+def test_the_days_are_those_of_the_visitor(offset: int):
+    """In America it is still yesterday when a new day has begun in India."""
+    Phone().ask("POST", "/demo", {"utc_offset_minutes": offset})
+    here = timedelta(minutes=offset)
+    sessions = WorkoutSession.objects.all()
+    assert {session.utc_offset_minutes for session in sessions} == {offset}
+    started = [session.started_at + here for session in sessions]
+    assert {at.time() for at in started} == set(TIMES)
+    yesterday = (timezone.now() + here).date() - timedelta(days=1)
+    assert max(at.date() for at in started) == yesterday
+
+
+def test_an_older_phone_does_not_say_where_it_is():
+    assert Phone().ask("POST", "/demo").status_code == 200
+    assert WorkoutSession.objects.filter(utc_offset_minutes=330).count() == 29
+
+
+@pytest.mark.parametrize("offset", [-841, 841, "here"])
+def test_a_place_that_does_not_exist_is_refused(offset: object):
+    assert Phone().ask("POST", "/demo", {"utc_offset_minutes": offset}).status_code == 422
+    assert not User.objects.exists()
+
+
 def test_a_few_exercises_and_not_the_whole_library():
     Phone().ask("POST", "/demo")
     easy = workouts_of_set("knee-easy")

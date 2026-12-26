@@ -426,6 +426,11 @@ export interface components {
             /** Daily Goal */
             daily_goal?: (1 | 2 | 3) | null;
         };
+        /** DemoIn */
+        DemoIn: {
+            /** Utc Offset Minutes */
+            utc_offset_minutes: number;
+        };
         /**
          * Bootstrap
          * @description Everything of mine. `workouts` holds my own and the ready-made ones in my list.
@@ -1161,7 +1166,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DemoIn"] | null;
+            };
+        };
         responses: {
             /** @description OK */
             200: {
