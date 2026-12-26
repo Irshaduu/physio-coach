@@ -160,6 +160,8 @@ describe('changing a workout', () => {
     open(`/workouts/${mine.id}`);
     await tap('Delete this workout');
     expect(await screen.findByText('"Wrist curl" is off your list')).toBeDefined();
+    // It was the only one, so the first-time screen comes, with a message of its own.
+    await screen.findByRole('heading', { name: 'It counts out loud. You just move.' });
     await tap('Undo');
     expect(await screen.findByRole('link', { name: /Wrist curl/ })).toBeDefined();
   });

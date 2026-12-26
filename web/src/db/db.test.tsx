@@ -224,6 +224,21 @@ describe('order and deleting', () => {
     await vi.waitFor(async () => expect(await db.workouts.count()).toBe(0));
   });
 
+  it('gives a second Undo its full six seconds', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    const same = draft();
+    await saveWorkout(same);
+    await deleteWorkout(same.id);
+    vi.advanceTimersByTime(5000);
+    await undoDelete(same.id);
+    await deleteWorkout(same.id);
+    vi.advanceTimersByTime(5000);
+    vi.useRealTimers();
+    await new Promise((done) => setTimeout(done, 30));
+    await undoDelete(same.id);
+    expect(await names()).toEqual(['Wrist curl']);
+  });
+
   it('sends nothing of a photo that was deleted before it was sent', async () => {
     const same = draft();
     await saveWorkout(same, photo('x'));

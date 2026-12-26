@@ -7,6 +7,7 @@ import { db, write } from './schema';
 import type { WorkoutDraft } from './types';
 
 const UNDO_MS = 6000;
+let lastDelete: ReturnType<typeof setTimeout> | undefined;
 
 /**
  * Makes or changes a workout. Photo missing: keep the one it has. Photo null: remove it.
@@ -86,10 +87,12 @@ export async function moveWorkout(id: string, by: 1 | -1): Promise<void> {
 export async function deleteWorkout(id: string): Promise<void> {
   await finishDeletes(); // Undo is only ever about the last one
   await db.workouts.update(id, { deleted_at: new Date().toISOString() });
-  setTimeout(() => void finishDeletes(id), UNDO_MS);
+  clearTimeout(lastDelete);
+  lastDelete = setTimeout(() => void finishDeletes(id), UNDO_MS);
 }
 
 export async function undoDelete(id: string): Promise<void> {
+  clearTimeout(lastDelete);
   await db.workouts.update(id, { deleted_at: undefined });
 }
 

@@ -16,7 +16,7 @@ export function Choice<T extends string | number>(props: ChoiceProps<T>) {
   return (
     <fieldset>
       <legend className={quiet ? 'sr-only' : 'mb-2 font-semibold'}>{label}</legend>
-      <div className="flex flex-wrap rounded-field bg-card p-1">
+      <div className="flex rounded-field bg-card p-1 not-roomy:flex-wrap">
         {options.map((option) => (
           <label
             key={option.value}

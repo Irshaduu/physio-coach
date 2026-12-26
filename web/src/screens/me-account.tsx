@@ -32,7 +32,9 @@ export function AccountPart({ me }: { me: Me }) {
         <>
           <div>
             <h2 className="font-semibold">{text.account}</h2>
-            <p className="text-soft wrap-anywhere">{text.signed_in_as(me.username ?? '')}</p>
+            <p className="text-soft wrap-anywhere">
+              {me.username ? text.signed_in_as(me.username) : text.signed_in_google}
+            </p>
           </div>
           {HAS_GOOGLE && !me.has_google && <AddGoogle />}
           <Button look="second" aria-disabled={server.busy} onClick={() => server.leave(signOut)}>
