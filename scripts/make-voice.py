@@ -28,7 +28,7 @@ def texts() -> list[str]:
     node = ["node", "--input-type=module", "--eval", READ_LINES]
     answer = subprocess.run(node, cwd=TOP, check=True, capture_output=True)  # noqa: S603
     fixed = json.loads(answer.stdout)
-    workouts = json.loads((TOP / "shared/library.json").read_text())["workouts"]
+    workouts = json.loads((TOP / "shared/library.json").read_text(encoding="utf-8"))["workouts"]
     return fixed + [workout[part] for workout in workouts for part in ("name_ml", "description_ml")]
 
 

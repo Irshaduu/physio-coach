@@ -7,17 +7,27 @@
  * (https://docs.astral.sh/uv). Everything it saves stays in server/db.sqlite3. Ctrl+C ends it.
  */
 import { spawn, spawnSync } from 'node:child_process';
+import { connect } from 'node:net';
 import { networkInterfaces } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const top = fileURLToPath(new URL('..', import.meta.url));
 const [APP, SERVER] = [4173, 8010];
-const options = { cwd: top, stdio: 'inherit', shell: process.platform === 'win32' };
+const windows = process.platform === 'win32';
+const options = { cwd: top, stdio: 'inherit', shell: windows };
 
 const [major, minor] = process.versions.node.split('.').map(Number);
 if (major < 22 || (major === 22 && minor < 22)) fail('Please install Node 22.22 or newer.');
 if (spawnSync('uv', ['--version'], { ...options, stdio: 'ignore' }).status !== 0) {
   fail('Please install uv first: https://docs.astral.sh/uv/getting-started/installation/');
+}
+
+for (const port of [APP, SERVER]) {
+  if (await isUsed(port)) {
+    fail(
+      `Another program uses port ${port}. If it is PhysioCoach, open http://localhost:${APP}. If not, end that program first.`,
+    );
+  }
 }
 
 console.log('Getting ready. The first time takes a few minutes.');
@@ -38,11 +48,17 @@ const parts = [
   start('uv', 'run', '--no-dev', 'server/manage.py', 'runserver', String(SERVER), '--noreload'),
   start('node', ...page, '--port', String(APP), '--strictPort', '--host'),
 ];
-for (const part of parts) part.on('exit', stop);
-process.on('SIGINT', stop);
-process.on('SIGTERM', stop);
+for (const part of parts) part.on('exit', () => stop(1));
+process.on('SIGINT', () => stop(0));
+process.on('SIGTERM', () => stop(0));
 
-for (let tries = 0; tries < 60 && !(await answers()); tries++) await wait(500);
+for (let tries = 0; !(await answers()); tries++) {
+  if (tries === 240) {
+    console.error('PhysioCoach did not start. The lines above say why.');
+    stop(1);
+  }
+  await wait(500);
+}
 console.log(`\nPhysioCoach is ready:   http://localhost:${APP}`);
 for (const address of homeAddresses()) {
   console.log(`On a phone in the same Wi-Fi: http://${address}:${APP}`);
@@ -58,14 +74,26 @@ function start(command, ...args) {
   return spawn(command, args, { ...options, stdio: ['ignore', 'ignore', 'inherit'] });
 }
 
-function stop() {
-  for (const part of parts) part.kill();
-  process.exit();
+function stop(code) {
+  for (const part of parts) {
+    // On Windows each part runs inside a shell, and ending the shell would leave the part running.
+    if (windows) spawnSync('taskkill', ['/PID', String(part.pid), '/T', '/F'], { stdio: 'ignore' });
+    else part.kill();
+  }
+  process.exit(code);
 }
 
 function fail(message) {
   console.error(message);
   process.exit(1);
+}
+
+function isUsed(port) {
+  return new Promise((done) => {
+    const line = connect(port, 'localhost');
+    line.once('connect', () => done(!!line.destroy()));
+    line.once('error', () => done(false));
+  });
 }
 
 function wait(ms) {
