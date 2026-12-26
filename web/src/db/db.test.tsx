@@ -294,6 +294,7 @@ describe('name, choices, sessions', () => {
       session_id: newId(),
       started_at: '2026-12-26T07:30:00.000Z',
       utc_offset_minutes: 330,
+      first_session: false,
       items: [],
       index: 12,
       done: [7],
@@ -310,7 +311,7 @@ describe('name, choices, sessions', () => {
     const at = '2026-12-26T07:30:00.000Z';
     const run = {
       ...{ phone_id: await readPhoneId(), session_id: newId(), started_at: at, last_active_at: at },
-      ...{ utc_offset_minutes: 330, items: [], index: 1, done: [7] },
+      ...{ utc_offset_minutes: 330, first_session: false, items: [], index: 1, done: [7] },
     };
     await clearPhone();
     expect(await saveRun(run)).toBe(false);

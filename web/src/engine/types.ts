@@ -52,6 +52,7 @@ export type Run = {
   started_at: string;
   utc_offset_minutes: number;
   items: Item[];
+  first_session: boolean; // it began with the safety line, one step more
   index: number;
   done: number[];
   last_active_at: string;
@@ -59,7 +60,7 @@ export type Run = {
 
 export type CueOptions = {
   breakSeconds: number;
-  firstSession: boolean; // adds the safety line
+  firstSession: boolean; // begins with the safety line
   pick(count: number): number; // chooses the encouraging line: random in the app, fixed in tests
 };
 

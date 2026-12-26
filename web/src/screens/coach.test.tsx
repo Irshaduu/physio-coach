@@ -65,7 +65,7 @@ describe('during a session', () => {
     expect(screen.getByText('Rest for a minute.')).toBeDefined();
   });
 
-  it('shows the safety line for as long as the first intro lasts', () => {
+  it('shows the safety line while it is said', () => {
     run({ phase: 'intro', second: 0, say: [{ say: 'phrase', id: 'safety' }] }, {}, 'Workout 1');
     open('/go');
     expect(screen.getByText(/^Stop if you feel sharp pain/)).toBeDefined();

@@ -13,19 +13,26 @@ const nameOf = (item: Item): Line => ({ say: 'name', workout_id: item.workout_id
 /** Turns the list into steps. */
 export function buildCues(items: Item[], options: CueOptions): Cue[] {
   const cues: Cue[] = [];
+  const person: Line = { say: 'person' };
+  // A step of its own: the first workout's name and description are still to be read after it.
+  if (options.firstSession) cues.push(spoken('intro', 0, 0, 0, [person, phrase('safety')]));
   for (const [index, item] of items.entries()) {
     if (index > 0) addBreak(cues, item, index, options.breakSeconds);
-    cues.push(intro(item, index, options.firstSession));
+    cues.push(intro(item, index, index === 0 && !options.firstSession));
     for (let rep = 1; rep <= item.reps; rep++) addRep(cues, item, index, rep, options.pick);
   }
-  const done: Line[] = [{ say: 'person' }, phrase('done')];
+  const done: Line[] = [person, phrase('done')];
   cues.push(spoken('done', Math.max(0, items.length - 1), 0, 0, done));
   return cues;
 }
 
 /** Where Skip goes from this step: the next workout's intro, or the end. */
 export function skipFrom(cues: Cue[], index: number): number {
-  const next = cues.findIndex((cue, at) => at > index && cue.phase === 'intro');
+  const from = cues[index];
+  const next = cues.findIndex(
+    ({ phase, item }, at) =>
+      at > index && phase === 'intro' && (from?.phase !== 'intro' || item > from.item),
+  );
   return next === -1 ? cues.length - 1 : next;
 }
 
@@ -40,11 +47,10 @@ export function secondsLeft(cues: Cue[], index: number): number {
   return Math.round(seconds);
 }
 
-function intro(item: Item, index: number, firstSession: boolean): Cue {
+function intro(item: Item, index: number, greets: boolean): Cue {
   const say: Line[] = [phrase('workout'), number(index + 1), nameOf(item)];
   if (item.description) say.push({ say: 'description', workout_id: item.workout_id });
-  if (index === 0 && firstSession) say.unshift(phrase('safety'));
-  if (index === 0) say.unshift({ say: 'person' });
+  if (greets) say.unshift({ say: 'person' });
   return spoken('intro', index, 0, 0, say);
 }
 

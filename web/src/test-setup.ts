@@ -8,6 +8,8 @@ let count = 0;
 URL.createObjectURL = () => `blob:picture-${++count}`;
 URL.revokeObjectURL = () => {};
 
+Element.prototype.scrollIntoView = () => {}; // jsdom has no layout
+
 beforeEach(async () => {
   await db.delete();
   await db.open();

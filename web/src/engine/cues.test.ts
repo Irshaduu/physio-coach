@@ -81,8 +81,11 @@ describe('the steps of a session', () => {
   });
 
   it('begin with the safety line only in the very first session', () => {
-    const [first] = buildCues(example, { ...options, firstSession: true });
-    expect(words(first?.say ?? [])).toMatch(/^person, safety, workout, 1/);
+    const first = buildCues(example, { ...options, firstSession: true });
+    expect(words(first[0]?.say ?? [])).toBe('person, safety');
+    expect(words(first[1]?.say ?? [])).toMatch(/^workout, 1/);
+    expect(first).toHaveLength(buildCues(example, options).length + 1);
+    expect(first[skipFrom(first, 0)]).toMatchObject({ phase: 'intro', item: 1 });
   });
 
   it('say nothing about a workout without a description', () => {

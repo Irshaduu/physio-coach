@@ -39,13 +39,17 @@ describe('starting', () => {
   });
 
   it('shows the step, the words and the time left', async () => {
+    let said = () => {};
+    speaker.say.mockReturnValueOnce(new Promise((resolve) => (said = resolve)));
     speaker.say.mockReturnValueOnce(new Promise(() => {})); // still speaking
     const screen = await press(coach.startSession);
     expect(screen.current.run).toMatchObject({
       cue: { phase: 'intro', item: 0 },
       items: [{ name: 'Curl' }, { name: 'Stretch' }],
-      spoken: expect.stringMatching(/^Asha\. Stop if .* physiotherapist\. Workout 1\. Curl$/),
+      spoken: expect.stringMatching(/^Asha\. Stop if .* physiotherapist\.$/),
     });
+    said();
+    await waitFor(() => expect(screen.current.run?.spoken).toBe('Workout 1. Curl'));
     expect(screen.current.run?.seconds_left).toBeGreaterThan(90);
   });
 
@@ -188,9 +192,11 @@ it('says and shows ready-made workouts in the user’s language', async () => {
   await db.deleteWorkout('id-Stretch');
   const ready = db.READY[0] as (typeof db.READY)[number];
   await db.addReady([ready.id]);
+  speaker.say.mockResolvedValueOnce(); // the safety line
+  speaker.say.mockReturnValueOnce(new Promise(() => {})); // still speaking
   const screen = await press(coach.startSession);
   await waitFor(() => expect(screen.current.run?.items[0]?.name).toBe(ready.name_ml));
-  expect(screen.current.run?.spoken).toContain(ready.description_ml);
+  await waitFor(() => expect(screen.current.run?.spoken).toContain(ready.description_ml));
   await db.saveMe({ language: 'en' });
   await waitFor(() => expect(screen.current.run?.items[0]?.name).toBe(ready.name));
 });

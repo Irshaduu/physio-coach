@@ -1,4 +1,4 @@
-import { memo, useDeferredValue, useState } from 'react';
+import { memo, useDeferredValue, useLayoutEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { startSession, useListMinutes, useOpenSession } from '../coach';
 import { type ListEntry, moveWorkout, useList } from '../db';
@@ -19,6 +19,12 @@ export function WorkoutsScreen() {
   const minutes = useListMinutes(list);
   const rest = useDeferredValue(list); // a long list: first what is in sight, then the others
   const [ordering, setOrdering] = useState(false);
+  useLayoutEffect(() => {
+    const card = saved && document.getElementById(saved);
+    if (!card) return; // not read yet, or the end of a long list, which comes a moment later
+    card.scrollIntoView({ block: 'center' });
+    saved = null;
+  });
 
   if (!list) return <main className="flex-1" />; // still reading: not the first-time screen yet
   if (!list.length && !open) return <FirstTime />;
@@ -49,7 +55,7 @@ export function WorkoutsScreen() {
       </div>
       <ul className="grid grid-cols-1 gap-3">
         {(rest ? list : list.slice(0, 10)).map((entry, index) => (
-          <li key={entry.workout.id}>
+          <li key={entry.workout.id} id={entry.workout.id}>
             {order ? (
               <OrderCard
                 id={entry.workout.id}
@@ -65,14 +71,15 @@ export function WorkoutsScreen() {
           </li>
         ))}
       </ul>
-      {!order && (
-        <ButtonLink look="second" to="/new" className="border-dash border-dashed">
-          <Icon name="plus" size={20} />
-          {text.add_workout}
-        </ButtonLink>
-      )}
     </Screen>
   );
+}
+
+let saved: string | null = null;
+
+/** The list opens at this workout next time. Without it, a new one would be far below, unseen. */
+export function openListAt(id: string): void {
+  saved = id;
 }
 
 const CARD = 'flex min-h-21 w-full items-center rounded-card bg-card p-2.5';
@@ -144,22 +151,26 @@ function StartButtons({ open, canStart }: { open: OpenSession; canStart: boolean
     startSession();
     navigate('/go');
   };
-  if (!open) {
-    return (
-      <Button onClick={start}>
-        <Icon name="play" size={20} />
-        {text.start}
-      </Button>
-    );
-  }
   return (
     <>
-      <ContinueButton open={open} />
-      {canStart && (
-        <Button look="text" onClick={start}>
-          {text.start_again}
-        </Button>
-      )}
+      {open && <ContinueButton open={open} />}
+      <div className="flex gap-2.5 not-roomy:flex-wrap">
+        {canStart && (
+          <Button look={open ? 'text' : 'main'} onClick={start} className="flex-[2_1_8rem]">
+            {!open && <Icon name="play" size={20} />}
+            {open ? text.start_again : text.start}
+          </Button>
+        )}
+        <ButtonLink
+          look="second"
+          to="/new"
+          aria-label={text.add_workout}
+          className="min-w-max flex-[1_1_7rem]"
+        >
+          <Icon name="plus" size={20} />
+          {text.add}
+        </ButtonLink>
+      </div>
     </>
   );
 }

@@ -89,7 +89,7 @@ export function continueSession(): void {
   begin(async () => {
     await look();
     const run = openLive()?.run ?? left?.run;
-    if (run) play(run, false);
+    if (run) play(run);
     else await startNew();
   });
 }
@@ -148,7 +148,7 @@ export async function look(): Promise<void> {
   onPhone = run?.session_id ?? null;
   if (run && tooOld(run)) end(run, 'stopped');
   else if (run) {
-    const cues = stepsOf(run.items);
+    const cues = stepsOf(run.items, run.first_session);
     const cue = cues[comeBackTo(cues, run.index)] as Cue;
     const item = run.items[cue.item];
     if (cue.phase === 'done') end(run, 'finished');
@@ -182,15 +182,16 @@ async function startNew() {
     started_at: now.toISOString(),
     utc_offset_minutes: -now.getTimezoneOffset(),
     items,
+    first_session: !(await hasSessions()),
     index: 0,
     done: items.map(() => 0),
     last_active_at: now.toISOString(),
   };
-  play(run, !(await hasSessions()));
+  play(run);
 }
 
-function play(run: Run, firstSession: boolean) {
-  const cues = stepsOf(run.items, firstSession);
+function play(run: Run) {
+  const cues = stepsOf(run.items, run.first_session);
   const index = comeBackTo(cues, run.index);
   const runner = createRunner({
     cues,

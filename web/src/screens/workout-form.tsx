@@ -17,6 +17,7 @@ import { FIELD } from '../ui/field';
 import { Screen, useBack } from '../ui/screen';
 import { Numbers } from './numbers';
 import { blobOf, PhotoField, usePhoto } from './photo-field';
+import { openListAt } from './workouts';
 
 function firstDraft(entry: ListEntry | undefined): WorkoutDraft {
   if (!entry) return { id: newId(), name: '', description: '', ...STARTING_NUMBERS };
@@ -76,6 +77,7 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
       if (picture === 'failed' || nameMissing()) return; // the photo field says so
       await saveWorkout(latest.current.draft, picture && blobOf(picture));
       await forgetDraft(of);
+      openListAt(latest.current.draft.id);
       goBack();
     } catch {
       // It did not fit on the phone. App says so on every screen, and this one stays open.
