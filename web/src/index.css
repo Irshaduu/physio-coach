@@ -81,6 +81,19 @@
   }
 }
 
+/* color-mix came with the oldest browsers that can run the app (Chrome 111, iOS 16.4). */
+.old-browser {
+  padding: 1.5rem;
+  color: #f3f6fb;
+  background: #0d1117;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .old-browser {
+    display: none;
+  }
+}
+
 /* Outside the layers, so that it wins over every class. */
 @media (prefers-reduced-motion: reduce) {
   *,

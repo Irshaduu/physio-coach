@@ -183,7 +183,6 @@ export const ml: Texts = {
   signed_in_as: (name) => `അക്കൗണ്ട്: ${name}`,
   add_google: 'ഗൂഗിൾ ചേർക്കുക',
   add_google_more: 'പിന്നെ പാസ്‌വേഡ് മറന്നാലും സൈൻ ഇൻ ചെയ്യാം.',
-  google_added: 'ഗൂഗിൾ ചേർത്തു.',
   sign_out: 'സൈൻ ഔട്ട്',
   delete_everything: 'എല്ലാം ഇല്ലാതാക്കുക',
   delete_everything_title: 'എല്ലാം ഇല്ലാതാക്കണോ?',
@@ -199,7 +198,6 @@ export const ml: Texts = {
 
   // Save my progress, Sign in
   save_intro: 'വ്യായാമങ്ങളും പുരോഗതിയും ഇതുപോലെ തന്നെ ഇരിക്കും. ഏത് ഫോണിലും കിട്ടുകയും ചെയ്യും.',
-  with_google: 'ഗൂഗിൾ വഴി തുടരുക',
   google_safe: 'ഗൂഗിൾ ആണെങ്കിൽ പാസ്‌വേഡ് മറക്കില്ല.',
   or_password: 'അല്ലെങ്കിൽ യൂസർനെയിമും പാസ്‌വേഡും തിരഞ്ഞെടുക്കുക',
   or_sign_in: 'അല്ലെങ്കിൽ യൂസർനെയിമും പാസ്‌വേഡും നൽകുക',

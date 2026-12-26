@@ -1,0 +1,141 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Me } from '../api/types';
+import * as phone from '../db';
+import { updateNow, useUpdateWaiting } from '../update';
+import { address, open, tap, type } from './test-tools';
+
+vi.mock('../update');
+/** What is different from a new guest on this phone. */
+const changed = vi.hoisted((): { me: Partial<Me>; problems: { id: number; text: string }[] } => ({
+  me: {},
+  problems: [],
+}));
+vi.mock('../db', async (original) => {
+  const real = await original<typeof phone>();
+  return {
+    ...real,
+    useMe: () => {
+      const me = real.useMe();
+      return me && { ...me, ...changed.me };
+    },
+    useSending: () => ({ waiting: real.useSending().waiting, problems: changed.problems }),
+    signOut: vi.fn(),
+    deleteAccount: vi.fn(),
+    leaveDemo: vi.fn(),
+    dismissProblem: vi.fn(),
+  };
+});
+
+const has = (name: string) =>
+  !!(screen.queryByRole('button', { name }) ?? screen.queryByRole('link', { name }));
+
+beforeEach(async () => {
+  vi.clearAllMocks();
+  changed.me = {};
+  changed.problems = [];
+  vi.mocked(useUpdateWaiting).mockReturnValue(false);
+  await phone.openPhone();
+});
+
+describe('who sees what', () => {
+  const ALL = [
+    'Save my progress',
+    'I have an account',
+    'Delete everything',
+    'Sign out',
+    'Delete my account',
+    'Leave the demo',
+  ];
+  it.each([
+    ['a guest', {}, ALL.slice(0, 3)],
+    ['an account', { is_guest: false, username: 'asha' }, ALL.slice(3, 5)],
+    ['the demo', { is_guest: false, is_demo: true, username: 'demo-1' }, ALL.slice(5)],
+  ])('%s', async (_, change, expected) => {
+    changed.me = change;
+    open('/me');
+    await screen.findByLabelText('My name');
+    expect(ALL.filter(has)).toEqual(expected);
+    expect(has('Update now')).toBe(false);
+  });
+});
+
+describe('my choices', () => {
+  it('save themselves', async () => {
+    open('/me');
+    await tap('3', 'radio');
+    await tap('Slow', 'radio');
+    await waitFor(async () => expect(await phone.readMe()).toMatchObject({ daily_goal: 3 }));
+    expect((await phone.readSettings()).speed).toBe(0.8);
+  });
+
+  it('a name is saved when the field is left, or the screen', async () => {
+    const first = open('/me');
+    const field = await screen.findByLabelText('My name');
+    type('My name', 'Asha ');
+    fireEvent.blur(field);
+    await waitFor(async () => expect(await phone.readMe()).toMatchObject({ name: 'Asha' }));
+    type('My name', 'Asha K');
+    first.unmount();
+    await waitFor(async () => expect(await phone.readMe()).toMatchObject({ name: 'Asha K' }));
+  });
+
+  it('the language changes every text at once', async () => {
+    open('/me');
+    await tap('മലയാളം', 'radio');
+    expect(await screen.findByRole('heading', { name: 'ഞാൻ' })).toBeDefined();
+    await phone.saveMe({ language: 'en' });
+    expect(await screen.findByRole('heading', { name: 'Me' })).toBeDefined();
+  });
+});
+
+describe('news', () => {
+  it('a new version waits for a tap', async () => {
+    vi.mocked(useUpdateWaiting).mockReturnValue(true);
+    open('/me');
+    await tap('Update now');
+    expect(updateNow).toHaveBeenCalledOnce();
+  });
+
+  it('shows what was refused, until it was read', async () => {
+    changed.problems = [{ id: 7, text: 'Your list could not be saved online.' }];
+    open('/me');
+    expect(await screen.findByText('Your list could not be saved online.')).toBeDefined();
+    await tap('OK');
+    expect(phone.dismissProblem).toHaveBeenCalledWith(7);
+  });
+
+  it('says that changes wait, but not in the first moment', async () => {
+    await phone.saveMe({ daily_goal: 2 });
+    open('/me');
+    await screen.findByLabelText('My name');
+    expect(screen.queryByText(/on this phone only/)).toBeNull();
+    const text = await screen.findByText(/^1 change is on this phone only/, {}, { timeout: 3000 });
+    expect(text).toBeDefined();
+  });
+});
+
+describe('leaving', () => {
+  it('signs out, or says why not', async () => {
+    changed.me = { is_guest: false, username: 'asha' };
+    vi.mocked(phone.signOut).mockResolvedValueOnce({ ok: false, code: 'no_internet' });
+    vi.mocked(phone.signOut).mockResolvedValueOnce({ ok: true });
+    open('/me');
+    await tap('Sign out');
+    expect((await screen.findByText(/There is no internet/)).textContent).toBeTruthy();
+    await tap('Sign out');
+    await waitFor(() => expect(address()).toBe('/'));
+  });
+
+  it('asks before it deletes everything', async () => {
+    vi.mocked(phone.deleteAccount).mockResolvedValue({ ok: true });
+    open('/me');
+    await tap('Delete everything');
+    await tap('Keep it');
+    expect(phone.deleteAccount).not.toHaveBeenCalled();
+    await tap('Delete everything');
+    await tap('Yes, delete');
+    expect(phone.deleteAccount).toHaveBeenCalledOnce();
+    await waitFor(() => expect(address()).toBe('/'));
+  });
+});

@@ -188,7 +188,6 @@ export const en = {
   signed_in_as: (name: string) => `Signed in as ${name}`,
   add_google: 'Add Google',
   add_google_more: 'Then you can sign in even if you forget your password.',
-  google_added: 'Google is added.',
   sign_out: 'Sign out',
   delete_everything: 'Delete everything',
   delete_everything_title: 'Delete everything?',
@@ -205,7 +204,6 @@ export const en = {
 
   // Save my progress, Sign in
   save_intro: 'Your workouts and your progress stay as they are, and you get them on any phone.',
-  with_google: 'Continue with Google',
   google_safe: 'With Google you cannot forget it.',
   or_password: 'Or choose a username and password',
   or_sign_in: 'Or with your username and password',

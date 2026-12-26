@@ -11,7 +11,13 @@
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- Seen only in browsers that are too old for the app: index.css hides it in all others. -->
+      <div class="old-browser">
+        <p>Please update your browser. PhysioCoach needs Chrome 111, or iOS 16.4, or newer.</p>
+        <p lang="ml">ദയവായി നിങ്ങളുടെ ബ്രൗസർ പുതുക്കുക.</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
