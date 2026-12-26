@@ -41,8 +41,8 @@ describe('the ready-made workouts', () => {
 describe('texts', () => {
   it('are all there in Malayalam', () => {
     for (const key of Object.keys(en) as (keyof typeof en)[]) {
-      const text = ml[key];
-      expect(typeof text === 'function' ? text('x') : text).toMatch(/[\u0d00-\u0d7f]/);
+      const say = ml[key] as string | ((...args: unknown[]) => string);
+      expect(typeof say === 'function' ? say('x') : say).toMatch(/[\u0d00-\u0d7f]/);
     }
   });
 });

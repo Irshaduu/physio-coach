@@ -42,6 +42,13 @@
   --font-sans: "Inter", system-ui, "Noto Sans Malayalam", "Malayalam Sangam MN", sans-serif;
 }
 
+/* Sticky buttons only where they leave room: not on a phone held sideways or with very large text. */
+@custom-variant roomy (@media (min-height: 30rem));
+
+:root {
+  --tabs: calc(3.625rem + env(safe-area-inset-bottom)); /* height of the tab bar */
+}
+
 /* Touch areas: at least h-12 (48). Main button min-h-15 (60), second button min-h-13.5 (54). */
 
 @layer base {
