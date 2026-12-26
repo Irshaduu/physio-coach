@@ -22,9 +22,11 @@ WRONG_PER_ADDRESS = 30
 
 def check_password(request: HttpRequest, username: str, password: str) -> User:
     """The account with this username and password. Wrong tries are counted for both sides."""
-    name, place = username.lower(), address(request)
-    count("wrong name", name, WRONG_PER_NAME, QUARTER)
+    # In capitals, because that is how the database compares names.
+    name, place = username.upper(), address(request)
+    # The address first: once it is over its limit, it cannot lock out anybody else.
     count("wrong address", place, WRONG_PER_ADDRESS, QUARTER)
+    count("wrong name", name, WRONG_PER_NAME, QUARTER)
     # Phones like to start with a capital letter, so "Asha" finds "asha".
     found = list(User.objects.filter(username__iexact=username, is_guest=False, is_demo=False)[:9])
     exact = [user.username for user in found if user.username == username or len(found) == 1]
@@ -95,6 +97,8 @@ def _enter_with_google(request: HttpRequest, google_sub: str) -> User:
     known = User.objects.filter(google_sub=google_sub).first()
     if current and not current.is_guest and known and known != current:
         raise Refused(409, "other_google", "This Google account belongs to another account.")
+    if known and not known.is_active:
+        raise Refused(400, "google_refused", "This account is closed.")
     if known:
         sign_in_to(request, known)
         return known

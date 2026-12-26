@@ -36,13 +36,18 @@ class AccountAdmin(UserAdmin):  # type: ignore[type-arg]
     fieldsets = [
         (None, {"fields": ["username", "password"]}),
         ("Person", {"fields": ["first_name", "language", "daily_goal", "last_seen_at"]}),
-        ("Admin", {"fields": ["is_active", "is_staff", "is_superuser"]}),
+        ("Admin", {"fields": ["is_staff", "is_superuser"]}),
     ]
     readonly_fields = ["last_seen_at"]
     list_display = ["username", "last_seen_at", "is_staff"]
     list_filter = ["is_staff"]
     search_fields = ["username"]
     ordering = ["username"]
+
+    def get_deleted_objects(self, objs: Any, request: HttpRequest) -> Any:
+        """Only how much goes along. What it is called is private."""
+        _, counts, no_permission, protected = super().get_deleted_objects(objs, request)
+        return [str(user) for user in objs], counts, no_permission, protected
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[User]:
         """Guests and demos have no password that somebody could forget."""

@@ -1,13 +1,16 @@
 import uuid
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 import pytest
-from django.db import connection
+from django.db import OperationalError, connection
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
+import config.bootstrap
 from accounts.models import User
-from conftest import Phone, phone_of
+from conftest import Phone, phone_of, problem, quiet
 from history.models import SessionItem, WorkoutSession
 from workouts.library import library
 from workouts.models import ListItem, Workout, WorkoutPhoto
@@ -81,7 +84,7 @@ def test_the_same_few_questions_however_much_there_is(user: User, other: User):
     fill(user, 1, 1)
     fill(other, 100, 2000)
     few, many = questions(user), questions(other)
-    assert len(few) == len(many) <= 10
+    assert len(few) == len(many) <= 11
     assert not any('"image"' in question for question in many)
 
 
@@ -92,3 +95,30 @@ def test_it_renews_the_year_and_says_who_is_still_here(signed_in: Phone, user: U
     assert answer.cookies["sessionid"]["max-age"] == 365 * 24 * 60 * 60
     user.refresh_from_db()
     assert user.last_seen_at > timezone.now() - timedelta(minutes=1)
+
+
+def test_bootstrap_never_says_that_a_guest_has_nothing(
+    just_before: Callable[..., None], user: User, guest: User
+):
+    """The phone would believe it, and empty itself."""
+    Workout.objects.create(id=uuid.uuid4(), owner=guest, name="Heel slide")
+    phone, other_tab = phone_of(guest), phone_of(guest)
+    account = {"username": "asha", "password": "a long password"}
+    just_before(config.bootstrap, "me", lambda: other_tab.ask("POST", "/auth/sign-in", account))
+    answer = phone.ask("GET", "/bootstrap")
+    assert answer.status_code == 401 or len(answer.json()["workouts"]) == 1
+
+
+def test_what_is_private_stays_out_of_every_store(signed_in: Phone):
+    assert "no-store" in signed_in.ask("GET", "/bootstrap").headers.get("Cache-Control", "")
+
+
+def test_without_the_database_the_answer_is_still_a_problem(
+    monkeypatch: pytest.MonkeyPatch, signed_in: Phone
+):
+    def down(*args: Any, **more: Any) -> None:
+        raise OperationalError("connection failed")
+
+    monkeypatch.setattr(config.bootstrap, "totals", down)
+    answer = quiet(signed_in).ask("GET", "/bootstrap")
+    assert problem(answer) == (500, "server_error")

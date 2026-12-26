@@ -1,10 +1,11 @@
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 import pytest
 
 from accounts.models import User
-from conftest import Phone, at_once, phone_of, problem
+from conftest import Phone, at_once, phone_of, problem, quiet
 from history.models import SessionItem, WorkoutSession
 from workouts.library import library
 from workouts.models import Workout
@@ -131,3 +132,14 @@ def test_a_phone_whose_clock_is_wrong_loses_nothing(signed_in: Phone, new_id: uu
 def test_too_large(signed_in: Phone, new_id: uuid.UUID):
     data = session(*[item(name="x" * 3000)] * 100)
     assert problem(send(signed_in, new_id, data)) == (413, "too_large")
+
+
+def test_a_session_is_kept_when_its_workout_is_deleted_meanwhile(
+    just_before: Callable[..., None], user: User, workout: Workout
+):
+    tablet, phone = phone_of(user), quiet(phone_of(user))
+    just_before(
+        SessionItem.objects, "bulk_create", lambda: tablet.ask("DELETE", f"/workouts/{workout.pk}")
+    )
+    answer = send(phone, uuid.uuid4(), session(item(workout.pk)))
+    assert answer.status_code == 200  # 404 tells the phone to give the session up

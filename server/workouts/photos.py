@@ -26,6 +26,8 @@ def shrink(upload: IO[bytes], size: int) -> bytes:
         image: Image.Image = Image.open(upload, formats=["JPEG", "PNG", "WEBP"])
         if image.width * image.height > MAX_PIXELS:
             raise _too_large()
+        if image.mode.startswith("I;16"):  # grey with 65,536 shades. WebP knows 256
+            image = image.point(lambda shade: shade / 256).convert("L")
         image.thumbnail((LONGEST_SIDE, LONGEST_SIDE))
         image = ImageOps.exif_transpose(image)  # phones store many pictures lying on their side
         image = image.convert("RGBA" if image.has_transparency_data else "RGB")
@@ -33,7 +35,9 @@ def shrink(upload: IO[bytes], size: int) -> bytes:
         image.save(small, "WEBP", quality=80, exif=b"", xmp=b"")
     except Image.DecompressionBombError as error:
         raise _too_large() from error
-    except (OSError, ValueError, SyntaxError, EOFError) as error:
+    except Refused:
+        raise
+    except Exception as error:  # a broken file can fail in many ways
         raise Refused(422, "not_a_photo", "This is not a picture we can read.", "file") from error
     return small.getvalue()
 

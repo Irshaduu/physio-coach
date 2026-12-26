@@ -83,6 +83,13 @@ def test_a_known_google_account_signs_in_and_the_guests_things_move(user: User, 
     assert User.objects.count() == 1
 
 
+def test_a_guests_things_do_not_move_into_a_closed_account(user: User, guest: User):
+    User.objects.filter(pk=user.pk).update(google_sub="1234567890", is_active=False)
+    phone = phone_of(guest)
+    assert problem(google_with(phone)) == (400, "google_refused")
+    assert phone.ask("GET", "/bootstrap").json()["me"]["is_guest"]
+
+
 def test_an_unknown_one_with_nobody_signed_in_makes_an_account():
     phone = Phone()
     me = google_with(phone).json()

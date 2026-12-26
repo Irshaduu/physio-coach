@@ -1,5 +1,6 @@
 import io
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -7,7 +8,8 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from PIL import Image, ImageFile
 
 from accounts.models import User
-from conftest import Phone, at_once, phone_of, problem
+from conftest import Phone, at_once, phone_of, problem, quiet
+from workouts import photos
 from workouts.library import library
 from workouts.models import Workout, WorkoutPhoto
 
@@ -147,3 +149,30 @@ def test_a_photo_is_for_its_owner_only(workout: Workout, user: User, other: User
 def test_thirty_photos_an_hour(signed_in: Phone, workout: Workout):
     codes = [send(signed_in, workout.pk, picture((1, 1))).status_code for _ in range(31)]
     assert codes == [200] * 30 + [429]
+
+
+def test_a_photo_when_its_workout_is_deleted_meanwhile(
+    just_before: Callable[..., None], user: User, workout: Workout
+):
+    tablet, phone = phone_of(user), quiet(phone_of(user))
+    just_before(photos, "store", lambda: tablet.ask("DELETE", f"/workouts/{workout.pk}"))
+    assert send(phone, workout.pk, picture()).status_code in {200, 404}
+
+
+def test_a_photo_with_broken_notes_from_the_camera(signed_in: Phone, workout: Workout):
+    # Lying on its side, and the maker of the camera is a fraction where a text belongs.
+    exif = (
+        b"Exif\0\0MM\0*\0\0\0\x08\0\x02"
+        b"\x01\x0f\0\x0b\0\0\0\x01\0\0\0\0"
+        b"\x01\x12\0\x03\0\0\0\x01\0\x06\0\0"
+        b"\0\0\0\0"
+    )
+    answer = send(quiet(signed_in), workout.pk, picture(exif=exif))
+    assert answer.status_code in {200, 422}
+
+
+def test_a_grey_picture_with_16_bits_does_not_turn_white(signed_in: Phone, workout: Workout):
+    file = io.BytesIO()
+    Image.new("I;16", (40, 30), 32768).save(file, "PNG")
+    assert send(signed_in, workout.pk, file.getvalue()).status_code == 200
+    assert stored(signed_in, workout).convert("L").getpixel((20, 15)) == pytest.approx(128, abs=5)

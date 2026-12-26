@@ -36,9 +36,10 @@ def put_workout(request: SignedIn, id: uuid.UUID, data: WorkoutIn) -> Workout:
 @router.delete("/workouts/{id}", response=answers(None, 404, status=204))
 def delete_workout(request: SignedIn, id: uuid.UUID) -> Status[None]:
     """Deletes my workout, and it leaves my list. Also fine when it was already gone."""
-    workout = my_workout_or_gone(request.user, id)
-    if workout:
-        workout.delete()
+    with transaction.atomic():
+        workout = my_workout_or_gone(lock(request.user), id)
+        if workout:
+            workout.delete()
     return Status(204, None)
 
 
@@ -58,8 +59,7 @@ def get_photo(request: SignedIn, id: uuid.UUID) -> HttpResponse:
     image = photos.read(my_workout(request.user, id))
     if image is None:
         raise Http404
-    # The phone keeps it in its own tables. Nothing private stays in the browser's store.
-    return HttpResponse(image, "image/webp", headers={"Cache-Control": "private, no-store"})
+    return HttpResponse(image, "image/webp")
 
 
 @router.delete("/workouts/{id}/photo", response=answers(None, 404, status=204))

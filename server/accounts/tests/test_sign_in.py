@@ -1,4 +1,5 @@
 from typing import Any
+from unicodedata import normalize
 
 import pytest
 
@@ -57,6 +58,26 @@ def test_thirty_wrong_tries_from_one_address(user: User):
     codes = [sign_in({**WRONG, "username": f"name{n}"}).status_code for n in range(31)]
     assert codes == [400] * 30 + [429]
     assert sign_in(RIGHT, "10.0.0.2").status_code == 200
+
+
+def test_an_address_over_its_limit_cannot_lock_out_more_people(user: User):
+    for n in range(30):
+        sign_in({**WRONG, "username": f"name{n}"})
+    assert {sign_in(WRONG).status_code for _ in range(11)} == {429}
+    assert sign_in(RIGHT, "10.0.0.2").status_code == 200
+
+
+def test_other_letters_for_the_same_name_do_not_give_more_tries(user: User):
+    for n in range(10):
+        sign_in(WRONG, f"10.0.0.{n}")
+    # PostgreSQL finds "asha" for this too: it has a long s.
+    assert sign_in({**RIGHT, "username": "a\u017fha"}, "10.0.1.1").status_code == 429
+
+
+def test_the_same_name_written_by_another_keyboard(user: User):
+    name = "ജൊസഫ്"
+    User.objects.filter(pk=user.pk).update(username=normalize("NFC", name))
+    assert sign_in({**RIGHT, "username": normalize("NFD", name)}).status_code == 200
 
 
 def test_right_ones_are_not_counted(user: User):

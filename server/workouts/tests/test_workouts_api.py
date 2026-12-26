@@ -1,10 +1,11 @@
 import uuid
+from collections.abc import Callable
 from typing import Any
 
 import pytest
 
 from accounts.models import User
-from conftest import Phone, at_once, phone_of, problem
+from conftest import Phone, at_once, phone_of, problem, quiet
 from workouts.library import library
 from workouts.mine import MAX_WORKOUTS
 from workouts.models import ListItem, Workout
@@ -80,9 +81,9 @@ def test_a_description_that_is_too_long(signed_in: Phone, new_id: uuid.UUID):
     assert problem(save(signed_in, new_id, description="x" * 301)) == (422, "invalid")
 
 
-def test_malayalam_and_a_character_the_database_refuses(signed_in: Phone, new_id: uuid.UUID):
+def test_malayalam_and_characters_the_database_refuses(signed_in: Phone, new_id: uuid.UUID):
     name = "കൈ\u200cമുട്ട് \N{FLEXED BICEPS}"
-    assert save(signed_in, new_id, f"{name}\x00").json()["name"] == name
+    assert save(signed_in, new_id, f"{name}\x00 \ud83d").json()["name"] == name
 
 
 def test_two_hundred_are_the_most(user: User, new_id: uuid.UUID):
@@ -171,3 +172,15 @@ def test_a_bad_list(signed_in: Phone, rows: Any):
 def test_a_list_that_is_too_large(signed_in: Phone):
     rows = [row(READY[0])] * 3000
     assert problem(signed_in.ask("PUT", "/list", rows)) == (413, "too_large")
+
+
+def test_a_list_is_kept_when_a_workout_is_deleted_meanwhile(
+    just_before: Callable[..., None], user: User, new_id: uuid.UUID
+):
+    tablet, phone = phone_of(user), quiet(phone_of(user))
+    save(phone, new_id)
+    just_before(
+        ListItem.objects, "bulk_create", lambda: tablet.ask("DELETE", f"/workouts/{new_id}")
+    )
+    answer = phone.ask("PUT", "/list", [row(new_id)])
+    assert answer.status_code == 200

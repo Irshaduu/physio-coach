@@ -7,6 +7,7 @@ from django.contrib.auth import login
 from django.contrib.auth.hashers import make_password
 from django.db import IntegrityError, transaction
 from django.http import HttpRequest
+from django.utils import timezone
 
 from accounts.cleaning import clean_up
 from accounts.limits import address, count
@@ -22,12 +23,16 @@ def enter_as_guest(
     user = User.objects.filter(guest_id=guest_id).first()
     if user and user.pk == request.user.pk:  # also when it is a real account by now
         return user, False
+    if isinstance(request.user, User) and not request.user.is_guest and not request.user.is_demo:
+        # Asking must never sign a real account out.
+        raise Refused(409, "saved", "Somebody with an account is signed in.")
     if user is None and isinstance(request.user, User) and request.user.is_guest:
         return _rename(request, request.user, guest_id, secret), False
     if user is None:
         user = _make(request, guest_id, secret, language)
     if not user.is_guest or not user.check_password(secret):
         raise Refused(409, "saved", "This guest has an account now. Sign in to it.")
+    User.objects.filter(pk=user.pk).update(last_seen_at=timezone.now())  # or it may be cleaned up
     login(request, user)
     # "Nothing" and not "just made": the first answer may have been lost on its way.
     return user, not (

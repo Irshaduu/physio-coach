@@ -1,7 +1,10 @@
+import uuid
+
 import pytest
 
 from accounts.models import User
 from conftest import Phone, phone_of
+from workouts.models import Workout
 
 pytestmark = pytest.mark.django_db
 
@@ -26,7 +29,7 @@ def test_changing_and_adding_accounts(owner: User, user: User):
     boss = phone_of(owner)
     page = f"/admin/accounts/user/{user.pk}/change/"
     data = {"username": "asha", "first_name": "Mini", "language": "ml", "daily_goal": 2}
-    assert boss.post(page, {**data, "is_active": "on"}).status_code == 302
+    assert boss.post(page, data).status_code == 302
     user.refresh_from_db()
     assert (user.first_name, user.daily_goal, user.is_active) == ("Mini", 2, True)
     assert boss.get("/admin/accounts/user/add/").status_code == 200
@@ -47,3 +50,13 @@ def test_signing_in_to_the_admin_has_the_same_limits(owner: User, user: User):
     for _ in range(10):
         assert sign_in("boss", "wrong") == 200
     assert sign_in("boss", "a long password") == 200  # the form again, with the reason
+
+
+def test_deleting_an_account_shows_no_names_of_its_workouts(owner: User, user: User):
+    Workout.objects.create(id=uuid.uuid4(), owner=user, name="Wrist curl")
+    boss, page = phone_of(owner), f"/admin/accounts/user/{user.pk}/delete/"
+    shown = boss.get(page).content.decode()
+    assert "Workouts: 1" in shown
+    assert "Wrist curl" not in shown
+    assert boss.post(page, {"post": "yes"}).status_code == 302
+    assert not User.objects.filter(pk=user.pk).exists()

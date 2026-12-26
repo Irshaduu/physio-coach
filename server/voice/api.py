@@ -21,20 +21,16 @@ _SOUND = {
 }
 
 
-def _sound(audio: bytes) -> HttpResponse:
-    # The phone keeps it in its own tables.
-    return HttpResponse(audio, "audio/mpeg", headers={"Cache-Control": "private, no-store"})
-
-
 @router.get("/workouts/{id}/voice/{part}", response=answers(None, 404, 503), openapi_extra=_SOUND)
 def workout_voice(
     request: SignedIn, id: uuid.UUID, part: Literal["name", "description"]
 ) -> HttpResponse:
     """My workout's name or description, spoken in Malayalam. Made on the first request."""
-    return _sound(workout_clip(request.user, my_workout(request.user, id), part))
+    audio = workout_clip(request.user, my_workout(request.user, id), part)
+    return HttpResponse(audio, "audio/mpeg")
 
 
 @router.get("/me/voice", response=answers(None, 404, 503), openapi_extra=_SOUND)
 def my_voice(request: SignedIn) -> HttpResponse:
     """My name, spoken in Malayalam. 404 if I have not given one."""
-    return _sound(person_clip(request.user))
+    return HttpResponse(person_clip(request.user), "audio/mpeg")

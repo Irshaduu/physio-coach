@@ -1,7 +1,9 @@
 import uuid
+from datetime import timedelta
 from typing import Any
 
 import pytest
+from django.utils import timezone
 
 from accounts.models import Counter, User
 from conftest import Phone, at_once, phone_of, problem
@@ -108,12 +110,6 @@ def test_a_new_id_sent_twice_at_once_keeps_the_guest():
     assert Phone().ask("POST", "/auth/guest", new).status_code == 200
 
 
-def test_an_account_does_not_become_a_guest(user: User):
-    phone_of(user).ask("POST", "/auth/guest", guest())
-    user.refresh_from_db()
-    assert (user.username, user.guest_id) == ("asha", None)
-
-
 @pytest.mark.parametrize(
     "wrong", [{"id": "7"}, {"secret": "short"}, {"secret": "s" * 129}, {"language": "de"}]
 )
@@ -143,3 +139,22 @@ def test_the_limit_does_not_stop_a_guest_who_comes_back(settings: Any):
     Phone().ask("POST", "/auth/guest", me)
     settings.NEW_GUESTS_PER_HOUR = 0
     assert Phone().ask("POST", "/auth/guest", me).status_code == 200
+
+
+def test_asking_never_signs_an_account_out(user: User):
+    """The phone asks this after signing in, to learn whether its waiting changes belong to this
+    account. "Yes" for another guest would send them to whoever has signed in."""
+    known, phone = guest(), phone_of(user)
+    Phone().ask("POST", "/auth/guest", known)
+    for data in (guest(), known):
+        assert problem(phone.ask("POST", "/auth/guest", data)) == (409, "saved")
+    assert phone.ask("GET", "/bootstrap").json()["me"]["id"] == user.pk
+
+
+def test_a_guest_who_comes_back_after_a_year_is_not_cleaned_up():
+    me = guest()
+    Phone().ask("POST", "/auth/guest", me)
+    User.objects.update(last_seen_at=timezone.now() - timedelta(days=366))
+    Phone().ask("POST", "/auth/guest", me)
+    Phone().ask("POST", "/auth/guest", guest())  # somebody new, so old guests go
+    assert User.objects.filter(guest_id=me["id"]).exists()

@@ -1,5 +1,6 @@
 """How the API says that something is wrong: always the same shape, always with a code."""
 
+import logging
 from collections.abc import Callable
 from typing import Any, Literal
 
@@ -8,6 +9,8 @@ from django.core.exceptions import RequestDataTooBig
 from django.http import Http404, HttpRequest, HttpResponse, JsonResponse
 from ninja import NinjaAPI, Schema
 from ninja.errors import AuthenticationError, HttpError, ValidationError
+
+log = logging.getLogger(__name__)
 
 Code = Literal[
     # Any address
@@ -58,14 +61,19 @@ def _json(problem: Problem, status: int) -> JsonResponse:
     return JsonResponse(problem.model_dump(), status=status)
 
 
-def refuse_large(get_response: Callable[[HttpRequest], Any]) -> Callable[[HttpRequest], Any]:
-    """Middleware: says no to a huge upload before any of it is read."""
+def guard(get_response: Callable[[HttpRequest], Any]) -> Callable[[HttpRequest], Any]:
+    """Middleware: refuses a huge upload before any of it is read, and keeps answers private.
+
+    The phone keeps what it needs in its own tables. Nothing stays in the browser's store.
+    """
 
     def answer(request: HttpRequest) -> Any:
         size = request.META.get("CONTENT_LENGTH") or ""
         if size.isdigit() and int(size) > settings.MAX_REQUEST_BYTES:
             return _json(TOO_LARGE, 413)
-        return get_response(request)
+        response = get_response(request)
+        response.headers.setdefault("Cache-Control", "private, no-store")
+        return response
 
     return answer
 
@@ -99,6 +107,11 @@ def add_problem_handlers(api: NinjaAPI) -> None:
             return csrf_failure(request)
         code: Code = "invalid" if error.status_code < 500 else "server_error"
         return _json(Problem(code=code, detail=str(error)), error.status_code)
+
+    @api.exception_handler(Exception)
+    def server_error(request: HttpRequest, error: Exception) -> HttpResponse:
+        log.error("%s %s failed", request.method, request.path, exc_info=error)
+        return _json(Problem(code="server_error", detail="Something broke. Try later."), 500)
 
     @api.exception_handler(Http404)
     def not_found(request: HttpRequest, error: Http404) -> HttpResponse:
