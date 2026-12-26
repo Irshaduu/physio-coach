@@ -1,5 +1,14 @@
-import { useEffect } from 'react';
-import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router';
+import { useEffect, useRef } from 'react';
+import {
+  BrowserRouter,
+  MemoryRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+  useNavigate,
+} from 'react-router';
+import { useNeedsSignIn } from './db';
 import { CoachScreen } from './screens/coach';
 import { DemoScreen } from './screens/demo';
 import { EditScreen } from './screens/edit';
@@ -26,9 +35,29 @@ export function App() {
   return (
     <Router>
       {REVIEW && <ReviewNote />}
+      <OpenSignIn />
       <Screens />
     </Router>
   );
+}
+
+/**
+ * The server wants the password again. Opens Sign in once; whoever goes back can use the app, and
+ * what they do waits on the phone. Never in the middle of something.
+ */
+function OpenSignIn() {
+  const needed = useNeedsSignIn();
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const asked = useRef(false);
+  const busy = !['/', '/progress', '/me'].includes(pathname); // a workout, or a half-filled form
+  useEffect(() => {
+    if (!needed) asked.current = false;
+    if (!needed || busy || asked.current) return;
+    asked.current = true;
+    navigate('/sign-in');
+  }, [needed, busy, navigate]);
+  return null;
 }
 
 export function Screens() {

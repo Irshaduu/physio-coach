@@ -1,31 +1,37 @@
-import { type Change, db, getSetting } from './schema';
+import { Dexie } from 'dexie';
+import { type Change, db } from './schema';
 
-/** Who made a change. For a guest this is also their username on the server. */
-export async function account(): Promise<string> {
-  const me = await getSetting('me');
-  if (me?.username) return me.username;
-  return `guest-${(await getSetting('guest'))?.id ?? ''}`;
+let wake = () => {};
+
+/** Runs whenever a person changed something. What the sender itself writes does not count. */
+export function onNewChange(run: () => void): void {
+  wake = run;
 }
 
-function addressOf(change: Change): string {
+/** Puts a change in line for the server. Call it inside the same `write` as the change itself. */
+export async function queue(change: Change): Promise<void> {
+  await lineUp(change);
+  Dexie.ignoreTransaction(wake);
+}
+
+export function addressOf(change: Change): string {
   if (change.kind === 'list' || change.kind === 'me') return change.kind;
   return `${change.kind.replace('_gone', '')}/${change.id}`;
 }
 
 /**
- * Puts a change in line for the server. Call it inside the same `write` as the change itself.
- *
  * A newer change to the same address takes the place of the waiting one, but never of one that is
  * being sent. The list always goes to the back, behind every workout it names.
  */
-export async function queue(change: Change): Promise<void> {
+export async function lineUp(change: Change): Promise<void> {
   const address = addressOf(change);
+  await db.problems.filter((row) => addressOf(row.change) === address).delete(); // a new try
   const waiting = await db.outbox
     .where('address')
     .equals(address)
     .filter((row) => !row.sending)
     .first();
-  const row = { address, account: await account(), sending: 0 as const, tries: 0, change };
+  const row = { address, sending: 0 as const, tries: 0, change };
 
   if (waiting && change.kind === 'list') await db.outbox.delete(waiting.seq);
   else if (waiting) {

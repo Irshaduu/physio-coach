@@ -83,7 +83,6 @@ describe('making and changing a workout', () => {
     expect(await waiting()).toEqual(['workout', 'photo', 'workout', 'list']);
     const rows = await db.outbox.toArray();
     expect(rows.at(-1)?.change).toMatchObject({ kind: 'list', body: [{ reps: 20 }, { reps: 20 }] });
-    expect(rows[0]?.account).toBe(`guest-${(await getSetting('guest'))?.id}`);
   });
 
   it('makes one workout of a double tap', async () => {
@@ -321,7 +320,7 @@ describe('screens', () => {
 
     await act(() => deleteWorkout(same.id));
     await waitFor(() => expect(result.current.undo).toEqual({ id: same.id, name: 'Wrist curl' }));
-    expect(result.current.list).toEqual([]);
+    await waitFor(() => expect(result.current.list).toEqual([]));
   });
 
   it('show what the server refused, in the right language', async () => {

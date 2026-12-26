@@ -31,8 +31,8 @@ export type StoredPhoto = {
   photo_url: string | null;
 };
 
-/** `items` only for sessions made on this phone. */
-export type StoredSession = SessionTotal & { items?: SessionItem[] };
+/** `items` and `ended_at` only for sessions made on this phone. */
+export type StoredSession = SessionTotal & { items?: SessionItem[]; ended_at?: string };
 
 export type ClipPart = 'name' | 'description' | 'person';
 
@@ -52,14 +52,22 @@ export type Change =
 export type OutboxRow = {
   seq: number;
   address: string; // changes to the same address replace each other while they wait
-  account: string; // only this account may send it
   sending: 0 | 1;
   tries: number;
   change: Change;
 };
 
-/** A change the server refused. `name` is the workout's, for the message. */
-export type ProblemRow = { seq: number; change: Change; name: string; code: string };
+/**
+ * A change the server refused. `name` is the workout's, for the message. When the user has `read`
+ * it, the row stays: it keeps the server's answer from wiping what exists only on this phone.
+ */
+export type ProblemRow = {
+  seq: number;
+  change: Change;
+  name: string;
+  code: string;
+  read?: true;
+};
 
 export type Settings = {
   me: Me;
@@ -68,6 +76,8 @@ export type Settings = {
   speed: number;
   run: Run; // the running session
   bootstrap_at: string; // when the server last sent everything
+  signed_out: true; // the server wants a password first; what waits here stays
+  guest_asked: true; // the server was asked to make the guest, and its answer is still missing
 };
 export type SettingRow = { [K in keyof Settings]: { key: K; value: Settings[K] } }[keyof Settings];
 
@@ -87,7 +97,7 @@ db.version(1).stores({
   list: 'workout_id, position',
   photos: 'workout_id, [workout_id+stamp]',
   sessions: 'id, started_at',
-  clips: '[of+part]',
+  clips: '[of+part], of',
   outbox: '++seq, address',
   problems: '++seq',
   settings: 'key',

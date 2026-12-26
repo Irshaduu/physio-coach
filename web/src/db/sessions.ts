@@ -7,11 +7,10 @@ import { type ClipPart, db, getSetting, putSetting, write } from './schema';
 export async function saveSession(id: string, session: SessionIn): Promise<void> {
   await write(async () => {
     if (await db.sessions.get(id)) return;
-    const { items, ended_at: _, ...rest } = session;
+    const { items } = session;
     await db.sessions.add({
-      ...rest,
+      ...session,
       id,
-      items,
       done: items.reduce((sum, item) => sum + item.done_reps, 0),
       target: items.reduce((sum, item) => sum + item.target_reps, 0),
     });
@@ -33,7 +32,10 @@ export async function saveRun(run: Run | null): Promise<void> {
 export async function readClip(of: string, part: ClipPart): Promise<ArrayBuffer | null> {
   const clip = await db.clips.get([of, part]);
   if (!clip) return null;
-  const text =
-    part === 'person' ? (await getSetting('me'))?.name : (await db.workouts.get(of))?.[part];
-  return clip.text === text ? clip.bytes : null; // it says something old
+  return clip.text === (await textOf(of, part)) ? clip.bytes : null; // or it says something old
+}
+
+/** What this clip has to say at the moment. */
+export async function textOf(of: string, part: ClipPart): Promise<string | undefined> {
+  return part === 'person' ? (await getSetting('me'))?.name : (await db.workouts.get(of))?.[part];
 }
