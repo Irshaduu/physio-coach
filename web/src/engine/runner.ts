@@ -75,8 +75,9 @@ export function createRunner({ cues, clock, speaker, onChange }: RunnerOptions):
   }
 
   function leave(cue: Cue) {
-    const done = state.done.map((reps, item) => reps + (cue.counts && item === cue.item ? 1 : 0));
-    enter(state.index + 1, { done });
+    const { done } = state;
+    const more = done.map((reps, item) => (item === cue.item ? reps + 1 : reps));
+    enter(state.index + 1, { done: cue.counts ? more : done });
   }
 
   /** Looks once a second during speech whether the phone had stopped the app. */

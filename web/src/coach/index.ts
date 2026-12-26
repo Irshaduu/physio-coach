@@ -1,6 +1,24 @@
 /** Everything the Coach screen uses. It adds the phone to the engine: screen lock, voice, saving. */
-import type { Cue, Item, RunState } from '../engine';
-import { notBuilt } from '../not-built';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
+import { useList, useMe } from '../db';
+import { type Cue, type Item, type RunState, secondsLeft } from '../engine';
+import { useLanguage } from '../text';
+import { loadFixedClips, textOf, wholeText } from '../voice';
+import { getOpen, getView, look, subscribe } from './session';
+import { itemsOf, stepsOf } from './steps';
+
+export { endedSession } from './ended';
+// Call startSession, continueSession and resume directly in the tap, with nothing awaited before
+// them: they unlock the voice, and iPhones allow that only inside a tap.
+export {
+  continueSession,
+  goBack, // for six seconds after a skip
+  pause,
+  resume,
+  skip, // goes to the next workout
+  startSession, // ends a session that was left open
+  stop, // ends the session and saves it
+} from './session';
 
 export type RunView = {
   state: RunState;
@@ -10,44 +28,59 @@ export type RunView = {
   seconds_left: number;
 };
 
-/** The session on the Coach screen, or null. */
+const AFTER_THE_SCREEN = 1500;
+
+/**
+ * The session on the Coach screen, also after its end. Null when there is none, and for a moment
+ * after startSession and continueSession.
+ */
 export function useRun(): RunView | null {
-  return null;
+  const view = useSyncExternalStore(subscribe, getView);
+  const language = useLanguage();
+  const person = useMe()?.name ?? '';
+  const stored = view?.items;
+  const items = useMemo(() => {
+    const words = { language, person, items: stored ?? [] };
+    return stored?.map((item) => ({
+      ...item,
+      name: textOf({ say: 'name', workout_id: item.workout_id }, words),
+      description: textOf({ say: 'description', workout_id: item.workout_id }, words),
+    }));
+  }, [stored, language, person]);
+  return useMemo(() => {
+    if (!view || !items) return null;
+    const { cue } = view;
+    const spoken = cue.wait === 'voice' ? wholeText(cue.say, { language, person, items }) : '';
+    return { ...view, items, spoken };
+  }, [view, items, language, person]);
 }
 
 /** A session that was left open, for Continue: "Quad sets, 7 of 20". */
 export function useOpenSession(): { name: string; done: number; target: number } | null {
-  return null;
+  const open = useSyncExternalStore(subscribe, getOpen);
+  const language = useLanguage();
+  useEffect(() => void look(), []);
+  // The first screen uses this, so here is the place to get the Malayalam voice, a little later.
+  useEffect(() => {
+    if (language !== 'ml') return;
+    const timer = setTimeout(loadFixedClips, AFTER_THE_SCREEN);
+    return () => clearTimeout(timer);
+  }, [language]);
+  if (!open) return null;
+  const { item, done } = open;
+  const line = { say: 'name', workout_id: item.workout_id } as const;
+  return {
+    name: textOf(line, { language, person: '', items: [item] }),
+    done,
+    target: item.reps,
+  };
 }
 
 /** How long the whole list takes, for "about 62 min". */
 export function useListMinutes(): number {
-  return 0;
-}
-
-// Call these three directly in the tap, with nothing awaited before them: they unlock the voice,
-// and iPhones allow that only inside a tap.
-export function startSession(): void {
-  notBuilt('startSession');
-}
-export function continueSession(): void {
-  notBuilt('continueSession');
-}
-export function resume(): void {
-  notBuilt('resume');
-}
-
-export function pause(): void {
-  notBuilt('pause');
-}
-/** Goes to the next workout. Offers goBack for six seconds. */
-export function skip(): void {
-  notBuilt('skip');
-}
-export function goBack(): void {
-  notBuilt('goBack');
-}
-/** Ends the session and saves it. */
-export function stop(): void {
-  notBuilt('stop');
+  const list = useList();
+  return useMemo(() => {
+    if (!list?.length) return 0;
+    return Math.max(1, Math.round(secondsLeft(stepsOf(itemsOf(list)), 0) / 60));
+  }, [list]);
 }
