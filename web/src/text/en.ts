@@ -1,3 +1,4 @@
+import { lines } from '../voice/lines';
 /** Every text on the screen, in English. ml.ts has the same keys, or the build fails. */
 export const en = {
   tab_workouts: 'Workouts',
@@ -176,8 +177,7 @@ export const en = {
   hear_voice: 'Hear the voice',
   sessions_a_day: 'Sessions a day',
   about: 'About and privacy',
-  about_safety:
-    'Stop if you feel sharp pain. This app does not replace a doctor or physiotherapist.',
+  about_safety: lines.safety.en, // the coach says the same
   about_private:
     'We ask for no email, no phone number and no real name. Only you can see your photos and your progress. Nothing is sold and there are no ads.',
   about_voice:

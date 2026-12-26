@@ -156,7 +156,7 @@ function StartButtons({ open, canStart }: { open: OpenSession; canStart: boolean
       {open && <ContinueButton open={open} />}
       <div className="flex gap-2.5 not-roomy:flex-wrap">
         {canStart && (
-          <Button look={open ? 'text' : 'main'} onClick={start} className="flex-[2_1_8rem]">
+          <Button look={open ? 'text' : 'main'} onClick={start} className="flex-[2_1_8rem] px-2!">
             {!open && <Icon name="play" size={20} />}
             {open ? text.start_again : text.start}
           </Button>
@@ -165,7 +165,7 @@ function StartButtons({ open, canStart }: { open: OpenSession; canStart: boolean
           look="second"
           to="/new"
           aria-label={text.add_workout}
-          className="min-w-max flex-[1_1_7rem]"
+          className="min-w-max flex-[1_1_7rem] px-2!"
         >
           <Icon name="plus" size={20} />
           {text.add}

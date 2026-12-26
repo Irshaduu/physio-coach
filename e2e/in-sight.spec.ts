@@ -11,6 +11,16 @@ async function expectInSight(what: Locator) {
   expect(free).toBe(true);
 }
 
+/** Short words on buttons never break in the middle. */
+async function expectOneLine(button: Locator) {
+  const lines = await button.evaluate((element) => {
+    const words = document.createRange();
+    words.selectNodeContents(element.lastChild ?? element);
+    return new Set([...words.getClientRects()].map((line) => Math.round(line.top))).size;
+  });
+  expect(lines).toBe(1);
+}
+
 test.use({ timezoneId: 'UTC', serviceWorkers: 'block' });
 
 for (const [width, height] of [
@@ -28,10 +38,14 @@ for (const [width, height] of [
           await coach({ page, text, language }, phase(page, text.relax, 4), { ready: 9 });
           await page.goto('/');
           await expect(page.getByRole('button', { name: text.start_again })).toBeVisible();
-        } else await phone({ page, text, language }, '/', { ready: 9 });
+        } else {
+          await phone({ page, text, language }, '/', { ready: 9 });
+          await expectOneLine(page.getByRole('button', { name: text.start, exact: true }));
+        }
 
         const add = page.getByRole('link', { name: text.add_workout, exact: true });
         await expectInSight(add);
+        await expectOneLine(add);
         await add.click();
         await page.getByRole('textbox', { name: text.name, exact: true }).fill('Number ten');
         await page.getByRole('button', { name: text.create, exact: true }).click();

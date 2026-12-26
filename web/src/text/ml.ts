@@ -1,3 +1,4 @@
+import { lines } from '../voice/lines';
 import type { Texts } from './texts';
 
 /** Every text on the screen, in Malayalam. */
@@ -173,7 +174,7 @@ export const ml: Texts = {
   hear_voice: 'ശബ്ദം കേട്ടുനോക്കുക',
   sessions_a_day: 'ഒരു ദിവസം എത്ര സെഷൻ',
   about: 'ആപ്പിനെയും സ്വകാര്യതയെയും കുറിച്ച്',
-  about_safety: 'കഠിനമായ വേദന തോന്നിയാൽ നിർത്തുക. ഈ ആപ്പ് ഡോക്ടർക്കോ ഫിസിയോതെറാപ്പിസ്റ്റിനോ പകരമല്ല.',
+  about_safety: lines.safety.ml, // the coach says the same
   about_private:
     'ഇമെയിലോ ഫോൺ നമ്പറോ യഥാർത്ഥ പേരോ ഞങ്ങൾ ചോദിക്കില്ല. നിങ്ങളുടെ ഫോട്ടോകളും പുരോഗതിയും നിങ്ങൾക്ക് മാത്രമേ കാണാൻ കഴിയൂ. ഒന്നും വിൽക്കുന്നില്ല, പരസ്യവും ഇല്ല.',
   about_voice:
