@@ -39,7 +39,6 @@ addopts = "-q --strict-markers"
 line-length = 100
 target-version = "py314"
 src = ["server"]
-extend-exclude = ["workout", "rehabloop", "*.ipynb"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "C4", "DJ", "S", "SIM", "RUF", "PT"]
