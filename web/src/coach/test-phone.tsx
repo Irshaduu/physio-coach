@@ -38,7 +38,14 @@ export async function killApp() {
   const saved = await db.loadRun();
   cleanup();
   await look(); // the old app has nothing more to save
-  await db.saveRun(saved);
+  if (saved) await db.saveRun(saved);
+  else await emptyPhone();
+}
+
+/** The run is gone from the tables, as after signing out in another tab. */
+export async function emptyPhone() {
+  const run = await db.loadRun();
+  if (run) await db.endRun(run, null);
 }
 
 export const pass = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));

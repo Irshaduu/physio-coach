@@ -5,11 +5,13 @@ import {
   addReady,
   deleteWorkout,
   dismissProblem,
+  endRun,
   loadRun,
   moveWorkout,
   openPhone,
   READY,
   readClip,
+  readPhoneId,
   STARTING_NUMBERS,
   saveMe,
   saveRun,
@@ -29,6 +31,7 @@ import {
 } from '.';
 import { readList } from './read';
 import { db, getSetting } from './schema';
+import { clearPhone } from './store';
 import { finishDeletes } from './workouts';
 
 const draft = (name = 'Wrist curl', id = newId()): WorkoutDraft => ({
@@ -287,6 +290,7 @@ describe('name, choices, sessions', () => {
 
   it('remembers the running session', async () => {
     const run = {
+      phone_id: await readPhoneId(),
       session_id: newId(),
       started_at: '2026-12-26T07:30:00.000Z',
       utc_offset_minutes: 330,
@@ -298,7 +302,18 @@ describe('name, choices, sessions', () => {
     await saveRun(run);
     await reopen();
     expect(await loadRun()).toEqual(run);
-    await saveRun(null);
+    await endRun(run, null);
+    expect(await loadRun()).toBeNull();
+  });
+
+  it('keeps nothing of a session whose person has left the phone', async () => {
+    const at = '2026-12-26T07:30:00.000Z';
+    const run = {
+      ...{ phone_id: await readPhoneId(), session_id: newId(), started_at: at, last_active_at: at },
+      ...{ utc_offset_minutes: 330, items: [], index: 1, done: [7] },
+    };
+    await clearPhone();
+    expect(await saveRun(run)).toBe(false);
     expect(await loadRun()).toBeNull();
   });
 

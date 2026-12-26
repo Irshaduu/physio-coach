@@ -6,7 +6,7 @@ import { openPhone } from './me';
 import { type Answer, ask, isSignedOut, type Refusal } from './request';
 import { db, getSetting, putSetting, write } from './schema';
 import type { Sent } from './send';
-import { loadRun, saveRun, saveSession } from './sessions';
+import { endRun, loadRun } from './sessions';
 import { becomeMe, clearPhone } from './store';
 import { askForGuest, introduce, meet, sync } from './sync';
 import type { Outcome } from './types';
@@ -50,9 +50,10 @@ export async function signOut({ drop = false }: SignInOptions = {}): Promise<Out
   return locked(async () => {
     await finishDeletes();
     await endLeftOpen();
-    if (!drop && (await db.outbox.count())) {
+    if (!drop && (await isUnsaved())) {
       const before = await sendFirst();
       if (before) return before;
+      if (await isUnsaved()) return { ok: false, code: 'not_sent' };
     }
     return leave(await ask('POST', '/auth/sign-out'), { drop });
   });
@@ -61,7 +62,12 @@ export async function signOut({ drop = false }: SignInOptions = {}): Promise<Out
 /** Deletes the account, or the guest, and everything on the phone. */
 export async function deleteAccount(): Promise<Outcome> {
   return locked(async () => {
+    const asked = await getSetting('deleting');
+    await putSetting('deleting', true);
     const answer = await askAsGuest('DELETE', '/me');
+    // Asked before, and now the server knows nobody: the first time has worked.
+    if (!answer.ok && answer.status === 401 && asked) return leave(answer, { drop: true });
+    if (answer.ok || answer.status > 0) await db.settings.delete('deleting');
     return answer.ok ? leave(answer, { drop: true }) : refused(answer);
   });
 }
@@ -135,7 +141,7 @@ async function isSamePerson(before: Me | undefined, now: Me): Promise<boolean> {
 /** Empties the phone for somebody else. False: something still waits here, so nothing was done. */
 function replaceMe(me: Me, { drop = false } = {}): Promise<boolean> {
   return write(async () => {
-    if (!drop && (await db.outbox.count())) return false;
+    if (!drop && (await isUnsaved())) return false;
     await clearPhone();
     await becomeMe(me);
     return true;
@@ -147,8 +153,12 @@ async function endLeftOpen(): Promise<void> {
   const run = await loadRun();
   if (!run) return;
   const session = endedSession(run, 'stopped', (await getSetting('me'))?.daily_goal ?? 1);
-  if (session) await saveSession(run.session_id, session);
-  await saveRun(null);
+  await endRun(run, session);
+}
+
+/** Something exists only on this phone: it waits, or the server refused it. */
+async function isUnsaved(): Promise<boolean> {
+  return (await db.outbox.count()) + (await db.problems.count()) > 0;
 }
 
 /** Sends what waits. Null: the server has all of it. */

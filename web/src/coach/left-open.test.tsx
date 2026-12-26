@@ -4,6 +4,7 @@ import {
   coach,
   countTo,
   db,
+  emptyPhone,
   front,
   killApp,
   MINUTE,
@@ -93,7 +94,7 @@ describe('a session that was left', () => {
     await countTo(screen, 3);
     act(() => coach.pause());
     await waitFor(async () => expect((await db.loadRun())?.done).toEqual([2, 0]));
-    await db.saveRun(null);
+    await emptyPhone();
     const workouts = show();
     await waitFor(() => expect(workouts.current.open).toBeNull());
     expect(workouts.current.run).toBeNull();

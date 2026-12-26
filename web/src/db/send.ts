@@ -23,11 +23,12 @@ export async function sendWaiting(): Promise<Sent> {
       await putBack(row);
       return 'signed_out';
     }
-    if (REFUSED.includes(answer.status) || (await isHopeless(row, answer))) {
+    const tries = row.tries + ((await isItsFault(answer)) ? 1 : 0);
+    if (REFUSED.includes(answer.status) || tries === TRIES) {
       await refuse(row, answer.code);
       continue; // one bad change never blocks the rest
     }
-    await putBack({ ...row, tries: row.tries + (answer.status >= 500 ? 1 : 0) });
+    await putBack({ ...row, tries });
     return answer.code === 'no_internet' ? 'no_internet' : 'later';
   }
 }
@@ -69,12 +70,11 @@ async function putBack(row: OutboxRow): Promise<void> {
 }
 
 /**
- * The server fails every time over this one change, although it and its database work. Without
- * that second question, a day without the database would look like many refused changes.
+ * The server failed over this one change, although it and its database work at this very moment.
+ * Without that second question, a day without the database would look like many refused changes.
  */
-async function isHopeless(row: OutboxRow, answer: Refusal): Promise<boolean> {
-  if (answer.status < 500 || row.tries + 1 < TRIES) return false;
-  return (await ask('GET', '/bootstrap')).ok;
+async function isItsFault(answer: Refusal): Promise<boolean> {
+  return answer.status >= 500 && (await ask('GET', '/bootstrap')).ok;
 }
 
 function newerThan(row: OutboxRow): Promise<OutboxRow | undefined> {

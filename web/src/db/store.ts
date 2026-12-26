@@ -1,5 +1,6 @@
 /** Puts the server's answer onto the phone, without losing anything the server does not have. */
 import type { Bootstrap, Me } from '../api/types';
+import { newId } from '../id';
 import { db, getSetting, putSetting, type StoredRow, write } from './schema';
 
 /**
@@ -49,6 +50,7 @@ export async function store(data: Bootstrap): Promise<'stored' | 'waiting' | 'ot
     const have = new Set(await db.sessions.toCollection().primaryKeys());
     await db.sessions.bulkAdd(data.sessions.filter((session) => !have.has(session.id)));
     await putSetting('bootstrap_at', new Date().toISOString());
+    await db.settings.delete('deleting'); // it was not deleted: here it is
     return 'stored';
   });
 }
@@ -67,9 +69,11 @@ export async function clearPhone(): Promise<void> {
     const voice = await getSetting('voice');
     const speed = await getSetting('speed');
     await Promise.all(db.tables.map((table) => table.clear()));
+    await putSetting('phone_id', newId());
     if (voice !== undefined) await putSetting('voice', voice);
     if (speed !== undefined) await putSetting('speed', speed);
   });
+  forgetDrafts(); // a half-typed workout is private, too
 }
 
 async function waitingChangesOfMe(): Promise<Partial<Me>> {
@@ -88,4 +92,14 @@ function withoutNulls(change: object | undefined): Partial<Me> {
 
 function idOf({ id }: { id: string }): string {
   return id;
+}
+
+function forgetDrafts(): void {
+  try {
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith('form:')) sessionStorage.removeItem(key);
+    }
+  } catch {
+    // A closed storage has kept nothing.
+  }
 }

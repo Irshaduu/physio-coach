@@ -18,6 +18,8 @@ from config.problems import Refused
 QUARTER = 15 * 60
 WRONG_PER_NAME = 10
 WRONG_PER_ADDRESS = 30
+SAVES = 20
+SAVES_PER_ADDRESS = 60
 
 
 def check_password(request: HttpRequest, username: str, password: str) -> User:
@@ -50,6 +52,9 @@ def save_account(request: HttpRequest, user: User, username: str, password: str)
     """Gives the guest, or an account with only Google, a username and a password."""
     if user.is_demo:
         raise Refused(422, "invalid", "A demo cannot be saved.")
+    # The answer says whether a name is taken, so nobody may go through a list of names.
+    count("save", user.pk, SAVES, QUARTER)
+    count("save address", address(request), SAVES_PER_ADDRESS, QUARTER)
     if not has_username(user):
         _check_new(user, username, password)
         hashed = make_password(password)

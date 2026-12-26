@@ -76,6 +76,8 @@ export type Settings = {
   speed: number;
   run: Run; // the running session
   bootstrap_at: string; // when the server last sent everything
+  phone_id: string; // a new one whenever the phone is emptied for somebody else
+  deleting: true; // the server was asked to delete everything, and its answer is still missing
   signed_out: true; // the server wants a password first; what waits here stays
   guest_asked: true; // the server was asked to make the guest, and its answer is still missing
 };

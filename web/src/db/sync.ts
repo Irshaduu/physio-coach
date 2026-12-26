@@ -100,7 +100,10 @@ export async function meet({ now = false } = {}): Promise<Sent> {
         unsure = true;
         continue;
       }
-      if (newPhone && everything.data.me.is_guest) await askForGuest(); // gives it this phone's key
+      if (newPhone && everything.data.me.is_guest) {
+        const key = await askForGuest(); // gives the guest this phone's key
+        if (!key.ok) await db.settings.delete('bootstrap_at'); // so it is tried again
+      }
       if (end === 'stored') return 'sent';
       wanted = true;
     } else if (!isSignedOut(everything)) {
