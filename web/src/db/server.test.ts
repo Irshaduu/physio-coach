@@ -1,0 +1,208 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { newId } from '../id';
+import {
+  deleteAccount,
+  leaveDemo,
+  openPhone,
+  STARTING_NUMBERS,
+  saveProgress,
+  saveSettings,
+  saveWorkout,
+  signIn,
+  signOut,
+  startDemo,
+} from '.';
+import { FakeServer } from './fake-server';
+import { readList } from './read';
+import { db, getSetting } from './schema';
+import { sync } from './sync';
+
+let server: FakeServer;
+beforeEach(async () => {
+  server = new FakeServer();
+  await openPhone();
+});
+
+const add = (name: string) =>
+  saveWorkout({ id: newId(), name, description: '', ...STARTING_NUMBERS });
+const names = async () => (await readList()).map((entry) => entry.workout.name).sort();
+const me = () => getSetting('me');
+const nobody = { username: null, is_guest: true, is_demo: false };
+
+/** Asha has an account with one workout, made on another phone. */
+function asha() {
+  const person = server.add('asha');
+  const id = newId();
+  person.workouts.set(id, {
+    ...{ id, mine: true, name: 'Hers', description: '', name_ml: '', description_ml: '' },
+    ...{ body_part: null, photo_url: null, suggested: null },
+  });
+  person.list.push({ workout_id: id, ...STARTING_NUMBERS });
+  return person;
+}
+
+describe('saving my progress', () => {
+  it('turns the guest into an account, with everything', async () => {
+    await add('Mine');
+    expect(await saveProgress('ravi', 'right')).toEqual({ ok: true });
+    expect(await me()).toMatchObject({ username: 'ravi', is_guest: false });
+    expect(server.people).toHaveLength(1);
+    expect(server.people[0]?.workouts.size).toBe(1);
+  });
+
+  it('works for somebody the server has never met', async () => {
+    await sync();
+    expect(await saveProgress('ravi', 'right')).toEqual({ ok: true });
+  });
+
+  it('says so without internet, and can be tried again', async () => {
+    await add('Mine');
+    server.offline = true;
+    expect(await saveProgress('ravi', 'right')).toMatchObject({ ok: false, code: 'no_internet' });
+    server.offline = false;
+    server.loseAnswerTo = 'POST /auth/save';
+    expect(await saveProgress('ravi', 'right')).toMatchObject({ ok: false, code: 'no_internet' });
+    expect(await saveProgress('ravi', 'right')).toEqual({ ok: true });
+    expect(await names()).toEqual(['Mine']);
+  });
+});
+
+describe('signing in', () => {
+  it('takes along what the guest made, also what was still waiting', async () => {
+    asha();
+    await add('Mine');
+    expect(await signIn('asha', 'right')).toEqual({ ok: true });
+    expect(await names()).toEqual(['Hers', 'Mine']);
+    expect(server.people).toHaveLength(1);
+    expect(server.people[0]?.workouts.size).toBe(2);
+  });
+
+  it('takes it along even when the guest’s cookie is gone', async () => {
+    asha();
+    await add('Mine');
+    await sync();
+    server.signedIn = null;
+    expect(await signIn('asha', 'right')).toEqual({ ok: true });
+    expect(await names()).toEqual(['Hers', 'Mine']);
+  });
+
+  it('changes nothing with a wrong password or without internet', async () => {
+    asha();
+    await add('Mine');
+    expect(await signIn('asha', 'wrong')).toMatchObject({ ok: false, code: 'wrong_sign_in' });
+    server.offline = true;
+    await add('Second');
+    expect(await signIn('asha', 'right')).toMatchObject({ ok: false, code: 'no_internet' });
+    expect(await names()).toEqual(['Mine', 'Second']);
+    expect(await me()).toMatchObject(nobody);
+  });
+
+  it('finds everything after the answer to an earlier try was lost', async () => {
+    asha();
+    await add('Mine');
+    server.loseAnswerTo = 'POST /auth/sign-in';
+    expect(await signIn('asha', 'right')).toMatchObject({ code: 'no_internet' });
+    server.signedIn = null; // the cookie was lost with the answer
+    await add('Second');
+    await sync(); // the server says this guest is an account now
+    expect(await getSetting('signed_out')).toBe(true);
+    expect(await signIn('asha', 'right')).toEqual({ ok: true });
+    expect(await names()).toEqual(['Hers', 'Mine', 'Second']);
+    expect(server.people[0]?.workouts.size).toBe(3);
+  });
+});
+
+describe('an account that was signed out', () => {
+  beforeEach(async () => {
+    server.add('ravi');
+    asha();
+    await signIn('asha', 'right');
+    server.signedIn = null;
+    await add('Waiting');
+    await sync();
+    expect(await getSetting('signed_out')).toBe(true);
+  });
+
+  it('sends what waited when the same person signs in', async () => {
+    expect(await signIn('asha', 'right')).toEqual({ ok: true });
+    expect(await names()).toEqual(['Hers', 'Waiting']);
+    expect(await getSetting('signed_out')).toBeUndefined();
+    expect(await db.outbox.count()).toBe(0);
+  });
+
+  it('never gives it to another person: the user decides first', async () => {
+    expect(await signIn('ravi', 'right')).toMatchObject({ code: 'others_waiting' });
+    expect(server.signedIn).toBeNull();
+    expect(await names()).toEqual(['Hers', 'Waiting']);
+    expect(await signIn('ravi', 'right', { drop: true })).toEqual({ ok: true });
+    expect(await names()).toEqual([]);
+    expect(await me()).toMatchObject({ username: 'ravi' });
+    expect(server.people.find((each) => each.me.username === 'ravi')?.workouts.size).toBe(0);
+  });
+});
+
+describe('signing out', () => {
+  beforeEach(async () => {
+    await add('Mine');
+    await saveProgress('ravi', 'right');
+    await saveSettings({ speed: 1.2 });
+  });
+
+  it('sends what waits, then empties the phone', async () => {
+    const guest = await getSetting('guest');
+    await add('Second');
+    expect(await signOut()).toEqual({ ok: true });
+    expect(server.people[0]?.workouts.size).toBe(2);
+    expect(await names()).toEqual([]);
+    expect(await me()).toMatchObject(nobody);
+    expect((await getSetting('guest'))?.id).not.toBe(guest?.id);
+    expect(await getSetting('speed')).toBe(1.2); // belongs to the phone
+  });
+
+  it('needs the internet', async () => {
+    server.offline = true;
+    expect(await signOut()).toMatchObject({ code: 'no_internet' });
+    expect(await names()).toEqual(['Mine']);
+  });
+});
+
+describe('deleting everything', () => {
+  it('forgets a guest on the server and on the phone', async () => {
+    await add('Mine');
+    await sync();
+    server.signedIn = null;
+    expect(await deleteAccount()).toEqual({ ok: true });
+    expect(server.people).toEqual([]);
+    expect(await names()).toEqual([]);
+    await sync();
+    expect(server.people).toEqual([]);
+  });
+
+  it('changes nothing without internet', async () => {
+    await add('Mine');
+    server.offline = true;
+    expect(await deleteAccount()).toMatchObject({ code: 'no_internet' });
+    expect(await names()).toEqual(['Mine']);
+  });
+});
+
+describe('the demo', () => {
+  it('starts only on an empty phone, and leaves nothing behind', async () => {
+    expect(await startDemo()).toEqual({ ok: true });
+    expect(await me()).toMatchObject({ is_demo: true });
+    expect(await leaveDemo()).toEqual({ ok: true });
+    expect(await me()).toMatchObject(nobody);
+    await add('Mine');
+    expect(await startDemo()).toMatchObject({ code: 'not_sent' });
+    expect(await names()).toEqual(['Mine']);
+  });
+
+  it('ends by itself when the server has cleaned it up', async () => {
+    await startDemo();
+    await add('In the demo');
+    server.signedIn = null;
+    await sync();
+    expect(await me()).toMatchObject(nobody);
+    expect(await names()).toEqual([]);
+  });
+});

@@ -15,6 +15,7 @@ export async function openPhone(): Promise<void> {
       name: '',
       is_guest: true,
       is_demo: false,
+      has_google: false,
       language: phoneLanguage(),
       daily_goal: 1,
     });
@@ -47,5 +48,5 @@ export async function saveSettings(change: {
 
 /** The user has read the message about a refused change (useSending) and puts it away. */
 export async function dismissProblem(id: number): Promise<void> {
-  await db.problems.delete(id);
+  await db.problems.update(id, { read: true });
 }

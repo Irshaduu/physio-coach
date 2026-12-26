@@ -7,8 +7,13 @@ export { READY } from './library';
 export { LIMITS, STARTING_NUMBERS } from './limits';
 export { dismissProblem, openPhone, saveMe, saveSettings } from './me';
 export {
+  hasSessions,
+  readList,
+  readMe,
+  readSettings,
   useList,
   useMe,
+  useNeedsSignIn,
   useReady,
   useSending,
   useSessions,
@@ -27,5 +32,6 @@ export {
   withGoogle,
 } from './server';
 export { loadRun, readClip, saveRun, saveSession } from './sessions';
+export { startSync } from './sync';
 export type { ListEntry, Outcome, WorkoutDraft } from './types';
 export { addReady, deleteWorkout, moveWorkout, saveWorkout, undoDelete } from './workouts';

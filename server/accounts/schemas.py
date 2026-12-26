@@ -12,6 +12,7 @@ class Me(Schema):
     name: str
     is_guest: bool
     is_demo: bool
+    has_google: bool  # signs in with Google, so Me does not offer it again
     language: Language
     daily_goal: DailyGoal
 
