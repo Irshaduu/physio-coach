@@ -114,7 +114,7 @@ function Coach({ run }: { run: RunView }) {
             <button
               type="button"
               onClick={goBack}
-              className="min-h-12 pr-2 text-left text-lg leading-snug font-semibold text-green underline underline-offset-4"
+              className="min-h-12 text-left leading-snug font-semibold text-green underline underline-offset-4"
             >
               {text.go_back}
             </button>
