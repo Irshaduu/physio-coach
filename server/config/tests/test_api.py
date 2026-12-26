@@ -81,7 +81,7 @@ def test_a_guest_call_with_the_token_gets_through(db: None):
         content_type="application/json",
         headers={"X-CSRFToken": client.cookies["csrftoken"].value},
     )
-    assert answer.status_code != 403
+    assert answer.status_code == 200
 
 
 def test_a_bad_field_is_named(signed_in: Client):
@@ -99,11 +99,23 @@ def test_a_bad_row_is_named(signed_in: Client):
     assert (answer.status_code, answer.json()["field"]) == (422, "rows.0.reps")
 
 
-def test_too_much_json_is_refused(signed_in: Client):
-    answer = signed_in.put(
-        f"/api/workouts/{uuid.uuid4()}",
-        {"name": "x", "description": "x" * 300_000},
-        content_type="application/json",
+def takes_json(method: str, path: str) -> bool:
+    body = DESCRIPTION["paths"][path][method].get("requestBody", {"content": {}})
+    return "application/json" in body["content"]
+
+
+@pytest.mark.parametrize(("method", "path"), [a for a in ADDRESSES if takes_json(*a)])
+def test_too_much_json_is_refused(signed_in: Client, method: str, path: str):
+    answer = getattr(signed_in, method)(
+        fill(path), {"name": "x" * 300_000}, content_type="application/json"
     )
     assert answer.status_code == 413
     assert answer.json()["code"] == "too_large"
+
+
+@pytest.mark.parametrize("body", ["{", "\ud800", b"\xff", "[" * 100_000, '{"name": "\\ud800"}'])
+def test_what_is_no_json_is_refused(signed_in: Client, body: str | bytes):
+    content = body.encode("utf-8", "surrogatepass") if isinstance(body, str) else body
+    answer = signed_in.put(f"/api/workouts/{uuid.uuid4()}", content, "application/json")
+    assert answer.status_code in {400, 422}
+    assert answer.json()["code"] == "invalid"

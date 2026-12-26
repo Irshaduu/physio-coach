@@ -3,12 +3,15 @@ from typing import Literal
 
 from ninja import Field, Schema
 
+from config.text import Text
+
 Language = Literal["en", "ml"]
 DailyGoal = Literal[1, 2, 3]
 
 
 class Me(Schema):
-    username: str | None  # None for a guest
+    id: int  # tells two people apart: not everybody has a username
+    username: str | None  # None for a guest, and for an account with only Google
     name: str
     is_guest: bool
     is_demo: bool
@@ -25,7 +28,7 @@ class GuestIn(Schema):
 
 class GuestOut(Schema):
     me: Me
-    created: bool  # True: the server did not know this guest, so the phone sends all it has
+    created: bool  # True: the server has nothing of this guest, so the phone sends all it has
 
 
 class GoogleIn(Schema):
@@ -33,18 +36,18 @@ class GoogleIn(Schema):
 
 
 class SaveIn(Schema):
-    username: str = Field(min_length=3, max_length=30)
+    username: Text = Field(min_length=3, max_length=30)
     password: str = Field(min_length=1, max_length=128)  # too weak is its own problem
 
 
 class SignInIn(Schema):
-    username: str = Field(min_length=1, max_length=150)
+    username: Text = Field(min_length=1, max_length=150)
     password: str = Field(min_length=1, max_length=128)
 
 
 class MeChange(Schema):
     """Only what is sent changes."""
 
-    name: str | None = Field(None, max_length=60)
+    name: Text | None = Field(None, max_length=60)
     language: Language | None = None
     daily_goal: DailyGoal | None = None

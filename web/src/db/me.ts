@@ -12,6 +12,7 @@ export async function openPhone(): Promise<void> {
     if (await getSetting('me')) return;
     await putSetting('guest', { id: newId(), secret: newSecret() });
     await putSetting('me', {
+      id: 0, // the server gives the real one
       username: null,
       name: '',
       is_guest: true,
