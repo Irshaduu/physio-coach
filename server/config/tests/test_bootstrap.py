@@ -12,7 +12,7 @@ import config.bootstrap
 from accounts.models import User
 from conftest import Phone, phone_of, problem, quiet
 from history.models import SessionItem, WorkoutSession
-from workouts.library import library
+from workouts.library import workouts_of_set
 from workouts.models import ListItem, Workout, WorkoutPhoto
 
 pytestmark = pytest.mark.django_db
@@ -57,24 +57,29 @@ def test_a_new_person_gets_empty_lists(signed_in: Phone):
 
 
 def test_only_mine_and_what_is_in_my_list(signed_in: Phone, user: User, other: User):
-    ready: list[Any] = library()["workouts"]
+    quad_set, heel_slide, *_ = workouts_of_set("knee-easy")
     fill(other, 2, 2)
-    ListItem.objects.create(user=other, workout_id=ready[1]["id"], position=9, **ROW)
+    ListItem.objects.create(user=other, workout_id=heel_slide["id"], position=9, **ROW)
     fill(user, 1, 1)
     ListItem.objects.create(
-        user=user, workout_id=ready[0]["id"], position=9, both_sides=True, **ROW
+        user=user, workout_id=quad_set["id"], position=9, both_sides=True, **ROW
     )
     answer = signed_in.ask("GET", "/bootstrap").json()
     found = {workout["name"]: workout for workout in answer["workouts"]}
-    assert set(found) == {"Workout 0", "Chin tuck"}
+    assert set(found) == {"Workout 0", "Press your knee down"}
     assert found["Workout 0"]["photo_url"].endswith("/photo?v=1")
-    texts = ("name", "description", "name_ml", "description_ml")
-    assert found["Chin tuck"] == {
+    assert found["Press your knee down"] == {
+        "id": quad_set["id"],
         "mine": False,
-        "photo_url": "/library/chin-tuck.svg",
-        **{key: ready[0][key] for key in ("id", "body_part", "suggested", *texts)},
+        "name": "Press your knee down",
+        "description": quad_set["description"],
+        "name_ml": quad_set["name_ml"],
+        "description_ml": quad_set["description_ml"],
+        "body_part": "knee",
+        "photo_url": "/library/quad-set.svg",
+        "suggested": {"reps": 10, "hold_seconds": 5, "rest_seconds": 3, "both_sides": True},
     }
-    assert answer["list"][-1] == {"workout_id": ready[0]["id"], "both_sides": True, **ROW}
+    assert answer["list"][-1] == {"workout_id": quad_set["id"], "both_sides": True, **ROW}
     assert [(s["done"], s["target"]) for s in answer["sessions"]] == [(21, 40)]
 
 
