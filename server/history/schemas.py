@@ -18,9 +18,11 @@ Moment = Annotated[
 
 
 class SessionItem(Schema):
+    """One workout of a session. The reps are those of both sides together."""
+
     workout_id: uuid.UUID | None
     name: Text = Field(min_length=1, max_length=NAME_LENGTH)
-    target_reps: int = Field(ge=1, le=MOST_REPS)  # both sides together
+    target_reps: int = Field(ge=1, le=MOST_REPS)
     hold_seconds: int = Field(ge=HOLD_SECONDS[0], le=HOLD_SECONDS[1])
     done_reps: int = Field(ge=0, le=MOST_REPS)
 

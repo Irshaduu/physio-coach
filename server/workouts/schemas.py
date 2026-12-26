@@ -7,6 +7,8 @@ from workouts.models import DESCRIPTION_LENGTH, HOLD_SECONDS, NAME_LENGTH, REPS,
 
 
 class Numbers(Schema):
+    """How a workout is done. With `both_sides`, all `reps` on one side, then all on the other."""
+
     reps: int = Field(ge=REPS[0], le=REPS[1])
     hold_seconds: int = Field(ge=HOLD_SECONDS[0], le=HOLD_SECONDS[1])
     rest_seconds: int = Field(ge=REST_SECONDS[0], le=REST_SECONDS[1])
@@ -14,9 +16,11 @@ class Numbers(Schema):
 
 
 class WorkoutIn(Schema):
+    """What is not sent becomes empty. So does a body part that the server does not know."""
+
     name: Text = Field(min_length=1, max_length=NAME_LENGTH)
     description: Text = Field("", max_length=DESCRIPTION_LENGTH)
-    body_part: Text | None = None  # stored as None if the server does not know it
+    body_part: Text | None = None
 
 
 class Workout(Schema):

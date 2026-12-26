@@ -2101,6 +2101,7 @@
     "type": "object"
    },
    "Numbers": {
+    "description": "How a workout is done. With `both_sides`, all `reps` on one side, then all on the other.",
     "properties": {
      "reps": {
       "maximum": 50,
@@ -2263,6 +2264,7 @@
     "type": "object"
    },
    "WorkoutIn": {
+    "description": "What is not sent becomes empty. So does a body part that the server does not know.",
     "properties": {
      "name": {
       "maxLength": 80,
@@ -2351,6 +2353,7 @@
     "type": "object"
    },
    "SessionItem": {
+    "description": "One workout of a session. The reps are those of both sides together.",
     "properties": {
      "workout_id": {
       "anyOf": [

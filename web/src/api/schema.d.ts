@@ -461,7 +461,10 @@ export interface components {
              */
             workout_id: string;
         };
-        /** Numbers */
+        /**
+         * Numbers
+         * @description How a workout is done. With `both_sides`, all `reps` on one side, then all on the other.
+         */
         Numbers: {
             /** Reps */
             reps: number;
@@ -527,7 +530,10 @@ export interface components {
             photo_url: string | null;
             suggested: components["schemas"]["Numbers"] | null;
         };
-        /** WorkoutIn */
+        /**
+         * WorkoutIn
+         * @description What is not sent becomes empty. So does a body part that the server does not know.
+         */
         WorkoutIn: {
             /** Name */
             name: string;
@@ -566,7 +572,10 @@ export interface components {
             /** Items */
             items: components["schemas"]["SessionItem"][];
         };
-        /** SessionItem */
+        /**
+         * SessionItem
+         * @description One workout of a session. The reps are those of both sides together.
+         */
         SessionItem: {
             /** Workout Id */
             workout_id: string | null;
