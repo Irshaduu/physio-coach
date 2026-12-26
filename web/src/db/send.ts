@@ -1,6 +1,5 @@
 /** Sends the outbox: one change at a time, in order. Runs only inside `locked`. */
 import type { ListRow, Workout } from '../api/types';
-import { account } from './outbox';
 import { type Answer, ask, isSignedOut, type Refusal } from './request';
 import { type Change, db, type OutboxRow, write } from './schema';
 
@@ -17,7 +16,7 @@ export async function sendWaiting(): Promise<Sent> {
     if (!row) return 'sent';
     const answer = await tell(row.change);
     if (answer.ok) {
-      await db.outbox.delete(row.seq);
+      await done(row);
       continue;
     }
     if (isSignedOut(answer)) {
@@ -40,24 +39,23 @@ async function putBackAll(): Promise<void> {
 
 async function takeNext(): Promise<OutboxRow | undefined> {
   return write(async () => {
-    const mine = await account();
-    const row = await db.outbox
-      .orderBy('seq')
-      .filter((each) => each.account === mine)
-      .first();
+    const row = await db.outbox.orderBy('seq').first();
     if (row) await db.outbox.update(row.seq, { sending: 1 });
     return row;
+  });
+}
+
+/** Unless something newer took its place meanwhile: without https two tabs may send at once. */
+async function done({ seq }: OutboxRow): Promise<void> {
+  await write(async () => {
+    if ((await db.outbox.get(seq))?.sending) await db.outbox.delete(seq);
   });
 }
 
 /** Back in line, unless a newer change to the same address came in meanwhile. */
 async function putBack(row: OutboxRow): Promise<void> {
   await write(async () => {
-    const newer = await db.outbox
-      .where('address')
-      .equals(row.address)
-      .filter((each) => each.seq > row.seq)
-      .first();
+    const newer = await newerThan(row);
     if (!newer) {
       await db.outbox.update(row.seq, { sending: 0, tries: row.tries });
       return;
@@ -79,8 +77,21 @@ async function isHopeless(row: OutboxRow, answer: Refusal): Promise<boolean> {
   return (await ask('GET', '/bootstrap')).ok;
 }
 
-async function refuse({ seq, change }: OutboxRow, code: string): Promise<void> {
+function newerThan(row: OutboxRow): Promise<OutboxRow | undefined> {
+  return db.outbox
+    .where('address')
+    .equals(row.address)
+    .filter((each) => each.seq > row.seq)
+    .first();
+}
+
+async function refuse(row: OutboxRow, code: string): Promise<void> {
+  const { seq, change } = row;
   await write(async () => {
+    if (await newerThan(row)) {
+      await db.outbox.delete(seq); // the user has changed it already
+      return;
+    }
     const name = 'id' in change ? ((await db.workouts.get(change.id))?.name ?? '') : '';
     await db.outbox.delete(seq);
     await db.problems.add({ change, name, code });
