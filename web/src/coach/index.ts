@@ -1,6 +1,6 @@
 /** Everything the Coach screen uses. It adds the phone to the engine: screen lock, voice, saving. */
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
-import { useList, useMe } from '../db';
+import { type ListEntry, useMe } from '../db';
 import { type Cue, type Item, type RunState, secondsLeft } from '../engine';
 import { useLanguage } from '../text';
 import { loadFixedClips, textOf, wholeText } from '../voice';
@@ -92,8 +92,7 @@ export function useOpenSession(): { name: string; done: number; target: number }
 }
 
 /** How long the whole list takes, for "about 62 min". */
-export function useListMinutes(): number {
-  const list = useList();
+export function useListMinutes(list: ListEntry[] | undefined): number {
   return useMemo(() => {
     if (!list?.length) return 0;
     return Math.max(1, Math.round(secondsLeft(stepsOf(itemsOf(list)), 0) / 60));

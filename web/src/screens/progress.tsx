@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import { useMe, useSessions } from '../db';
 import { type Day, days, GOOD, sessionScore, summary } from '../progress';
 import { useLanguage, useText } from '../text';
@@ -118,12 +118,13 @@ function History({ all }: { all: Day[] }) {
   const text = useText();
   const language = useLanguage();
   const [count, setCount] = useState(MONTH);
+  const rest = useDeferredValue(true, false); // first what is in sight
   const newest = useMemo(() => all.toReversed(), [all]);
   return (
     <section className="mt-2 grid grid-cols-1 gap-2.5">
       <h2 className="text-xl font-bold">{text.history}</h2>
       <ul className="grid grid-cols-1 gap-2.5">
-        {newest.slice(0, count).map((day) => (
+        {newest.slice(0, rest ? count : 5).map((day) => (
           <li key={day.date} className="rounded-card bg-card px-4 py-3">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
               <h3 className="min-w-0 font-semibold">{longDay(day.date, language)}</h3>

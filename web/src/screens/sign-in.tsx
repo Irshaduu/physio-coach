@@ -3,7 +3,7 @@ import { signIn, useMe } from '../db';
 import { useText } from '../text';
 import { Screen } from '../ui/screen';
 import { AccountForm } from './account-form';
-import { NO_SERVER } from './use-server';
+import { NO_SERVER, NoServer } from './use-server';
 
 export function SignInScreen() {
   const text = useText();
@@ -12,7 +12,9 @@ export function SignInScreen() {
   return (
     <Screen back title={text.title_sign_in}>
       {NO_SERVER ? (
-        <p className="text-soft">{text.no_server}</p>
+        <p className="text-soft">
+          <NoServer />
+        </p>
       ) : (
         <AccountForm
           isNew={false}

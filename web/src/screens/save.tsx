@@ -4,7 +4,7 @@ import { ButtonLink } from '../ui/button';
 import { HomeScreenOffer } from '../ui/home-screen';
 import { Screen } from '../ui/screen';
 import { AccountForm } from './account-form';
-import { NO_SERVER } from './use-server';
+import { NO_SERVER, NoServer } from './use-server';
 
 /** Makes a real account of a guest. As soon as it is one, the same screen says that all is safe. */
 export function SaveScreen() {
@@ -28,7 +28,7 @@ export function SaveScreen() {
   }
   return (
     <Screen back title={text.title_save}>
-      <p className="text-soft">{NO_SERVER ? text.no_server : text.save_intro}</p>
+      <p className="text-soft">{NO_SERVER ? <NoServer /> : text.save_intro}</p>
       {!NO_SERVER && (
         <AccountForm
           isNew

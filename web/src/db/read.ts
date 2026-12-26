@@ -37,6 +37,11 @@ export function useSessions(): SessionTotal[] | undefined {
   return useLiveQuery(() => db.sessions.orderBy('started_at').toArray());
 }
 
+/** Whether any session was ever finished. */
+export function useFinishedOnce(): boolean {
+  return !!useLiveQuery(() => db.sessions.filter((each) => each.status === 'finished').first());
+}
+
 export function useMe(): Me | undefined {
   return useLiveQuery(readMe);
 }

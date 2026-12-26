@@ -38,6 +38,7 @@ let starting = false;
 let wish: 'pause' | 'stop' | null = null; // pressed while it was starting
 let onPhone: string | null = null; // the session that the phone is known to have
 let saving: Promise<void> = Promise.resolve(); // one after the other
+const unsaved: (() => Promise<void>)[] = []; // ended while the phone was full
 
 let view: View | null = null;
 let open: Open | null = null;
@@ -132,6 +133,7 @@ export function tryVoice(): void {
 
 /** Finds a session that was left open, and closes one that is too old to go on. */
 export async function look(): Promise<void> {
+  for (const work of unsaved.splice(0)) keep(work);
   await saving;
   const run = await loadRun();
   const mine = openLive();
@@ -238,9 +240,19 @@ function changed(mine: Live, state: RunState) {
 /** Keeps the session for good, and forgets the run unless another one took its place. */
 function end(run: Run, status: 'finished' | 'stopped') {
   left = null;
-  save(async () => {
+  keep(async () => {
     await endRun(run, endedSession(run, status, (await readMe())?.daily_goal ?? 1));
   });
+}
+
+/** What does not fit on the phone now is tried again whenever the app comes to the front. */
+function keep(work: () => Promise<void>) {
+  save(() =>
+    work().catch((problem) => {
+      unsaved.push(work);
+      throw problem;
+    }),
+  );
 }
 
 /** Counting goes on when saving fails. */

@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { startDemo, useMe } from '../db';
 import { useText } from '../text';
 import { Button, ButtonLink } from '../ui/button';
 import { Screen } from '../ui/screen';
-import { NO_SERVER, problemText, type Refusal } from './use-server';
+import { NO_SERVER, NoServer, problemText, type Refusal } from './use-server';
 
 /** Its own address, for showing the app to others. Never opens over somebody's own workouts. */
 export function DemoScreen() {
@@ -29,8 +29,8 @@ export function DemoScreen() {
   }, [me, start]);
 
   const failed = typeof state === 'object';
-  let words = state === 'busy' ? text.demo_busy : text.demo_not_empty;
-  if (NO_SERVER) words = text.no_server;
+  let words: ReactNode = state === 'busy' ? text.demo_busy : text.demo_not_empty;
+  if (NO_SERVER) words = <NoServer />;
   else if (failed) words = problemText(state, text);
   return (
     <Screen

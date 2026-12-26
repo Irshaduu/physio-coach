@@ -25,18 +25,21 @@ export function sessionScore({ done, target }: { done: number; target: number })
 
 /** One entry for each day with a session, oldest first. */
 export function days(sessions: SessionTotal[]): Day[] {
-  const byDate = new Map<string, SessionTotal[]>();
+  const byDate = new Map<string, { sessions: SessionTotal[]; best: (number | null)[] }>();
   const inOrder = [...sessions].sort((a, b) => Date.parse(a.started_at) - Date.parse(b.started_at));
   for (const session of inOrder) {
-    const { date } = localStart(session);
-    byDate.set(date, [...(byDate.get(date) ?? []), session]);
+    const { date, hour } = localStart(session);
+    const day = byDate.get(date) ?? { sessions: [], best: [null, null, null] };
+    byDate.set(date, day);
+    day.sessions.push(session);
+    const part = partOfDay(hour);
+    if (part !== null) day.best[part] = Math.max(day.best[part] ?? 0, sessionScore(session));
   }
   return [...byDate]
-    .map(([date, sessions]) => {
+    .map(([date, { sessions, best }]) => {
       const goal = sessions.at(-1)?.daily_goal ?? 1;
-      const parts = new Set(sessions.map((each) => partOfDay(localStart(each).hour)));
-      parts.delete(null);
-      return { date, goal, parts: parts.size, sessions, score: dayScore(sessions, goal) };
+      const done = best.filter((score) => score !== null);
+      return { date, goal, parts: done.length, sessions, score: dayScore(done, goal) };
     })
     .sort((a, b) => (a.date < b.date ? -1 : 1));
 }
@@ -52,13 +55,8 @@ export function summary(days: Day[]): Summary {
   };
 }
 
-/** The best session of each part of the day; of those, as many as the goal. A missing one is 0. */
-function dayScore(sessions: SessionTotal[], goal: number): number {
-  const best = [0, 0, 0];
-  for (const session of sessions) {
-    const part = partOfDay(localStart(session).hour);
-    if (part !== null) best[part] = Math.max(best[part] ?? 0, sessionScore(session));
-  }
+/** `best`: of each part of the day. As many as the goal count, and a missing one is 0. */
+function dayScore(best: number[], goal: number): number {
   const counted = best.sort((a, b) => b - a).slice(0, goal);
   return round(counted.reduce((sum, score) => sum + score, 0) / goal);
 }

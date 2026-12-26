@@ -26,6 +26,7 @@ export default defineConfig(({ mode }) => {
         // A new version waits until the app is closed, or until "Update now" in Me. The page never
         // reloads by itself: that would stop a workout or wipe a half-typed form.
         registerType: 'prompt',
+        includeManifestIcons: false, // only installing needs the large ones
         injectRegister: null,
         manifest: {
           name: 'PhysioCoach',
@@ -56,7 +57,8 @@ export default defineConfig(({ mode }) => {
     ],
     // The same variable the server reads. Empty: the app shows no Google button.
     define: { __GOOGLE_CLIENT_ID__: JSON.stringify(process.env.GOOGLE_CLIENT_ID ?? '') },
-    build: { target: ['chrome111', 'safari16.4'] },
+    // There is only one code file, so nothing has to be loaded ahead in old browsers.
+    build: { target: ['chrome111', 'safari16.4'], modulePreload: { polyfill: false } },
     server: { proxy, fs: { allow: ['.', '../shared'] } },
     // The whole-app tests run under the same security policy as on the host.
     preview: { proxy, headers: pageHeaders },

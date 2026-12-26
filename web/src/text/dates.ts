@@ -20,9 +20,10 @@ export function shortDay(date: string, language: Language): string {
   return format(language, { day: 'numeric', month: 'short' }, new Date(date));
 }
 
-/** "2026-12-25" as "Friday 25 December". */
+/** "2026-12-25" as "Friday 25 December", with the year when it is not this one. */
 export function longDay(date: string, language: Language): string {
-  return format(language, { weekday: 'long', day: 'numeric', month: 'long' }, new Date(date));
+  const year = date.slice(0, 4) === today().slice(0, 4) ? undefined : 'numeric';
+  return format(language, { weekday: 'long', day: 'numeric', month: 'long', year }, new Date(date));
 }
 
 /** The time on the user's own clock when the session started. */

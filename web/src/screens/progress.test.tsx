@@ -78,7 +78,7 @@ describe('progress', () => {
     open('/progress');
     await waitFor(() => expect(chart()).toMatch(/^Scores of 30 days, from 100% on/));
     expect(fact('Good days')).toBe('100%');
-    expect(screen.getAllByRole('listitem')).toHaveLength(30);
+    await waitFor(() => expect(screen.getAllByRole('listitem')).toHaveLength(30));
     await tap('All days', 'radio');
     expect(chart()).toMatch(/^Scores of 400 days, from 50% on .+ to 100% on/);
     expect(fact('Active days')).toBe('400');

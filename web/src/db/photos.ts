@@ -11,20 +11,14 @@ export async function photoAddresses(): Promise<Map<string, string>> {
     string,
     string,
   ][];
-  const addresses = new Map<string, string>();
-  for (const [id, stamp] of keys) {
-    let picture = shown.get(id);
-    if (picture?.stamp !== stamp) {
-      const stored = await db.photos.get(id);
-      if (!stored) continue;
-      if (picture) URL.revokeObjectURL(picture.url);
-      picture = {
-        stamp,
-        url: URL.createObjectURL(new Blob([stored.bytes], { type: stored.type })),
-      };
-      shown.set(id, picture);
-    }
-    addresses.set(id, picture.url);
+  const missing = keys.filter(([id, stamp]) => shown.get(id)?.stamp !== stamp).map(([id]) => id);
+  // All in one question: a hundred single ones made opening a long list slow.
+  for (const stored of missing.length ? await db.photos.bulkGet(missing) : []) {
+    if (!stored) continue;
+    const { workout_id, stamp, type, bytes } = stored;
+    const before = shown.get(workout_id);
+    if (before) URL.revokeObjectURL(before.url);
+    shown.set(workout_id, { stamp, url: URL.createObjectURL(new Blob([bytes], { type })) });
   }
-  return addresses;
+  return new Map(keys.map(([id]) => [id, shown.get(id)?.url ?? '']));
 }

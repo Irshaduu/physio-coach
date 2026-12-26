@@ -16,8 +16,6 @@ export const en = {
   title_sign_in: 'Sign in',
   title_demo: 'Demo',
 
-  review_note: 'For review. Everything stays on this phone. Signing in does not work here.',
-
   problem_workout: (name: string) => `"${name}" could not be saved online.`,
   problem_photo: (name: string) => `The photo of "${name}" could not be saved online.`,
   problem_list: 'Your list could not be saved online.',
@@ -86,8 +84,7 @@ export const en = {
   remove_photo: 'Remove photo',
   photo_busy: 'Getting the photo ready',
   photo_failed: 'This photo cannot be used. Please try another one. Your text is still here.',
-  save_failed:
-    'It could not be saved on this phone. The phone may be full. Your text is still here.',
+  save_failed: 'This could not be saved. Your phone may be full.',
   change_numbers: 'Change the numbers',
   reps: 'Times',
   hold_seconds: 'Hold, seconds',
@@ -225,8 +222,6 @@ export const en = {
   others_more:
     'This phone still has changes of another account that are not online yet. If you continue, they are lost.',
   drop_and_go_on: 'Continue, drop them',
-  no_server: 'This does not work in the review version.',
-
   error_no_internet: 'There is no internet, or our server does not answer. Please try again.',
   error_not_sent:
     'Some of your changes are not online yet. Please try again when the internet is better.',

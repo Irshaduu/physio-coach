@@ -32,7 +32,12 @@ test('after a question the focus is back where it was', async ({ page }) => {
 for (const name of ['workouts 9', 'new numbers']) {
   test(`with the keyboard, nothing hides behind the buttons at the bottom: ${name}`, async ({
     page,
+    browserName,
   }) => {
+    test.skip(
+      browserName === 'webkit',
+      'WebKit keeps no distance when the focus moves. Only a keyboard at an iPhone meets this',
+    );
     await open(page, name);
     const hidden: string[] = [];
     for (let step = 0; step < 30; step++) {

@@ -177,7 +177,7 @@ describe('the phone', () => {
 });
 
 it('knows how long the list takes', async () => {
-  const { result } = renderHook(() => coach.useListMinutes());
+  const { result } = renderHook(() => coach.useListMinutes(db.useList()));
   expect(result.current).toBe(0);
   await waitFor(() => expect(result.current).toBe(2));
 });

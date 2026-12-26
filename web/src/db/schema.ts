@@ -5,6 +5,7 @@
  * version, because phones have it.
  */
 import { Dexie, type EntityTable, type Table } from 'dexie';
+import { useSyncExternalStore } from 'react';
 import type {
   ListRow,
   Me,
@@ -107,9 +108,36 @@ db.version(1).stores({
   settings: 'key',
 });
 
+let failed = false;
+const listeners = new Set<() => void>();
+
+function tell(now: boolean): void {
+  if (now === failed) return;
+  failed = now;
+  for (const listener of listeners) listener();
+}
+
 /** One change to the phone: all of it, or nothing. */
-export function write<T>(work: () => Promise<T>): Promise<T> {
-  return db.transaction('rw', db.tables, work);
+export async function write<T>(work: () => Promise<T>): Promise<T> {
+  try {
+    const result = await db.transaction('rw', db.tables, work);
+    tell(false);
+    return result;
+  } catch (problem) {
+    tell(true);
+    throw problem;
+  }
+}
+
+/** True from a change that did not fit on the phone until the next one that does. */
+export function useNotSaved(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    () => failed,
+  );
 }
 
 export async function getSetting<K extends keyof Settings>(

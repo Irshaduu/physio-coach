@@ -12,6 +12,7 @@ export {
   readList,
   readMe,
   readSettings,
+  useFinishedOnce,
   useList,
   useMe,
   useNeedsSignIn,
@@ -22,7 +23,7 @@ export {
   useUndo,
   useWorkout,
 } from './read';
-export type { ClipPart } from './schema';
+export { type ClipPart, useNotSaved } from './schema';
 export {
   deleteAccount,
   leaveDemo,

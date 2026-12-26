@@ -8,7 +8,7 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router';
-import { useNeedsSignIn } from './db';
+import { useNeedsSignIn, useNotSaved } from './db';
 import { CoachScreen } from './screens/coach';
 import { DemoScreen } from './screens/demo';
 import { EditScreen } from './screens/edit';
@@ -20,6 +20,7 @@ import { SaveScreen } from './screens/save';
 import { SignInScreen } from './screens/sign-in';
 import { WorkoutsScreen } from './screens/workouts';
 import { useLanguage, useText } from './text';
+import { review } from './text/review';
 import { TabBar } from './ui/tab-bar';
 
 const REVIEW = import.meta.env.MODE === 'review';
@@ -60,6 +61,17 @@ function OpenSignIn() {
   return null;
 }
 
+/** Whatever did not fit on the phone, on whatever screen. */
+function NotSaved() {
+  const text = useText();
+  if (!useNotSaved()) return null;
+  return (
+    <p role="alert" className="sticky top-0 z-10 bg-red px-4 py-2 text-center text-ground">
+      {text.save_failed}
+    </p>
+  );
+}
+
 /**
  * Shaky hands tap twice. When the first tap opened another screen, the second one would press what
  * lies at the same place there, so it is thrown away. Other places work at once.
@@ -82,6 +94,7 @@ function useNoSecondTap() {
 export function Screens() {
   return (
     <div className="contents" onClickCapture={useNoSecondTap()}>
+      <NotSaved />
       <Routes>
         <Route element={<TabBar />}>
           <Route index element={<WorkoutsScreen />} />
@@ -103,6 +116,6 @@ export function Screens() {
 }
 
 function ReviewNote() {
-  const text = useText();
-  return <p className="bg-deep-green px-4 py-2 text-center text-sm">{text.review_note}</p>;
+  const text = review[useLanguage()];
+  return <p className="bg-deep-green px-4 py-2 text-center text-sm">{text.note}</p>;
 }

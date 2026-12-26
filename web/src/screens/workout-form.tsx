@@ -48,7 +48,7 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
     latest.current.photo = photo;
     keep();
   });
-  const [problem, setProblem] = useState<'name' | 'full' | null>(null);
+  const [problem, setProblem] = useState(false);
   const saving = useRef(false);
   const nameField = useRef<HTMLInputElement>(null);
   const howField = useRef<HTMLTextAreaElement>(null);
@@ -62,7 +62,7 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
 
   const nameMissing = () => {
     if (latest.current.draft.name.trim()) return false;
-    setProblem('name');
+    setProblem(true);
     nameField.current?.focus();
     return true;
   };
@@ -78,7 +78,7 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
       await forgetDraft(of);
       goBack();
     } catch {
-      setProblem('full');
+      // It did not fit on the phone. App says so on every screen, and this one stays open.
     } finally {
       saving.current = false;
     }
@@ -96,16 +96,9 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
       back
       title={ready ? workoutName(entry.workout, language) : title}
       foot={
-        <>
-          {problem === 'full' && (
-            <p role="alert" className="text-red">
-              {text.save_failed}
-            </p>
-          )}
-          <Button type="submit" form="workout">
-            {entry ? text.save : text.create}
-          </Button>
-        </>
+        <Button type="submit" form="workout">
+          {entry ? text.save : text.create}
+        </Button>
       }
     >
       <form id="workout" onSubmit={save} noValidate className="grid grid-cols-1 gap-3.5">
@@ -131,10 +124,10 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
                 placeholder={text.name_example}
                 autoComplete="off"
                 enterKeyHint="next"
-                aria-invalid={problem === 'name'}
-                aria-describedby={problem === 'name' ? 'name-problem' : undefined}
+                aria-invalid={problem}
+                aria-describedby={problem ? 'name-problem' : undefined}
                 onChange={(event) => {
-                  setProblem(null);
+                  setProblem(false);
                   change({ name: event.target.value });
                 }}
                 onKeyDown={(event) => {
@@ -143,7 +136,7 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
                   howField.current?.focus();
                 }}
               />
-              {problem === 'name' && (
+              {problem && (
                 <p id="name-problem" role="alert" className="mt-1.5 text-red">
                   {text.name_missing}
                 </p>

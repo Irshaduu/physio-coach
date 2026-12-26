@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useDeferredValue, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { startSession, useListMinutes, useOpenSession } from '../coach';
 import { type ListEntry, moveWorkout, useList } from '../db';
@@ -16,7 +16,8 @@ export function WorkoutsScreen() {
   const language = useLanguage();
   const list = useList();
   const open = useOpenSession();
-  const minutes = useListMinutes();
+  const minutes = useListMinutes(list);
+  const rest = useDeferredValue(list); // a long list: first what is in sight, then the others
   const [ordering, setOrdering] = useState(false);
 
   if (!list) return <main className="flex-1" />; // still reading: not the first-time screen yet
@@ -47,7 +48,7 @@ export function WorkoutsScreen() {
         )}
       </div>
       <ul className="grid grid-cols-1 gap-3">
-        {list.map((entry, index) => (
+        {(rest ? list : list.slice(0, 10)).map((entry, index) => (
           <li key={entry.workout.id}>
             {order ? (
               <OrderCard

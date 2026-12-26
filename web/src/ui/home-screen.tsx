@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { useMe, useSessions } from '../db';
+import { useFinishedOnce, useMe } from '../db';
 import { useText } from '../text';
 import { Button } from './button';
 
@@ -46,7 +46,7 @@ const isInstalled = () =>
 export function HomeScreenOffer() {
   const text = useText();
   const me = useMe();
-  const finished = useSessions()?.some((session) => session.status === 'finished');
+  const finished = useFinishedOnce();
   const android = usePrompt();
 
   if (!me || me.is_demo || isInstalled()) return null;
