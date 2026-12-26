@@ -215,7 +215,6 @@ export const en = {
   show_password: 'Show password',
   saved_title: 'Your progress is safe',
   saved_more: 'You can sign in on any phone now.',
-  already_saved: 'Your progress is safe already.',
   please_wait: 'One moment',
   others_title: 'Changes of another person',
   others_more:
@@ -239,7 +238,6 @@ export const en = {
 
   // Demo
   demo_busy: 'Opening the demo',
-  demo_not_empty:
-    'This phone already has workouts, so the demo was not opened. Nothing was changed.',
+  demo_not_empty: 'This phone is in use already, so the demo was not opened. Nothing was changed.',
   try_again: 'Try again',
 };
