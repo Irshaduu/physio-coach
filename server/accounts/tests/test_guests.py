@@ -52,11 +52,22 @@ def test_three_calls_at_once_make_one_account():
 
 def test_the_phone_sends_everything_until_the_server_has_something():
     me = guest()
-    phone = Phone()
-    assert phone.ask("POST", "/auth/guest", me).json()["created"]
-    assert phone.ask("POST", "/auth/guest", me).json()["created"]  # the answer may have been lost
+    assert Phone().ask("POST", "/auth/guest", me).json()["created"]
+    assert Phone().ask("POST", "/auth/guest", me).json()["created"]  # the first answer got lost
     Workout.objects.create(id=uuid.uuid4(), owner=User.objects.get(), name="Wrist curl")
-    assert not phone.ask("POST", "/auth/guest", me).json()["created"]
+    assert not Phone().ask("POST", "/auth/guest", me).json()["created"]
+
+
+def test_does_this_guest_id_belong_to_who_is_signed_in(user: User):
+    """The phone asks this right after signing in. Everybody else still hears "saved"."""
+    me = guest()
+    User.objects.filter(pk=user.pk).update(guest_id=me["id"])
+    answer = phone_of(user).ask("POST", "/auth/guest", me)
+    assert (answer.status_code, answer.json()["created"]) == (200, False)
+    assert answer.json()["me"]["username"] == "asha"
+    stranger = phone_of(User.objects.create_user("biju"))
+    for phone in (Phone(), stranger):
+        assert problem(phone.ask("POST", "/auth/guest", me)) == (409, "saved")
 
 
 def test_another_secret_does_not_get_in():

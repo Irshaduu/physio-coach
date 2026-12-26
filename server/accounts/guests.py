@@ -3,6 +3,7 @@
 import uuid
 
 from django.conf import settings
+from django.contrib.auth import login
 from django.contrib.auth.hashers import make_password
 from django.db import IntegrityError, transaction
 from django.http import HttpRequest
@@ -10,7 +11,7 @@ from django.http import HttpRequest
 from accounts.cleaning import clean_up
 from accounts.limits import address, count
 from accounts.models import User
-from accounts.people import enter, lock, stay, username_for
+from accounts.people import lock, stay, username_for
 from config.problems import Refused
 
 
@@ -19,13 +20,15 @@ def enter_as_guest(
 ) -> tuple[User, bool]:
     """The guest, and whether the server has nothing of them. Safe to repeat."""
     user = User.objects.filter(guest_id=guest_id).first()
+    if user and user.pk == request.user.pk:  # also when it is a real account by now
+        return user, False
     if user is None and isinstance(request.user, User) and request.user.is_guest:
         return _rename(request, request.user, guest_id, secret), False
     if user is None:
         user = _make(request, guest_id, secret, language)
     if not user.is_guest or not user.check_password(secret):
         raise Refused(409, "saved", "This guest has an account now. Sign in to it.")
-    enter(request, user)
+    login(request, user)
     # "Nothing" and not "just made": the first answer may have been lost on its way.
     return user, not (
         user.workouts.exists() or user.list_items.exists() or user.workout_sessions.exists()
