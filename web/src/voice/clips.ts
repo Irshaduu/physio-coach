@@ -1,0 +1,83 @@
+/** The Malayalam sound files that come with the app. scripts/make-voice.py makes them. */
+import { READY } from '../db';
+import { lines, numbers } from './lines';
+
+/** Everything that has a file, the most needed first. */
+export const FIXED = new Set([
+  ...Object.values(lines).map((line) => line.ml),
+  ...numbers.map(String),
+  ...READY.flatMap((workout) => [workout.name_ml, workout.description_ml]),
+]);
+
+const FOLDER = `${import.meta.env.BASE_URL}voice/ml/`;
+const KEPT = 'physiocoach-voice-1';
+const TOO_LONG = 20_000;
+
+const loaded = new Map<string, Promise<ArrayBuffer>>();
+let loading = false;
+
+/**
+ * The file is named after what it says, so a changed text can never play its old sound. The same
+ * sum is in scripts/make-voice.py.
+ */
+export function clipFile(text: string): string {
+  let value = 0x811c9dc5;
+  for (const byte of new TextEncoder().encode(text)) {
+    value = Math.imul(value ^ byte, 0x01000193) >>> 0;
+  }
+  return `${value.toString(16).padStart(8, '0')}.mp3`;
+}
+
+/** The sound of a text in FIXED: from the phone, or from the internet the first time. */
+export function fixedClip(text: string): Promise<ArrayBuffer> {
+  const file = clipFile(text);
+  const known = loaded.get(file);
+  if (known) return known;
+  const clip = load(FOLDER + file);
+  loaded.set(file, clip);
+  clip.catch(() => loaded.delete(file));
+  return clip;
+}
+
+/** Gets all files that are not on the phone yet, one by one. Stops without internet. */
+export async function loadFixedClips(): Promise<void> {
+  if (loading) return;
+  loading = true;
+  try {
+    const cache = await openKept();
+    const kept = new Set<string>();
+    const files = new Set([...FIXED].map(clipFile));
+    for (const request of (await cache?.keys()) ?? []) {
+      const file = request.url.split('/').at(-1) ?? '';
+      if (files.has(file)) kept.add(file);
+      else await cache?.delete(request);
+    }
+    for (const text of FIXED) if (!kept.has(clipFile(text))) await fixedClip(text);
+  } catch {
+    // No internet, or no room. The next call goes on from here.
+  } finally {
+    loading = false;
+  }
+}
+
+async function load(address: string): Promise<ArrayBuffer> {
+  const cache = await openKept();
+  const kept = await cache?.match(address).catch(() => undefined);
+  if (kept) return kept.arrayBuffer();
+  const answer = await fetch(address, { signal: AbortSignal.timeout(TOO_LONG) });
+  if (!answer.ok || !answer.headers.get('Content-Type')?.startsWith('audio/')) {
+    throw new Error(`No sound at ${address}`);
+  }
+  const bytes = await answer.arrayBuffer();
+  await cache?.put(address, new Response(bytes)).catch(() => {});
+  return bytes;
+}
+
+/** Without https there is no such place on the phone. The files then stay in memory. */
+async function openKept(): Promise<Cache | null> {
+  try {
+    return await caches.open(KEPT);
+  } catch {
+    return null;
+  }
+}
