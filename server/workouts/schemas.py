@@ -2,6 +2,7 @@ import uuid
 
 from ninja import Field, Schema
 
+from config.text import Text
 from workouts.models import DESCRIPTION_LENGTH, HOLD_SECONDS, NAME_LENGTH, REPS, REST_SECONDS
 
 
@@ -12,8 +13,8 @@ class Numbers(Schema):
 
 
 class WorkoutIn(Schema):
-    name: str = Field(min_length=1, max_length=NAME_LENGTH)
-    description: str = Field("", max_length=DESCRIPTION_LENGTH)
+    name: Text = Field(min_length=1, max_length=NAME_LENGTH)
+    description: Text = Field("", max_length=DESCRIPTION_LENGTH)
 
 
 class Workout(Schema):
