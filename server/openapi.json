@@ -2287,6 +2287,7 @@
         "type": "null"
        }
       ],
+      "default": null,
       "title": "Body Part"
      }
     },

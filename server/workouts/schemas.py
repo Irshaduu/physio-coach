@@ -20,7 +20,9 @@ class WorkoutIn(Schema):
 
     name: Text = Field(min_length=1, max_length=NAME_LENGTH)
     description: Text = Field("", max_length=DESCRIPTION_LENGTH)
-    body_part: Text | None = None
+    # The default is said twice, because Ninja leaves a None out of the contract. With it, the
+    # phone's types notice when somebody forgets the body part, and so empties it.
+    body_part: Text | None = Field(None, json_schema_extra={"default": None})
 
 
 class Workout(Schema):

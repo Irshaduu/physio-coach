@@ -542,8 +542,11 @@ export interface components {
              * @default
              */
             description: string;
-            /** Body Part */
-            body_part?: string | null;
+            /**
+             * Body Part
+             * @default null
+             */
+            body_part: string | null;
         };
         /** SessionIn */
         SessionIn: {

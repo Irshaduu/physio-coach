@@ -30,6 +30,16 @@ def test_all_addresses_are_there():
     assert len(ADDRESSES) == 20
 
 
+def test_the_phone_cannot_empty_a_workout_by_forgetting_a_field():
+    """Its types ask for every field that is required or has a default in the contract."""
+    workout = DESCRIPTION["components"]["schemas"]["WorkoutIn"]
+    asked_for = {
+        *workout["required"],
+        *(k for k, v in workout["properties"].items() if "default" in v),
+    }
+    assert asked_for == set(workout["properties"])
+
+
 def test_names_are_unique():
     names = [DESCRIPTION["paths"][path][method]["operationId"] for method, path in ADDRESSES]
     assert len(set(names)) == len(names)
