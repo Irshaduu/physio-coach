@@ -33,11 +33,11 @@ const RUNNING: RunState = {
   can_go_back: false,
   away: false,
 };
-const run = (cue: Partial<Cue> = {}, state: Partial<RunState> = {}, spoken = '7') =>
+const run = (cue: Partial<Cue> = {}, state: Partial<RunState> = {}, spoken = '7', reps = 20) =>
   vi.mocked(coach.useRun).mockReturnValue({
     state: { ...RUNNING, ...state },
     cue: { ...HOLD, ...cue },
-    items: [item('Quad sets', 20), item('Wrist curl', 20)],
+    items: [item('Quad sets', reps), item('Wrist curl', reps)],
     spoken,
     seconds_left: 610,
   });
@@ -131,6 +131,14 @@ describe('stopping', () => {
     expect(address()).toBe('/done');
     expect(screen.getByRole('heading', { name: 'Good work' })).toBeDefined();
     expect(screen.getByText('You did 55% of your list.')).toBeDefined();
+  });
+
+  it('never says 0% to somebody who did something', async () => {
+    run({}, { done: [1, 0] }, '7', 125);
+    open('/go');
+    await tap('Stop');
+    await tap('End and save');
+    expect(screen.getByText('You did 1% of your list.')).toBeDefined();
   });
 
   it('does not say "You stopped" while it still asks', async () => {

@@ -14,7 +14,8 @@ export function FinishedScreen() {
   const text = useText();
   const me = useMe();
   const finish = useLocation().state as Finish | null;
-  const percent = finish && sessionScore(finish);
+  // One of 200 is not nothing.
+  const percent = finish && Math.max(finish.done ? 1 : 0, sessionScore(finish));
 
   const nothing = finish?.done === 0;
   let title = text.title_finished;

@@ -2,7 +2,7 @@
 import type { Me } from '../api/types';
 import { endedSession } from '../coach/ended';
 import { locked } from './lock';
-import { openPhone } from './me';
+import { openPhone, saveMe } from './me';
 import { type Answer, ask, isSignedOut, type Refusal } from './request';
 import { db, getSetting, putSetting, write } from './schema';
 import type { Sent } from './send';
@@ -75,7 +75,8 @@ export async function deleteAccount(): Promise<Outcome> {
 /** Only on a phone without anybody's data; the Demo screen checks that and says so. */
 export async function startDemo(): Promise<Outcome> {
   return locked(async () => {
-    if ((await getSetting('me'))?.is_demo) return DONE;
+    const me = await getSetting('me');
+    if (me?.is_demo) return DONE;
     if ((await db.workouts.count()) || (await db.sessions.count()) || (await db.outbox.count())) {
       return { ok: false, code: 'not_sent' };
     }
@@ -85,6 +86,7 @@ export async function startDemo(): Promise<Outcome> {
       await ask('POST', '/auth/sign-out'); // something was saved meanwhile, and stays
       return { ok: false, code: 'not_sent' };
     }
+    if (me) await saveMe({ language: me.language }); // the visitor's, not the demo's
     return arrived(await meet({ now: true }));
   });
 }

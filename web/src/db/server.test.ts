@@ -6,6 +6,7 @@ import {
   openPhone,
   readPhoneId,
   STARTING_NUMBERS,
+  saveMe,
   saveProgress,
   saveRun,
   saveSettings,
@@ -238,6 +239,14 @@ describe('the demo', () => {
     await add('Mine');
     expect(await startDemo()).toMatchObject({ code: 'not_sent' });
     expect(await names()).toEqual(['Mine']);
+  });
+
+  it('speaks the language of the visitor', async () => {
+    await saveMe({ language: 'ml' });
+    await sync();
+    expect(await startDemo()).toEqual({ ok: true });
+    expect(await me()).toMatchObject({ is_demo: true, language: 'ml' });
+    expect(server.signedIn?.me.language).toBe('ml');
   });
 
   it('ends by itself when the server has cleaned it up', async () => {
