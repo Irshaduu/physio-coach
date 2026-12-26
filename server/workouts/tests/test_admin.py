@@ -57,6 +57,13 @@ def test_what_comes_from_the_file_is_only_shown(owner: Phone):
     assert owner.post(f"{path}/delete/", {"post": "yes"}).status_code == 403
 
 
+@pytest.mark.parametrize("words", ["press your knee", "Quad set", "quad  SET"])
+def test_searching_by_both_names(owner: Phone, words: str):
+    """The app says "Press your knee down". A physiotherapist says "Quad set"."""
+    page = owner.get("/admin/workouts/workout/", {"q": words})
+    assert [found.name for found in page.context["cl"].queryset] == ["Press your knee down"]
+
+
 def test_peoples_own_workouts_are_not_shown(owner: Phone, user: User):
     mine = Workout.objects.create(id=uuid.uuid4(), owner=user, name="My secret workout")
     assert "My secret" not in owner.get("/admin/workouts/workout/").content.decode()

@@ -56,6 +56,19 @@ class ReadyMadeAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
     def get_queryset(self, request: HttpRequest) -> QuerySet[Workout]:
         return super().get_queryset(request).filter(owner=None)
 
+    def get_search_results(
+        self, request: HttpRequest, queryset: QuerySet[Workout], search_term: str
+    ) -> tuple[QuerySet[Workout], bool]:
+        """Finds "Press your knee down" also as "Quad set". Only the files know that name."""
+        found, may_repeat = super().get_search_results(request, queryset, search_term)
+        words = search_term.casefold().split()
+        also = [
+            workout["id"]
+            for workout in library()["workouts"]
+            if all(word in workout["also"].casefold() for word in words)
+        ]
+        return found | queryset.filter(pk__in=also), may_repeat
+
     def save_model(self, request: HttpRequest, obj: Workout, form: Any, change: bool) -> None:
         if not change:
             obj.pk = uuid.uuid4()

@@ -32,6 +32,7 @@ class ReadyMade(TypedDict):
     body_part: str
     name: str
     name_ml: str
+    also: str  # what a physiotherapist calls it, such as "Quad set"
     description: str
     description_ml: str
     suggested: Numbers
