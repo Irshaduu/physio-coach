@@ -1,0 +1,139 @@
+import type { Workout } from '../api/types';
+import { newId } from '../id';
+import { READY } from './library';
+import { LIMITS } from './limits';
+import { forgetPhotoChanges, queue } from './outbox';
+import { db, write } from './schema';
+import type { WorkoutDraft } from './types';
+
+const UNDO_MS = 6000;
+
+/**
+ * Makes or changes a workout. Photo missing: keep the one it has. Photo null: remove it.
+ * Of a ready-made workout only the numbers change.
+ */
+export async function saveWorkout(draft: WorkoutDraft, photo?: Blob | null): Promise<void> {
+  const name = draft.name.trim().slice(0, LIMITS.name);
+  const description = draft.description.trim().slice(0, LIMITS.description);
+  if (!name) throw new Error('A workout needs a name');
+  const { id } = draft;
+  const bytes = photo ? await photo.arrayBuffer() : null; // before the transaction, or it would end
+
+  await write(async () => {
+    const old = await db.workouts.get(id);
+    if (!old || old.mine) {
+      await db.workouts.put({ ...(old ?? emptyWorkout(id)), name, description });
+      await queue({ kind: 'workout', id, body: { name, description } });
+      if (photo && bytes) {
+        await db.photos.put({
+          workout_id: id,
+          stamp: newId(),
+          type: photo.type,
+          bytes,
+          photo_url: null,
+        });
+        await queue({ kind: 'photo', id });
+      } else if (photo === null && (await db.photos.get(id))) {
+        await db.photos.delete(id);
+        await db.workouts.update(id, { photo_url: null });
+        await queue({ kind: 'photo_gone', id });
+      }
+    }
+    await db.list.put({
+      workout_id: id,
+      position: (await db.list.get(id))?.position ?? (await nextPosition()),
+      reps: within(draft.reps, LIMITS.reps),
+      hold_seconds: within(draft.hold_seconds, LIMITS.hold_seconds),
+      rest_seconds: within(draft.rest_seconds, LIMITS.rest_seconds),
+    });
+    await queueList();
+  });
+  void navigator.storage?.persist?.(); // asks the browser to keep the data
+}
+
+/** Puts ready-made workouts at the end of my list, with the numbers they suggest. */
+export async function addReady(ids: string[]): Promise<void> {
+  await write(async () => {
+    for (const id of ids) {
+      const ready = READY.find((workout) => workout.id === id);
+      if (!ready?.suggested) continue;
+      await db.workouts.put(ready);
+      if (await db.list.get(id)) continue;
+      await db.list.add({ workout_id: id, position: await nextPosition(), ...ready.suggested });
+    }
+    await queueList();
+  });
+}
+
+/** Moves a workout one place up (-1) or down (1). */
+export async function moveWorkout(id: string, by: 1 | -1): Promise<void> {
+  await write(async () => {
+    const rows = await db.list.orderBy('position').toArray();
+    const gone = new Set(await db.workouts.filter((workout) => !!workout.deleted_at).primaryKeys());
+    const from = rows.findIndex((row) => row.workout_id === id);
+    let to = from + by;
+    while (rows[to] && gone.has((rows[to] as (typeof rows)[number]).workout_id)) to += by;
+    const [row, other] = [rows[from], rows[to]];
+    if (!row || !other) return;
+    rows[from] = other;
+    rows[to] = row;
+    await db.list.bulkPut(rows.map((each, position) => ({ ...each, position })));
+    await queueList();
+  });
+}
+
+/** Hides the workout. For six seconds undoDelete brings it back; then it is really deleted. */
+export async function deleteWorkout(id: string): Promise<void> {
+  await finishDeletes(); // Undo is only ever about the last one
+  await db.workouts.update(id, { deleted_at: new Date().toISOString() });
+  setTimeout(() => void finishDeletes(id), UNDO_MS);
+}
+
+export async function undoDelete(id: string): Promise<void> {
+  await db.workouts.update(id, { deleted_at: undefined });
+}
+
+/** Really deletes what is hidden: one workout, or all of them. Also runs when the app opens. */
+export async function finishDeletes(only?: string): Promise<void> {
+  await write(async () => {
+    const hidden = await db.workouts.filter((workout) => !!workout.deleted_at).toArray();
+    for (const { id, mine } of hidden) {
+      if (only && id !== only) continue;
+      await db.workouts.delete(id);
+      await db.list.delete(id);
+      if (mine) {
+        await db.photos.delete(id);
+        await db.clips.where('[of+part]').between([id, ''], [id, '\uffff']).delete();
+        await forgetPhotoChanges(id);
+        await queue({ kind: 'workout_gone', id });
+      } else await queueList(); // a ready-made one only leaves my list
+    }
+  });
+}
+
+async function queueList(): Promise<void> {
+  const rows = await db.list.orderBy('position').toArray();
+  await queue({ kind: 'list', body: rows.map(({ position: _, ...row }) => row) });
+}
+
+async function nextPosition(): Promise<number> {
+  return ((await db.list.orderBy('position').last())?.position ?? -1) + 1;
+}
+
+function emptyWorkout(id: string): Workout {
+  return {
+    id,
+    mine: true,
+    name: '',
+    description: '',
+    name_ml: '',
+    description_ml: '',
+    body_part: null,
+    photo_url: null,
+    suggested: null,
+  };
+}
+
+function within(value: number, { min, max }: { min: number; max: number }): number {
+  return Math.min(max, Math.max(min, Math.round(value) || min));
+}

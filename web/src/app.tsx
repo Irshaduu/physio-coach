@@ -1,0 +1,58 @@
+import { useEffect } from 'react';
+import { BrowserRouter, MemoryRouter, Navigate, Route, Routes } from 'react-router';
+import { CoachScreen } from './screens/coach';
+import { DemoScreen } from './screens/demo';
+import { EditScreen } from './screens/edit';
+import { FinishedScreen } from './screens/finished';
+import { MeScreen } from './screens/me';
+import { ProgressScreen } from './screens/progress';
+import { ReadyScreen } from './screens/ready';
+import { SaveScreen } from './screens/save';
+import { SignInScreen } from './screens/sign-in';
+import { WorkoutsScreen } from './screens/workouts';
+import { useLanguage, useText } from './text';
+import { TabBar } from './ui/tab-bar';
+
+const REVIEW = import.meta.env.MODE === 'review';
+/** The review build runs inside another page, so it keeps its addresses to itself. */
+const Router = REVIEW ? MemoryRouter : BrowserRouter;
+
+export function App() {
+  const language = useLanguage();
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  return (
+    <Router>
+      {REVIEW && <ReviewNote />}
+      <Screens />
+    </Router>
+  );
+}
+
+export function Screens() {
+  return (
+    <Routes>
+      <Route element={<TabBar />}>
+        <Route index element={<WorkoutsScreen />} />
+        <Route path="progress" element={<ProgressScreen />} />
+        <Route path="me" element={<MeScreen />} />
+      </Route>
+      <Route path="new" element={<EditScreen />} />
+      <Route path="workouts/:id" element={<EditScreen />} />
+      <Route path="ready" element={<ReadyScreen />} />
+      <Route path="go" element={<CoachScreen />} />
+      <Route path="done" element={<FinishedScreen />} />
+      <Route path="save" element={<SaveScreen />} />
+      <Route path="sign-in" element={<SignInScreen />} />
+      <Route path="demo" element={<DemoScreen />} />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
+function ReviewNote() {
+  const text = useText();
+  return <p className="bg-deep-green px-4 py-2 text-center text-sm">{text.review_note}</p>;
+}

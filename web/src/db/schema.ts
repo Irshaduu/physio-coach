@@ -1,0 +1,112 @@
+/**
+ * The phone's tables. Screens, coach and voice never import this file: they use ./index.ts.
+ *
+ * To change a table, add a version with an upgrade step below the last one. Never edit an old
+ * version, because phones have it.
+ */
+import { Dexie, type EntityTable, type Table } from 'dexie';
+import type {
+  ListRow,
+  Me,
+  MeChange,
+  SessionIn,
+  SessionItem,
+  SessionTotal,
+  Workout,
+  WorkoutIn,
+} from '../api/types';
+import type { Run } from '../engine/types';
+
+/** As the server sends it. `deleted_at` is there while Undo is still possible. */
+export type StoredWorkout = Workout & { deleted_at?: string };
+
+export type StoredRow = ListRow & { position: number };
+
+/** My own picture. `photo_url` is the server's address for it, null until it was sent. */
+export type StoredPhoto = {
+  workout_id: string;
+  stamp: string; // a new one for every new picture
+  type: string;
+  bytes: ArrayBuffer;
+  photo_url: string | null;
+};
+
+/** `items` only for sessions made on this phone. */
+export type StoredSession = SessionTotal & { items?: SessionItem[] };
+
+export type ClipPart = 'name' | 'description' | 'person';
+
+/** `of` is a workout's ID, or 'me'. `text` is what the clip says. */
+export type StoredClip = { of: string; part: ClipPart; text: string; bytes: ArrayBuffer };
+
+/** Something the server has to be told. A photo's bytes are read from `photos` when it is sent. */
+export type Change =
+  | { kind: 'workout'; id: string; body: WorkoutIn }
+  | { kind: 'workout_gone'; id: string }
+  | { kind: 'photo'; id: string }
+  | { kind: 'photo_gone'; id: string }
+  | { kind: 'list'; body: ListRow[] }
+  | { kind: 'me'; body: MeChange }
+  | { kind: 'session'; id: string; body: SessionIn };
+
+export type OutboxRow = {
+  seq: number;
+  address: string; // changes to the same address replace each other while they wait
+  account: string; // only this account may send it
+  sending: 0 | 1;
+  tries: number;
+  change: Change;
+};
+
+/** A change the server refused. `name` is the workout's, for the message. */
+export type ProblemRow = { seq: number; change: Change; name: string; code: string };
+
+export type Settings = {
+  me: Me;
+  guest: { id: string; secret: string };
+  voice: string | null; // the phone's own voice, by name; null = the best one
+  speed: number;
+  run: Run; // the running session
+  bootstrap_at: string; // when the server last sent everything
+};
+export type SettingRow = { [K in keyof Settings]: { key: K; value: Settings[K] } }[keyof Settings];
+
+export const db = new Dexie('physiocoach') as Dexie & {
+  workouts: EntityTable<StoredWorkout, 'id'>;
+  list: EntityTable<StoredRow, 'workout_id'>;
+  photos: EntityTable<StoredPhoto, 'workout_id'>;
+  sessions: EntityTable<StoredSession, 'id'>;
+  clips: Table<StoredClip, [string, ClipPart]>;
+  outbox: EntityTable<OutboxRow, 'seq'>;
+  problems: EntityTable<ProblemRow, 'seq'>;
+  settings: Table<SettingRow, keyof Settings>;
+};
+
+db.version(1).stores({
+  workouts: 'id',
+  list: 'workout_id, position',
+  photos: 'workout_id, [workout_id+stamp]',
+  sessions: 'id, started_at',
+  clips: '[of+part]',
+  outbox: '++seq, address',
+  problems: '++seq',
+  settings: 'key',
+});
+
+/** One change to the phone: all of it, or nothing. */
+export function write<T>(work: () => Promise<T>): Promise<T> {
+  return db.transaction('rw', db.tables, work);
+}
+
+export async function getSetting<K extends keyof Settings>(
+  key: K,
+): Promise<Settings[K] | undefined> {
+  return (await db.settings.get(key))?.value as Settings[K] | undefined;
+}
+
+export async function putSetting<K extends keyof Settings>(
+  key: K,
+  value: Settings[K],
+): Promise<void> {
+  await db.settings.put({ key, value } as SettingRow);
+}

@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Inter";
+  src: url("./fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0-24F, U+2000-206F, U+20AC, U+2122, U+2190-2193, U+2212;
+}
+
+/* The design values. Only these colours, text sizes and corners exist: bg-card, text-soft, … */
+@theme {
+  --color-*: initial;
+  --color-ground: #0d1117; /* the page */
+  --color-card: #171e29;
+  --color-raised: #2a3546; /* the chosen one of several */
+  --color-track: #212b3a; /* the empty part of a ring or bar */
+  --color-line: #39465a;
+  --color-dash: #4a5a70; /* dashed borders: "add something here" */
+  --color-ink: #f3f6fb; /* text */
+  --color-soft: #b3bfd0; /* second text */
+  --color-faint: #8592a6; /* examples inside empty fields, nothing else */
+  --color-green: #00e5a0; /* the main button, Hold, links */
+  --color-on-green: #04251b;
+  --color-deep-green: #12382c;
+  --color-blue: #5fd0f7; /* Relax */
+  --color-red: #ff9d92; /* problems */
+
+  --text-*: initial;
+  --text-sm: 0.875rem; /* 14, small labels; nothing is smaller */
+  --text-base: 1rem; /* 16 */
+  --text-lg: 1.125rem; /* 18, names and buttons */
+  --text-xl: 1.25rem; /* 20 */
+  --text-2xl: 1.6875rem; /* 27, titles */
+  --text-3xl: 1.8125rem; /* 29, Hold and Relax */
+  --text-count: 7rem; /* 112, the number during a workout */
+
+  --radius-*: initial;
+  --radius-card: 1.125rem;
+  --radius-field: 0.875rem;
+
+  --font-sans: "Inter", system-ui, "Noto Sans Malayalam", "Malayalam Sangam MN", sans-serif;
+}
+
+/* Touch areas: at least h-12 (48). Main button min-h-15 (60), second button min-h-13.5 (54). */
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  h1 {
+    font-size: var(--text-2xl);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  button,
+  a,
+  label {
+    touch-action: manipulation; /* no waiting for a double tap */
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-green);
+    outline-offset: 2px;
+  }
+}
+
+/* Outside the layers, so that it wins over every class. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms;
+    transition-duration: 0.01ms;
+  }
+}

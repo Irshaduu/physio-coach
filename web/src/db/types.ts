@@ -1,0 +1,33 @@
+import type { Problem, Workout } from '../api/types';
+
+/** One line of my list, ready to show. `photo` works in <img src>. */
+export type ListEntry = {
+  workout: Workout;
+  reps: number;
+  hold_seconds: number;
+  rest_seconds: number;
+  photo: string | null;
+};
+
+/** The form for a workout. Its `id` is made when the form opens, so a double tap saves once. */
+export type WorkoutDraft = {
+  id: string;
+  name: string;
+  description: string;
+  reps: number;
+  hold_seconds: number;
+  rest_seconds: number;
+};
+
+/** How something that needs the server ended. */
+export type Outcome =
+  | { ok: true }
+  | {
+      ok: false;
+      code:
+        | Problem['code']
+        | 'no_internet'
+        | 'not_sent' // my own changes could not be sent first, so nothing was done
+        | 'others_waiting'; // changes of another account wait here: ask, then call with drop: true
+      field?: string | null;
+    };

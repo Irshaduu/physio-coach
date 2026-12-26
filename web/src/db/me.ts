@@ -1,0 +1,46 @@
+import { newId, newSecret } from '../id';
+import { phoneLanguage } from '../text/texts';
+import { queue } from './outbox';
+import { getSetting, putSetting, write } from './schema';
+import { finishDeletes } from './workouts';
+
+/** Runs when the app opens. Makes a guest of somebody new, without asking anything. */
+export async function openPhone(): Promise<void> {
+  await finishDeletes();
+  await write(async () => {
+    if (await getSetting('me')) return;
+    await putSetting('guest', { id: newId(), secret: newSecret() });
+    await putSetting('me', {
+      username: null,
+      name: '',
+      is_guest: true,
+      is_demo: false,
+      language: phoneLanguage(),
+      daily_goal: 1,
+    });
+  });
+}
+
+export async function saveMe(change: {
+  name?: string;
+  language?: 'en' | 'ml';
+  daily_goal?: 1 | 2 | 3;
+}): Promise<void> {
+  await write(async () => {
+    const me = await getSetting('me');
+    if (!me) return;
+    await putSetting('me', { ...me, ...change });
+    await queue({ kind: 'me', body: change });
+  });
+}
+
+/** The voice and its speed belong to this phone, so the server never hears of them. */
+export async function saveSettings(change: {
+  voice?: string | null;
+  speed?: number;
+}): Promise<void> {
+  await write(async () => {
+    if (change.voice !== undefined) await putSetting('voice', change.voice);
+    if (change.speed !== undefined) await putSetting('speed', change.speed);
+  });
+}

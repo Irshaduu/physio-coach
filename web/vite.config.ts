@@ -1,0 +1,62 @@
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig(({ mode }) => {
+  // The review build runs inside another page: no server, no service worker, no addresses.
+  const review = mode === 'review';
+  return {
+    base: review ? './' : '/',
+    plugins: [
+      react(),
+      tailwindcss(),
+      VitePWA({
+        disable: review,
+        // A new version waits until the app is closed, or until "Update now" in Me. The page never
+        // reloads by itself: that would stop a workout or wipe a half-typed form.
+        registerType: 'prompt',
+        injectRegister: null,
+        manifest: {
+          name: 'PhysioCoach',
+          short_name: 'PhysioCoach',
+          description: 'Your own physiotherapy workouts, with a voice that counts for you.',
+          start_url: '/',
+          display: 'standalone',
+          background_color: '#0d1117',
+          theme_color: '#0d1117',
+          icons: [
+            { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
+            {
+              src: '/icons/icon-maskable-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'maskable',
+            },
+          ],
+        },
+        workbox: {
+          globPatterns: ['**/*.{js,css,html,woff2}', 'library/*.webp', 'icons/icon-192.png'],
+          navigateFallback: '/index.html',
+          navigateFallbackDenylist: [/^\/(api|admin|static)\//],
+          cleanupOutdatedCaches: true,
+        },
+      }),
+    ],
+    // The same variable the server reads. Empty: the app shows no Google button.
+    define: { __GOOGLE_CLIENT_ID__: JSON.stringify(process.env.GOOGLE_CLIENT_ID ?? '') },
+    build: { target: ['chrome111', 'safari16.4'] },
+    server: {
+      proxy: { '/api': process.env.API ?? 'http://127.0.0.1:8010' },
+      fs: { allow: ['.', '../shared'] },
+    },
+    preview: { proxy: { '/api': process.env.API ?? 'http://127.0.0.1:8010' } },
+    test: {
+      environment: 'jsdom',
+      include: ['src/**/*.test.{ts,tsx}'],
+      setupFiles: ['src/test-setup.ts'],
+      restoreMocks: true,
+    },
+  };
+});
