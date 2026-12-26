@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { continueSession, startSession, useListMinutes, useOpenSession } from '../coach';
 import { type ListEntry, moveWorkout, useList } from '../db';
-import { useLanguage, useText, workoutName } from '../text';
+import { type Texts, useLanguage, useText, workoutName } from '../text';
 import { Button, ButtonLink } from '../ui/button';
 import { Icon } from '../ui/icon';
 import { PhotoTile } from '../ui/photo-tile';
@@ -12,6 +12,7 @@ import { FirstTime } from './first-time';
 
 export function WorkoutsScreen() {
   const text = useText();
+  const language = useLanguage();
   const list = useList();
   const open = useOpenSession();
   const minutes = useListMinutes();
@@ -48,9 +49,16 @@ export function WorkoutsScreen() {
         {list.map((entry, index) => (
           <li key={entry.workout.id}>
             {order ? (
-              <OrderCard entry={entry} first={index === 0} last={index === list.length - 1} />
+              <OrderCard
+                id={entry.workout.id}
+                name={workoutName(entry.workout, language)}
+                photo={entry.photo}
+                text={text}
+                first={index === 0}
+                last={index === list.length - 1}
+              />
             ) : (
-              <WorkoutCard entry={entry} />
+              <WorkoutCard entry={entry} name={workoutName(entry.workout, language)} text={text} />
             )}
           </li>
         ))}
@@ -67,9 +75,10 @@ export function WorkoutsScreen() {
 
 const CARD = 'flex min-h-21 w-full items-center rounded-card bg-card p-2.5';
 
-function WorkoutCard({ entry }: { entry: ListEntry }) {
-  const text = useText();
-  const name = workoutName(entry.workout, useLanguage());
+// The cards get their texts from the list: asking for the language a hundred times is slow.
+type WorkoutCardProps = { entry: ListEntry; name: string; text: Texts };
+
+function WorkoutCard({ entry, name, text }: WorkoutCardProps) {
   return (
     <Link to={`/workouts/${entry.workout.id}`} className={`${CARD} gap-3.5`}>
       <PhotoTile name={name} photo={entry.photo} />
@@ -82,13 +91,22 @@ function WorkoutCard({ entry }: { entry: ListEntry }) {
   );
 }
 
-function OrderCard({ entry, first, last }: { entry: ListEntry; first: boolean; last: boolean }) {
-  const text = useText();
-  const name = workoutName(entry.workout, useLanguage());
+type OrderCardProps = {
+  id: string;
+  name: string;
+  photo: string | null;
+  text: Texts;
+  first: boolean;
+  last: boolean;
+};
+
+/** A move changes only the cards that move. */
+const OrderCard = memo(function OrderCard(props: OrderCardProps) {
+  const { id, name, photo, text, first, last } = props;
   const arrow = 'grid h-14 w-12 flex-none place-items-center text-green aria-disabled:opacity-25';
   return (
     <div className={CARD}>
-      <PhotoTile name={name} photo={entry.photo} />
+      <PhotoTile name={name} photo={photo} />
       <strong className="mx-2 line-clamp-3 min-w-0 flex-1 text-lg leading-snug wrap-anywhere">
         {name}
       </strong>
@@ -96,7 +114,7 @@ function OrderCard({ entry, first, last }: { entry: ListEntry; first: boolean; l
         type="button"
         aria-label={text.move_up(name)}
         aria-disabled={first}
-        onClick={() => void moveWorkout(entry.workout.id, -1)}
+        onClick={() => void moveWorkout(id, -1)}
         className={arrow}
       >
         <Icon name="up" size={24} />
@@ -105,14 +123,14 @@ function OrderCard({ entry, first, last }: { entry: ListEntry; first: boolean; l
         type="button"
         aria-label={text.move_down(name)}
         aria-disabled={last}
-        onClick={() => void moveWorkout(entry.workout.id, 1)}
+        onClick={() => void moveWorkout(id, 1)}
         className={arrow}
       >
         <Icon name="down" size={24} />
       </button>
     </div>
   );
-}
+});
 
 type OpenSession = ReturnType<typeof useOpenSession>;
 
