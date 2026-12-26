@@ -24,6 +24,7 @@ export function ExerciseSets({ sets, mine, text, language }: SetsProps) {
           </li>
         ))}
       </ul>
+      <p className="mt-3 text-sm text-soft">{text.ask_first}</p>
     </section>
   );
 }

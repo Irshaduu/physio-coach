@@ -3,12 +3,14 @@
 
     uv run scripts/make-voice.py
 
-Run it after changing a Malayalam text in web/src/voice/lines.ts or shared/library.json. A file is
-named after what it says (see web/src/voice/clips.ts), so only new texts are made, and files that
-nothing uses any more are deleted.
+Run it after changing a Malayalam text in web/src/voice/lines.ts, or a name or description in
+shared/library. A file is named after what it says (see web/src/voice/clips.ts), so only new texts
+are made, and files that nothing uses any more are deleted. With ffmpeg on the computer they become
+half as large; a voice needs no more than that.
 """
 
 import json
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -17,6 +19,8 @@ from gtts import gTTS, gTTSError
 
 TOP = Path(__file__).parent.parent
 SOUNDS = TOP / "web/public/voice/ml"
+LIBRARY = TOP / "shared/library"
+FFMPEG = shutil.which("ffmpeg")
 READ_LINES = """
 import { lines, numbers } from './web/src/voice/lines.ts';
 const said = Object.values(lines).map((line) => line.ml);
@@ -28,7 +32,8 @@ def texts() -> list[str]:
     node = ["node", "--input-type=module", "--eval", READ_LINES]
     answer = subprocess.run(node, cwd=TOP, check=True, capture_output=True)  # noqa: S603
     fixed = json.loads(answer.stdout)
-    workouts = json.loads((TOP / "shared/library.json").read_text(encoding="utf-8"))["workouts"]
+    files = [json.loads(path.read_text("utf-8")) for path in sorted(LIBRARY.glob("*.json"))]
+    workouts = [workout for file in files for workout in file.get("workouts", [])]
     return fixed + [workout[part] for workout in workouts for part in ("name_ml", "description_ml")]
 
 
@@ -49,8 +54,16 @@ def make(text: str, path: Path) -> None:
                 raise
             time.sleep(wait)
         else:
-            path.write_bytes(sound)
+            path.write_bytes(smaller(sound))
             return
+
+
+def smaller(sound: bytes) -> bytes:
+    if not FFMPEG:
+        return sound
+    options = "-loglevel error -i pipe:0 -map_metadata -1 -ac 1 -ar 24000 -b:a 32k -f mp3 pipe:1"
+    command = [FFMPEG, *options.split()]
+    return subprocess.run(command, input=sound, check=True, capture_output=True).stdout  # noqa: S603
 
 
 def main() -> None:

@@ -37,10 +37,8 @@ export const ml: Texts = {
   seconds_short: 'സെ',
   exercises_count: (count) => `${count} വ്യായാമം`,
   minutes: (minutes) => `ഏകദേശം ${minutes} മിനിറ്റ്`,
-  numbers: ({ reps, hold_seconds, both_sides, moves }) =>
-    `${both_sides ? 'ഓരോ വശവും ' : ''}${reps} തവണ, ${
-      moves ? `${hold_seconds}\u00a0സെക്കൻഡ് വീതം` : `${hold_seconds}\u00a0സെക്കൻഡ് പിടിക്കുക`
-    }`,
+  numbers: ({ reps, hold_seconds, both_sides }) =>
+    `${both_sides ? 'ഓരോ വശവും ' : ''}${reps} തവണ, ${hold_seconds}\u00a0സെക്കൻഡ് വീതം`,
 
   // Welcome
   welcome_title: 'വ്യായാമം നിങ്ങൾ ചെയ്യൂ, എണ്ണുന്നത് ഞാൻ നോക്കാം',
@@ -94,7 +92,7 @@ export const ml: Texts = {
 
   // Exercises
   search: 'തിരയാം',
-  search_example: 'മുട്ട്, സ്ട്രെച്ച്, ടവ്വൽ …',
+  search_example: 'മുട്ട്, സ്ട്രെച്ച്, തോർത്ത് …',
   search_none: 'ഒന്നും കണ്ടില്ല. മറ്റൊരു വാക്ക് നോക്കൂ, അല്ലെങ്കിൽ സ്വന്തം വ്യായാമം ഉണ്ടാക്കൂ.',
   where: 'ശരീരത്തിന്റെ ഏത് ഭാഗത്തിന്?',
   where_more: 'ആ ഭാഗത്ത് തൊട്ടാൽ മതി.',
@@ -118,7 +116,7 @@ export const ml: Texts = {
   needs: 'വേണ്ട സാധനങ്ങൾ',
   need_nothing: 'ഒരു സാധനവും വേണ്ട',
   need: {
-    ball: 'മൃദുവായ പന്ത്',
+    ball: 'ചെറിയ പന്ത്',
     band: 'എക്സർസൈസ് ബാൻഡ്',
     bed: 'കട്ടിൽ അല്ലെങ്കിൽ മേശ',
     chair: 'ഉറപ്പുള്ള കസേര',
@@ -138,7 +136,8 @@ export const ml: Texts = {
   take_off: 'പ്ലാനിൽ നിന്ന് മാറ്റാം',
   turn_picture: 'കോച്ചിനെ തിരിച്ചു നോക്കാം',
   not_found: 'ഈ വ്യായാമം ഇപ്പോൾ ഇവിടെ ഇല്ല.',
-  ask_first: 'ഓപ്പറേഷനോ പരിക്കോ കഴിഞ്ഞതാണെങ്കിൽ ആദ്യം ഡോക്ടറോടോ ഫിസിയോതെറാപ്പിസ്റ്റിനോടോ ചോദിക്കുക.',
+  ask_first:
+    'ഓപ്പറേഷനോ പരിക്കോ കഴിഞ്ഞവരും, ഗർഭിണികളും, ഹൃദ്രോഗമോ എല്ലിന് ബലക്കുറവോ ഉള്ളവരും ആദ്യം ഡോക്ടറോടോ ഫിസിയോതെറാപ്പിസ്റ്റിനോടോ ചോദിക്കുക.',
 
   // My own exercise
   name: 'പേര്',
@@ -167,11 +166,11 @@ export const ml: Texts = {
   not_in_list: 'ഈ വ്യായാമം ഇപ്പോൾ നിങ്ങളുടെ പ്ലാനിൽ ഇല്ല.',
 
   // Session
-  workout_of: (number, count) => `വ്യായാമം ${number} / ${count}`,
+  workout_of: (number, count) => `വ്യായാമം ${number}/${count}`,
   times_of: (done, count) => `${count}-ൽ ${done}`,
   times: 'തവണ',
   side_of: (side) => (side === 1 ? 'ആദ്യത്തെ വശം' : 'രണ്ടാമത്തെ വശം'),
-  minutes_left: (minutes) => `ഇനി ഏകദേശം ${minutes} മിനിറ്റ്`,
+  minutes_left: (minutes) => `ഇനി ${minutes} മിനിറ്റോളം`,
   get_ready: 'തയ്യാറാകൂ',
   hold: 'പിടിക്കൂ',
   keep_moving: 'ചെയ്തുകൊണ്ടിരിക്കൂ',
@@ -180,21 +179,21 @@ export const ml: Texts = {
   other_side: 'മറ്റേ വശം',
   rest: 'വിശ്രമിക്കൂ',
   next_workout: (name) => `അടുത്തത്: ${name}`,
-  paused: 'നിർത്തി വെച്ചു',
+  paused: 'ഇടവേള',
   paused_away: 'നിങ്ങൾ മാറിയപ്പോൾ നിർത്തി വെച്ചതാണ്',
-  pause: 'നിർത്തി വെക്കാം',
-  skip: 'ഒഴിവാക്കാം',
-  go_back: 'ഒഴിവാക്കേണ്ട, തിരികെ പോകാം',
-  stop: 'അവസാനിപ്പിക്കാം',
-  stop_title: 'ഈ സെഷൻ അവസാനിപ്പിക്കണോ?',
+  pause: 'ഇടവേള',
+  skip: 'അടുത്തത്',
+  go_back: 'തിരികെ പോകാം',
+  stop: 'നിർത്താം',
+  stop_title: 'ഈ സെഷൻ നിർത്തണോ?',
   stop_more: 'ഇതുവരെ ചെയ്തത് സൂക്ഷിക്കും.',
-  end_and_save: 'അവസാനിപ്പിച്ച് സൂക്ഷിക്കാം',
+  end_and_save: 'നിർത്തി സൂക്ഷിക്കാം',
   no_run: 'ഇപ്പോൾ സെഷൻ ഒന്നും നടക്കുന്നില്ല.',
 
   // Finished
   finished_all: 'എല്ലാം കഴിഞ്ഞു. വളരെ നന്നായി!',
   finished_some: 'നന്നായി ചെയ്തു',
-  finished_none: 'അവസാനിപ്പിച്ചു',
+  finished_none: 'നിർത്തി',
   finished_part: (percent) => `പ്ലാനിന്റെ ${percent}% നിങ്ങൾ ചെയ്തു.`,
   finished_nothing: 'ഒരു തവണയും പൂർത്തിയായില്ല. സൂക്ഷിക്കാൻ ഒന്നുമില്ല.',
   finished_times: () => 'തവണ ചെയ്തു',

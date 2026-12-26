@@ -74,19 +74,21 @@ function NotSaved() {
 }
 
 /**
- * Shaky hands tap twice. When the first tap opened another screen, the second one would press what
- * lies at the same place there, so it is thrown away. Other places work at once.
+ * Shaky hands tap twice. When the first tap opened another screen, or another part of the body, the
+ * second one would press what lies at the same place there, so it is thrown away. Other places work
+ * at once.
  */
 function useNoSecondTap() {
-  const { pathname } = useLocation();
-  const last = useRef({ pathname, x: 0, y: 0, at: Number.NEGATIVE_INFINITY });
+  const { pathname, search } = useLocation();
+  const place = pathname + search;
+  const last = useRef({ place, x: 0, y: 0, at: Number.NEGATIVE_INFINITY });
   return (event: MouseEvent) => {
     if (!event.detail) return; // a key, or a screen reader
     const { clientX: x, clientY: y } = event;
     const before = last.current;
-    last.current = { pathname, x, y, at: performance.now() };
+    last.current = { place, x, y, at: performance.now() };
     const near = Math.hypot(x - before.x, y - before.y) < 48;
-    if (!near || pathname === before.pathname || last.current.at - before.at > 1000) return;
+    if (!near || place === before.place || last.current.at - before.at > 1000) return;
     event.preventDefault();
     event.stopPropagation();
   };

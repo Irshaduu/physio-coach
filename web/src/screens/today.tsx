@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { startSession, useListMinutes, useOpenSession } from '../coach';
 import { type ListEntry, useList, useMe, useUndo } from '../db';
@@ -23,7 +23,7 @@ export function TodayScreen() {
   const minutes = useListMinutes(list);
   const greeting = useGreeting();
   const language = useLanguage();
-  const start = useRef<HTMLDivElement>(null);
+  const [start, setStart] = useState<HTMLElement | null>(null);
   const far = useOutOfSight(start);
   const gone = useUndo();
 
@@ -45,7 +45,7 @@ export function TodayScreen() {
               <Tip />
             </div>
           </aside>
-          <div ref={start}>
+          <div ref={setStart}>
             <Hero list={list} open={open} minutes={minutes} />
           </div>
           <Plan list={list} />
@@ -132,17 +132,15 @@ function StartButton({ again }: { again?: boolean }) {
 }
 
 /** True as soon as somebody has scrolled past it. */
-function useOutOfSight(what: React.RefObject<HTMLElement | null>): boolean {
+function useOutOfSight(what: HTMLElement | null): boolean {
   const [far, setFar] = useState(false);
-  const shown = !!what.current;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: it is there only once the plan is read
   useEffect(() => {
-    if (!what.current || !('IntersectionObserver' in window)) return;
+    if (!what || !('IntersectionObserver' in window)) return;
     const sight = new IntersectionObserver(([entry]) => {
       setFar(!!entry && !entry.isIntersecting && entry.boundingClientRect.top < 0);
     });
-    sight.observe(what.current);
+    sight.observe(what);
     return () => sight.disconnect();
-  }, [what, shown]);
+  }, [what]);
   return far;
 }

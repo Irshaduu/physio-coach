@@ -1,8 +1,12 @@
-/** Fails when the first load holds more than 150 KB of compressed code. Run it after the build. */
+/**
+ * Fails when the first load holds too much compressed code. Run it after the build. About 80 KB of
+ * it are the 100 exercises: their texts in two languages, and the poses that the coach shows. They
+ * come with the first load, so that every screen works without internet from then on.
+ */
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
-const LIMIT_KB = 150;
+const LIMIT_KB = 240;
 const page = readFileSync('dist/index.html', 'utf8');
 const files = [...page.matchAll(/(?:src|href)="\/(assets\/[^"]+\.(?:js|css))"/g)].map(
   (match) => match[1],

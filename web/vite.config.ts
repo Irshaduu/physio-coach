@@ -31,11 +31,11 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: 'PhysioCoach',
           short_name: 'PhysioCoach',
-          description: 'Your own physiotherapy workouts, with a voice that counts for you.',
+          description: 'Physiotherapy exercises at home, with a coach who shows them and counts for you.',
           start_url: '/',
           display: 'standalone',
-          background_color: '#0d1117',
-          theme_color: '#0d1117',
+          background_color: '#07130f',
+          theme_color: '#07130f',
           icons: [
             { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
             { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },
@@ -48,7 +48,7 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,woff2}', 'library/*.webp', 'icons/icon-192.png'],
+          globPatterns: ['**/*.{js,css,html,woff2}', 'library/*.svg', 'icons/icon-192.png'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/(api|admin|static)\//],
           cleanupOutdatedCaches: true,
@@ -58,7 +58,11 @@ export default defineConfig(({ mode }) => {
     // The same variable the server reads. Empty: the app shows no Google button.
     define: { __GOOGLE_CLIENT_ID__: JSON.stringify(process.env.GOOGLE_CLIENT_ID ?? '') },
     // There is only one code file, so nothing has to be loaded ahead in old browsers.
-    build: { target: ['chrome111', 'safari16.4'], modulePreload: { polyfill: false } },
+    build: {
+      target: ['chrome111', 'safari16.4'],
+      modulePreload: { polyfill: false },
+      chunkSizeWarningLimit: 1000, // scripts/check-size.mjs watches what is really sent
+    },
     server: { proxy, fs: { allow: ['.', '../shared'] } },
     // The whole-app tests run under the same security policy as on the host.
     preview: { proxy, headers: pageHeaders },

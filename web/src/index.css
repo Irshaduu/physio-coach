@@ -111,7 +111,11 @@
 /* A computer or a large tablet: the tabs become a bar at the side. */
 @custom-variant desk (@media (min-width: 62rem) and (min-height: 30rem));
 /* Everything smaller: desk turned around. */
-@custom-variant pocket (@media (max-width: 61.99rem), (max-height: 29.99rem));
+@custom-variant pocket {
+  @media (max-width: 61.99rem), (max-height: 29.99rem) {
+    @slot;
+  }
+}
 @custom-variant broad (@media (min-width: 84rem) and (min-height: 30rem));
 
 :root {

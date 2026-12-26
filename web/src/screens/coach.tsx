@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { goBack, pause, type RunView, resume, skip, stop, useOpenSession, useRun } from '../coach';
 import { type Cue, type Phase, repsOf } from '../engine';
+import { exerciseOf } from '../library';
 import { type Language, useLanguage, useText } from '../text';
 import { ButtonLink } from '../ui/button';
 import { Confirm } from '../ui/confirm';
@@ -129,6 +130,10 @@ function Coach({ run }: { run: RunView }) {
   } else if (cue.phase === 'intro') line = item.description;
   else if (cue.phase === 'relax' && !cue.of) line = spoken;
   const light = paused ? null : LIGHTS[cue.phase];
+  // While the coach explains an exercise, the words are more important than the ring.
+  const explains = cue.phase === 'intro' && !paused;
+  const resting = cue.phase === 'break';
+  const careful = !paused && (resting || (explains && line === item.description));
 
   return (
     <main
@@ -154,7 +159,8 @@ function Coach({ run }: { run: RunView }) {
           )}
         </div>
       </div>
-      <div className="flex min-h-0 flex-1 flex-col px-5 text-center sideways:grid sideways:grid-cols-2 sideways:gap-x-8 desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:grid-rows-[1fr_auto_1fr] desk:gap-x-14 desk:px-10">
+      {/* On the smallest phones, or with very large text, the middle scrolls. The buttons stay. */}
+      <div className="no-bar flex min-h-0 flex-1 flex-col overflow-y-auto px-5 text-center sideways:grid sideways:grid-cols-2 sideways:gap-x-8 desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:grid-rows-[1fr_auto_1fr] desk:gap-x-14 desk:px-10">
         <div className="mt-1 text-ink desk:col-start-2 desk:row-start-1 desk:self-end desk:text-left sideways:self-end">
           <Title className="desk:text-4xl">
             {cue.phase === 'break' ? text.next_workout(item.name) : item.name}
@@ -166,15 +172,18 @@ function Coach({ run }: { run: RunView }) {
           </div>
         </div>
         <div className="grid justify-items-center gap-1 desk:col-start-2 desk:row-start-2 desk:my-6 desk:justify-items-start desk:text-left">
-          <p className="text-3xl leading-tight font-semibold desk:text-4xl">{word}</p>
+          {!explains && (
+            <p className="text-3xl leading-tight font-semibold desk:text-4xl">{word}</p>
+          )}
           <Times item={item} cue={cue} />
         </div>
         <div className="grid min-h-16 content-start justify-items-center pt-1.5 tall:min-h-19 desk:col-start-2 desk:row-start-3 desk:justify-items-start desk:text-left">
           <p
-            className={`line-clamp-3 text-pretty wrap-anywhere desk:line-clamp-5 desk:text-lg ${cheer && !paused ? 'text-violet' : 'text-soft'}`}
+            className={`line-clamp-4 text-pretty wrap-anywhere tall:line-clamp-6 desk:text-lg ${cheer && !paused ? 'text-violet' : 'text-soft'}`}
           >
             {line}
           </p>
+          {careful && <Careful id={item.workout_id} always={resting} />}
         </div>
       </div>
       <div className="flex items-start justify-center gap-7 px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink desk:pb-10">
@@ -218,6 +227,24 @@ function Coach({ run }: { run: RunView }) {
         </Confirm>
       )}
     </main>
+  );
+}
+
+/**
+ * What to watch out for with a ready-made exercise. The rest before it has time and room for that;
+ * while the coach explains the exercise, only larger screens have.
+ */
+function Careful({ id, always }: { id: string; always: boolean }) {
+  const exercise = exerciseOf(id);
+  const ml = useLanguage() === 'ml';
+  if (!exercise) return null;
+  return (
+    <p className={`gap-2 text-left text-soft ${always ? 'flex' : 'hidden tall:mt-2 tall:flex'}`}>
+      <span className="pt-0.5 text-amber">
+        <Icon name="care" size={20} />
+      </span>
+      {(ml && exercise.careful_ml) || exercise.careful}
+    </p>
   );
 }
 

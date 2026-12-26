@@ -120,7 +120,7 @@ export const en = {
   needs: 'You need',
   need_nothing: 'You need nothing',
   need: {
-    ball: 'a soft ball',
+    ball: 'a small ball',
     band: 'an exercise band',
     bed: 'a bed or a table',
     chair: 'a firm chair',
@@ -140,7 +140,8 @@ export const en = {
   take_off: 'Take off my plan',
   turn_picture: 'Turn the coach',
   not_found: 'This exercise is not here any more.',
-  ask_first: 'After an operation or an injury, ask your doctor or physiotherapist first.',
+  ask_first:
+    'After an operation or an injury, in pregnancy, with a heart problem or with thin bones, ask your doctor or physiotherapist first.',
 
   // My own exercise
   name: 'Name',
