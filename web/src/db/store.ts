@@ -1,6 +1,5 @@
 /** Puts the server's answer onto the phone, without losing anything the server does not have. */
 import type { Bootstrap, Me } from '../api/types';
-import { account } from './outbox';
 import { db, getSetting, putSetting, type StoredRow, write } from './schema';
 
 /**
@@ -11,8 +10,9 @@ export async function store(data: Bootstrap): Promise<'stored' | 'waiting' | 'ot
   return write(async () => {
     const me = await getSetting('me');
     if (me && !me.is_guest && me.username !== data.me.username) return 'other';
+    if (me && me.is_demo !== data.me.is_demo) return 'other'; // a demo is thrown away
     if (await db.outbox.count()) {
-      await becomeMe({ ...data.me, ...(await waitingChangesOfMe()) });
+      await becomeMe(data.me);
       return 'waiting';
     }
 
@@ -53,16 +53,11 @@ export async function store(data: Bootstrap): Promise<'stored' | 'waiting' | 'ot
   });
 }
 
-/** The person on this phone, as the server knows them. What waits to be sent is theirs too. */
+/** The person on this phone, as the server knows them, with the changes that still wait here. */
 export async function becomeMe(me: Me): Promise<void> {
   await write(async () => {
-    const before = await account();
-    await putSetting('me', me);
+    await putSetting('me', { ...me, ...(await waitingChangesOfMe()) });
     await db.settings.delete('signed_out');
-    const now = await account();
-    if (now !== before) {
-      await db.outbox.filter((row) => row.account === before).modify({ account: now });
-    }
   });
 }
 

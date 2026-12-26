@@ -1,17 +1,16 @@
 /** Everything a person does that needs the server. Nothing here throws: see Outcome. */
 import type { Me } from '../api/types';
-import { getMissing } from './downloads';
 import { locked } from './lock';
 import { openPhone } from './me';
 import { type Answer, ask, isSignedOut, type Refusal } from './request';
-import { db, getSetting } from './schema';
+import { db, getSetting, putSetting, write } from './schema';
 import type { Sent } from './send';
 import { becomeMe, clearPhone } from './store';
-import { introduce, meet } from './sync';
+import { askForGuest, introduce, meet, sync } from './sync';
 import type { Outcome } from './types';
 import { finishDeletes } from './workouts';
 
-/** `drop`: throw away changes that another account left on this phone. Ask the user first. */
+/** `drop`: throw away changes that still wait on this phone. Ask the user first. */
 type SignInOptions = { drop?: boolean };
 
 const DONE: Outcome = { ok: true };
@@ -41,15 +40,18 @@ export async function saveProgress(username: string, password: string): Promise<
   });
 }
 
-/** Needs the internet: otherwise the next person would see this person's data. */
-export async function signOut(): Promise<Outcome> {
+/**
+ * Needs the internet: otherwise the next person would see this person's data. `not_sent`: something
+ * still waits here. Ask the user, then call it with `drop`.
+ */
+export async function signOut({ drop = false }: SignInOptions = {}): Promise<Outcome> {
   return locked(async () => {
     await finishDeletes();
-    if (await db.outbox.count()) {
+    if (!drop && (await db.outbox.count())) {
       const before = await sendFirst();
       if (before) return before;
     }
-    return leave(await ask('POST', '/auth/sign-out'));
+    return leave(await ask('POST', '/auth/sign-out'), { drop });
   });
 }
 
@@ -57,7 +59,7 @@ export async function signOut(): Promise<Outcome> {
 export async function deleteAccount(): Promise<Outcome> {
   return locked(async () => {
     const answer = await askAsGuest('DELETE', '/me');
-    return answer.ok ? leave(answer) : refused(answer);
+    return answer.ok ? leave(answer, { drop: true }) : refused(answer);
   });
 }
 
@@ -68,16 +70,18 @@ export async function startDemo(): Promise<Outcome> {
     if ((await db.workouts.count()) || (await db.sessions.count()) || (await db.outbox.count())) {
       return { ok: false, code: 'not_sent' };
     }
-    const answer = await ask<Me>('POST', '/demo');
+    const answer = await askToBecome('/demo');
     if (!answer.ok) return refused(answer);
-    await clearPhone();
-    await becomeMe(answer.data);
+    if (!(await replaceMe(answer.data))) {
+      await ask('POST', '/auth/sign-out'); // something was saved meanwhile, and stays
+      return { ok: false, code: 'not_sent' };
+    }
     return arrived(await meet({ now: true }));
   });
 }
 
 export async function leaveDemo(): Promise<Outcome> {
-  return locked(async () => leave(await ask('POST', '/auth/sign-out')));
+  return locked(async () => leave(await ask('POST', '/auth/sign-out'), { drop: true }));
 }
 
 /** Signing in, by password or with Google. */
@@ -91,21 +95,47 @@ async function enter(path: string, body: object, { drop = false }: SignInOptions
       // A guest who is an account by now cannot send as a guest any more, only after signing in.
       if (before && !(await getSetting('signed_out'))) return before;
     }
-    const answer = await ask<Me>('POST', path, body);
+    const answer = await askToBecome(path, body);
     if (!answer.ok) return refused(answer);
 
-    const samePerson = me?.is_guest || me?.username === answer.data.username;
-    if (!samePerson) {
-      if (!me?.is_demo && !drop && (await db.outbox.count())) {
-        await ask('POST', '/auth/sign-out'); // nobody is signed in until the user has decided
-        return { ok: false, code: 'others_waiting' };
-      }
-      await clearPhone();
+    if (await isSamePerson(me, answer.data)) await becomeMe(answer.data);
+    else if (!(await replaceMe(answer.data, { drop: drop || me?.is_demo }))) {
+      await ask('POST', '/auth/sign-out'); // nobody is signed in until the user has decided
+      return { ok: false, code: 'others_waiting' };
     }
-    await becomeMe(answer.data);
-    await meet({ now: true }); // if this fails, the sync goes on trying
-    getMissing().catch(() => {}); // the next conversation tries again
+    await meet({ now: true });
+    sync().catch(() => {}); // fetches the pictures, and goes on trying if something is missing
     return DONE;
+  });
+}
+
+/**
+ * Asks to be somebody else from now on. If the answer is lost, the cookie may be theirs already, so
+ * the next conversation starts with "who am I?" before anything is sent.
+ */
+async function askToBecome(path: string, body?: object): Promise<Answer<Me>> {
+  const before = await getSetting('bootstrap_at');
+  await db.settings.delete('bootstrap_at');
+  const answer = await ask<Me>('POST', path, body);
+  const no = !answer.ok && answer.status > 0 && answer.status < 500;
+  if (no && before) await putSetting('bootstrap_at', before);
+  return answer;
+}
+
+/** Does what is on this phone belong to the person who has just signed in? */
+async function isSamePerson(before: Me | undefined, now: Me): Promise<boolean> {
+  if (!before?.is_guest) return before?.username === now.username;
+  if (!(await getSetting('signed_out'))) return true; // the server has moved it along
+  return (await askForGuest()).ok; // this guest became an account earlier. This one?
+}
+
+/** Empties the phone for somebody else. False: something still waits here, so nothing was done. */
+function replaceMe(me: Me, { drop = false } = {}): Promise<boolean> {
+  return write(async () => {
+    if (!drop && (await db.outbox.count())) return false;
+    await clearPhone();
+    await becomeMe(me);
+    return true;
   });
 }
 
@@ -125,11 +155,20 @@ async function askAsGuest<T>(method: string, path: string, body?: object): Promi
 }
 
 /** The server has let go of this person. The phone does the same, and starts as a new guest. */
-async function leave(answer: { ok: true } | Refusal): Promise<Outcome> {
-  if (!answer.ok && !isSignedOut(answer)) return refused(answer);
-  await clearPhone();
-  await openPhone();
-  return DONE;
+async function leave(
+  answer: { ok: true } | Refusal,
+  { drop }: { drop: boolean },
+): Promise<Outcome> {
+  if (!answer.ok && answer.status !== 401) return refused(answer);
+  return write(async (): Promise<Outcome> => {
+    if (!drop && (await db.outbox.count())) {
+      await putSetting('signed_out', true); // saved a moment ago, so it stays until they decide
+      return { ok: false, code: 'not_sent' };
+    }
+    await clearPhone();
+    await openPhone();
+    return DONE;
+  });
 }
 
 function arrived(sent: string): Outcome {
