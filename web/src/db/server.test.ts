@@ -6,6 +6,7 @@ import {
   openPhone,
   STARTING_NUMBERS,
   saveProgress,
+  saveRun,
   saveSettings,
   saveWorkout,
   signIn,
@@ -157,6 +158,28 @@ describe('signing out', () => {
     expect(await me()).toMatchObject(nobody);
     expect((await getSetting('guest'))?.id).not.toBe(guest?.id);
     expect(await getSetting('speed')).toBe(1.2); // belongs to the phone
+  });
+
+  it('keeps the reps of a session that was left open', async () => {
+    const [entry] = await readList();
+    const at = '2026-12-26T07:30:00Z';
+    await saveRun({
+      ...{ session_id: newId(), started_at: at, last_active_at: at, utc_offset_minutes: 330 },
+      items: [
+        {
+          ...STARTING_NUMBERS,
+          workout_id: entry?.workout.id ?? '',
+          name: 'Mine',
+          description: '',
+          body_part: null,
+        },
+      ],
+      ...{ index: 9, done: [7] },
+    });
+    expect(await signOut()).toEqual({ ok: true });
+    expect([...(server.people[0]?.sessions.values() ?? [])]).toMatchObject([
+      { done: 7, target: 20 },
+    ]);
   });
 
   it('needs the internet', async () => {
