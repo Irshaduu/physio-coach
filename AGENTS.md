@@ -62,6 +62,8 @@ npm run build && npm run check:size && npm run e2e   # the whole app in a phone-
 
 GitHub runs all of it on every push.
 
+Several worktrees can run side by side. Each needs its own install, its own ports (`runserver 8020`, `API=http://127.0.0.1:8020 npm run dev -- --port 5180`) and its own `E2E_PORT` for `npm run e2e`; the test server takes the next number. Do not run Playwright's own browser download on the cloud computer: the tests find the Chromium that is there.
+
 ## Rules
 
 - Test and code in the same commit. For a bug, the failing test first. Never skip or weaken a test.
