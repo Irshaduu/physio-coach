@@ -18,6 +18,7 @@ export {
   skip, // goes to the next workout
   startSession, // ends a session that was left open
   stop, // ends the session and saves it
+  tryVoice,
 } from './session';
 
 export type RunView = {

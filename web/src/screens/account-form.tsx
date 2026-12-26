@@ -96,7 +96,7 @@ export function AccountForm({ isNew, or, submit, send, onDone, ...props }: Accou
             />
             {text.show_password}
           </label>
-          {isNew && (
+          {isNew && !missing && !server.refused && (
             <p id="password-rule" className="text-soft">
               {text.password_rule}
             </p>

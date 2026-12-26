@@ -10,9 +10,9 @@ export function CountRing({ item, cue }: { item: RunView['items'][number]; cue: 
   const photo = useWorkout(item.workout_id)?.photo;
   const part = cue.of ? cue.second / cue.of : 0;
   return (
-    <div className="grid max-h-[100cqw] min-h-44 w-full flex-1 basis-44 place-items-center [container-type:size] not-roomy:order-first sideways:w-67 sideways:max-h-none sideways:row-span-2 sideways:row-start-1 sideways:h-full">
+    <div className="grid max-h-[100cqw] min-h-44 w-full flex-1 basis-44 not-roomy:min-h-32 not-roomy:basis-32 place-items-center [container-type:size] not-roomy:order-first sideways:w-67 sideways:max-h-none sideways:row-span-2 sideways:row-start-1 sideways:h-full">
       <div className="relative size-[min(100cqw,100cqh)]">
-        <div className="absolute inset-[6.5%] grid place-items-center overflow-hidden rounded-full bg-deep-green text-count-long leading-none font-extrabold text-green">
+        <div className="absolute inset-[6.5%] grid place-items-center overflow-hidden rounded-full bg-deep-green text-[32cqmin] leading-none font-extrabold text-green">
           {photo ? (
             <img src={photo} alt="" className="size-full object-cover" />
           ) : (

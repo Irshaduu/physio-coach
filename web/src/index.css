@@ -63,6 +63,7 @@
 @layer base {
   html {
     color-scheme: dark;
+    scroll-padding-bottom: 10rem;
     background: var(--color-ground);
     color: var(--color-ink);
     overflow-wrap: break-word;
@@ -110,5 +111,12 @@
   ::after {
     animation-duration: 0.01ms;
     transition-duration: 0.01ms;
+  }
+}
+
+/* High contrast on Windows would hide what is chosen. The app's own colours have enough contrast. */
+@media (forced-colors: active) {
+  html {
+    forced-color-adjust: none;
   }
 }

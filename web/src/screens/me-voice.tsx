@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import { tryVoice } from '../coach';
 import { saveSettings, useSettings } from '../db';
 import { useLanguage, useText } from '../text';
+import { Button } from '../ui/button';
 import { Choice } from '../ui/choice';
 import { FIELD } from '../ui/field';
 
@@ -39,6 +41,9 @@ export function VoiceChoices() {
         }))}
         onChange={(next) => void saveSettings({ speed: next })}
       />
+      <Button look="second" onClick={tryVoice}>
+        {text.hear_voice}
+      </Button>
     </>
   );
 }

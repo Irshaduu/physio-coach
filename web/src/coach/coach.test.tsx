@@ -49,6 +49,12 @@ describe('starting', () => {
     expect(screen.current.run?.seconds_left).toBeGreaterThan(90);
   });
 
+  it('lets people hear the voice before, inside the tap', () => {
+    coach.tryVoice();
+    expect(speaker.unlock).toHaveBeenCalledTimes(1);
+    expect(speaker.say).toHaveBeenCalledWith([{ say: 'phrase', id: 'last_relax' }]);
+  });
+
   it('does nothing with an empty list', async () => {
     await db.deleteWorkout('id-Curl');
     await db.deleteWorkout('id-Stretch');

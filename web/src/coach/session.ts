@@ -124,6 +124,12 @@ export function stop(): void {
   else live?.runner.stop();
 }
 
+/** Lets people hear the voice and speed they have chosen. */
+export function tryVoice(): void {
+  voice.unlock();
+  void voice.say([{ say: 'phrase', id: 'last_relax' }]);
+}
+
 /** Finds a session that was left open, and closes one that is too old to go on. */
 export async function look(): Promise<void> {
   await saving;

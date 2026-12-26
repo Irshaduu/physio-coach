@@ -32,7 +32,7 @@ export const en = {
   language: 'Language',
   optional: 'optional',
   undo: 'Undo',
-  deleted: (name: string) => `"${name}" is off your list`,
+  deleted: (name: string) => `Off your list: "${name}"`,
   less: (what: string) => `${what}: less`,
   more: (what: string) => `${what}: more`,
   to_workouts: 'Go to my workouts',
@@ -124,7 +124,7 @@ export const en = {
   finished_some: 'Good work',
   finished_none: 'Stopped',
   finished_part: (percent: number) => `You did ${percent}% of your list.`,
-  finished_nothing: 'You stopped before the first hold was finished. There is nothing to save.',
+  finished_nothing: 'No hold was finished. There is nothing to save.',
   done: 'Done',
 
   // Home screen
@@ -165,7 +165,7 @@ export const en = {
   update_ready: 'A new version is ready.',
   update_now: 'Update now',
   waiting: (count: number) =>
-    `${count} ${count === 1 ? 'change is' : 'changes are'} on this phone only. They go online by themselves when there is internet.`,
+    `${count} ${count === 1 ? 'change is' : 'changes are'} on this phone only. When there is internet, everything goes online by itself.`,
   keep_safe: 'Keep your progress safe',
   keep_safe_more: 'Then it is there on any phone.',
   my_name: 'My name',
@@ -176,6 +176,7 @@ export const en = {
   slow: 'Slow',
   normal: 'Normal',
   fast: 'Fast',
+  hear_voice: 'Hear the voice',
   sessions_a_day: 'Sessions a day',
   about: 'About and privacy',
   about_safety:
@@ -232,9 +233,8 @@ export const en = {
   error_wrong_sign_in: 'The username or the password is wrong. Please check both.',
   error_username_taken: 'This username is taken. Please choose another one.',
   error_username: 'The username needs 3 to 30 letters or numbers.',
-  error_weak_password:
-    'Many people use this password. Please choose another one, at least 8 characters.',
-  password_short: 'This password is too easy. Use at least 8 characters, not only numbers.',
+  password_short:
+    'This password is too easy to guess. Use at least 8 characters, not only numbers, and nothing that many people use.',
   error_google_refused: 'Google did not confirm it. Please try again.',
   error_other_google:
     'This Google account cannot be added. It belongs to another account, or yours has one already.',

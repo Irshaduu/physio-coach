@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useLayoutEffect, useRef } from 'react';
 import { Button } from './button';
 
 type ConfirmProps = {
@@ -14,7 +14,7 @@ type ConfirmProps = {
 /** A question over the screen. Only for what cannot be undone. */
 export function Confirm({ title, children, no, yes, onNo, onYes }: ConfirmProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const shown = dialog.current;
     shown?.showModal();
     return () => shown?.close();

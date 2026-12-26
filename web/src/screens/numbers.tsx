@@ -35,10 +35,7 @@ export function Numbers({ draft, change, startOpen }: NumbersProps) {
     );
   }
   return (
-    <div
-      ref={numbers}
-      className="grid scroll-mb-26 grid-cols-[repeat(auto-fit,minmax(6.25rem,1fr))] gap-2"
-    >
+    <div ref={numbers} className="grid grid-cols-[repeat(auto-fit,minmax(6.25rem,1fr))] gap-2">
       {(['reps', 'hold_seconds', 'rest_seconds'] as const).map((key) => (
         <NumberStepper
           key={key}

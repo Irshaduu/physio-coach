@@ -41,7 +41,8 @@ export function ProgressScreen() {
 
 function Today({ day }: { day: Day | undefined }) {
   const text = useText();
-  const goal = useMe()?.daily_goal ?? 1;
+  const goal = useMe()?.daily_goal;
+  if (!goal) return null;
   const done = Math.min(day?.parts ?? 0, goal);
   const atNight = day && !day.parts; // saved, but such a session never counted for the day
   const goals = { 1: text.goal_1, 2: text.goal_2, 3: text.goal_3 };
