@@ -11,10 +11,11 @@ import {
   signIn,
   signOut,
   startDemo,
+  withGoogle,
 } from '.';
 import { FakeServer } from './fake-server';
 import { readList } from './read';
-import { db, getSetting } from './schema';
+import { db, getSetting, putSetting } from './schema';
 import { sync } from './sync';
 
 let server: FakeServer;
@@ -84,6 +85,23 @@ describe('signing in', () => {
     server.signedIn = null;
     expect(await signIn('asha', 'right')).toEqual({ ok: true });
     expect(await names()).toEqual(['Hers', 'Mine']);
+  });
+
+  it('never takes somebody without a username for somebody else without one', async () => {
+    const [first, second] = [server.add('one'), server.add('two')]; // both with Google only
+    await signIn('one', 'right');
+    first.me.username = null;
+    await putSetting('me', { ...first.me });
+    server.signedIn = null;
+    await add('Of the first');
+    await sync();
+    server.instead = (question) => {
+      if (question !== 'POST /auth/google') return null;
+      server.signedIn = second;
+      return Response.json({ ...second.me, username: null });
+    };
+    expect(await withGoogle('signed')).toMatchObject({ code: 'others_waiting' });
+    expect(second.workouts.size).toBe(0);
   });
 
   it('changes nothing with a wrong password or without internet', async () => {

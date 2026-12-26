@@ -112,6 +112,13 @@ def test_an_account_with_another_google_account(user: User):
     assert problem(google_with(phone_of(user))) == (409, "other_google")
 
 
+def test_an_account_never_turns_into_another_one(user: User):
+    User.objects.create_user("ravi", "seven green parrots", google_sub="1234567890")
+    phone = phone_of(user)
+    assert problem(google_with(phone)) == (409, "other_google")
+    assert phone.ask("GET", "/bootstrap").json()["me"]["username"] == "asha"
+
+
 def test_an_account_with_only_google_can_get_a_username(guest: User):
     phone = phone_of(guest)
     google_with(phone)

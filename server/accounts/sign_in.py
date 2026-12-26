@@ -93,6 +93,8 @@ def _enter_with_google(request: HttpRequest, google_sub: str) -> User:
     if current and current.google_sub not in (None, google_sub):
         raise Refused(409, "other_google", "This account has another Google account already.")
     known = User.objects.filter(google_sub=google_sub).first()
+    if current and not current.is_guest and known and known != current:
+        raise Refused(409, "other_google", "This Google account belongs to another account.")
     if known:
         sign_in_to(request, known)
         return known

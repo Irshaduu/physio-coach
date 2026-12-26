@@ -104,7 +104,7 @@ def test_somebody_elses_session(signed_in: Phone, new_id: uuid.UUID, other: User
     "wrong",
     [
         {"items": []},
-        {"items": [item()] * 201},
+        {"items": [item()] * 301},
         {"items": [item(name=" ")]},
         {"items": [item(done_reps=-1)]},
         {"items": [item(target_reps=51)]},

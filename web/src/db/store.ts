@@ -9,7 +9,7 @@ import { db, getSetting, putSetting, type StoredRow, write } from './schema';
 export async function store(data: Bootstrap): Promise<'stored' | 'waiting' | 'other'> {
   return write(async () => {
     const me = await getSetting('me');
-    if (me && !me.is_guest && me.username !== data.me.username) return 'other';
+    if (me && !me.is_guest && me.id !== data.me.id) return 'other';
     if (me && me.is_demo !== data.me.is_demo) return 'other'; // a demo is thrown away
     if (await db.outbox.count()) {
       await becomeMe(data.me);

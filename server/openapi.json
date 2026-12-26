@@ -1775,6 +1775,10 @@
    },
    "Me": {
     "properties": {
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
      "username": {
       "anyOf": [
        {
@@ -1821,6 +1825,7 @@
      }
     },
     "required": [
+     "id",
      "username",
      "name",
      "is_guest",
@@ -2307,7 +2312,7 @@
       "items": {
        "$ref": "#/components/schemas/SessionItem"
       },
-      "maxItems": 200,
+      "maxItems": 300,
       "minItems": 1,
       "title": "Items",
       "type": "array"

@@ -19,6 +19,7 @@ def test_a_new_guest():
     answer = Phone().ask("POST", "/auth/guest", me)
     assert answer.json() == {
         "me": {
+            "id": User.objects.get().pk,
             "username": None,
             "name": "",
             "is_guest": True,

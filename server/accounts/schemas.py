@@ -10,7 +10,8 @@ DailyGoal = Literal[1, 2, 3]
 
 
 class Me(Schema):
-    username: str | None  # None for a guest, and for an account that has only Google
+    id: int  # tells two people apart: not everybody has a username
+    username: str | None  # None for a guest, and for an account with only Google
     name: str
     is_guest: bool
     is_demo: bool

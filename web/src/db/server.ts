@@ -124,7 +124,7 @@ async function askToBecome(path: string, body?: object): Promise<Answer<Me>> {
 
 /** Does what is on this phone belong to the person who has just signed in? */
 async function isSamePerson(before: Me | undefined, now: Me): Promise<boolean> {
-  if (!before?.is_guest) return before?.username === now.username;
+  if (!before?.is_guest) return before?.id === now.id;
   if (!(await getSetting('signed_out'))) return true; // the server has moved it along
   return (await askForGuest()).ok; // this guest became an account earlier. This one?
 }

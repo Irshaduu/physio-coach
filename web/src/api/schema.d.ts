@@ -345,6 +345,8 @@ export interface components {
         };
         /** Me */
         Me: {
+            /** Id */
+            id: number;
             /** Username */
             username: string | null;
             /** Name */

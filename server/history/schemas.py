@@ -30,7 +30,7 @@ class SessionIn(Schema):
     ended_at: Moment
     status: Status
     daily_goal: DailyGoal
-    items: list[SessionItem] = Field(min_length=1, max_length=200)
+    items: list[SessionItem] = Field(min_length=1, max_length=300)
 
 
 class SessionTotal(Schema):

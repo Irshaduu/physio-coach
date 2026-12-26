@@ -30,6 +30,7 @@ def has_username(user: User) -> bool:
 def me(user: User) -> Me:
     return Me.model_validate(
         {
+            "id": user.pk,
             "username": user.username if has_username(user) else None,
             "name": user.first_name,
             "is_guest": user.is_guest,

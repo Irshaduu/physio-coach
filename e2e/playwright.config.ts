@@ -36,7 +36,11 @@ export default defineConfig({
     {
       command: `uv run server/manage.py migrate -v0 && uv run server/manage.py runserver ${SERVER_PORT} --noreload`,
       cwd: resolve(__dirname, '..'),
-      env: { DATABASE_URL: `sqlite:///${data}/e2e.sqlite3`, VOICE_MAKER: 'fake' },
+      env: {
+        DATABASE_URL: `sqlite:///${data}/e2e.sqlite3`,
+        VOICE_MAKER: 'fake',
+        NEW_GUESTS_PER_HOUR: '1000',
+      },
       url: `http://127.0.0.1:${SERVER_PORT}/api/health`,
       stderr: 'ignore', // it writes a line for every request
       reuseExistingServer: false,
