@@ -6,10 +6,10 @@ import { Confirm } from '../ui/confirm';
 /** The review build has no server: whoever needs one says so. */
 export const NO_SERVER = import.meta.env.MODE === 'review';
 
-type Refusal = Extract<Outcome, { ok: false }>;
+export type Refusal = Extract<Outcome, { ok: false }>;
 type Action = (options: { drop?: boolean }) => Promise<Outcome>;
 
-function problemText({ code, field }: Refusal, text: Texts): string {
+export function problemText({ code, field }: Refusal, text: Texts): string {
   if (code === 'invalid') {
     if (field === 'username') return text.error_username;
     if (field === 'password') return text.error_weak_password;

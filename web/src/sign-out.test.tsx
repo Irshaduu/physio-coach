@@ -11,10 +11,11 @@ it('shows the next person on this phone nothing of a half-typed workout', async 
   expect(await signIn('asha', 'right')).toEqual({ ok: true });
 
   const form = open('/new');
-  type('Name', 'After my knee operation');
+  await type('Name', 'After my knee operation');
   form.unmount();
   expect(await signOut()).toEqual({ ok: true });
 
   open('/new');
+  await screen.findByLabelText('Name');
   expect(screen.queryByDisplayValue('After my knee operation')).toBeNull();
 });

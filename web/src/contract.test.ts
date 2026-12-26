@@ -47,6 +47,11 @@ describe('texts', () => {
   });
 });
 
+it('never uses one Malayalam word for two different things', () => {
+  expect(ml.remove_photo).not.toContain(ml.change);
+  expect(ml.go_back).not.toBe(ml.back);
+});
+
 describe('IDs', () => {
   it('are also made where the browser has no randomUUID', () => {
     vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) });

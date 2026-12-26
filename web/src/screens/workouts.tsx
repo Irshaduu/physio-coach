@@ -1,6 +1,6 @@
 import { memo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { continueSession, startSession, useListMinutes, useOpenSession } from '../coach';
+import { startSession, useListMinutes, useOpenSession } from '../coach';
 import { type ListEntry, moveWorkout, useList } from '../db';
 import { type Texts, useLanguage, useText, workoutName } from '../text';
 import { Button, ButtonLink } from '../ui/button';
@@ -8,6 +8,7 @@ import { Icon } from '../ui/icon';
 import { PhotoTile } from '../ui/photo-tile';
 import { Screen } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
+import { ContinueButton, type OpenSession } from './continue-button';
 import { FirstTime } from './first-time';
 
 export function WorkoutsScreen() {
@@ -132,8 +133,6 @@ const OrderCard = memo(function OrderCard(props: OrderCardProps) {
   );
 });
 
-type OpenSession = ReturnType<typeof useOpenSession>;
-
 function StartButtons({ open, canStart }: { open: OpenSession; canStart: boolean }) {
   const text = useText();
   const navigate = useNavigate();
@@ -152,21 +151,7 @@ function StartButtons({ open, canStart }: { open: OpenSession; canStart: boolean
   }
   return (
     <>
-      <Button
-        onClick={() => {
-          continueSession();
-          navigate('/go');
-        }}
-      >
-        <Icon name="play" size={20} />
-        <span className="min-w-0">
-          {text.continue}{' '}
-          <span className="flex justify-center gap-2 text-base font-semibold">
-            <span className="truncate">{open.name}</span>{' '}
-            <span className="flex-none">{text.done_of(open.done, open.target)}</span>
-          </span>
-        </span>
-      </Button>
+      <ContinueButton open={open} />
       {canStart && (
         <Button look="text" onClick={start}>
           {text.start_again}

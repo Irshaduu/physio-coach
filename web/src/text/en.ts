@@ -68,6 +68,7 @@ export const en = {
   // Ready workouts
   ready_intro: 'For the knee. Tap Add, and it is in your list.',
   add: 'Add',
+  added: 'Added',
   add_name: (name: string) => `Add ${name}`,
   add_all: (count: number) => (count === 1 ? 'Add it' : `Add all ${count}`),
   ready_none: 'All ready workouts are in your list already.',
@@ -110,13 +111,11 @@ export const en = {
   paused: 'Paused',
   paused_away: 'Paused while you were away',
   pause: 'Pause',
-  go_on: 'Go on',
   skip: 'Skip',
-  go_back: 'Go back',
+  go_back: 'Undo skip',
   stop: 'Stop',
   stop_title: 'Stop this session?',
   stop_more: 'What you did so far is saved.',
-  keep_going: 'Keep going',
   end_and_save: 'End and save',
   no_run: 'No workout is running.',
 
@@ -125,7 +124,7 @@ export const en = {
   finished_some: 'Good work',
   finished_none: 'Stopped',
   finished_part: (percent: number) => `You did ${percent}% of your list.`,
-  finished_nothing: 'You stopped before the first time was done, so nothing was saved.',
+  finished_nothing: 'You stopped before the first hold was finished. There is nothing to save.',
   done: 'Done',
 
   // Home screen
@@ -182,6 +181,8 @@ export const en = {
     'Stop if you feel sharp pain. This app does not replace a doctor or physiotherapist.',
   about_private:
     'We ask for no email, no phone number and no real name. Only you can see your photos and your progress. Nothing is sold and there are no ads.',
+  about_voice:
+    'If you use Malayalam, your name and the texts of your workouts are sent to Google’s voice service, which makes the sound.',
   about_delete: 'You can delete everything at any time, at the bottom of this screen.',
   account: 'Account',
   signed_in_as: (name: string) => `Signed in as ${name}`,
@@ -220,8 +221,8 @@ export const en = {
   please_wait: 'One moment',
   others_title: 'Changes of another person',
   others_more:
-    'This phone still has changes of another account that are not online yet. If you go on, they are lost.',
-  drop_and_go_on: 'Go on, drop them',
+    'This phone still has changes of another account that are not online yet. If you continue, they are lost.',
+  drop_and_go_on: 'Continue, drop them',
   no_server: 'This does not work in the review version.',
 
   error_no_internet: 'There is no internet, or our server does not answer. Please try again.',
@@ -230,7 +231,9 @@ export const en = {
   error_wrong_sign_in: 'The username or the password is wrong. Please check both.',
   error_username_taken: 'This username is taken. Please choose another one.',
   error_username: 'The username needs 3 to 30 letters or numbers.',
-  error_weak_password: 'This password is too easy. Use at least 8 characters, not only numbers.',
+  error_weak_password:
+    'Many people use this password. Please choose another one, at least 8 characters.',
+  password_short: 'This password is too easy. Use at least 8 characters, not only numbers.',
   error_google_refused: 'Google did not confirm it. Please try again.',
   error_other_google:
     'This Google account cannot be added. It belongs to another account, or yours has one already.',

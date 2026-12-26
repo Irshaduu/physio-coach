@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { type MouseEvent, useEffect, useLayoutEffect, useRef } from 'react';
 import {
   BrowserRouter,
   MemoryRouter,
@@ -60,24 +60,48 @@ function OpenSignIn() {
   return null;
 }
 
+/**
+ * Shaky hands tap twice. When the first tap opened another screen, the second one would press what
+ * lies at the same place there, so it is thrown away. Other places work at once.
+ */
+function useNoSecondTap() {
+  const { pathname } = useLocation();
+  const opened = useRef(0);
+  const last = useRef({ x: 0, y: 0 });
+  useLayoutEffect(() => {
+    if (pathname) opened.current = performance.now();
+  }, [pathname]);
+  return (event: MouseEvent) => {
+    if (!event.detail) return; // a key, or a screen reader
+    const { clientX: x, clientY: y } = event;
+    const near = Math.hypot(x - last.current.x, y - last.current.y) < 48;
+    last.current = { x, y };
+    if (!near || performance.now() - opened.current > 400) return;
+    event.preventDefault();
+    event.stopPropagation();
+  };
+}
+
 export function Screens() {
   return (
-    <Routes>
-      <Route element={<TabBar />}>
-        <Route index element={<WorkoutsScreen />} />
-        <Route path="progress" element={<ProgressScreen />} />
-        <Route path="me" element={<MeScreen />} />
-      </Route>
-      <Route path="new" element={<EditScreen />} />
-      <Route path="workouts/:id" element={<EditScreen />} />
-      <Route path="ready" element={<ReadyScreen />} />
-      <Route path="go" element={<CoachScreen />} />
-      <Route path="done" element={<FinishedScreen />} />
-      <Route path="save" element={<SaveScreen />} />
-      <Route path="sign-in" element={<SignInScreen />} />
-      <Route path="demo" element={<DemoScreen />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <div className="contents" onClickCapture={useNoSecondTap()}>
+      <Routes>
+        <Route element={<TabBar />}>
+          <Route index element={<WorkoutsScreen />} />
+          <Route path="progress" element={<ProgressScreen />} />
+          <Route path="me" element={<MeScreen />} />
+        </Route>
+        <Route path="new" element={<EditScreen />} />
+        <Route path="workouts/:id" element={<EditScreen />} />
+        <Route path="ready" element={<ReadyScreen />} />
+        <Route path="go" element={<CoachScreen />} />
+        <Route path="done" element={<FinishedScreen />} />
+        <Route path="save" element={<SaveScreen />} />
+        <Route path="sign-in" element={<SignInScreen />} />
+        <Route path="demo" element={<DemoScreen />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </div>
   );
 }
 

@@ -1,7 +1,9 @@
-import { type SubmitEvent, useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { type SubmitEvent, useRef, useState } from 'react';
 import {
+  type DraftPhoto,
   deleteWorkout,
+  forgetDraft,
+  keepDraft,
   LIMITS,
   type ListEntry,
   STARTING_NUMBERS,
@@ -12,10 +14,9 @@ import { newId } from '../id';
 import { useLanguage, useText, workoutDescription, workoutName } from '../text';
 import { Button, ButtonLink } from '../ui/button';
 import { FIELD } from '../ui/field';
-import { Screen } from '../ui/screen';
-import { forgetDraft, keepDraft, keptDraft } from './draft';
+import { Screen, useBack } from '../ui/screen';
 import { Numbers } from './numbers';
-import { PhotoField, usePhoto } from './photo-field';
+import { blobOf, PhotoField, usePhoto } from './photo-field';
 
 function firstDraft(entry: ListEntry | undefined): WorkoutDraft {
   if (!entry) return { id: newId(), name: '', description: '', ...STARTING_NUMBERS };
@@ -24,46 +25,54 @@ function firstDraft(entry: ListEntry | undefined): WorkoutDraft {
   return { id, name, description, reps, hold_seconds, rest_seconds };
 }
 
+/** A form that was left half-filled, or null. */
+export type Kept = { draft: WorkoutDraft; photo: DraftPhoto } | null;
+
 /** Without an entry: a new workout. Of a ready-made one only the numbers can change. */
-export function WorkoutForm({ entry }: { entry?: ListEntry }) {
+export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) {
   const text = useText();
   const language = useLanguage();
-  const navigate = useNavigate();
-  const kept = entry?.workout.id ?? 'new';
-  const [draft, setDraft] = useState(() => keptDraft(kept) ?? firstDraft(entry));
-  const photo = usePhoto(entry?.photo ?? null);
+  const goBack = useBack();
+  const of = entry?.workout.id ?? 'new';
+  const [draft, setDraft] = useState(() => kept?.draft ?? firstDraft(entry));
+  const latest = useRef({ draft, photo: kept?.photo }); // also for what is typed while it saves
+  const keep = () => {
+    const { draft, photo } = latest.current;
+    keepDraft(of, draft, photo).catch(() => {}); // a full phone must not stop anybody from typing
+  };
+  const photo = usePhoto(entry?.photo ?? null, kept?.photo, (photo) => {
+    latest.current.photo = photo;
+    keep();
+  });
   const [problem, setProblem] = useState<'name' | 'full' | null>(null);
   const saving = useRef(false);
   const nameField = useRef<HTMLInputElement>(null);
   const howField = useRef<HTMLTextAreaElement>(null);
   const ready = entry && !entry.workout.mine;
 
-  // Going back from a workout that exists means: leave it as it was. A new one waits half-typed.
-  useEffect(() => {
-    if (kept !== 'new') return () => forgetDraft(kept);
-  }, [kept]);
-
   const change = (some: Partial<WorkoutDraft>) => {
-    const next = { ...draft, ...some };
-    setDraft(next);
-    keepDraft(kept, next);
+    latest.current.draft = { ...latest.current.draft, ...some };
+    setDraft(latest.current.draft);
+    keep();
+  };
+
+  const nameMissing = () => {
+    if (latest.current.draft.name.trim()) return false;
+    setProblem('name');
+    nameField.current?.focus();
+    return true;
   };
 
   const save = async (event: SubmitEvent) => {
     event.preventDefault();
-    if (saving.current) return;
-    if (!draft.name.trim()) {
-      setProblem('name');
-      nameField.current?.focus();
-      return;
-    }
+    if (saving.current || nameMissing()) return;
     saving.current = true;
     try {
       const picture = await photo.result().catch(() => 'failed' as const);
-      if (picture === 'failed') return; // the photo field says so
-      await saveWorkout(draft, picture);
-      forgetDraft(kept);
-      navigate('/', { replace: true });
+      if (picture === 'failed' || nameMissing()) return; // the photo field says so
+      await saveWorkout(latest.current.draft, picture && blobOf(picture));
+      await forgetDraft(of);
+      goBack();
     } catch {
       setProblem('full');
     } finally {
@@ -73,7 +82,8 @@ export function WorkoutForm({ entry }: { entry?: ListEntry }) {
 
   const remove = () => {
     void deleteWorkout(draft.id);
-    navigate('/', { replace: true });
+    void forgetDraft(of);
+    goBack();
   };
 
   const title = entry ? text.title_change : text.title_new;

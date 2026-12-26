@@ -52,8 +52,8 @@ describe('signing in', () => {
   it('opens Workouts', async () => {
     vi.mocked(phone.signIn).mockResolvedValue({ ok: true });
     open('/sign-in');
-    type('Username', ' asha ');
-    type('Password', 'long enough');
+    await type('Username', ' asha ');
+    await type('Password', 'long enough');
     await tap('Sign in');
     expect(phone.signIn).toHaveBeenCalledWith('asha', 'long enough', {});
     await waitFor(() => expect(address()).toBe('/'));
@@ -64,8 +64,8 @@ describe('signing in', () => {
     open('/sign-in');
     await tap('Sign in');
     expect(screen.getByRole('alert').textContent).toBe('Type your username.');
-    type('Username', 'asha');
-    type('Password', 'wrong');
+    await type('Username', 'asha');
+    await type('Password', 'wrong');
     await tap('Sign in');
     expect(
       await screen.findByText('The username or the password is wrong. Please check both.'),
@@ -84,7 +84,7 @@ describe('signing in', () => {
     vi.mocked(phone.withGoogle).mockResolvedValueOnce({ ok: true });
     open('/sign-in');
     await tap('Continue with Google');
-    await tap('Go on, drop them');
+    await tap('Continue, drop them');
     expect(phone.withGoogle).toHaveBeenLastCalledWith('from-google', { drop: true });
     await waitFor(() => expect(address()).toBe('/'));
   });
@@ -107,11 +107,11 @@ describe('saving my progress', () => {
       return { ok: true };
     });
     open('/save');
-    type('Username', 'asha');
-    type('Password', 'short');
+    await type('Username', 'asha');
+    await type('Password', 'short');
     await tap('Save my progress');
     expect(screen.getByRole('alert').textContent).toMatch(/too easy/);
-    type('Password', 'long enough');
+    await type('Password', 'long enough');
     await tap('Save my progress');
     expect(await screen.findByRole('heading', { name: 'Your progress is safe' })).toBeDefined();
     expect(phone.saveProgress).toHaveBeenCalledOnce();
@@ -127,8 +127,8 @@ describe('saving my progress', () => {
   it('says that a username is taken', async () => {
     vi.mocked(phone.saveProgress).mockResolvedValue({ ok: false, code: 'username_taken' });
     open('/save');
-    type('Username', 'asha');
-    type('Password', 'long enough');
+    await type('Username', 'asha');
+    await type('Password', 'long enough');
     await tap('Save my progress');
     expect(await screen.findByText(/This username is taken/)).toBeDefined();
   });
@@ -147,6 +147,12 @@ describe('the demo', () => {
     open('/demo');
     expect(await screen.findByText(/This phone is in use already/)).toBeDefined();
     expect(phone.startDemo).not.toHaveBeenCalled();
+  });
+
+  it('says what went wrong, not always the internet', async () => {
+    vi.mocked(phone.startDemo).mockResolvedValue({ ok: false, code: 'too_many' });
+    open('/demo');
+    expect(await screen.findByText('Too many tries. Please wait a few minutes.')).toBeDefined();
   });
 
   it('can be tried again', async () => {

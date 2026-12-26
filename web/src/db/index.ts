@@ -3,6 +3,7 @@
  * without internet. The names here are a contract: change them only together with everybody who
  * uses them.
  */
+export { forgetDraft, keepDraft, readDraft } from './draft';
 export { READY } from './library';
 export { LIMITS, STARTING_NUMBERS } from './limits';
 export { dismissProblem, openPhone, saveMe, saveSettings } from './me';
@@ -33,5 +34,5 @@ export {
 } from './server';
 export { endRun, loadRun, readClip, readPhoneId, saveRun, saveSession } from './sessions';
 export { startSync } from './sync';
-export type { ListEntry, Outcome, WorkoutDraft } from './types';
+export type { DraftPhoto, ListEntry, Outcome, WorkoutDraft } from './types';
 export { addReady, deleteWorkout, moveWorkout, saveWorkout, undoDelete } from './workouts';

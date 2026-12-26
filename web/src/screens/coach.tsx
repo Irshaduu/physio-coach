@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { goBack, pause, type RunView, resume, skip, stop, useRun } from '../coach';
+import { goBack, pause, type RunView, resume, skip, stop, useOpenSession, useRun } from '../coach';
 import type { Phase } from '../engine';
 import { useText } from '../text';
 import { Button, ButtonLink } from '../ui/button';
 import { Confirm } from '../ui/confirm';
 import { Icon } from '../ui/icon';
 import { Screen, Title } from '../ui/screen';
+import { ContinueButton } from './continue-button';
 import { CountRing } from './count-ring';
 import type { Finish } from './finished';
 
@@ -17,12 +18,16 @@ export function CoachScreen() {
   return run ? <Coach run={run} /> : <NoRun />;
 }
 
-/** Also shown for a moment while a session starts, so it does not say anything at once. */
+/**
+ * After a reload: here it goes on. Also shown for a moment while a session starts, so it does not say
+ * anything at once.
+ */
 function NoRun() {
   const text = useText();
+  const open = useOpenSession();
   const [late, setLate] = useState(false);
   useEffect(() => {
-    const timer = setTimeout(() => setLate(true), 1500);
+    const timer = setTimeout(() => setLate(true), 500);
     return () => clearTimeout(timer);
   }, []);
   return (
@@ -30,15 +35,29 @@ function NoRun() {
       title={text.title_coach}
       foot={
         late && (
-          <ButtonLink to="/" replace>
-            {text.to_workouts}
-          </ButtonLink>
+          <>
+            {open && <ContinueButton open={open} />}
+            <ButtonLink look={open ? 'second' : 'main'} to="/" replace>
+              {text.to_workouts}
+            </ButtonLink>
+          </>
         )
       }
     >
-      {late && <p className="text-soft">{text.no_run}</p>}
+      {late && !open && <p className="text-soft">{text.no_run}</p>}
     </Screen>
   );
+}
+
+/** Shaky hands tap twice. The second tap within half a second does nothing. */
+function useFirstTap() {
+  const last = useRef(Number.NEGATIVE_INFINITY);
+  return (act: () => void) => () => {
+    const now = performance.now();
+    if (now - last.current < 500) return;
+    last.current = now;
+    act();
+  };
 }
 
 const COLOURS: Record<Phase, string> = {
@@ -54,6 +73,8 @@ function Coach({ run }: { run: RunView }) {
   const text = useText();
   const navigate = useNavigate();
   const [stopping, setStopping] = useState(false);
+  const onceSkip = useFirstTap();
+  const oncePause = useFirstTap();
   const { state, cue, items, spoken } = run;
   const item = items[cue.item];
   const done = sum(state.done);
@@ -88,14 +109,13 @@ function Coach({ run }: { run: RunView }) {
       className={`mx-auto flex min-h-dvh w-full max-w-xl flex-col text-center sideways:max-w-4xl ${paused ? 'text-ink' : COLOURS[cue.phase]}`}
     >
       <div className="flex flex-1 flex-col items-center gap-2 px-5 pt-[max(0.5rem,env(safe-area-inset-top))]">
-        <div className="flex w-full items-center justify-between gap-x-3">
+        <div className="flex w-full items-center justify-between gap-x-3 not-roomy:flex-wrap">
           {state.can_go_back ? (
             <button
               type="button"
               onClick={goBack}
-              className="-ml-1.5 flex min-h-12 items-center gap-1.5 pr-2 text-lg font-semibold text-green"
+              className="min-h-12 pr-2 text-left text-lg leading-snug font-semibold text-green underline underline-offset-4"
             >
-              <Icon name="back" size={20} />
               {text.go_back}
             </button>
           ) : (
@@ -114,7 +134,7 @@ function Coach({ run }: { run: RunView }) {
               if (!paused) pause();
               setStopping(true);
             }}
-            className="-mr-2 min-h-12 flex-none px-2 not-roomy:shrink not-roomy:wrap-anywhere text-[min(var(--text-base),4.5vw)] font-semibold text-soft underline underline-offset-4"
+            className="-mr-2 min-h-12 flex-none px-2 font-semibold text-soft underline underline-offset-4"
           >
             {text.stop}
           </button>
@@ -128,36 +148,42 @@ function Coach({ run }: { run: RunView }) {
             style={{ transform: `scaleX(${target ? done / target : 0})` }}
           />
         </div>
-        <div className="flex w-full flex-1 flex-col items-center gap-2 sideways:grid sideways:grid-cols-[auto_1fr] sideways:gap-x-6">
+        <div className="flex w-full flex-1 flex-col items-center gap-2 [container-type:inline-size] sideways:grid sideways:grid-cols-[auto_1fr] sideways:gap-x-6">
           <div className="text-ink sideways:self-end">
             <Title>{cue.phase === 'break' ? text.next_workout(item.name) : item.name}</Title>
           </div>
           <CountRing item={item} cue={cue} />
           <div className="flex w-full flex-col items-center gap-1 sideways:self-start">
-            <p className="text-3xl leading-tight font-extrabold">{phase}</p>
-            <p className="text-xl font-semibold text-ink">
+            <p className="text-3xl leading-tight font-extrabold tall:text-4xl">{phase}</p>
+            <p className="text-lg font-semibold text-ink tall:text-xl">
               {cue.rep
                 ? text.times_of(cue.rep, item.reps)
                 : text.numbers(item.reps, item.hold_seconds)}
             </p>
-            <p className="line-clamp-4 min-h-12 text-soft wrap-anywhere">{line}</p>
+            <div className="h-18 tall:h-24">
+              <p className="line-clamp-3 text-soft wrap-anywhere tall:line-clamp-4">{line}</p>
+            </div>
           </div>
         </div>
       </div>
       <div className="sticky bottom-0 bg-ground px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))]">
         <div className="flex gap-2.5 not-roomy:flex-wrap">
           {paused ? (
-            <Button onClick={resume} className="flex-[2_1_10rem]">
+            <Button onClick={oncePause(resume)} className="flex-[2_1_10rem]">
               <Icon name="play" size={20} />
-              {text.go_on}
+              {text.continue}
             </Button>
           ) : (
-            <Button onClick={pause} className="flex-[2_1_10rem]">
+            <Button onClick={oncePause(pause)} className="flex-[2_1_10rem]">
               {text.pause}
             </Button>
           )}
           {canSkip && (
-            <Button look="second" onClick={skip} className="min-w-max flex-[1_1_6rem] text-ink">
+            <Button
+              look="second"
+              onClick={onceSkip(skip)}
+              className="min-w-max flex-[1_1_6rem] text-ink"
+            >
               {text.skip}
             </Button>
           )}
@@ -166,8 +192,8 @@ function Coach({ run }: { run: RunView }) {
       {stopping && (
         <Confirm
           title={text.stop_title}
-          no={text.keep_going}
-          yes={text.end_and_save}
+          no={text.continue}
+          yes={done ? text.end_and_save : text.stop}
           onNo={() => {
             resume();
             setStopping(false);
@@ -177,7 +203,7 @@ function Coach({ run }: { run: RunView }) {
             navigate('/done', { replace: true, state: { done, target } satisfies Finish });
           }}
         >
-          {done > 0 && text.stop_more}
+          {done ? text.stop_more : text.finished_nothing}
         </Confirm>
       )}
     </main>

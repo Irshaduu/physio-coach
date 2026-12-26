@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useMe, useSessions } from '../db';
-import { type Day, days, sessionScore, summary } from '../progress';
+import { type Day, days, GOOD, sessionScore, summary } from '../progress';
 import { useLanguage, useText } from '../text';
 import { longDay, startTime, today } from '../text/dates';
 import { Button } from '../ui/button';
@@ -42,7 +42,7 @@ export function ProgressScreen() {
 function Today({ day }: { day: Day | undefined }) {
   const text = useText();
   const goal = useMe()?.daily_goal ?? 1;
-  const done = Math.min(day?.sessions.length ?? 0, goal);
+  const done = Math.min(day?.parts ?? 0, goal);
   const goals = { 1: text.goal_1, 2: text.goal_2, 3: text.goal_3 };
   return (
     <section className="flex items-center gap-4 rounded-card bg-card p-4.5">
@@ -53,7 +53,7 @@ function Today({ day }: { day: Day | undefined }) {
         {day && <p className="font-semibold">{text.today_score(day.score)}</p>}
         {done < goal && <p className="mt-0.5 text-soft">{goals[goal]}</p>}
       </div>
-      {done >= goal && (
+      {day && day.score >= GOOD && (
         <span className="text-green">
           <Icon name="done" size={36} />
         </span>

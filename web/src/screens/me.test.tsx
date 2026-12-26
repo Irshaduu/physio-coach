@@ -81,12 +81,21 @@ describe('my choices', () => {
   it('a name is saved when the field is left, or the screen', async () => {
     const first = open('/me');
     const field = await screen.findByLabelText('My name');
-    type('My name', 'Asha ');
+    await type('My name', 'Asha ');
     fireEvent.blur(field);
     await waitFor(async () => expect(await phone.readMe()).toMatchObject({ name: 'Asha' }));
-    type('My name', 'Asha K');
+    await type('My name', 'Asha K');
     first.unmount();
     await waitFor(async () => expect(await phone.readMe()).toMatchObject({ name: 'Asha K' }));
+  });
+
+  it('a name is saved at once when the app goes to the back', async () => {
+    open('/me');
+    await type('My name', 'Asha');
+    fireEvent(document, new Event('visibilitychange'));
+    await waitFor(async () => expect(await phone.readMe()).toMatchObject({ name: 'Asha' }), {
+      timeout: 300, // less than the pause in typing
+    });
   });
 
   it('the language changes every text at once', async () => {

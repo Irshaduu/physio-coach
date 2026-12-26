@@ -5,12 +5,13 @@ export type Day = {
   date: string; // the user's own date, 2026-12-26
   score: number; // 0 to 100
   goal: 1 | 2 | 3;
+  parts: number; // of morning, afternoon and evening: how many have a session
   sessions: SessionTotal[];
 };
 
 export type Summary = { active: number; average: number; good: number }; // good: percent of days
 
-const GOOD = 70;
+export const GOOD = 70;
 
 /** Exactly half goes to the even number, as in the first version, so old days keep their scores. */
 function round(value: number): number {
@@ -33,7 +34,9 @@ export function days(sessions: SessionTotal[]): Day[] {
   return [...byDate]
     .map(([date, sessions]) => {
       const goal = sessions.at(-1)?.daily_goal ?? 1;
-      return { date, goal, sessions, score: dayScore(sessions, goal) };
+      const parts = new Set(sessions.map((each) => partOfDay(localStart(each).hour)));
+      parts.delete(null);
+      return { date, goal, parts: parts.size, sessions, score: dayScore(sessions, goal) };
     })
     .sort((a, b) => (a.date < b.date ? -1 : 1));
 }

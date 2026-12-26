@@ -5,6 +5,8 @@ import {
   LIMITS,
   openPhone,
   READY,
+  readDraft,
+  readList,
   STARTING_NUMBERS,
   saveWorkout,
   type WorkoutDraft,
@@ -22,12 +24,12 @@ const mine: WorkoutDraft = {
   description: 'Slowly',
   ...STARTING_NUMBERS,
 };
-const choose = (label = 'Choose photo') =>
-  fireEvent.change(screen.getByLabelText(label), { target: { files: [PICTURE] } });
-const name = () => screen.getByLabelText<HTMLInputElement>('Name').value;
+const choose = async (label = 'Choose photo') =>
+  fireEvent.change(await screen.findByLabelText(label), { target: { files: [PICTURE] } });
+const typed = async (label: string | RegExp = 'Name') =>
+  (await screen.findByLabelText<HTMLInputElement>(label)).value;
 
 beforeEach(async () => {
-  sessionStorage.clear();
   vi.mocked(shrinkPhoto).mockResolvedValue(small());
   await openPhone();
 });
@@ -38,7 +40,7 @@ describe('a new workout', () => {
     await tap('Create');
     expect(screen.getByRole('alert').textContent).toBe('Give it a name first.');
     expect(document.activeElement).toBe(screen.getByLabelText('Name'));
-    type('Name', 'Wrist curl');
+    await type('Name', 'Wrist curl');
     expect(screen.queryByRole('alert')).toBeNull();
     await tap('Create');
     expect(
@@ -49,7 +51,7 @@ describe('a new workout', () => {
 
   it('is made once, also after a double tap', async () => {
     open('/new');
-    type('Name', 'Wrist curl');
+    await type('Name', 'Wrist curl');
     const create = screen.getByRole('button', { name: 'Create' });
     fireEvent.click(create);
     fireEvent.click(create);
@@ -58,7 +60,7 @@ describe('a new workout', () => {
 
   it('is not made by the Enter key of the name', async () => {
     open('/new');
-    type('Name', 'Wrist curl');
+    await type('Name', 'Wrist curl');
     fireEvent.keyDown(screen.getByLabelText('Name'), { key: 'Enter' });
     expect(document.activeElement).toBe(screen.getByLabelText(/How to do it/));
     expect(address()).toBe('/new');
@@ -66,33 +68,33 @@ describe('a new workout', () => {
 
   it('takes its own numbers', async () => {
     open('/new');
-    type('Name', 'Wrist curl');
+    await type('Name', 'Wrist curl');
     await tap('Change the numbers');
-    type('Times', '8');
+    await type('Times', '8');
     await tap('Hold, seconds: less');
     await tap('Create');
     expect(await screen.findByText('8 times, hold 9 s')).toBeDefined();
   });
 
-  it('keeps what was typed when the phone closes the browser, or on the way back', async () => {
+  it('keeps what was typed when the app is closed, or on the way back', async () => {
     const first = open('/new');
-    type('Name', 'Wrist curl');
+    await type('Name', 'Wrist curl');
     first.unmount();
     const second = open('/new');
-    expect(name()).toBe('Wrist curl');
+    expect(await typed()).toBe('Wrist curl');
     await tap('Create');
     await waitFor(() => expect(address()).toBe('/'));
     second.unmount();
     open('/new');
-    expect(name()).toBe('');
+    expect(await typed()).toBe('');
   });
 });
 
 describe('the photo', () => {
   it('is made smaller and shown', async () => {
     open('/new');
-    type('Name', 'Wrist curl');
-    choose('Take photo');
+    await type('Name', 'Wrist curl');
+    await choose('Take photo');
     expect(await screen.findByRole('img', { name: 'My photo' })).toBeDefined();
     await tap('Create');
     await waitFor(() => expect(address()).toBe('/'));
@@ -106,12 +108,26 @@ describe('the photo', () => {
   it('keeps the text when it cannot be read', async () => {
     vi.mocked(shrinkPhoto).mockRejectedValue(new Error('not a picture'));
     open('/new');
-    type('Name', 'Wrist curl');
-    choose();
+    await type('Name', 'Wrist curl');
+    await choose();
     expect(await screen.findByText(/This photo cannot be used/)).toBeDefined();
-    expect(name()).toBe('Wrist curl');
+    expect(await typed()).toBe('Wrist curl');
     await tap('Create'); // goes on without it
     await waitFor(() => expect(address()).toBe('/'));
+  });
+
+  it('is kept with a half-filled form', async () => {
+    const first = open('/new');
+    await type('Name', 'Wrist curl');
+    await choose();
+    await screen.findByRole('img', { name: 'My photo' });
+    first.unmount();
+    open('/new');
+    expect(await typed()).toBe('Wrist curl');
+    expect(await screen.findByRole('img', { name: 'My photo' })).toBeDefined();
+    await tap('Create');
+    await waitFor(() => expect(address()).toBe('/'));
+    expect((await readList())[0]?.photo).toMatch(/^blob:/);
   });
 
   it('is waited for when Create comes first', async () => {
@@ -122,15 +138,17 @@ describe('the photo', () => {
       }),
     );
     open('/new');
-    type('Name', 'Wrist curl');
-    choose();
+    await type('Name', 'Wrist curl');
+    await choose();
     await tap('Create');
     expect(await screen.findByText('Getting the photo ready')).toBeDefined();
     expect(address()).toBe('/new');
+    await type(/How to do it/, 'Slowly up'); // typed after Create, and saved all the same
     ready(small());
     await waitFor(() => expect(address()).toBe('/'));
     await tap(/Wrist curl/, 'link');
     expect(await screen.findByRole('img', { name: 'My photo' })).toBeDefined();
+    expect(await typed(/How to do it/)).toBe('Slowly up');
   });
 });
 
@@ -139,20 +157,22 @@ describe('changing a workout', () => {
     await saveWorkout(mine);
     open(`/workouts/${mine.id}`);
     await screen.findByRole('button', { name: 'Save' });
-    type('Name', 'Arm curl');
+    await type('Name', 'Arm curl');
     await tap('Save');
     expect(await screen.findByRole('link', { name: /Arm curl/ })).toBeDefined();
   });
 
-  it('leaves it as it was when going back', async () => {
+  it('keeps what was changed and not saved, also when going back', async () => {
     await saveWorkout(mine);
     open(`/workouts/${mine.id}`);
-    await screen.findByRole('button', { name: 'Save' });
-    type('Name', 'Arm curl');
+    await type('Name', 'Arm curl');
     await tap('Back');
     await tap(/Wrist curl/, 'link');
-    await screen.findByRole('button', { name: 'Save' });
-    expect(name()).toBe('Wrist curl');
+    expect(await typed()).toBe('Arm curl');
+    await tap('Save');
+    await tap(/Arm curl/, 'link');
+    expect(await typed()).toBe('Arm curl');
+    expect(await readDraft(mine.id)).toBeNull();
   });
 
   it('can be deleted, and brought back', async () => {
@@ -171,7 +191,7 @@ describe('changing a workout', () => {
     open(`/workouts/${READY[0]?.id}`);
     expect(await screen.findByRole('heading', { name: 'Quad Sets' })).toBeDefined();
     expect(screen.queryByLabelText('Name')).toBeNull();
-    type('Times', String(LIMITS.reps.max + 1));
+    await type('Times', String(LIMITS.reps.max + 1));
     await tap('Save');
     expect(await screen.findByText('50 times, hold 10 s')).toBeDefined();
   });

@@ -31,7 +31,7 @@ export function AccountForm({ isNew, or, submit, send, onDone, ...props }: Accou
     if (!username.trim()) return text.username_missing;
     if (isNew && username.trim().length < 3) return text.error_username;
     if (!password) return text.password_missing;
-    if (isNew && password.length < 8) return text.error_weak_password;
+    if (isNew && password.length < 8) return text.password_short;
     return null;
   };
   const onSubmit = (event: SubmitEvent) => {

@@ -32,6 +32,7 @@ export async function tap(name: string | RegExp, role: 'button' | 'link' | 'radi
   fireEvent.click(await screen.findByRole(role, { name }));
 }
 
-export function type(label: string | RegExp, value: string) {
-  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+/** Types into a field, once it is there. */
+export async function type(label: string | RegExp, value: string) {
+  fireEvent.change(await screen.findByLabelText(label), { target: { value } });
 }

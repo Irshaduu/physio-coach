@@ -36,9 +36,11 @@
   --text-xl: 1.25rem; /* 20 */
   --text-2xl: min(1.6875rem, 9vw); /* 27, titles */
   --text-3xl: min(1.8125rem, 12vw); /* 29, Hold and Relax */
-  --text-count: min(7rem, 34vw); /* 112, the number during a workout */
+  --text-4xl: min(2.75rem, 12vw); /* 44, Hold and Relax on taller phones */
+  /* The number during a workout grows with its ring, and is never smaller than 96. */
+  --text-count: max(96px, 45.7cqmin);
 
-  --text-count-long: min(6rem, 30vw); /* 96, for numbers with three digits */
+  --text-count-long: max(96px, 32cqmin); /* three digits */
 
   --radius-*: initial;
   --radius-card: 1.125rem;
@@ -49,6 +51,7 @@
 
 /* Sticky buttons only where they leave room: not on a phone held sideways or with very large text. */
 @custom-variant roomy (@media (min-height: 30rem));
+@custom-variant tall (@media (min-height: 46rem));
 @custom-variant sideways (@media (max-height: 30rem) and (orientation: landscape));
 
 :root {

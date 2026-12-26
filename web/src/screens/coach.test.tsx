@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
 import { openPhone, saveSession } from '../db';
@@ -75,12 +75,13 @@ describe('during a session', () => {
     run();
     const first = open('/go');
     await tap('Pause');
+    await tap('Pause');
     expect(coach.pause).toHaveBeenCalledOnce();
     first.unmount();
     run({}, { status: 'paused', away: true });
     open('/go');
     expect(screen.getByText('Paused while you were away')).toBeDefined();
-    await tap('Go on');
+    await tap('Continue');
     expect(coach.resume).toHaveBeenCalledOnce();
   });
 
@@ -97,13 +98,14 @@ describe('during a session', () => {
   it('skips, and offers to go back for a while', async () => {
     run({ item: 0 });
     const first = open('/go');
-    expect(screen.queryByRole('button', { name: 'Go back' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Undo skip' })).toBeNull();
     await tap('Skip');
+    await tap('Skip'); // a second tap at once is shaky hands
     expect(coach.skip).toHaveBeenCalledOnce();
     first.unmount();
     run({}, { can_go_back: true });
     open('/go');
-    await tap('Go back');
+    await tap('Undo skip');
     expect(coach.goBack).toHaveBeenCalledOnce();
   });
 });
@@ -114,7 +116,7 @@ describe('stopping', () => {
     open('/go');
     await tap('Stop');
     expect(coach.pause).toHaveBeenCalledOnce();
-    await tap('Keep going');
+    await tap('Continue');
     expect(coach.resume).toHaveBeenCalledOnce();
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(coach.stop).not.toHaveBeenCalled();
@@ -135,7 +137,8 @@ describe('stopping', () => {
     run({}, { done: [0, 0] });
     open('/go');
     await tap('Stop');
-    await tap('End and save');
+    expect(screen.getByText(/There is nothing to save/)).toBeDefined();
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Stop' }));
     expect(screen.getByRole('heading', { name: 'Stopped' })).toBeDefined();
     expect(screen.queryByRole('link', { name: 'Save my progress' })).toBeNull();
   });
@@ -172,12 +175,21 @@ describe('the end', () => {
   });
 });
 
+it('goes on from its own screen after a reload', async () => {
+  vi.mocked(coach.useRun).mockReturnValue(null);
+  vi.mocked(coach.useOpenSession).mockReturnValue({ name: 'Curl', done: 7, target: 20 });
+  open('/go');
+  await tap('Continue Curl 7 of 20');
+  expect(coach.continueSession).toHaveBeenCalledOnce();
+  expect(address()).toBe('/go');
+});
+
 it('without a session it leads back, but not in the moment before one starts', () => {
   vi.useFakeTimers();
   vi.mocked(coach.useRun).mockReturnValue(null);
   open('/go');
   expect(screen.queryByText('No workout is running.')).toBeNull();
-  act(() => vi.advanceTimersByTime(1500));
+  act(() => vi.advanceTimersByTime(500));
   vi.useRealTimers();
   fireEvent.click(screen.getByRole('link', { name: 'Go to my workouts' }));
   expect(address()).toBe('/');

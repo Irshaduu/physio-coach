@@ -73,7 +73,6 @@ export async function clearPhone(): Promise<void> {
     if (voice !== undefined) await putSetting('voice', voice);
     if (speed !== undefined) await putSetting('speed', speed);
   });
-  forgetDrafts(); // a half-typed workout is private, too
 }
 
 async function waitingChangesOfMe(): Promise<Partial<Me>> {
@@ -92,14 +91,4 @@ function withoutNulls(change: object | undefined): Partial<Me> {
 
 function idOf({ id }: { id: string }): string {
   return id;
-}
-
-function forgetDrafts(): void {
-  try {
-    for (const key of Object.keys(sessionStorage)) {
-      if (key.startsWith('form:')) sessionStorage.removeItem(key);
-    }
-  } catch {
-    // A closed storage has kept nothing.
-  }
 }

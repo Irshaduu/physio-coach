@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
 import { addReady, openPhone, READY, STARTING_NUMBERS, saveMe, saveWorkout } from '../db';
@@ -99,6 +99,9 @@ describe('ready workouts', () => {
   it('adds one, and all the others', async () => {
     open('/ready');
     await tap('Add Quad Sets');
+    const added = await screen.findByRole('button', { name: 'Added: Quad Sets' });
+    fireEvent.click(added); // a second tap at the same place finds the same row
+    expect(screen.getAllByRole('listitem')).toHaveLength(9);
     await tap('Add all 8');
     await waitFor(() => expect(address()).toBe('/'));
     expect(await screen.findAllByRole('listitem')).toHaveLength(9);
@@ -116,6 +119,7 @@ describe('ready workouts', () => {
     await tap('Add a workout', 'link');
     await tap('Or choose a ready workout', 'link');
     await tap('Add Heel Slides');
-    expect(await screen.findByText('All ready workouts are in your list already.')).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'Added: Heel Slides' })).toBeDefined();
+    expect(await screen.findByRole('link', { name: 'Go to my workouts' })).toBeDefined();
   });
 });

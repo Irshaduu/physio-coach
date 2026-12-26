@@ -38,6 +38,7 @@ export function MeScreen() {
             <div className="grid grid-cols-1 gap-3 pb-4 text-soft">
               <p>{text.about_safety}</p>
               <p>{text.about_private}</p>
+              <p>{text.about_voice}</p>
               <p>{text.about_delete}</p>
             </div>
           </details>
@@ -66,7 +67,7 @@ function KeepSafe() {
 
 const PAUSE_IN_TYPING = 600;
 
-/** Saves by itself: after a pause in typing, and when the field or the screen is left. */
+/** Saves by itself: after a pause in typing, and when the field, the screen or the app is left. */
 function NameField({ me }: { me: Me }) {
   const text = useText();
   const [typed, setTyped] = useState<string | null>(null);
@@ -80,7 +81,14 @@ function NameField({ me }: { me: Me }) {
     unsaved.current = null;
   };
   const latest = useRef(save);
-  useEffect(() => () => latest.current(), []);
+  useEffect(() => {
+    const save = () => latest.current();
+    document.addEventListener('visibilitychange', save); // phones may close a hidden app
+    return () => {
+      document.removeEventListener('visibilitychange', save);
+      save();
+    };
+  }, []);
 
   return (
     <div>

@@ -1,20 +1,38 @@
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router';
-import { useWorkout } from '../db';
+import { readDraft, useWorkout } from '../db';
 import { useText } from '../text';
 import { ButtonLink } from '../ui/button';
 import { Screen } from '../ui/screen';
-import { WorkoutForm } from './workout-form';
+import { type Kept, WorkoutForm } from './workout-form';
 
 /** Both /new and /workouts/:id: the same form, empty or filled. */
 export function EditScreen() {
   const { id } = useParams();
-  return id ? <ChangeWorkout key={id} id={id} /> : <WorkoutForm />;
+  return id ? <ChangeWorkout key={id} id={id} /> : <NewWorkout />;
+}
+
+/** What was typed here before and not saved. undefined: still reading. */
+function useKept(of: string): Kept | undefined {
+  const [kept, setKept] = useState<Kept>();
+  useEffect(() => {
+    readDraft(of).then(setKept, () => setKept(null));
+  }, [of]);
+  return kept;
+}
+
+function NewWorkout() {
+  const text = useText();
+  const kept = useKept('new');
+  if (kept === undefined) return <Screen back title={text.title_new} />;
+  return <WorkoutForm kept={kept} />;
 }
 
 function ChangeWorkout({ id }: { id: string }) {
   const text = useText();
   const entry = useWorkout(id);
-  if (entry) return <WorkoutForm entry={entry} />;
+  const kept = useKept(id);
+  if (entry && kept !== undefined) return <WorkoutForm entry={entry} kept={kept} />;
   return (
     <Screen
       back

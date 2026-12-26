@@ -1,8 +1,7 @@
-import type { Day } from '../progress';
+import { type Day, GOOD } from '../progress';
 import { useLanguage, useText } from '../text';
 import { shortDay } from '../text/dates';
 
-const GOOD = 70;
 const numberOf = (date: string) => Date.parse(date) / 86_400_000;
 
 type DayChartProps = { days: Day[]; from: string; to: string };

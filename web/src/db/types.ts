@@ -19,6 +19,9 @@ export type WorkoutDraft = {
   rest_seconds: number;
 };
 
+/** The photo of a form that is not saved yet. undefined: as it was. null: removed. */
+export type DraftPhoto = { type: string; bytes: ArrayBuffer } | null | undefined;
+
 /** How something that needs the server ended. */
 export type Outcome =
   | { ok: true }

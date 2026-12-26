@@ -1,17 +1,32 @@
 import { useEffect, useRef, useState } from 'react';
+import type { DraftPhoto } from '../db';
 import { useText } from '../text';
 import { Button } from '../ui/button';
 import { Icon } from '../ui/icon';
 import { shrinkPhoto } from '../ui/shrink-photo';
 
-/** undefined: as it was. null: remove it. */
-type NewPhoto = Blob | null | undefined;
+export const blobOf = ({ type, bytes }: NonNullable<DraftPhoto>) => new Blob([bytes], { type });
 
-/** The photo of the form. `result` waits until a photo that was just taken is ready. */
-export function usePhoto(saved: string | null) {
-  const [url, setUrl] = useState(saved);
+async function prepare(file: File): Promise<NonNullable<DraftPhoto>> {
+  const small = await shrinkPhoto(file);
+  return { type: small.type, bytes: await small.arrayBuffer() };
+}
+
+/**
+ * The photo of the form. `saved`: the address of the workout's own. `kept`: from a form that was
+ * left half-filled. `result` waits until a photo that was just taken is ready.
+ */
+export function usePhoto(
+  saved: string | null,
+  kept: DraftPhoto,
+  onChange: (photo: DraftPhoto) => void,
+) {
+  const [url, setUrl] = useState(() => {
+    if (kept) return URL.createObjectURL(blobOf(kept));
+    return kept === null ? null : saved;
+  });
   const [state, setState] = useState<'ready' | 'busy' | 'failed'>('ready');
-  const work = useRef<Promise<NewPhoto>>(Promise.resolve(undefined));
+  const work = useRef<Promise<DraftPhoto>>(Promise.resolve(kept));
 
   useEffect(() => {
     if (url && url !== saved) return () => URL.revokeObjectURL(url);
@@ -19,14 +34,15 @@ export function usePhoto(saved: string | null) {
 
   const pick = async (file: File) => {
     const before = work.current;
-    const job = shrinkPhoto(file);
+    const job = prepare(file);
     work.current = job;
     setState('busy');
     try {
       const small = await job;
       if (work.current !== job) return; // another one was chosen in the meantime
-      setUrl(URL.createObjectURL(small));
+      setUrl(URL.createObjectURL(blobOf(small)));
       setState('ready');
+      onChange(small);
     } catch {
       if (work.current !== job) return;
       work.current = before;
@@ -37,6 +53,7 @@ export function usePhoto(saved: string | null) {
     work.current = Promise.resolve(null);
     setUrl(null);
     setState('ready');
+    onChange(null);
   };
   return { url, state, pick, remove, result: () => work.current };
 }

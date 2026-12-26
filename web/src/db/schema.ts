@@ -16,6 +16,7 @@ import type {
   WorkoutIn,
 } from '../api/types';
 import type { Run } from '../engine/types';
+import type { DraftPhoto, WorkoutDraft } from './types';
 
 /** As the server sends it. `deleted_at` is there while Undo is still possible. */
 export type StoredWorkout = Workout & { deleted_at?: string };
@@ -75,6 +76,7 @@ export type Settings = {
   voice: string | null; // the phone's own voice, by name; null = the best one
   speed: number;
   run: Run; // the running session
+  draft: { of: string; draft: WorkoutDraft; photo: DraftPhoto }; // the form typed in last
   bootstrap_at: string; // when the server last sent everything
   phone_id: string; // a new one whenever the phone is emptied for somebody else
   deleting: true; // the server was asked to delete everything, and its answer is still missing

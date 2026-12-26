@@ -56,6 +56,16 @@ describe('progress', () => {
     expect(screen.getByText('100%')).toBeDefined(); // each session of the day on its own
   });
 
+  it('counts two sessions of one morning as one, as the score does', async () => {
+    await saveMe({ daily_goal: 2 });
+    await session(0, 20, { hour: 8, goal: 2 });
+    await session(0, 20, { hour: 9, goal: 2 });
+    open('/progress');
+    expect(await screen.findByText('1 of 2 sessions done')).toBeDefined();
+    expect(screen.getByText('Today: 50%')).toBeDefined();
+    expect(screen.getByText(/at two of these times/)).toBeDefined();
+  });
+
   it('shows 400 days: the last month first, older ones on request', async () => {
     await Promise.all(Array.from({ length: 400 }, (_, ago) => session(ago, ago < 30 ? 20 : 10)));
     open('/progress');
