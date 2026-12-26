@@ -1,0 +1,135 @@
+import { skipFrom } from './cues';
+import type { Cue, Runner, RunnerOptions, RunState } from './types';
+
+const SECOND = 1000;
+const GO_BACK_FOR = 6 * SECOND;
+const AWAY = 3 * SECOND; // this much later than planned: the phone had stopped the app
+
+/**
+ * Walks through the steps. A timed step ends at a deadline that it shares with the timed steps
+ * around it, so ten of them take ten seconds however long each one's work takes.
+ */
+export function createRunner({ cues, clock, speaker, onChange }: RunnerOptions): Runner {
+  let state: RunState = {
+    status: 'paused',
+    index: 0,
+    done: [],
+    can_go_back: false,
+    away: false,
+  };
+  let turn = 0; // whatever still answers for an older turn is ignored
+  let deadline: number | null = null; // the end of the last timed step, null after anything else
+  let cancelTimer = () => {};
+  let cancelGoBack = () => {};
+  let goBackTo = 0;
+
+  const open = () => state.status === 'running' || state.status === 'paused';
+
+  function change(part: Partial<RunState>) {
+    state = { ...state, ...part };
+    onChange(state);
+  }
+
+  /** Ends whatever is going on: its timer, its voice, and its right to move on. */
+  function halt() {
+    turn++;
+    cancelTimer();
+    speaker.silence();
+    deadline = null;
+  }
+
+  function enter(index: number, part: Partial<RunState> = {}) {
+    const cue = cues[index] as Cue;
+    const mine = ++turn;
+    if (cue.phase === 'done') {
+      cancelGoBack();
+      change({ ...part, index, status: 'finished', can_go_back: false, away: false });
+      void speaker.say(cue.say);
+      return;
+    }
+    change({ ...part, index, status: 'running', away: false });
+    if (cue.wait === 'clock') count(cue);
+    else {
+      deadline = null;
+      const late = watch();
+      void speaker.say(cue.say).then(() => {
+        if (mine !== turn) return;
+        cancelTimer();
+        if (late()) goAway();
+        else leave(cue);
+      });
+    }
+  }
+
+  /** One timed step. */
+  function count(cue: Cue) {
+    if (cue.say.length) void speaker.say(cue.say);
+    const now = clock.now();
+    const due = (deadline ?? now) + SECOND;
+    deadline = due;
+    // Never longer than a second, also when the phone's clock is set back.
+    cancelTimer = clock.after(Math.min(SECOND, Math.max(0, due - now)), () => {
+      if (clock.now() - due > AWAY) goAway();
+      else leave(cue);
+    });
+  }
+
+  function leave(cue: Cue) {
+    const done = state.done.map((reps, item) => reps + (cue.counts && item === cue.item ? 1 : 0));
+    enter(state.index + 1, { done });
+  }
+
+  /** Looks once a second during speech whether the phone had stopped the app. */
+  function watch(): () => boolean {
+    let due = 0;
+    const late = () => clock.now() - due > AWAY;
+    const wait = () => {
+      due = clock.now() + SECOND;
+      cancelTimer = clock.after(SECOND, () => (late() ? goAway() : wait()));
+    };
+    wait();
+    return late;
+  }
+
+  function goAway() {
+    halt();
+    change({ status: 'paused', away: true });
+  }
+
+  return {
+    start(from) {
+      halt();
+      cancelGoBack();
+      const items = (cues.at(-1)?.item ?? 0) + 1;
+      const done = from?.done ?? Array<number>(items).fill(0);
+      enter(from?.index ?? 0, { done, can_go_back: false });
+    },
+    pause() {
+      if (state.status !== 'running') return;
+      halt();
+      change({ status: 'paused' });
+    },
+    resume() {
+      if (state.status === 'paused') enter(state.index);
+    },
+    skip() {
+      if (!open()) return;
+      halt();
+      cancelGoBack();
+      goBackTo = state.index;
+      cancelGoBack = clock.after(GO_BACK_FOR, () => change({ can_go_back: false }));
+      enter(skipFrom(cues, state.index), { can_go_back: true });
+    },
+    goBack() {
+      if (!open() || !state.can_go_back) return;
+      halt();
+      cancelGoBack();
+      enter(goBackTo, { can_go_back: false });
+    },
+    stop() {
+      halt();
+      cancelGoBack();
+      if (open()) change({ status: 'stopped', can_go_back: false });
+    },
+  };
+}
