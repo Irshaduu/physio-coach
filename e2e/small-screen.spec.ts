@@ -94,7 +94,12 @@ test('a password of only numbers: the message says that this is the reason', asy
 
 test('Malayalam with very large text: Hold and the count of times are in sight', async ({
   page,
+  browserName,
 }) => {
+  test.skip(
+    browserName === 'webkit',
+    'Playwright can change the size of the text only in Chromium, and the layout depends on it',
+  );
   await open(page, 'coach hold', 'ml');
   await largeText(page);
   const times = await page.getByText(ml.times_of(1, 4)).boundingBox();
