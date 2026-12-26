@@ -33,7 +33,7 @@ def put_workout(request: SignedIn, id: uuid.UUID, data: WorkoutIn) -> Workout:
     return one(request.user, id)
 
 
-@router.delete("/workouts/{id}", response=answers(None, status=204))
+@router.delete("/workouts/{id}", response=answers(None, 404, status=204))
 def delete_workout(request: SignedIn, id: uuid.UUID) -> Status[None]:
     """Deletes my workout, and it leaves my list. Also fine when it was already gone."""
     workout = my_workout_or_gone(request.user, id)
@@ -62,7 +62,7 @@ def get_photo(request: SignedIn, id: uuid.UUID) -> HttpResponse:
     return HttpResponse(image, "image/webp", headers={"Cache-Control": "private, no-store"})
 
 
-@router.delete("/workouts/{id}/photo", response=answers(None, status=204))
+@router.delete("/workouts/{id}/photo", response=answers(None, 404, status=204))
 def delete_photo(request: SignedIn, id: uuid.UUID) -> Status[None]:
     workout = my_workout_or_gone(request.user, id)
     if workout:

@@ -18,7 +18,6 @@ Code = Literal[
     "invalid",
     "too_many",
     "server_error",
-    "not_built",
     # Accounts
     "saved",
     "google_refused",
@@ -45,13 +44,6 @@ class Refused(Exception):
         super().__init__(detail)
         self.status = status
         self.problem = Problem(code=code, detail=detail, field=field)
-
-
-class NotBuilt(Refused):
-    """The address exists, its work does not yet."""
-
-    def __init__(self) -> None:
-        super().__init__(501, "not_built", "This part of the server is not built yet.")
 
 
 def answers(good: Any, *own: int, status: int = 200) -> dict[int, Any]:

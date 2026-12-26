@@ -372,7 +372,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "signed_out" | "csrf" | "not_found" | "too_large" | "invalid" | "too_many" | "server_error" | "not_built" | "saved" | "google_refused" | "other_google" | "username_taken" | "weak_password" | "wrong_sign_in" | "not_a_photo" | "voice_unavailable";
+            code: "signed_out" | "csrf" | "not_found" | "too_large" | "invalid" | "too_many" | "server_error" | "saved" | "google_refused" | "other_google" | "username_taken" | "weak_password" | "wrong_sign_in" | "not_a_photo" | "voice_unavailable";
             /** Detail */
             detail: string;
             /** Field */
@@ -1374,6 +1374,15 @@ export interface operations {
                     "application/json": components["schemas"]["Problem"];
                 };
             };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
             /** @description Content Too Large */
             413: {
                 headers: {
@@ -1594,6 +1603,15 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

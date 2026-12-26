@@ -955,6 +955,16 @@
        }
       }
      },
+     "404": {
+      "description": "Not Found",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
      "413": {
       "description": "Content Too Large",
       "content": {
@@ -1244,6 +1254,16 @@
      },
      "403": {
       "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not Found",
       "content": {
        "application/json": {
         "schema": {
@@ -1823,7 +1843,6 @@
        "invalid",
        "too_many",
        "server_error",
-       "not_built",
        "saved",
        "google_refused",
        "other_google",
