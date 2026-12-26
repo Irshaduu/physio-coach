@@ -43,15 +43,16 @@ function Today({ day }: { day: Day | undefined }) {
   const text = useText();
   const goal = useMe()?.daily_goal ?? 1;
   const done = Math.min(day?.parts ?? 0, goal);
+  const atNight = day && !day.parts; // saved, but such a session never counted for the day
   const goals = { 1: text.goal_1, 2: text.goal_2, 3: text.goal_3 };
   return (
     <section className="flex items-center gap-4 rounded-card bg-card p-4.5">
       <div className="min-w-0 flex-1">
         <h2 className="text-xl font-bold">
-          {done ? text.sessions_today(done, goal) : text.nothing_today}
+          {done ? text.sessions_today(done, goal) : atNight ? text.today : text.nothing_today}
         </h2>
-        {day && <p className="font-semibold">{text.today_score(day.score)}</p>}
-        {done < goal && <p className="mt-0.5 text-soft">{goals[goal]}</p>}
+        {done > 0 && day && <p className="font-semibold">{text.today_score(day.score)}</p>}
+        {done < goal && <p className="mt-0.5 text-soft">{atNight ? text.at_night : goals[goal]}</p>}
       </div>
       {day && day.score >= GOOD && (
         <span className="text-green">

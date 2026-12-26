@@ -138,6 +138,7 @@ export const en = {
   sessions_today: (done: number, goal: number) =>
     `${done} of ${goal} ${goal === 1 ? 'session' : 'sessions'} done`,
   nothing_today: 'No session yet today',
+  at_night: 'Your session is saved. Between midnight and 4 it does not count for the day.',
   goal_1: 'Your goal is one session a day.',
   goal_2: 'Your goal is two sessions a day, at two of these times: morning, afternoon, evening.',
   goal_3: 'Your goal is three sessions a day: morning, afternoon and evening.',

@@ -66,6 +66,13 @@ describe('progress', () => {
     expect(screen.getByText(/at two of these times/)).toBeDefined();
   });
 
+  it('never says that a session at night is not there', async () => {
+    await session(0, 20, { hour: 2 });
+    open('/progress');
+    expect(await screen.findByText(/^Your session is saved/)).toBeDefined();
+    expect(screen.queryByText('No session yet today')).toBeNull();
+  });
+
   it('shows 400 days: the last month first, older ones on request', async () => {
     await Promise.all(Array.from({ length: 400 }, (_, ago) => session(ago, ago < 30 ? 20 : 10)));
     open('/progress');
