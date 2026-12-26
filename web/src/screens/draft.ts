@@ -4,7 +4,7 @@ import type { WorkoutDraft } from '../db';
  * What is typed in the form, for as long as this tab lives. Phones often close the browser while the
  * camera is open; without this the text would be gone.
  */
-const place = (of: string) => `form:${of}`;
+const place = (of: string) => `form:${of}`; // db/store.ts empties these with the phone
 
 export function keptDraft(of: string): WorkoutDraft | null {
   try {

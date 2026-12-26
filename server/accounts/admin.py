@@ -4,14 +4,20 @@ from typing import Any
 
 from django.contrib import admin
 from django.contrib.admin.forms import AdminAuthenticationForm
+from django.contrib.admin.models import LogEntry
 from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.signals import user_logged_in
 from django.core.exceptions import ValidationError
 from django.db.models import QuerySet
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.http import HttpRequest
 
 from accounts.models import User
 from accounts.sign_in import check_password
 from config.problems import Refused
+
+ADMIN_SECONDS = 8 * 60 * 60
 
 
 class AdminSignIn(AdminAuthenticationForm):
@@ -29,6 +35,20 @@ class AdminSignIn(AdminAuthenticationForm):
 
 
 admin.site.login_form = AdminSignIn
+
+
+@receiver(user_logged_in)
+def short_for_the_admin(request: HttpRequest, user: User, **_: Any) -> None:
+    """Whoever can set passwords is not signed in for a year like everybody else."""
+    if user.is_staff:
+        request.session.set_expiry(ADMIN_SECONDS)
+
+
+@receiver(post_delete, sender=User)
+def forget_in_the_diary(instance: User, **_: Any) -> None:
+    """The admin writes down what was changed, with usernames. A deleted person is in no list."""
+    about_people = LogEntry.objects.filter(content_type__model="user")
+    about_people.filter(object_id=str(instance.pk)).delete()
 
 
 @admin.register(User)

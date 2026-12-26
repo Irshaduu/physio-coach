@@ -6,11 +6,15 @@ from django.db import IntegrityError, transaction
 from django.db.models import QuerySet, Sum
 from django.http import Http404
 
+from accounts.limits import count
 from accounts.models import User
 from accounts.people import lock
 from history.models import SessionItem, WorkoutSession
 from history.schemas import SessionIn, SessionTotal
 from workouts.mine import visible
+
+# A phone whose guest was forgotten sends a year at once. The rest goes in the next hour.
+NEW_PER_HOUR = 500
 
 
 def totals(sessions: QuerySet[WorkoutSession]) -> list[SessionTotal]:
@@ -22,6 +26,8 @@ def totals(sessions: QuerySet[WorkoutSession]) -> list[SessionTotal]:
 
 def save_session(user: User, session_id: uuid.UUID, data: SessionIn) -> SessionTotal:
     """Stores a session once. What is stored never changes, whatever comes later."""
+    if not WorkoutSession.objects.filter(pk=session_id).exists():
+        count("session", user.pk, NEW_PER_HOUR)
     try:
         with transaction.atomic():
             user = lock(user)

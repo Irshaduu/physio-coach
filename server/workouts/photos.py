@@ -15,6 +15,7 @@ from workouts.models import Workout, WorkoutPhoto
 MAX_BYTES = 4 * 1024 * 1024
 MAX_PIXELS = 20_000_000
 LONGEST_SIDE = 1280
+MAX_PASSES = 100
 
 
 def shrink(upload: IO[bytes], size: int) -> bytes:
@@ -22,6 +23,11 @@ def shrink(upload: IO[bytes], size: int) -> bytes:
     if size > MAX_BYTES:
         raise _too_large()
     try:
+        # A JPEG may be drawn in many passes, one over the other. Cameras use about ten; thousands
+        # of them would keep the server busy for minutes.
+        if upload.read().count(b"\xff\xda") > MAX_PASSES:
+            raise ValueError("Too many passes")
+        upload.seek(0)
         # Reads only the start of the file. A small file can hold a picture that fills the memory.
         image: Image.Image = Image.open(upload, formats=["JPEG", "PNG", "WEBP"])
         if image.width * image.height > MAX_PIXELS:
