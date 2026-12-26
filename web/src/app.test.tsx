@@ -5,7 +5,7 @@ import { Screens } from './app';
 import { openPhone, saveMe } from './db';
 
 it.each([
-  ['/', 'My workouts'],
+  ['/', 'It counts out loud. You just move.'],
   ['/new', 'New workout'],
   ['/workouts/some-id', 'Change workout'],
   ['/ready', 'Ready workouts'],
@@ -16,7 +16,7 @@ it.each([
   ['/save', 'Save my progress'],
   ['/sign-in', 'Sign in'],
   ['/demo', 'Demo'],
-  ['/somewhere/else', 'My workouts'],
+  ['/somewhere/else', 'It counts out loud. You just move.'],
 ])('%s opens "%s"', async (address, title) => {
   render(
     <MemoryRouter initialEntries={[address]}>
