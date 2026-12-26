@@ -114,7 +114,7 @@ function Coach({ run }: { run: RunView }) {
               if (!paused) pause();
               setStopping(true);
             }}
-            className="-mr-2 min-h-12 flex-none px-2 text-[min(var(--text-base),4.5vw)] font-semibold text-soft underline underline-offset-4"
+            className="-mr-2 min-h-12 flex-none px-2 not-roomy:shrink not-roomy:wrap-anywhere text-[min(var(--text-base),4.5vw)] font-semibold text-soft underline underline-offset-4"
           >
             {text.stop}
           </button>
