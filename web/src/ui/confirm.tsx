@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from './button';
 
 type ConfirmProps = {
@@ -11,13 +11,21 @@ type ConfirmProps = {
   onYes: () => void;
 };
 
-/** A question over the screen. Only for what cannot be undone. */
+/**
+ * A question over the screen. Only for what cannot be undone. Shaky hands tap twice, and "yes" can
+ * lie right under the button that asked, so for a second it takes no tap. A key works at once.
+ */
 export function Confirm({ title, children, no, yes, onNo, onYes }: ConfirmProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const shown = dialog.current;
     shown?.showModal();
     return () => shown?.close();
+  }, []);
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 1000);
+    return () => clearTimeout(timer);
   }, []);
   return (
     <dialog
@@ -33,7 +41,11 @@ export function Confirm({ title, children, no, yes, onNo, onYes }: ConfirmProps)
         <h2>{title}</h2>
         {children && <p className="mb-2 text-soft">{children}</p>}
         <Button onClick={onNo}>{no}</Button>
-        <Button look="second" onClick={onYes}>
+        <Button
+          look="second"
+          aria-disabled={!ready}
+          onClick={({ detail }) => (ready || !detail) && onYes()}
+        >
           {yes}
         </Button>
       </div>
