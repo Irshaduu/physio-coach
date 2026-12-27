@@ -202,7 +202,7 @@ describe('in my plan', () => {
     fireEvent.click(bin);
     const undo = await screen.findByRole('button', { name: 'Undo' });
     const name = screen.getByRole('heading', { level: 1 });
-    expect(document.activeElement).toBe(name);
+    await waitFor(() => expect(document.activeElement).toBe(name));
     undo.focus();
     fireEvent.click(undo);
     await screen.findByRole('link', { name: 'In your plan' });

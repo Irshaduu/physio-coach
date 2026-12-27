@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { useParams } from 'react-router';
 import type { Numbers as Amount } from '../api/types';
-import { deleteWorkout, saveWorkout, useWorkout } from '../db';
+import { deleteWorkout, type ListEntry, saveWorkout, useWorkout } from '../db';
 import { Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
 import { BODY_PARTS, type Exercise, exerciseOf, type Moves } from '../library';
@@ -33,7 +33,8 @@ export function ExerciseScreen() {
 function OneExercise({ exercise }: { exercise: Exercise }) {
   const text = useText();
   const language = useLanguage();
-  const amount = useAmount(exercise);
+  const entry = useWorkout(exercise.id);
+  const amount = useAmount(exercise, entry);
   const scene = SCENES[exercise.slug];
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 animate-in flex-col gap-4 px-5 pt-3 desk:max-w-6xl desk:px-10 desk:pt-8">
@@ -67,7 +68,7 @@ function OneExercise({ exercise }: { exercise: Exercise }) {
             />
           </section>
         )}
-        <PlanButtons exercise={exercise} />
+        {entry !== undefined && <PlanButtons exercise={exercise} entry={entry} />}
       </div>
     </main>
   );
@@ -180,8 +181,7 @@ const numbersOf = ({ reps, hold_seconds, rest_seconds, both_sides }: Amount): Am
 });
 
 /** The numbers of an exercise, and how to change them. Undefined while they are read. */
-function useAmount(exercise: Exercise) {
-  const entry = useWorkout(exercise.id);
+function useAmount(exercise: Exercise, entry: ListEntry | null | undefined) {
   const [amount, setAmount] = useState<Amount | null>(null); // since this screen is open
   const [there, setThere] = useState(false);
   if (there !== !!entry) {
@@ -201,11 +201,9 @@ function useAmount(exercise: Exercise) {
   return { now, change };
 }
 
-function PlanButtons({ exercise }: { exercise: Exercise }) {
+function PlanButtons({ exercise, entry }: { exercise: Exercise; entry: ListEntry | null }) {
   const text = useText();
   const goBack = useBack();
-  const entry = useWorkout(exercise.id);
-  if (entry === undefined) return null;
   return (
     <InnerFoot>
       <UndoMessage />
