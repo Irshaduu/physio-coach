@@ -4,7 +4,7 @@
 
 **A coach for physiotherapy at home. It shows the exercise, counts out loud, and tells you when to rest.**
 
-<img src="docs/hero.webp" width="1000" alt="PhysioCoach on a laptop, with a map of the body, ready sets and exercises for the knee, and on a phone during a session: the coach lifts a leg, a large 3 in a ring, Hold, 3 of 10, first side">
+<img src="docs/hero.webp" width="1000" alt="PhysioCoach on a laptop, with a map of the body, ready sets and exercises for the knee, and on a phone during a session: the coach lifts a leg on a wide stage with a light for each second, below it Hold, a large 3, and 3 of 10, first side">
 
 100 exercises for ten parts of the body, or your own. In English and Malayalam. It works on a phone and on a laptop, without internet and without signing up.
 
@@ -23,7 +23,7 @@ The first version knew only my nine exercises. This one is for everybody: 100 ex
 - **A coach who shows it.** She or he moves with the voice: into the position at "Hold", and back at "Relax". Turn the picture with a finger to see it from the side.
 - **Hands-free.** One tap, then no touch until the end. The screen stays on, and the colour of the light says from across the room what to do.
 - **One side, then the other.** The coach says when to change, and mirrors the picture.
-- **Simple words.** Short steps, where you should feel it, and what to be careful about, in English that people of any country understand, and in Malayalam.
+- **Simple words.** Short steps, where you should feel it, and what to be careful about, in English that people of any country understand, and in Malayalam. One tap changes the language, also in the middle of a session.
 - **Without internet.** Everything is on the phone first. What you did is sent when the phone is online again, exactly once.
 - **Without an account.** Later you can save your progress and have it on all your phones.
 - **Private.** No email, no tracking, no ads. Photos are seen by their owner only, and the place and time are taken out of them.
