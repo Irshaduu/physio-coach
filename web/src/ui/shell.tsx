@@ -7,7 +7,8 @@ const TABS = ['/', '/exercises', '/progress', '/me'];
 
 /**
  * Around every screen except a running session. On a phone the four places are tabs below the main
- * screens; on a computer they are a bar at the side, always, and wide where there is room.
+ * screens; on a computer they are a bar at the side, always, and wide where there is room. In the
+ * page it comes first: with the keyboard nobody has to go through a hundred exercises to reach it.
  */
 export function Shell() {
   const text = useText();
@@ -21,9 +22,8 @@ export function Shell() {
   ] as const;
   return (
     <div className="flex min-h-dvh flex-col desk:pl-(--side)">
-      <Outlet />
       <nav
-        className={`sticky bottom-0 z-20 h-(--tabs) border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] desk:fixed desk:inset-y-0 desk:left-0 desk:block desk:h-auto desk:w-(--side) desk:border-t-0 desk:border-r desk:bg-transparent desk:px-2.5 desk:py-7 broad:px-4 ${main ? '' : 'hidden'}`}
+        className={`sticky bottom-0 z-20 order-last h-(--tabs) border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] desk:fixed desk:inset-y-0 desk:left-0 desk:block desk:h-auto desk:w-(--side) desk:border-t-0 desk:border-r desk:bg-transparent desk:px-2.5 desk:py-7 broad:px-4 ${main ? '' : 'hidden'}`}
       >
         <div className="hidden justify-center pb-7 desk:flex broad:justify-start broad:px-3 broad:pb-9">
           <Brand />
@@ -44,6 +44,7 @@ export function Shell() {
           ))}
         </div>
       </nav>
+      <Outlet />
     </div>
   );
 }
