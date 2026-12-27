@@ -4,7 +4,7 @@ import { deleteWorkout, staticAddress } from '../db';
 import { Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
 import { type Exercise, picturePath } from '../library';
-import { exerciseName, type Language, type Texts } from '../text';
+import { type Language, nameOf, type Texts } from '../text';
 import { Icon } from '../ui/icon';
 import { Picture } from '../ui/stage';
 import { addToPlan } from './chosen';
@@ -18,7 +18,7 @@ type ExerciseCardProps = {
 
 /** An exercise of the library. The round button puts it into the plan, the rest opens it. */
 export function ExerciseCard({ exercise, added, text, language }: ExerciseCardProps) {
-  const name = exerciseName(exercise, language);
+  const name = nameOf(exercise, language);
   // With a mouse, a look is enough to see how it goes: the coach moves while it is over the card.
   const [moving, setMoving] = useState(false);
   const scene = moving && SCENES[exercise.slug];

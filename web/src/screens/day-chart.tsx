@@ -54,7 +54,9 @@ export function DayChart({ days, from, to }: DayChartProps) {
     }
     setNear(best);
   };
-  const shown = near === null ? null : { day: days[near] as Day, spot: spots[near] as Spot };
+  // With another range the day that somebody pointed at may be gone.
+  const [day, spot] = near === null ? [] : [days[near], spots[near]];
+  const shown = day && spot ? { day, spot } : null;
   return (
     <div ref={place} className="relative">
       <svg

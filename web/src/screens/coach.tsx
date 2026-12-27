@@ -122,19 +122,20 @@ function Coach({ run }: { run: RunView }) {
   };
   const word = paused ? text.paused : words[cue.phase];
   const cheer = cheerOf(cue, language);
+  // While the coach explains an exercise, the words are more important than the ring. They stay when
+  // somebody pauses, because that is what people do who need more time to read.
+  const explains = cue.phase === 'intro';
+  const resting = cue.phase === 'break';
   // Only what is not on the screen already.
   let line = cheer ?? '';
-  if (paused) line = state.away ? text.paused_away : '';
-  else if (cue.say.some((each) => each.say === 'phrase' && each.id === 'safety')) {
+  if (cue.say.some((each) => each.say === 'phrase' && each.id === 'safety')) {
     line = text.about_safety;
-  } else if (cue.phase === 'intro') line = item.description;
+  } else if (explains) line = item.description;
+  else if (paused) line = state.away ? text.paused_away : '';
   else if (cue.phase === 'relax' && !cue.of) line = spoken;
   const light = paused ? null : LIGHTS[cue.phase];
-  // While the coach explains an exercise, the words are more important than the ring.
-  const explains = cue.phase === 'intro' && !paused;
-  const resting = cue.phase === 'break';
   // Nobody starts an exercise without its warning, so the picture gives way to it on small phones.
-  const careful = !paused && (resting || (explains && line === item.description));
+  const careful = resting || (explains && line === item.description);
 
   return (
     <main
@@ -178,14 +179,18 @@ function Coach({ run }: { run: RunView }) {
           </div>
         </div>
         <div
-          className={`grid justify-items-center gap-1 ${explains ? 'sideways:hidden' : ''} sideways:col-start-2 sideways:row-start-3 sideways:pr-5 desk:col-start-2 desk:row-start-2 desk:my-6 desk:justify-items-start desk:text-left`}
+          className={`grid justify-items-center gap-1 ${explains && !paused ? 'sideways:hidden' : ''} sideways:col-start-2 sideways:row-start-3 sideways:pr-5 desk:col-start-2 desk:row-start-2 desk:my-6 desk:justify-items-start desk:text-left`}
         >
-          {!explains && (
+          {(!explains || paused) && (
             <p className="text-3xl leading-tight font-semibold sideways:text-2xl desk:text-4xl">
               {word}
             </p>
           )}
-          <Times item={item} cue={cue} />
+          <div
+            className={`grid justify-items-center gap-1 desk:justify-items-start ${careful ? 'sideways:hidden' : ''}`}
+          >
+            <Times item={item} cue={cue} />
+          </div>
         </div>
         <div className="grid min-h-16 content-start justify-items-center pt-1.5 sideways:no-bar sideways:col-start-2 sideways:row-start-4 sideways:min-h-0 sideways:overflow-y-auto sideways:pr-5 sideways:text-center tall:min-h-19 desk:col-start-2 desk:row-start-3 desk:justify-items-start desk:text-left">
           <p
@@ -214,7 +219,7 @@ function Coach({ run }: { run: RunView }) {
         <Control
           icon="skip"
           name={text.skip}
-          className={canSkip ? 'bg-raised outline-line' : 'invisible'}
+          className="bg-raised outline-line"
           disabled={!canSkip}
           onClick={onceSkip(skip)}
         />
@@ -291,9 +296,12 @@ function Control({ icon, name, onClick, large, disabled, className = '' }: Contr
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={({ detail, currentTarget }) => {
+        if (detail) currentTarget.blur(); // after a click the space bar pauses, and not this button
+        onClick();
+      }}
       disabled={disabled}
-      className={`group grid w-24 justify-items-center gap-1.5 rounded-field text-tab leading-tight font-medium ${className.includes('invisible') ? 'invisible' : ''}`}
+      className={`group grid w-24 justify-items-center gap-1.5 rounded-field text-tab leading-tight font-medium ${disabled ? 'invisible' : ''}`}
     >
       <span
         className={`grid place-items-center rounded-full transition-transform duration-200 ease-out group-active:scale-90 ${large ? 'size-20 bg-linear-to-b from-go-top to-go text-on-go shadow-go' : `mt-2.5 size-15 outline -outline-offset-1 ${className}`}`}

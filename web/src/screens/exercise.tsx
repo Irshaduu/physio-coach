@@ -5,7 +5,7 @@ import { deleteWorkout, type ListEntry, saveWorkout, useWorkout } from '../db';
 import { Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
 import { BODY_PARTS, type Exercise, exerciseOf, type Moves } from '../library';
-import { exerciseName, type Language, useLanguage, useText } from '../text';
+import { type Language, nameOf, useLanguage, useText } from '../text';
 import { Button, ButtonLink, RoundButton } from '../ui/button';
 import { Icon, type IconName } from '../ui/icon';
 import { Back, InnerFoot, Screen, Title, useBack } from '../ui/screen';
@@ -43,7 +43,12 @@ function OneExercise({ exercise }: { exercise: Exercise }) {
       <div className="flex flex-1 flex-col gap-6 desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:grid-rows-[auto_auto_1fr] desk:items-start desk:gap-x-10">
         <div className="surface stage relative aspect-4/3 w-full overflow-hidden desk:max-h-[max(15rem,calc(100dvh-31.5rem))]">
           {scene && (
-            <Living scene={scene} act="show" turnable={text.turn_picture} className="size-full" />
+            <Living
+              scene={scene}
+              act="show"
+              turnName={text.turn_picture}
+              className="absolute inset-0"
+            />
           )}
           <span className="pointer-events-none absolute right-3 bottom-3 grid size-10 place-items-center rounded-full bg-ground/55 text-ink">
             <Icon name="turn" />
@@ -79,12 +84,8 @@ function Names({ exercise, language }: { exercise: Exercise; language: Language 
   const part = BODY_PARTS.find(({ id }) => id === exercise.body_part);
   return (
     <header>
-      {part && (
-        <p className="mb-1 font-medium text-green">
-          {language === 'ml' ? part.name_ml : part.name}
-        </p>
-      )}
-      <Title className="desk:text-3xl">{exerciseName(exercise, language)}</Title>
+      {part && <p className="mb-1 font-medium text-green">{nameOf(part, language)}</p>}
+      <Title className="desk:text-3xl">{nameOf(exercise, language)}</Title>
       <p className="mt-1.5 text-soft">{text.also(exercise.also)}</p>
     </header>
   );
@@ -152,7 +153,7 @@ function Facts({ exercise, ml }: { exercise: Exercise; ml: boolean }) {
           {exercise.needs.map((need) => text.need[need]).join(', ') || text.need_nothing}
         </Fact>
       </dl>
-      <p className="mt-3 text-sm text-soft">{text.ask_first}</p>
+      <p className="mt-3 text-soft">{text.ask_first}</p>
     </div>
   );
 }

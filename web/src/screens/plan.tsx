@@ -2,7 +2,7 @@ import { memo, useDeferredValue, useLayoutEffect, useState } from 'react';
 import { Link, useNavigationType } from 'react-router';
 import { type ListEntry, moveWorkout } from '../db';
 import { exerciseOf } from '../library';
-import { type Texts, useLanguage, useText, workoutName } from '../text';
+import { nameOf, type Texts, useLanguage, useText } from '../text';
 import { RoundButton } from '../ui/button';
 import { Icon } from '../ui/icon';
 import { Picture } from '../ui/stage';
@@ -56,7 +56,7 @@ export function Plan({ list }: { list: ListEntry[] }) {
             {order ? (
               <OrderCard
                 id={entry.workout.id}
-                name={workoutName(entry.workout, language)}
+                name={nameOf(entry.workout, language)}
                 photo={entry.photo}
                 drawn={!entry.workout.mine}
                 part={entry.workout.body_part}
@@ -67,7 +67,7 @@ export function Plan({ list }: { list: ListEntry[] }) {
             ) : (
               <PlanCard
                 entry={entry}
-                name={workoutName(entry.workout, language)}
+                name={nameOf(entry.workout, language)}
                 text={text}
                 number={index + 1}
               />

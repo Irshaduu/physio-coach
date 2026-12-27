@@ -98,6 +98,18 @@ describe('during a session', () => {
     vi.useRealTimers();
   });
 
+  it('leaves the space bar for the pause after a click with the mouse', () => {
+    run();
+    open('/go');
+    const pause = screen.getByRole('button', { name: 'Pause' });
+    pause.focus(); // as a mouse does
+    fireEvent.click(pause, { detail: 1 });
+    expect(document.activeElement).not.toBe(pause);
+    pause.focus(); // with the Tab key somebody wants to stay there
+    fireEvent.click(pause);
+    expect(document.activeElement).toBe(pause);
+  });
+
   it('has no Skip on the last exercise, where it would end the session', () => {
     const skip = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Skip' });
     run();

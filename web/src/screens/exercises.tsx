@@ -2,7 +2,7 @@ import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState
 import { Link, useNavigationType, useSearchParams } from 'react-router';
 import { useHasSessions, useList, useUndo } from '../db';
 import { BODY_PARTS, type BodyPart, EXERCISES, type Exercise, SETS } from '../library';
-import { useLanguage, useText } from '../text';
+import { nameOf, useLanguage, useText } from '../text';
 import { ButtonLink } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { Icon } from '../ui/icon';
@@ -103,6 +103,7 @@ function SearchField({ typed, onType }: { typed: string; onType: (words: string)
         enterKeyHint="search"
         autoComplete="off"
         onChange={(event) => onType(event.target.value)}
+        onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
         className={`${FIELD} rounded-full! pl-12`}
       />
     </div>
@@ -145,7 +146,7 @@ function PartChips({
           onClick={() => onChoose(part.id)}
           className={chip}
         >
-          {language === 'ml' ? part.name_ml : part.name}
+          {nameOf(part, language)}
         </button>
       ))}
     </div>
@@ -183,8 +184,7 @@ function OnePart({ part, mine }: { part: BodyPart; mine: Set<string> }) {
       <ExerciseSets sets={sets} mine={mine} text={text} language={language} />
       <section>
         <h2 className="mb-3">
-          {language === 'ml' ? part.name_ml : part.name}{' '}
-          <span className="font-normal text-soft">{exercises.length}</span>
+          {nameOf(part, language)} <span className="font-normal text-soft">{exercises.length}</span>
         </h2>
         <Cards exercises={exercises} mine={mine} />
       </section>
@@ -205,7 +205,7 @@ function EveryPart({ mine, onChoose }: { mine: Set<string>; onChoose: (part: str
         return (
           <section key={part.id}>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3">
-              <h2>{language === 'ml' ? part.name_ml : part.name}</h2>
+              <h2>{nameOf(part, language)}</h2>
               <button
                 type="button"
                 onClick={() => onChoose(part.id)}

@@ -26,24 +26,58 @@ const all = EXERCISES.map((exercise) => {
   const needs = exercise.needs.map((need) => `${texts.en.need[need]} ${texts.ml.need[need]}`);
   const names = [exercise.name, exercise.name_ml, exercise.also].join(' ');
   const { feel, feel_ml } = exercise;
-  const more = [partNames.get(exercise.body_part), feel, feel_ml, ...needs, goodFor(exercise)];
-  return { exercise, names: plain(names), more: plain(more.join(' ')) };
+  const more = [feel, feel_ml, ...needs, goodFor(exercise)].join(' ');
+  const part = partNames.get(exercise.body_part) ?? '';
+  return { exercise, part: plain(part), names: plain(names), more: plain(more) };
 });
-const everything = all.map(({ names, more }) => `${names} ${more}`).join(' ');
+const everything = all.map(({ part, names, more }) => `${part} ${names} ${more}`).join(' ');
 
 /** Other everyday words, and those from the hospital, with the one that the library uses. */
-const SAME = new Map(
-  [
-    ...['abs belly', 'core belly', 'stomach belly', 'tummy belly', 'bottom buttock', 'bum buttock'],
-    ...['groin inner thigh', 'shin front of your lower leg', 'spine back', 'posture upper back'],
-    ...['sciatica lower back', 'headache neck', 'rotator shoulder', 'carpal wrist', 'acl knee'],
-    ...['meniscus knee', 'operation surgery', 'arthritis stiff', 'dumbbell weight'],
-    ...['walking walk', 'fall balance', 'feet foot', 'calves calf'],
-    ...['ഭിത്തി ചുമര്', 'മതിൽ ചുമര്', 'ടവൽ തോർത്ത്', 'മടമ്പ് ഉപ്പൂറ്റി', 'കുതികാൽ ഉപ്പൂറ്റി'],
-    ...['മുട്ട് കാൽമുട്ട്', 'മുതുക് പുറം', 'നട്ടെല്ല് പുറം', 'അരക്കെട്ട് ഇടുപ്പ്', 'പെരുവിരൽ കാൽവിരൽ', 'സർജറി ഓപ്പറേഷൻ'],
-    ...['ശ്വാസം ശ്വസന', 'എഴുന്നേൽക്കുക എണീക്ക', 'എണീക്കുക എണീക്ക', 'നടത്തം നടക്ക', 'നടക്കുക നടക്ക'],
-  ].map((pair) => plain(pair).split(/ (.*)/s) as [string, string]),
-);
+const SAME = plainPairs({
+  abs: 'belly',
+  acl: 'knee',
+  arthritis: 'stiff',
+  bottom: 'buttock',
+  bum: 'buttock',
+  calves: 'calf',
+  carpal: 'wrist',
+  core: 'belly',
+  dumbbell: 'weight',
+  fall: 'balance',
+  feet: 'foot',
+  groin: 'inner thigh',
+  headache: 'neck',
+  meniscus: 'knee',
+  operation: 'surgery',
+  posture: 'upper back',
+  rotator: 'shoulder',
+  sciatica: 'lower back',
+  shin: 'front of your lower leg',
+  spine: 'back',
+  stomach: 'belly',
+  tummy: 'belly',
+  walking: 'walk',
+  അരക്കെട്ട്: 'ഇടുപ്പ്',
+  എണീക്കുക: 'എണീക്ക',
+  എഴുന്നേൽക്കുക: 'എണീക്ക',
+  കുതികാൽ: 'ഉപ്പൂറ്റി',
+  ടവൽ: 'തോർത്ത്',
+  നടക്കുക: 'നടക്ക',
+  നടത്തം: 'നടക്ക',
+  നട്ടെല്ല്: 'പുറം',
+  പെരുവിരൽ: 'കാൽവിരൽ',
+  ഭിത്തി: 'ചുമര്',
+  മടമ്പ്: 'ഉപ്പൂറ്റി',
+  മതിൽ: 'ചുമര്',
+  മുട്ട്: 'കാൽമുട്ട്',
+  മുതുക്: 'പുറം',
+  ശ്വാസം: 'ശ്വസന',
+  സർജറി: 'ഓപ്പറേഷൻ',
+});
+
+function plainPairs(words: Record<string, string>): Map<string, string> {
+  return new Map(Object.entries(words).map(([typed, used]) => [plain(typed), plain(used)]));
+}
 
 /** "Squats" is found where "squat" is. And തോളു is what stays of തോളുവേദന; only നടു ends so by itself. */
 function known(typed: string): string {
@@ -67,11 +101,18 @@ function wordsOf(typed: string): string[] {
   return useful.length ? useful : words;
 }
 
-/** All words must be there. Those with a fitting name come first. */
+/**
+ * All words must be there. First come those for the part of the body, then those with a fitting
+ * name, then the others: whoever types "knee" has a knee that hurts.
+ */
 export function find(typed: string): Exercise[] {
   const words = wordsOf(typed);
-  const has = (text: string) => words.length > 0 && words.every((word) => text.includes(word));
-  const byName = all.filter(({ names }) => has(names));
-  const others = all.filter(({ names, more }) => !has(names) && has(`${names} ${more}`));
-  return [...byName, ...others].map(({ exercise }) => exercise);
+  if (!words.length) return [];
+  const has = (text: string) => words.every((word) => text.includes(word));
+  const found = [
+    ...all.filter(({ part }) => has(part)),
+    ...all.filter(({ names }) => has(names)),
+    ...all.filter(({ part, names, more }) => has(`${part} ${names} ${more}`)),
+  ];
+  return [...new Set(found)].map(({ exercise }) => exercise);
 }

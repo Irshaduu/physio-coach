@@ -1,6 +1,6 @@
 import { staticAddress } from '../db';
 import { type ExerciseSet, exercisesOf, picturePath } from '../library';
-import type { Language, Texts } from '../text';
+import { type Language, nameOf, type Texts } from '../text';
 import { Icon } from '../ui/icon';
 import { Picture } from '../ui/stage';
 import { addToPlan } from './chosen';
@@ -25,7 +25,7 @@ export function ExerciseSets({ sets, mine, text, language }: SetsProps) {
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-sm text-soft">{text.ask_first}</p>
+      <p className="mt-3 text-soft">{text.ask_first}</p>
     </section>
   );
 }
@@ -36,7 +36,7 @@ function SetCard({ set, mine, text, language }: Omit<SetsProps, 'sets'> & { set:
   const exercises = exercisesOf(set);
   const missing = exercises.filter(({ id }) => !mine.has(id));
   const ml = language === 'ml';
-  const name = ml ? set.name_ml || set.name : set.name;
+  const name = nameOf(set, language);
   return (
     <div className="surface flex h-full flex-col overflow-hidden">
       <div className="grid grid-cols-3 gap-0.5">

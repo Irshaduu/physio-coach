@@ -109,6 +109,15 @@ describe('an exercise that moves', () => {
     expect(during(10)).toEqual([]);
   });
 
+  it('goes on around the circle to its beginning, instead of all the way back', () => {
+    const next = show({ ...HELD, moves: 'round', pace: 4000 }, 'hold', 20);
+    during(3);
+    expect(place()).toBeCloseTo(0.75, 1);
+    next('rest');
+    expect(Math.min(...during(1))).toBeGreaterThanOrEqual(0.74);
+    expect(place()).toBe(1); // the same place as 0
+  });
+
   it('goes round, and the other way after half of the time', () => {
     show({ ...HELD, moves: 'round', pace: 4000, turns: true }, 'hold', 20);
     during(1);

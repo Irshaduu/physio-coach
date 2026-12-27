@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Me, SessionTotal, Workout } from '../api/types';
-import { phoneLanguage, texts, workoutName } from '../text/texts';
+import { nameOf, phoneLanguage, texts } from '../text/texts';
 import { READY, staticAddress } from './library';
 import { photoAddresses } from './photos';
 import { db, getSetting, type ProblemRow } from './schema';
@@ -19,17 +19,6 @@ export function useWorkout(id: string): ListEntry | null | undefined {
     async () => (await readList()).find((entry) => entry.workout.id === id) ?? null,
     [id],
   );
-}
-
-/** The ready-made workouts that are not in my list. */
-export function useReady(): Workout[] | undefined {
-  return useLiveQuery(async () => {
-    const mine = new Set((await readList()).map((entry) => entry.workout.id));
-    return READY.filter((workout) => !mine.has(workout.id)).map((workout) => ({
-      ...workout,
-      photo_url: staticAddress(workout.photo_url),
-    }));
-  });
 }
 
 /** Every session, oldest first. */
@@ -71,7 +60,7 @@ export function useUndo(): { id: string; name: string } | null {
   const undo = useLiveQuery(async () => {
     const workout = await db.workouts.filter((each) => !!each.deleted_at).first();
     const language = (await getSetting('me'))?.language ?? phoneLanguage();
-    return workout ? { id: workout.id, name: workoutName(workout, language) } : null;
+    return workout ? { id: workout.id, name: nameOf(newest(workout), language) } : null;
   });
   return undo ?? null;
 }
@@ -107,14 +96,19 @@ export async function hasSessions(): Promise<boolean> {
   return (await db.sessions.count()) > 0;
 }
 
+const inApp = new Map(READY.map((workout) => [workout.id, workout]));
+/** The texts and the picture of a ready-made one come with the app. The phone may keep older ones. */
+const newest = (workout: Workout): Workout => inApp.get(workout.id) ?? workout;
+
 export async function readList(): Promise<ListEntry[]> {
   const rows = await db.list.orderBy('position').toArray();
   const workouts = new Map((await db.workouts.toArray()).map((workout) => [workout.id, workout]));
   const photos = await photoAddresses();
   // Lists from before "both sides" do not say it.
   return rows.flatMap(({ workout_id, position: _, both_sides = false, ...numbers }) => {
-    const workout = workouts.get(workout_id);
-    if (!workout || workout.deleted_at) return [];
+    const kept = workouts.get(workout_id);
+    if (!kept || kept.deleted_at) return [];
+    const workout = newest(kept);
     const photo = workout.mine
       ? (photos.get(workout_id) ?? null)
       : staticAddress(workout.photo_url);

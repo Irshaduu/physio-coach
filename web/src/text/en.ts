@@ -326,4 +326,6 @@ export const en = {
   demo_busy: 'Opening the demo',
   demo_not_empty: 'This phone is in use already, so the demo was not opened. Nothing was changed.',
   try_again: 'Try again',
+  broken: 'Something went wrong',
+  broken_more: 'Your exercises and your progress are safe.',
 };

@@ -13,7 +13,7 @@ import {
 } from '../db';
 import { newId } from '../id';
 import { BODY_PARTS } from '../library';
-import { useLanguage, useText } from '../text';
+import { nameOf, useLanguage, useText } from '../text';
 import { Button } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { InnerFoot, Screen, useBack } from '../ui/screen';
@@ -190,15 +190,15 @@ function BodyParts({ chosen, onChoose }: BodyPartsProps) {
         {text.body_part} <span className="font-normal text-soft">({text.optional})</span>
       </legend>
       <div className="flex flex-wrap gap-2">
-        {BODY_PARTS.map(({ id, name, name_ml }) => (
+        {BODY_PARTS.map((part) => (
           <button
-            key={id}
+            key={part.id}
             type="button"
-            aria-pressed={chosen === id}
-            onClick={() => onChoose(chosen === id ? null : id)}
+            aria-pressed={chosen === part.id}
+            onClick={() => onChoose(chosen === part.id ? null : part.id)}
             className="min-h-12 rounded-full bg-raised px-4 font-medium outline outline-line -outline-offset-1 aria-pressed:bg-go aria-pressed:text-on-go"
           >
-            {language === 'ml' ? name_ml : name}
+            {nameOf(part, language)}
           </button>
         ))}
       </div>

@@ -137,6 +137,16 @@ describe('searching', () => {
     expect(words()).toBe('');
   });
 
+  it('puts the keyboard away with its Search key', async () => {
+    open('/exercises');
+    const field = await screen.findByRole('searchbox');
+    field.focus();
+    fireEvent.keyDown(field, { key: 'k' });
+    expect(document.activeElement).toBe(field);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(document.activeElement).not.toBe(field);
+  });
+
   it('is over when a part is chosen', async () => {
     open('/exercises');
     await type('Search', 'bicycle');

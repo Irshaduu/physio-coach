@@ -5,7 +5,7 @@ import { type ListEntry, useList, useMe, useUndo } from '../db';
 import { Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
 import { exerciseOf } from '../library';
-import { useLanguage, useText, workoutName } from '../text';
+import { nameOf, useLanguage, useText } from '../text';
 import { longDay } from '../text/dates';
 import { Button } from '../ui/button';
 import { Icon } from '../ui/icon';
@@ -110,7 +110,7 @@ function Hero({ list, open, minutes, setStart }: HeroProps) {
           )}
           {entry && !open && (
             <p className="mt-1 line-clamp-2 text-soft pocket:hidden">
-              {text.next_workout(workoutName(entry.workout, language))}
+              {text.next_workout(nameOf(entry.workout, language))}
             </p>
           )}
         </div>

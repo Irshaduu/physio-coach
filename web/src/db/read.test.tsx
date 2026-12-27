@@ -13,7 +13,6 @@ import {
   saveWorkout,
   useList,
   useMe,
-  useReady,
   useSending,
   useSessions,
   useSettings,
@@ -27,7 +26,6 @@ it('updates by itself', async () => {
   const { result } = renderHook(() => ({
     list: useList(),
     me: useMe(),
-    ready: useReady(),
     sending: useSending(),
     sessions: useSessions(),
     settings: useSettings(),
@@ -38,7 +36,6 @@ it('updates by itself', async () => {
   await waitFor(() =>
     expect(result.current).toMatchObject({ list: [], sessions: [], missing: null }),
   );
-  expect(result.current.ready).toHaveLength(100);
 
   const same = { id: newId(), name: 'Wrist curl', description: '', ...STARTING_NUMBERS };
   await act(() => saveWorkout(same));

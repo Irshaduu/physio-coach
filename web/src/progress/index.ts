@@ -1,5 +1,6 @@
 /** The only place where scores are worked out. */
 import type { SessionTotal } from '../api/types';
+import { before } from '../text/dates';
 
 export type Day = {
   date: string; // the user's own date, 2026-12-26
@@ -58,12 +59,9 @@ export function summary(days: Day[]): Summary {
 /** How many days in a row have a session, up to today. A day that is not over yet breaks nothing. */
 export function streak(dates: string[], today: string): number {
   const all = new Set(dates);
-  const DAY = 86_400_000;
-  const back = (count: number) =>
-    new Date(Date.parse(today) - count * DAY).toISOString().slice(0, 10);
   const first = all.has(today) ? 0 : 1;
   let count = 0;
-  while (all.has(back(first + count))) count++;
+  while (all.has(before(today, first + count))) count++;
   return count;
 }
 
