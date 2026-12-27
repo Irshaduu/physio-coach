@@ -1,5 +1,6 @@
-/** The phone app and the server agree on limits, workouts and texts. */
+/** The phone app and the server agree on limits, exercises and texts. */
 import { existsSync, readFileSync } from 'node:fs';
+import { extname } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { LIMITS, READY, STARTING_NUMBERS } from './db';
 import { db } from './db/schema';
@@ -23,33 +24,61 @@ describe('limits', () => {
   });
 });
 
-describe('the ready-made workouts', () => {
-  it('are nine, with fixed IDs, both languages and a picture', () => {
-    expect(new Set(READY.map((workout) => workout.id)).size).toBe(9);
-    expect(READY[0]).toMatchObject({
-      id: '706f5222-1f8c-537f-a2ed-46c2af054706',
+describe('the ready-made exercises', () => {
+  it('are a hundred, with fixed IDs, both languages and a picture', () => {
+    expect(new Set(READY.map((workout) => workout.id)).size).toBe(100);
+    expect(READY.find(({ id }) => id === '706f5222-1f8c-537f-a2ed-46c2af054706')).toMatchObject({
+      photo_url: '/library/quad-set.svg',
       body_part: 'knee',
+      mine: false,
     });
     for (const workout of READY) {
       expect(workout.name_ml && workout.description_ml && workout.description).toBeTruthy();
       expect(existsSync(`public${workout.photo_url}`)).toBe(true);
     }
-    expect(STARTING_NUMBERS).toEqual({ reps: 20, hold_seconds: 10, rest_seconds: 5 });
+    expect(STARTING_NUMBERS).toEqual({
+      ...{ reps: 10, hold_seconds: 5, rest_seconds: 3 },
+      both_sides: false,
+    });
+  });
+
+  it('have their pictures without internet, too', () => {
+    const kept = readFileSync('vite.config.ts', 'utf8').match(/globPatterns: \[(.*?)\]/s)?.[1];
+    const kinds = new Set(READY.map(({ photo_url }) => extname(photo_url ?? '')));
+    for (const kind of kinds) expect(kept).toContain(`'library/*${kind}'`);
   });
 });
 
 describe('texts', () => {
+  /** Every text with its key, also those in lists, and those that are made with numbers. */
+  function all(text: unknown, key: string): [string, string][] {
+    if (typeof text === 'string') return [[key, text]];
+    if (typeof text === 'function') return [[key, text(2, 2, 2, 2, 2)]];
+    return Object.entries(text as object).flatMap(([name, each]) => all(each, `${key} ${name}`));
+  }
+
   it('are all there in Malayalam', () => {
-    for (const key of Object.keys(en) as (keyof typeof en)[]) {
-      const say = ml[key] as string | ((...args: unknown[]) => string);
-      expect(typeof say === 'function' ? say('x') : say).toMatch(/[\u0d00-\u0d7f]/);
+    const malayalam = new Map(all(ml, ''));
+    for (const [key, words] of all(en, '')) {
+      if (/[a-z]/i.test(words)) expect(malayalam.get(key), key).toMatch(/[\u0d00-\u0d7f]/);
+    }
+    expect(malayalam.size).toBe(all(en, '').length);
+  });
+
+  it('never use one Malayalam word for two different things', () => {
+    const change = ml.change_order.split(' ').at(-1) as string;
+    expect(ml.remove_photo).not.toContain(change);
+    for (const together of [
+      [ml.stop, ml.pause, ml.continue, ml.skip, ml.go_back, ml.back],
+      [ml.hold, ml.keep_moving, ml.slowly, ml.relax, ml.rest, ml.other_side, ml.get_ready],
+      [ml.reps, ml.hold_seconds, ml.move_seconds, ml.rest_seconds],
+      [ml.start, ml.start_again, ml.continue],
+      [ml.take_photo, ml.choose_photo, ml.remove_photo],
+      [ml.add_to_plan, ml.in_plan, ml.take_off],
+    ]) {
+      expect(new Set(together).size, together.join(', ')).toBe(together.length);
     }
   });
-});
-
-it('never uses one Malayalam word for two different things', () => {
-  expect(ml.remove_photo).not.toContain(ml.change);
-  expect(ml.go_back).not.toBe(ml.back);
 });
 
 describe('IDs', () => {
@@ -65,7 +94,7 @@ describe('npm run sample', () => {
   it('fills an empty phone, and only an empty one', async () => {
     await fillPhone();
     await fillPhone();
-    expect(await db.list.count()).toBe(5);
+    expect(await db.list.count()).toBe(7);
     expect(await db.sessions.count()).toBe(9);
   });
 });

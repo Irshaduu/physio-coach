@@ -109,7 +109,7 @@
 @custom-variant roomy (@media (min-height: 30rem));
 @custom-variant tall (@media (min-height: 46rem));
 @custom-variant sideways (@media (max-height: 30rem) and (orientation: landscape));
-/* A computer or a large tablet: the tabs become a bar at the side. */
+/* A computer or a tablet held sideways: the tabs become a bar at the side, wide only from `broad` on. */
 @custom-variant desk (@media (min-width: 62rem) and (min-height: 30rem));
 /* Everything smaller: desk turned around. */
 @custom-variant pocket {
@@ -127,6 +127,12 @@
 @media (min-width: 62rem) and (min-height: 30rem) {
   :root {
     --tabs: 0px;
+    --side: 104px;
+  }
+}
+
+@media (min-width: 84rem) and (min-height: 30rem) {
+  :root {
     --side: 256px;
   }
 }
@@ -162,6 +168,7 @@
     background: var(--color-ground);
     color: var(--color-ink);
     overflow-wrap: break-word;
+    text-wrap: pretty; /* no word alone on the last line */
     overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
@@ -190,7 +197,8 @@
 
   h1,
   h2,
-  h3 {
+  h3,
+  strong {
     text-wrap: balance;
   }
 

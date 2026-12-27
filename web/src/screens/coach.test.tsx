@@ -1,48 +1,12 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
-import { openPhone, saveSession } from '../db';
-import type { Cue, Item, RunState } from '../engine';
+import { openPhone } from '../db';
+import { lines } from '../voice/lines';
+import { run, two } from './test-run';
 import { address, open, tap } from './test-tools';
 
 vi.mock('../coach');
-
-const item = (name: string, reps: number): Item => ({
-  workout_id: name,
-  name,
-  description: '',
-  body_part: null,
-  reps,
-  hold_seconds: 10,
-  rest_seconds: 5,
-});
-const HOLD: Cue = {
-  phase: 'hold',
-  item: 1,
-  side: 1,
-  rep: 3,
-  second: 7,
-  of: 10,
-  say: [{ say: 'number', n: 7 }],
-  wait: 'clock',
-  counts: false,
-  done: 2,
-};
-const RUNNING: RunState = {
-  status: 'running',
-  index: 40,
-  done: [20, 2],
-  can_go_back: false,
-  away: false,
-};
-const run = (cue: Partial<Cue> = {}, state: Partial<RunState> = {}, spoken = '7', reps = 20) =>
-  vi.mocked(coach.useRun).mockReturnValue({
-    state: { ...RUNNING, ...state },
-    cue: { ...HOLD, ...cue },
-    items: [item('Quad sets', reps), item('Wrist curl', reps)],
-    spoken,
-    seconds_left: 610,
-  });
 
 beforeEach(async () => {
   await openPhone();
@@ -54,23 +18,52 @@ describe('during a session', () => {
     run();
     open('/go');
     expect(screen.getByRole('heading', { name: 'Wrist curl' })).toBeDefined();
-    for (const text of ['7', 'Hold', '3 of 20 times', 'Workout 2 of 2', 'About 11 min left']) {
+    for (const text of ['7', 'Hold', '3 of 20', 'Exercise 2 of 2', 'About 11 min left']) {
       expect(screen.getByText(text)).toBeDefined();
     }
   });
 
-  it('names the next workout in the break', () => {
-    run({ phase: 'break', rep: 0, second: 42, of: 60, say: [] }, {}, 'Rest for a minute.');
+  it('names the next exercise in the rest between two', () => {
+    run({ phase: 'break', rep: 0, second: 42, of: 60, say: [] }, {}, { spoken: 'Take a rest.' });
     open('/go');
     expect(screen.getByRole('heading', { name: 'Next: Wrist curl' })).toBeDefined();
-    expect(screen.getByText('Rest')).toBeDefined();
-    expect(screen.getByText('Rest for a minute.')).toBeDefined();
+    for (const text of ['Rest', '42', '20 times, hold 10 s']) {
+      expect(screen.getByText(text)).toBeDefined();
+    }
+    expect(screen.queryByText('Take a rest.')).toBeNull(); // the word is there already, and large
+  });
+
+  it('says how to do it first, and then "Get ready"', () => {
+    const items = two({ description: 'Slowly up, slowly down.' });
+    run({ phase: 'intro', rep: 0, second: 0 }, {}, { items });
+    const first = open('/go');
+    expect(screen.getByText('Slowly up, slowly down.')).toBeDefined();
+    expect(screen.queryByText('Get ready')).toBeNull(); // the words need the room
+    first.unmount();
+    run({ phase: 'ready', rep: 1, second: 0 }, {}, { items });
+    open('/go');
+    expect(screen.getByText('Get ready')).toBeDefined();
+    expect(screen.queryByText('Slowly up, slowly down.')).toBeNull();
   });
 
   it('shows the safety line while it is said', () => {
-    run({ phase: 'intro', second: 0, say: [{ say: 'phrase', id: 'safety' }] }, {}, 'Workout 1');
+    const say = [{ say: 'phrase', id: 'safety' } as const];
+    const items = two({ description: 'Slowly up.' });
+    run({ phase: 'intro', rep: 0, second: 0, say }, {}, { items });
     open('/go');
     expect(screen.getByText(/^Stop if you feel sharp pain/)).toBeDefined();
+    expect(screen.queryByText('Slowly up.')).toBeNull();
+  });
+
+  it('shows the encouraging line, and the last word of an exercise', () => {
+    run({ phase: 'ready', second: 0, say: [{ say: 'phrase', id: 'early_smooth' }] });
+    const ready = open('/go');
+    expect(screen.getByText(lines.early_smooth.en)).toBeDefined();
+    ready.unmount();
+    run({ phase: 'relax', second: 0, of: 0 }, {}, { spoken: lines.last_relax.en });
+    open('/go');
+    expect(screen.getByText('Relax')).toBeDefined();
+    expect(screen.getByText(lines.last_relax.en)).toBeDefined();
   });
 
   it('pauses and goes on', async () => {
@@ -82,19 +75,42 @@ describe('during a session', () => {
     first.unmount();
     run({}, { status: 'paused', away: true });
     open('/go');
+    expect(screen.getByText('Paused')).toBeDefined();
     expect(screen.getByText('Paused while you were away')).toBeDefined();
     await tap('Continue');
     expect(coach.resume).toHaveBeenCalledOnce();
   });
 
-  it('has no Skip on the last workout, where it would end the session', () => {
+  it('pauses and goes on with the space bar, unless it presses a button', () => {
+    vi.useFakeTimers({ toFake: ['performance'] });
+    run();
+    const first = open('/go');
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Skip' }), { key: ' ' });
+    fireEvent.keyDown(document.body, { key: 'x' });
+    expect(coach.pause).not.toHaveBeenCalled();
+    fireEvent.keyDown(document.body, { key: ' ' });
+    expect(coach.pause).toHaveBeenCalledOnce();
+    first.unmount();
+    run({}, { status: 'paused' });
+    open('/go');
+    fireEvent.keyDown(document.body, { key: ' ' });
+    expect(coach.resume).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+  });
+
+  it('has no Skip on the last exercise, where it would end the session', () => {
+    const skip = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Skip' });
     run();
     const last = open('/go');
-    expect(screen.queryByRole('button', { name: 'Skip' })).toBeNull();
+    expect(skip().className).toContain('invisible'); // only its place stays, so nothing moves
+    fireEvent.click(skip());
+    expect(coach.skip).not.toHaveBeenCalled();
     last.unmount();
     run({ phase: 'break' }); // before the last one
     open('/go');
-    expect(screen.getByRole('button', { name: 'Skip' })).toBeDefined();
+    expect(skip().className).not.toContain('invisible');
+    fireEvent.click(skip());
+    expect(coach.skip).toHaveBeenCalledOnce();
   });
 
   it('skips, and offers to go back for a while', async () => {
@@ -118,6 +134,8 @@ describe('stopping', () => {
     open('/go');
     await tap('Stop');
     expect(coach.pause).toHaveBeenCalledOnce();
+    fireEvent.keyDown(document.body, { key: ' ' }); // the question waits for its answer
+    expect(coach.pause).toHaveBeenCalledOnce();
     await tap('Continue');
     expect(coach.resume).toHaveBeenCalledOnce();
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -128,26 +146,35 @@ describe('stopping', () => {
     run();
     open('/go');
     await tap('Stop');
+    expect(screen.getByRole('dialog').textContent).toContain('What you did so far is saved.');
     await tap('End and save');
     expect(coach.stop).toHaveBeenCalledOnce();
     expect(address()).toBe('/done');
     expect(screen.getByRole('heading', { name: 'Good work' })).toBeDefined();
-    expect(screen.getByText('You did 55% of your list.')).toBeDefined();
+    expect(screen.getByText('You did 55% of your plan.')).toBeDefined();
   });
 
-  it('never says 0% to somebody who did something', async () => {
-    run({}, { done: [1, 0] }, '7', 125);
+  it('counts both sides, where there are two', async () => {
+    run({}, { done: [10, 0] }, { items: two({ reps: 10, both_sides: true }) });
     open('/go');
     await tap('Stop');
     await tap('End and save');
-    expect(screen.getByText('You did 1% of your list.')).toBeDefined();
+    expect(screen.getByText('You did 25% of your plan.')).toBeDefined();
   });
 
-  it('does not say "You stopped" while it still asks', async () => {
+  it('never says 0% to somebody who did something', async () => {
+    run({}, { done: [1, 0] }, { items: two({ reps: 125 }) });
+    open('/go');
+    await tap('Stop');
+    await tap('End and save');
+    expect(screen.getByText('You did 1% of your plan.')).toBeDefined();
+  });
+
+  it('does not say "Stopped" while it still asks', async () => {
     run({}, { done: [0, 0] });
     open('/go');
     await tap('Stop');
-    expect(screen.getByRole('dialog').textContent).not.toContain('You stopped');
+    expect(screen.getByRole('dialog').textContent).not.toContain('Stopped');
   });
 
   it('says so when nothing was done', async () => {
@@ -161,40 +188,22 @@ describe('stopping', () => {
   });
 });
 
-describe('the end', () => {
-  it('opens Finished by itself, then Progress', async () => {
-    run({}, { status: 'finished', done: [20, 20] });
-    open('/go');
-    await waitFor(() => expect(address()).toBe('/done'));
-    expect(screen.getByRole('heading', { name: 'All done. Well done!' })).toBeDefined();
-    expect(await screen.findByRole('link', { name: 'Save my progress' })).toBeDefined();
-    await tap('Done', 'link');
-    expect(address()).toBe('/progress');
-  });
-
-  it('offers the home screen on Android after a finished session', async () => {
-    await saveSession('6f1c2f4e-0000-4000-8000-000000000009', {
-      started_at: '2026-12-26T08:00:00.000Z',
-      ended_at: '2026-12-26T08:10:00.000Z',
-      utc_offset_minutes: 330,
-      status: 'finished',
-      daily_goal: 1,
-      items: [],
-    });
-    const prompt = vi.fn(async () => {});
-    open('/done');
-    act(() => {
-      window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt }));
-    });
-    await tap('Put the app on my home screen');
-    expect(prompt).toHaveBeenCalledOnce();
-    expect(screen.queryByRole('button', { name: 'Put the app on my home screen' })).toBeNull();
-  });
+it('opens Finished by itself at the end, then Progress', async () => {
+  run({}, { status: 'finished', done: [20, 20] });
+  open('/go');
+  await waitFor(() => expect(address()).toBe('/done'));
+  expect(screen.getByRole('heading', { name: 'All done. Well done!' })).toBeDefined();
+  expect(await screen.findByRole('link', { name: 'Save my progress' })).toBeDefined();
+  await tap('Done', 'link');
+  expect(address()).toBe('/progress');
 });
 
 it('goes on from its own screen after a reload', async () => {
   vi.mocked(coach.useRun).mockReturnValue(null);
-  vi.mocked(coach.useOpenSession).mockReturnValue({ name: 'Curl', done: 7, target: 20 });
+  vi.mocked(coach.useOpenSession).mockReturnValue({
+    ...{ workout_id: 'curl', name: 'Curl' },
+    ...{ done: 7, target: 20 },
+  });
   open('/go');
   await tap('Continue Curl 7 of 20');
   expect(coach.continueSession).toHaveBeenCalledOnce();
@@ -205,9 +214,10 @@ it('without a session it leads back, but not in the moment before one starts', (
   vi.useFakeTimers();
   vi.mocked(coach.useRun).mockReturnValue(null);
   open('/go');
-  expect(screen.queryByText('No workout is running.')).toBeNull();
+  expect(screen.queryByText('No session is running.')).toBeNull();
   act(() => vi.advanceTimersByTime(500));
   vi.useRealTimers();
-  fireEvent.click(screen.getByRole('link', { name: 'Go to my workouts' }));
+  expect(screen.getByText('No session is running.')).toBeDefined();
+  fireEvent.click(screen.getByRole('link', { name: 'Go to my plan' }));
   expect(address()).toBe('/');
 });

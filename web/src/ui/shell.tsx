@@ -7,7 +7,7 @@ const TABS = ['/', '/exercises', '/progress', '/me'];
 
 /**
  * Around every screen except a running session. On a phone the four places are tabs below the main
- * screens; on a computer they are a bar at the side, always.
+ * screens; on a computer they are a bar at the side, always, and wide where there is room.
  */
 export function Shell() {
   const text = useText();
@@ -23,9 +23,9 @@ export function Shell() {
     <div className="flex min-h-dvh flex-col desk:pl-(--side)">
       <Outlet />
       <nav
-        className={`sticky bottom-0 z-20 h-(--tabs) border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] desk:fixed desk:inset-y-0 desk:left-0 desk:block desk:h-auto desk:w-(--side) desk:border-t-0 desk:border-r desk:bg-transparent desk:px-4 desk:py-7 ${main ? '' : 'hidden'}`}
+        className={`sticky bottom-0 z-20 h-(--tabs) border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] desk:fixed desk:inset-y-0 desk:left-0 desk:block desk:h-auto desk:w-(--side) desk:border-t-0 desk:border-r desk:bg-transparent desk:px-2.5 desk:py-7 broad:px-4 ${main ? '' : 'hidden'}`}
       >
-        <div className="hidden px-3 pb-9 desk:block">
+        <div className="hidden justify-center pb-7 desk:flex broad:justify-start broad:px-3 broad:pb-9">
           <Brand />
         </div>
         <div className="mx-auto grid h-full max-w-xl grid-cols-4 desk:h-auto desk:max-w-none desk:grid-cols-1 desk:gap-1.5">
@@ -34,9 +34,9 @@ export function Shell() {
               key={place.to}
               to={place.to}
               end={place.to === '/'}
-              className="group grid min-w-0 place-content-center justify-items-center gap-0.5 rounded-field text-tab font-medium text-soft aria-[current=page]:text-ink desk:flex desk:min-h-13 desk:items-center desk:justify-start desk:gap-3.5 desk:px-4 desk:text-base desk:hover:bg-track desk:aria-[current=page]:bg-raised desk:aria-[current=page]:outline desk:aria-[current=page]:outline-line"
+              className="group grid min-w-0 place-content-center justify-items-center gap-0.5 rounded-field text-tab font-medium text-soft aria-[current=page]:text-ink desk:min-h-17 desk:hover:bg-track broad:flex broad:min-h-13 broad:items-center broad:justify-start broad:gap-3.5 broad:px-4 broad:text-base broad:aria-[current=page]:bg-raised broad:aria-[current=page]:outline broad:aria-[current=page]:outline-line"
             >
-              <span className="grid h-8 w-15 place-items-center rounded-full group-aria-[current=page]:bg-raised group-aria-[current=page]:text-green desk:h-auto desk:w-auto desk:group-aria-[current=page]:bg-transparent">
+              <span className="grid h-8 w-15 place-items-center rounded-full group-aria-[current=page]:bg-raised group-aria-[current=page]:text-green broad:h-auto broad:w-auto broad:group-aria-[current=page]:bg-transparent">
                 <Icon name={place.icon} />
               </span>
               {place.name}

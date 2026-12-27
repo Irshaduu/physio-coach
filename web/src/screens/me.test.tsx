@@ -1,7 +1,8 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Me } from '../api/types';
 import * as phone from '../db';
+import { ml } from '../text/ml';
 import { updateNow, useUpdateWaiting } from '../update';
 import { address, open, tap, type } from './test-tools';
 
@@ -70,12 +71,38 @@ it.each([
 });
 
 describe('my choices', () => {
+  /** What is chosen of a few. */
+  const chosen = (label: string) =>
+    within(screen.getByRole('group', { name: label })).getByRole<HTMLInputElement>('radio', {
+      checked: true,
+    }).parentElement?.textContent;
+
   it('save themselves', async () => {
     open('/me');
     await tap('3', 'radio');
     await tap('Slow', 'radio');
+    await tap('60 s', 'radio');
     await waitFor(async () => expect(await phone.readMe()).toMatchObject({ daily_goal: 3 }));
-    expect((await phone.readSettings()).speed).toBe(0.8);
+    await waitFor(async () =>
+      expect(await phone.readSettings()).toMatchObject({ speed: 0.8, break_seconds: 60 }),
+    );
+    await waitFor(() => expect(chosen('Rest between two exercises')).toBe('60 s'));
+  });
+
+  it('begin with what suits most people', async () => {
+    open('/me');
+    await screen.findByLabelText('My name');
+    const labels = ['Sessions a day', 'Speed of the voice', 'Rest between two exercises', 'Look'];
+    expect(labels.map(chosen)).toEqual(['1', 'Normal', '30 s', 'Dark']);
+  });
+
+  it('the look changes at once', async () => {
+    open('/me');
+    await tap('Light', 'radio');
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(chosen('Look')).toBe('Light');
+    await tap('Dark', 'radio');
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
 
   it('a name is saved when the field is left, or the screen', async () => {
@@ -101,7 +128,7 @@ describe('my choices', () => {
   it('the language changes every text at once', async () => {
     open('/me');
     await tap('മലയാളം', 'radio');
-    expect(await screen.findByRole('heading', { name: 'ഞാൻ' })).toBeDefined();
+    expect(await screen.findByRole('heading', { name: ml.title_me })).toBeDefined();
     await phone.saveMe({ language: 'en' });
     expect(await screen.findByRole('heading', { name: 'Me' })).toBeDefined();
   });
@@ -116,9 +143,9 @@ describe('news', () => {
   });
 
   it('shows what was refused, until it was read', async () => {
-    changed.problems = [{ id: 7, text: 'Your list could not be saved online.' }];
+    changed.problems = [{ id: 7, text: 'Your plan could not be saved online.' }];
     open('/me');
-    expect(await screen.findByText('Your list could not be saved online.')).toBeDefined();
+    expect(await screen.findByText('Your plan could not be saved online.')).toBeDefined();
     await tap('OK');
     expect(phone.dismissProblem).toHaveBeenCalledWith(7);
   });

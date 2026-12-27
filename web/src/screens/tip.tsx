@@ -14,7 +14,7 @@ export function Tip() {
       </span>
       <div className="min-w-0">
         <h2 className="text-sm font-medium text-green">{tip_title}</h2>
-        <p className="leading-snug text-pretty">{tips[day % tips.length]}</p>
+        <p className="leading-snug">{tips[day % tips.length]}</p>
       </div>
     </section>
   );

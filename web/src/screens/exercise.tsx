@@ -121,7 +121,7 @@ function Steps({ exercise, ml }: { exercise: Exercise; ml: boolean }) {
             >
               {index + 1}
             </span>
-            <span className="pt-0.5 text-pretty">{step}</span>
+            <span className="pt-0.5">{step}</span>
           </li>
         ))}
       </ol>

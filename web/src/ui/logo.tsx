@@ -19,7 +19,7 @@ export function Brand() {
   return (
     <p className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
       <Logo />
-      <span className="max-[23rem]:sr-only">PhysioCoach</span>
+      <span className="max-[23rem]:sr-only desk:sr-only broad:not-sr-only">PhysioCoach</span>
     </p>
   );
 }

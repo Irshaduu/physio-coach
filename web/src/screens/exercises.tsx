@@ -1,5 +1,5 @@
 import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigationType, useSearchParams } from 'react-router';
 import { useHasSessions, useList, useUndo } from '../db';
 import { BODY_PARTS, type BodyPart, EXERCISES, type Exercise, SETS } from '../library';
 import { useLanguage, useText } from '../text';
@@ -189,7 +189,8 @@ function OnePart({ part, mine }: { part: BodyPart; mine: Set<string> }) {
 function EveryPart({ mine, onChoose }: { mine: Set<string>; onChoose: (part: string) => void }) {
   const text = useText();
   const language = useLanguage();
-  const rest = useDeferredValue(true, false); // first what is in sight
+  // First what is in sight. On the way back everything at once, or the place would not be there yet.
+  const rest = useDeferredValue(true, useNavigationType() === 'POP');
   return (
     <>
       {(rest ? BODY_PARTS : BODY_PARTS.slice(0, 2)).map((part) => {
@@ -200,11 +201,8 @@ function EveryPart({ mine, onChoose }: { mine: Set<string>; onChoose: (part: str
               <h2>{language === 'ml' ? part.name_ml : part.name}</h2>
               <button
                 type="button"
-                onClick={() => {
-                  onChoose(part.id);
-                  document.documentElement.scrollTop = 0;
-                }}
-                className="-mr-3 min-h-12 flex-none rounded-full px-3 font-medium text-green"
+                onClick={() => onChoose(part.id)}
+                className="-mr-3 min-h-12 rounded-full px-3 text-right font-medium text-green"
               >
                 {text.see_all(exercises.length)}
               </button>

@@ -1,7 +1,7 @@
 import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { openPhone } from '../db';
-import { open, tap, type } from './test-tools';
+import { addReady, openPhone } from '../db';
+import { open, ready, tap, type } from './test-tools';
 
 /** From now on the phone has no room for anything new. */
 function fill() {
@@ -23,7 +23,7 @@ afterEach(() => {
 });
 
 describe('a phone without room', () => {
-  it('says so when a new workout does not fit', async () => {
+  it('says so when a new exercise does not fit', async () => {
     open('/new');
     await type('Name', 'Wrist curl');
     fill();
@@ -31,11 +31,21 @@ describe('a phone without room', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/may be full/);
   });
 
-  it('says so when the ready knee plan does not fit', async () => {
-    open('/');
-    await screen.findByRole('button', { name: 'Use the ready knee plan' });
+  it('says so when a ready set does not fit', async () => {
+    open('/exercises?part=balance');
+    await screen.findByRole('button', { name: /^Add all/ });
     fill();
-    await tap('Use the ready knee plan');
+    await tap(/^Add all/);
+    expect((await screen.findByRole('alert')).textContent).toMatch(/may be full/);
+  });
+
+  it('says so when a number of an exercise in the plan does not fit', async () => {
+    const chin = ready('chin-tuck');
+    await addReady([chin.id]);
+    open(`/exercises/${chin.id}`);
+    await screen.findByRole('button', { name: 'Times: more' });
+    fill();
+    await tap('Times: more');
     expect((await screen.findByRole('alert')).textContent).toMatch(/may be full/);
   });
 });

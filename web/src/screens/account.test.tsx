@@ -49,7 +49,7 @@ beforeEach(async () => {
 });
 
 describe('signing in', () => {
-  it('opens Workouts', async () => {
+  it('opens Today', async () => {
     vi.mocked(phone.signIn).mockResolvedValue({ ok: true });
     open('/sign-in');
     await type('Username', ' asha ');

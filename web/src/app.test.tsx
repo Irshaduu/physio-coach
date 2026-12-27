@@ -1,38 +1,163 @@
-import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router';
-import { expect, it } from 'vitest';
-import { Screens } from './app';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from './app';
 import { openPhone, saveMe } from './db';
+import { putSetting } from './db/schema';
+import { address, open, own, ready, tap, type } from './screens/test-tools';
+import { ml } from './text/ml';
 
-it.each([
-  ['/', 'It counts out loud. You just move.'],
-  ['/new', 'New workout'],
-  ['/workouts/some-id', 'Change workout'],
-  ['/ready', 'Ready workouts'],
-  ['/go', 'Workout'],
-  ['/done', 'Well done'],
-  ['/progress', 'My progress'],
-  ['/me', 'Me'],
-  ['/save', 'Save my progress'],
-  ['/sign-in', 'Sign in'],
-  ['/demo', 'Demo'],
-  ['/somewhere/else', 'It counts out loud. You just move.'],
-])('%s opens "%s"', async (address, title) => {
-  render(
-    <MemoryRouter initialEntries={[address]}>
-      <Screens />
-    </MemoryRouter>,
-  );
-  expect(await screen.findByRole('heading', { level: 1, name: title })).toBeDefined();
+const chin = ready('chin-tuck');
+
+describe('every address', () => {
+  it.each([
+    ['/', 'Your physio exercises, counted out loud'],
+    ['/exercises', 'Exercises'],
+    [`/exercises/${chin.id}`, chin.name],
+    ['/exercises/some-id', 'Exercises'],
+    ['/new', 'My own exercise'],
+    ['/workouts/some-id', 'Change my exercise'],
+    ['/go', 'Session'],
+    ['/done', 'Good work'],
+    ['/progress', 'My progress'],
+    ['/me', 'Me'],
+    ['/save', 'Save my progress'],
+    ['/sign-in', 'Sign in'],
+    ['/demo', 'Demo'],
+    ['/ready', 'Your physio exercises, counted out loud'], // of the first version
+    ['/somewhere/else', 'Your physio exercises, counted out loud'],
+  ])('%s opens "%s"', async (address, title) => {
+    open(address);
+    expect(await screen.findByRole('heading', { level: 1, name: title })).toBeDefined();
+  });
 });
 
-it('speaks the user’s language', async () => {
+describe('the four places', () => {
+  it('are one tap away, and say which one is open', async () => {
+    await openPhone();
+    await own('Wrist curl');
+    open();
+    const places = within(screen.getByRole('navigation'));
+    const here = () => places.getByRole('link', { current: 'page' }).textContent;
+    expect(places.getAllByRole('link').map((place) => place.textContent)).toEqual([
+      ...['Today', 'Exercises'],
+      ...['Progress', 'Me'],
+    ]);
+    expect(here()).toBe('Today');
+    for (const [place, title] of [
+      ['Exercises', 'Exercises'],
+      ['Progress', 'My progress'],
+      ['Me', 'Me'],
+    ] as const) {
+      await tap(place, 'link');
+      expect(await screen.findByRole('heading', { level: 1, name: title })).toBeDefined();
+      expect(here()).toBe(place);
+    }
+  });
+
+  it('are not there during a session, where a slip would leave it', async () => {
+    open('/go');
+    expect(await screen.findByRole('heading', { name: 'Session' })).toBeDefined();
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
+  it('speak the user’s language', async () => {
+    await openPhone();
+    await saveMe({ language: 'ml' });
+    open();
+    expect(await screen.findByRole('link', { name: ml.tab_progress })).toBeDefined();
+  });
+});
+
+it('every screen opens at its top, and on the way back where somebody was', async () => {
+  const page = document.documentElement;
+  const title = (name: string) => screen.findByRole('heading', { level: 1, name });
   await openPhone();
-  await saveMe({ language: 'ml' });
-  render(
-    <MemoryRouter>
-      <Screens />
-    </MemoryRouter>,
-  );
-  expect(await screen.findByRole('link', { name: 'പുരോഗതി' })).toBeDefined();
+  open('/exercises?part=neck');
+  await title('Exercises');
+  page.scrollTop = 700;
+  await tap(new RegExp(`^${chin.name}`), 'link');
+  await title(chin.name);
+  expect(page.scrollTop).toBe(0);
+  page.scrollTop = 200;
+  await tap('Back');
+  await title('Exercises');
+  expect(page.scrollTop).toBe(700);
+
+  fireEvent.click(screen.getByRole('button', { name: 'All' })); // another part is another list
+  await waitFor(() => expect(page.scrollTop).toBe(0));
+  page.scrollTop = 300;
+  await tap('Me', 'link');
+  await title('Me');
+  expect(page.scrollTop).toBe(0);
+  await tap('Exercises', 'link');
+  await title('Exercises');
+  expect(page.scrollTop).toBe(0);
+});
+
+describe('shaky hands', () => {
+  beforeEach(() => void vi.useFakeTimers({ toFake: ['performance'] }));
+  afterEach(() => vi.useRealTimers());
+
+  it('press nothing on the next screen with a second tap at the same place', async () => {
+    await openPhone();
+    open('/progress');
+    const click = async (name: string, clientX: number, detail = 1) =>
+      fireEvent.click(await screen.findByRole('link', { name }), { clientX, clientY: 700, detail });
+    await click('Go to my plan', 100);
+    expect(address()).toBe('/');
+    await click('I have an account', 120, 2);
+    expect(address()).toBe('/');
+    await click('Exercises', 300); // another place works at once
+    expect(address()).toBe('/exercises');
+    vi.advanceTimersByTime(1001);
+    await click('Me', 300); // and the same place a second later
+    expect(address()).toBe('/me');
+  });
+
+  it('take nothing back with a second tap on what is on or off', async () => {
+    await openPhone();
+    open('/exercises?part=neck');
+    const [button] = await screen.findAllByRole('button', { name: /^Add to my plan: / });
+    const click = (detail = 1) =>
+      fireEvent.click(button as HTMLElement, { clientX: 100, clientY: 300, detail });
+    const isOn = () => button?.getAttribute('aria-pressed');
+    click();
+    await waitFor(() => expect(isOn()).toBe('true'));
+    click(2);
+    await act(() => new Promise((done) => setTimeout(done, 50))); // it had its chance
+    expect(isOn()).toBe('true');
+    vi.advanceTimersByTime(501);
+    click(); // half a second later somebody means it
+    await waitFor(() => expect(isOn()).toBe('false'));
+  });
+});
+
+describe('when the server asks for the password again', () => {
+  beforeEach(async () => {
+    window.history.replaceState(null, '', '/new');
+    await openPhone();
+  });
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
+  it('opens Sign in once, but never over a half-filled form', async () => {
+    render(<App />);
+    await type('Name', 'Wrist curl');
+    await act(() => putSetting('signed_out', true));
+    await act(() => new Promise((done) => setTimeout(done, 50))); // it had its chance
+    expect(screen.getByLabelText<HTMLInputElement>('Name').value).toBe('Wrist curl');
+
+    await tap('Create');
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeDefined();
+    await tap('Back');
+    expect(await screen.findByRole('link', { name: /^Wrist curl/ })).toBeDefined();
+    await tap('Me', 'link');
+    expect(await screen.findByLabelText('My name')).toBeDefined();
+  });
+});
+
+it('says which language the page has', async () => {
+  await openPhone();
+  render(<App />);
+  await act(() => saveMe({ language: 'ml' }));
+  await waitFor(() => expect(document.documentElement.lang).toBe('ml'));
 });

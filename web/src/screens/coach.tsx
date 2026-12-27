@@ -180,7 +180,7 @@ function Coach({ run }: { run: RunView }) {
         </div>
         <div className="grid min-h-16 content-start justify-items-center pt-1.5 sideways:no-bar sideways:col-start-2 sideways:row-start-4 sideways:min-h-0 sideways:overflow-y-auto sideways:pr-5 sideways:text-center tall:min-h-19 desk:col-start-2 desk:row-start-3 desk:justify-items-start desk:text-left">
           <p
-            className={`line-clamp-4 text-pretty wrap-anywhere tall:line-clamp-6 desk:text-lg ${cheer && !paused ? 'text-violet' : 'text-soft'}`}
+            className={`line-clamp-4 wrap-anywhere tall:line-clamp-6 desk:text-lg ${cheer && !paused ? 'text-violet' : 'text-soft'}`}
           >
             {line}
           </p>

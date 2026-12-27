@@ -75,8 +75,8 @@ function NotSaved() {
 
 /**
  * Shaky hands tap twice. When the first tap opened another screen, or another part of the body, the
- * second one would press what lies at the same place there, so it is thrown away. Other places work
- * at once.
+ * second one would press what lies at the same place there. And on a button that is on or off it
+ * would take back what the first one did. So it is thrown away. Other places work at once.
  */
 function useNoSecondTap() {
   const { pathname, search } = useLocation();
@@ -87,8 +87,10 @@ function useNoSecondTap() {
     const { clientX: x, clientY: y } = event;
     const before = last.current;
     last.current = { place, x, y, at: performance.now() };
+    const isSwitch = event.target instanceof Element && event.target.closest('[aria-pressed]');
+    const wait = place !== before.place ? 1000 : isSwitch ? 500 : 0;
     const near = Math.hypot(x - before.x, y - before.y) < 48;
-    if (!near || place === before.place || last.current.at - before.at > 1000) return;
+    if (!near || last.current.at - before.at >= wait) return;
     event.preventDefault();
     event.stopPropagation();
   };

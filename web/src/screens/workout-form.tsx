@@ -1,4 +1,5 @@
 import { type SubmitEvent, useRef, useState } from 'react';
+import { useNavigate } from 'react-router';
 import {
   type DraftPhoto,
   deleteWorkout,
@@ -34,6 +35,7 @@ export type Kept = { draft: WorkoutDraft; photo: DraftPhoto } | null;
 export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) {
   const text = useText();
   const goBack = useBack();
+  const navigate = useNavigate();
   const of = entry?.workout.id ?? 'new';
   const [draft, setDraft] = useState(() => {
     // Always an ID of its own, or two tabs with the same half-filled form would make one workout.
@@ -77,7 +79,8 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
       await saveWorkout(latest.current.draft, picture && blobOf(picture));
       await forgetDraft(of);
       openPlanAt(latest.current.draft.id);
-      goBack();
+      if (entry) goBack();
+      else navigate('/', { replace: true }); // there the new one is in sight
     } catch {
       // It did not fit on the phone. App says so on every screen, and this one stays open.
     } finally {

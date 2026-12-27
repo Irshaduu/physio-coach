@@ -31,7 +31,8 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: 'PhysioCoach',
           short_name: 'PhysioCoach',
-          description: 'Physiotherapy exercises at home, with a coach who shows them and counts for you.',
+          description:
+            'Physiotherapy exercises at home, with a coach who shows them and counts for you.',
           start_url: '/',
           display: 'standalone',
           background_color: '#07130f',

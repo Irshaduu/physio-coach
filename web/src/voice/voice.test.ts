@@ -148,8 +148,8 @@ it('says and shows whole lines', () => {
     { say: 'number', n: 2 },
     ...NAME,
   ];
-  expect(whole(intro)).toBe('Asha. Workout 2. Curl');
-  expect(whole(intro, { person: '' })).toBe('Workout 2. Curl');
+  expect(whole(intro)).toBe('Asha. Exercise 2. Curl');
+  expect(whole(intro, { person: '' })).toBe('Exercise 2. Curl');
   expect(whole([{ say: 'phrase', id: 'rest' }, { say: 'phrase', id: 'next_up' }, ...NAME])).toBe(
     'Take a short rest. Next up: Curl',
   );

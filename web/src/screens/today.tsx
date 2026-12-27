@@ -96,9 +96,11 @@ function Hero({ list, open, minutes }: HeroProps) {
       <div className="grid content-center gap-4 p-5 desk:p-8">
         <div>
           <h2 className="desk:text-2xl">{open ? text.go_on : text.todays_session}</h2>
-          <p className="mt-1 text-soft">
-            {text.exercises_count(list.length)}, {text.minutes(minutes)}
-          </p>
+          {entry && (
+            <p className="mt-1 text-soft">
+              {text.exercises_count(list.length)}, {text.minutes(minutes)}
+            </p>
+          )}
           {entry && !open && (
             <p className="mt-1 line-clamp-1 text-soft pocket:hidden">
               {text.next_workout(workoutName(entry.workout, language))}

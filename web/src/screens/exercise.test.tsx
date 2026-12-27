@@ -1,0 +1,194 @@
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { addReady, LIMITS, openPhone, readList, saveMe } from '../db';
+import { BODY_PARTS, EXERCISES, type Exercise } from '../library';
+import { en } from '../text/en';
+import { ml } from '../text/ml';
+import { address, fact, open, planned, ready, tap, type, under } from './test-tools';
+
+const chin = ready('chin-tuck'); // the same on both sides
+const legRaise = ready('straight-leg-raise'); // one leg, then the other
+const openOne = ({ id }: Exercise) => open(`/exercises/${id}`);
+const value = async (label: string) =>
+  (await screen.findByLabelText<HTMLInputElement>(label)).value;
+const kept = async () => (await readList())[0];
+
+beforeEach(openPhone);
+
+describe('what to know about an exercise', () => {
+  it('is its name, how to do it, and what to look out for', async () => {
+    openOne(legRaise);
+    expect(await screen.findByRole('heading', { level: 1, name: legRaise.name })).toBeDefined();
+    const part = BODY_PARTS.find(({ id }) => id === legRaise.body_part);
+    expect(screen.getByText(part?.name ?? '')).toBeDefined();
+    expect(screen.getByText(`Physiotherapists say: ${legRaise.also}`)).toBeDefined();
+    const steps = (await under('How to do it')).getAllByRole('listitem');
+    expect(steps.map((step) => step.lastChild?.textContent)).toEqual(legRaise.steps);
+    expect(fact('Where you feel it')).toBe(legRaise.feel);
+    expect(fact('Be careful')).toBe(legRaise.careful);
+    expect(fact('You need')).toBe(legRaise.needs.map((need) => en.need[need]).join(', '));
+    expect(screen.getByText(en.ask_first)).toBeDefined();
+  });
+
+  it('says so when nothing is needed', async () => {
+    openOne(EXERCISES.find(({ needs }) => !needs.length) as Exercise);
+    await screen.findByText('You need');
+    expect(fact('You need')).toBe(en.need_nothing);
+  });
+
+  it('is there in Malayalam', async () => {
+    await saveMe({ language: 'ml' });
+    openOne(legRaise);
+    const name = legRaise.name_ml || legRaise.name;
+    expect(await screen.findByRole('heading', { level: 1, name })).toBeDefined();
+    const steps = (await under(ml.how_to)).getAllByRole('listitem');
+    const wanted = legRaise.steps_ml.length ? legRaise.steps_ml : legRaise.steps;
+    expect(steps.map((step) => step.lastChild?.textContent)).toEqual(wanted);
+    expect(screen.getByText(legRaise.careful_ml || legRaise.careful)).toBeDefined();
+  });
+
+  it('can be seen from the side, also with the keyboard', async () => {
+    openOne(chin);
+    const coach = await screen.findByRole('slider', { name: 'Turn the coach' });
+    const turn = () => Number(coach.getAttribute('aria-valuenow'));
+    expect(turn()).toBe(0);
+    fireEvent.keyDown(coach, { key: 'ArrowLeft' });
+    expect(turn()).toBe(10);
+    for (let press = 0; press < 20; press++) fireEvent.keyDown(coach, { key: 'ArrowRight' });
+    expect(turn()).toBe(-60); // never the back: nobody could copy that
+    fireEvent.pointerDown(coach, { clientX: 100, pointerId: 1 });
+    fireEvent.pointerMove(coach, { clientX: 0, pointerId: 1 });
+    expect(turn()).toBe(-15);
+    fireEvent.pointerUp(coach, { pointerId: 1 });
+    fireEvent.pointerMove(coach, { clientX: 100, pointerId: 1 });
+    expect(turn()).toBe(-15);
+  });
+
+  it('that is not there any more says so, and leads to the others', async () => {
+    open('/exercises/unknown');
+    expect(await screen.findByText('This exercise is not here any more.')).toBeDefined();
+    await tap('Back', 'link');
+    expect(address()).toBe('/exercises');
+  });
+});
+
+describe('the numbers', () => {
+  it('begin as suggested', async () => {
+    openOne(legRaise);
+    const { reps, hold_seconds, rest_seconds, both_sides } = legRaise.suggested;
+    expect(await value('Times')).toBe(String(reps));
+    expect(await value('Hold')).toBe(String(hold_seconds));
+    expect(await value('Rest in between')).toBe(String(rest_seconds));
+    const both = screen.getByRole<HTMLInputElement>('switch', { name: /^Both sides/ });
+    expect(both.checked).toBe(both_sides);
+  });
+
+  it('stand in one line below the name, and a tap leads to them', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView');
+    openOne(chin);
+    const { reps, hold_seconds } = chin.suggested;
+    await type('Times', String(reps + 1));
+    await tap(`${reps + 1} times, hold ${hold_seconds}\u00a0s: Change`);
+    const [place] = scrolled.mock.contexts as HTMLElement[];
+    expect(place?.contains(screen.getByLabelText('Times'))).toBe(true);
+  });
+
+  it('ask for both sides only where there are two', async () => {
+    openOne(chin);
+    await screen.findByLabelText('Times');
+    expect(screen.queryByRole('switch')).toBeNull();
+  });
+
+  it('say "Move" where nothing is held', async () => {
+    openOne(EXERCISES.find(({ moves }) => moves) as Exercise);
+    expect(await screen.findByLabelText('Move')).toBeDefined();
+    expect(screen.queryByLabelText('Hold')).toBeNull();
+  });
+
+  it('can be changed before it is added, wait for the way back, and are then added', async () => {
+    const heel = ready('heel-slide');
+    const { rest_seconds, both_sides } = heel.suggested;
+    const first = openOne(heel);
+    await type('Times', '7');
+    await tap('Hold: more');
+    await tap(/^Both sides/, 'switch');
+    expect(await readList()).toEqual([]);
+    first.unmount();
+
+    openOne(heel);
+    expect(await value('Times')).toBe('7');
+    await tap('Add to my plan');
+    await waitFor(() => expect(address()).toBe('/'));
+    expect(await planned()).toEqual([heel.name]);
+    expect(await kept()).toMatchObject({
+      reps: 7,
+      hold_seconds: heel.suggested.hold_seconds + 1,
+      rest_seconds,
+      both_sides: !both_sides,
+    });
+  });
+
+  it('are saved at once when it is in the plan', async () => {
+    await addReady([legRaise.id]);
+    openOne(legRaise);
+    await type('Times', '8');
+    await waitFor(async () => expect(await kept()).toMatchObject({ reps: 8 }));
+    await tap(/^Both sides/, 'switch');
+    const both_sides = !legRaise.suggested.both_sides;
+    await waitFor(async () => expect(await kept()).toMatchObject({ reps: 8, both_sides }));
+    await type('Times', String(LIMITS.reps.max + 1));
+    await waitFor(async () => expect(await kept()).toMatchObject({ reps: LIMITS.reps.max }));
+    expect(await kept()).toMatchObject({ workout: { name: legRaise.name, mine: false } });
+  });
+
+  it('count every tap, also when somebody taps fast', async () => {
+    await addReady([legRaise.id]);
+    openOne(legRaise);
+    const more = await screen.findByRole('button', { name: 'Times: more' });
+    for (let tap = 0; tap < 4; tap++) fireEvent.click(more);
+    const reps = legRaise.suggested.reps + 4;
+    expect(await value('Times')).toBe(String(reps));
+    await waitFor(async () => expect(await kept()).toMatchObject({ reps }));
+  });
+});
+
+describe('in my plan', () => {
+  it('says so, and leads there', async () => {
+    await addReady([chin.id]);
+    openOne(chin);
+    await tap('In your plan', 'link');
+    expect(address()).toBe('/');
+  });
+
+  it('is taken off, brought back, and added again', async () => {
+    await addReady([chin.id], { ...chin.suggested, reps: 9 });
+    openOne(chin);
+    await tap('Take off my plan');
+    expect(await screen.findByText(`Off your plan: "${chin.name}"`)).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'Add to my plan' })).toBeDefined();
+    await tap('Undo');
+    expect(await screen.findByRole('link', { name: 'In your plan' })).toBeDefined();
+    expect(await value('Times')).toBe('9');
+
+    await tap('Take off my plan');
+    const add = await screen.findByRole('button', { name: 'Add to my plan' });
+    expect(await value('Times')).toBe('9'); // still my own number, not the suggested one
+    fireEvent.click(add);
+    await waitFor(() => expect(address()).toBe('/'));
+    expect(await planned()).toEqual([chin.name]);
+    expect(await kept()).toMatchObject({ reps: 9 });
+    expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  it('has the numbers on the screen when it is added again right away', async () => {
+    const twist = ready('towel-twist');
+    await addReady([twist.id]);
+    openOne(twist);
+    await tap('Take off my plan');
+    await screen.findByRole('button', { name: 'Add to my plan' });
+    await type('Times', '6');
+    await tap('Add to my plan');
+    await waitFor(() => expect(address()).toBe('/'));
+    await waitFor(async () => expect(await kept()).toMatchObject({ reps: 6 }));
+  });
+});

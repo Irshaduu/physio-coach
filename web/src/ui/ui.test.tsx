@@ -6,6 +6,8 @@ import { Choice } from './choice';
 import { Confirm } from './confirm';
 import { firstLetter } from './first-letter';
 import { NumberStepper } from './number-stepper';
+import { Picture } from './stage';
+import { Switch } from './switch';
 
 function Times({ start = 20 }: { start?: number }) {
   const [value, setValue] = useState(start);
@@ -52,6 +54,37 @@ it('a choice has a name and shows what is chosen', () => {
   expect(screen.getByRole<HTMLInputElement>('radio', { name: 'One' }).checked).toBe(true);
   fireEvent.click(screen.getByRole('radio', { name: 'Two' }));
   expect(chosen).toHaveBeenCalledWith(2);
+});
+
+it('a switch says whether it is on, and what the next tap does', () => {
+  const changed = vi.fn();
+  const view = render(<Switch label="Both sides" on={false} onChange={changed} />);
+  const both = screen.getByRole<HTMLInputElement>('switch', { name: 'Both sides' });
+  expect(both.checked).toBe(false);
+  fireEvent.click(both);
+  expect(changed).toHaveBeenLastCalledWith(true);
+  view.rerender(<Switch label="Both sides" on onChange={changed} />);
+  expect(both.checked).toBe(true);
+  fireEvent.click(both);
+  expect(changed).toHaveBeenLastCalledWith(false);
+});
+
+it('a photo fills its place, but a drawing is never cut off', () => {
+  const { container } = render(
+    <>
+      <Picture name="Drawing" photo="/library/bridge.svg" drawn />
+      <Picture name="Photo" photo="blob:photo" drawn={false} part="knee" />
+      <Picture name="Part of the body" photo={null} drawn={false} part="knee" />
+    </>,
+  );
+  const pictures = [...container.querySelectorAll('img')];
+  expect(pictures.map((each) => each.getAttribute('src'))).toEqual([
+    '/library/bridge.svg',
+    'blob:photo',
+    '/library/part-knee.svg',
+  ]);
+  const cut = pictures.map(({ className }) => className.includes('object-cover'));
+  expect(cut).toEqual([false, true, false]);
 });
 
 it('a question takes Escape as "no"', () => {

@@ -37,7 +37,7 @@ function NoHistory() {
   const text = useText();
   return (
     <div className="grid justify-items-center gap-4 rounded-card border-[1.5px] border-strong border-dashed p-7 text-center">
-      <p className="max-w-sm text-soft text-pretty">{text.no_history}</p>
+      <p className="max-w-sm text-soft">{text.no_history}</p>
       <div className="w-full max-w-xs">
         <ButtonLink look="second" to="/">
           {text.to_plan}
@@ -96,10 +96,10 @@ function Overview({ all }: { all: Day[] }) {
   ];
   return (
     <>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 desk:grid-cols-2 broad:grid-cols-4">
         {facts.map(([name, value], index) => (
           <div key={name} className="surface flex flex-col-reverse justify-end p-4">
-            <dt className="text-sm leading-snug text-soft">{name}</dt>
+            <dt className="text-sm leading-snug text-soft first-letter:uppercase">{name}</dt>
             <dd
               className={`flex items-center gap-1.5 text-2xl font-semibold tabular-nums ${index ? '' : 'text-amber'}`}
             >

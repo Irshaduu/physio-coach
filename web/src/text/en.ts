@@ -38,10 +38,10 @@ export const en = {
   to_plan: 'Go to my plan',
   seconds_short: 's',
   exercises_count: (count: number) => `${count} ${count === 1 ? 'exercise' : 'exercises'}`,
-  minutes: (minutes: number) => `about ${minutes} min`,
+  minutes: (minutes: number) => `about ${minutes}\u00a0min`,
   numbers: ({ reps, hold_seconds, both_sides, moves }: Numbers) =>
     `${reps} ${reps === 1 ? 'time' : 'times'}${both_sides ? ' each side' : ''}, ${
-      moves ? `${hold_seconds} s each` : `hold ${hold_seconds} s`
+      moves ? `${hold_seconds}\u00a0s each` : `hold ${hold_seconds}\u00a0s`
     }`,
 
   // Welcome

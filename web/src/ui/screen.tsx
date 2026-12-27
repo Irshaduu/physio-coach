@@ -1,5 +1,5 @@
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation, useNavigate, useNavigationType } from 'react-router';
 import { useText } from '../text';
 import { Icon } from './icon';
 
@@ -21,9 +21,6 @@ type ScreenProps = {
 
 export function Screen(props: ScreenProps) {
   const { title, children, foot, back, top, side, tabbed, wide } = props;
-  useLayoutEffect(() => {
-    document.documentElement.scrollTop = 0;
-  }, []);
   return (
     <main
       className={`mx-auto flex w-full flex-1 flex-col ${wide ? 'max-w-xl desk:max-w-6xl' : 'max-w-xl'} ${tabbed ? '' : 'min-h-dvh'}`}
@@ -68,9 +65,27 @@ export function InnerFoot({ children }: { children: ReactNode }) {
   );
 }
 
-/** Takes the focus when a screen opens, so that screen readers say where we are. */
+/** How far down each step of the history was, for the way back to it. */
+const places = new Map<string, number>();
+
+/** A new screen starts at its top. Going back leads to where somebody was, also in a long list. */
+function usePlace(): void {
+  const { key } = useLocation();
+  const isBack = useNavigationType() === 'POP';
+  // biome-ignore lint/correctness/useExhaustiveDependencies: how we came here belongs to the key
+  useLayoutEffect(() => {
+    const page = document.documentElement;
+    page.scrollTop = isBack ? (places.get(key) ?? 0) : 0;
+    return () => {
+      places.set(key, page.scrollTop);
+    };
+  }, [key]);
+}
+
+/** Every screen has one. It takes the focus at first, so that screen readers say where we are. */
 export function Title({ children, className = '' }: { children: ReactNode; className?: string }) {
   const title = useRef<HTMLHeadingElement>(null);
+  usePlace(); // before the plan looks for a new exercise
   useLayoutEffect(() => title.current?.focus({ preventScroll: true }), []);
   return (
     <h1 ref={title} tabIndex={-1} className={`min-w-0 outline-none wrap-anywhere ${className}`}>

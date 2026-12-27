@@ -49,7 +49,7 @@ describe('starting', () => {
       spoken: expect.stringMatching(/^Asha\. Stop if .* physiotherapist\.$/),
     });
     said();
-    await waitFor(() => expect(screen.current.run?.spoken).toBe('Workout 1. Curl'));
+    await waitFor(() => expect(screen.current.run?.spoken).toBe('Exercise 1. Curl'));
     expect(screen.current.run?.seconds_left).toBeGreaterThan(90);
   });
 
@@ -76,7 +76,12 @@ describe('leaving the screen', () => {
     await waitFor(() => expect(speaker.say).toHaveBeenCalled());
     unmount();
     const workouts = renderHook(() => coach.useOpenSession()).result;
-    await waitFor(() => expect(workouts.current).toEqual({ name: 'Curl', done: 0, target: 10 }));
+    await waitFor(() =>
+      expect(workouts.current).toEqual({
+        ...{ workout_id: 'id-Curl', name: 'Curl' },
+        ...{ done: 0, target: 10 },
+      }),
+    );
     const said = speaker.say.mock.calls.length;
     await pass(2000);
     expect(speaker.say).toHaveBeenCalledTimes(said);
@@ -180,10 +185,65 @@ describe('the phone', () => {
   });
 });
 
-it('knows how long the list takes', async () => {
+describe('what somebody has chosen', () => {
+  const small = { description: '', reps: 2, hold_seconds: 1, rest_seconds: 0 };
+  const curl = { ...small, id: 'id-Curl', name: 'Curl' };
+  /** Goes on until the coach is in this phase, and gives back its first step. */
+  const until = async (screen: ReturnType<typeof show>, phase: string) => {
+    for (let step = 0; step < 600; step++) {
+      const cue = screen.current.run?.cue;
+      if (cue?.phase === phase) return cue;
+      await pass(100);
+    }
+    throw new Error(`Never came to ${phase}`);
+  };
+
+  it('both sides: all times with one, then all with the other, and both count', async () => {
+    await db.saveWorkout({ ...curl, both_sides: true });
+    const screen = await press(coach.startSession);
+    expect(await until(screen, 'switch')).toMatchObject({ item: 0, side: 2, done: 2 });
+    expect(speaker.say).toHaveBeenLastCalledWith([{ say: 'phrase', id: 'other_side' }]);
+    act(() => coach.pause());
+    await waitFor(() => expect(screen.current.open).toMatchObject({ done: 2, target: 4 }));
+    act(() => coach.resume());
+    await until(screen, 'done');
+    expect(await sessions()).toMatchObject([{ status: 'finished', done: 6, target: 6 }]);
+  });
+
+  it('the rest between two exercises, which a session keeps until its end', async () => {
+    await db.saveSettings({ break_seconds: 15 });
+    await db.saveWorkout(curl);
+    const screen = await press(coach.startSession);
+    await countTo(screen, 2);
+    act(() => coach.pause());
+    await db.saveSettings({ break_seconds: 60 }); // for the next session
+    act(() => coach.continueSession());
+    expect(await until(screen, 'break')).toMatchObject({ item: 1, of: 15 });
+  });
+
+  it('an exercise that moves, which the coach does not tell to hold', async () => {
+    const pump = db.READY.find(({ photo_url }) => photo_url?.includes('ankle-pump'));
+    await db.addReady([pump?.id as string], { ...small, both_sides: false });
+    await db.moveWorkout(pump?.id as string, -1);
+    await db.moveWorkout(pump?.id as string, -1);
+    const screen = await press(coach.startSession);
+    expect(await until(screen, 'hold')).toMatchObject({ say: [{ say: 'phrase', id: 'go' }] });
+    expect(screen.current.run?.items[0]).toMatchObject({ name: pump?.name, moves: 'back' });
+  });
+});
+
+it('knows how long the list takes, with its rests', async () => {
   const { result } = renderHook(() => coach.useListMinutes(db.useList()));
   expect(result.current).toBe(0);
   await waitFor(() => expect(result.current).toBe(2));
+  for (const name of ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']) {
+    const numbers = { reps: 1, hold_seconds: 1, rest_seconds: 0 };
+    await db.saveWorkout({ id: name, name, description: '', ...numbers });
+  }
+  await db.saveSettings({ break_seconds: 15 });
+  await waitFor(() => expect(result.current).toBeLessThan(6));
+  await db.saveSettings({ break_seconds: 60 }); // nine rests, so almost seven minutes more
+  await waitFor(() => expect(result.current).toBeGreaterThan(9));
 });
 
 it('says and shows ready-made workouts in the user’s language', async () => {

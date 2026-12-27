@@ -37,11 +37,11 @@ export function Welcome() {
         <div className="flex flex-col gap-3 text-center desk:order-first desk:text-left">
           <p
             aria-hidden="true"
-            className="text-3xl leading-[1.12] font-semibold tracking-tight text-balance desk:text-4xl"
+            className="text-3xl leading-[1.12] font-semibold tracking-tight desk:text-4xl"
           >
             {text.welcome_title}
           </p>
-          <p className="mb-1 text-soft text-pretty desk:mb-4 desk:text-lg">{text.welcome_more}</p>
+          <p className="mb-1 text-soft desk:mb-4 desk:text-lg">{text.welcome_more}</p>
           <UndoMessage />
           <div className="z-10 -mx-5 px-5 roomy:pocket:sticky roomy:pocket:bottom-(--tabs) roomy:pocket:bg-linear-to-t roomy:pocket:from-ground roomy:pocket:from-70% roomy:pocket:to-transparent roomy:pocket:pt-5 roomy:pocket:pb-3 desk:mx-0 desk:px-0">
             <ButtonLink to="/exercises" className="w-full desk:max-w-sm">

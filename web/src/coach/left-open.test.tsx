@@ -15,13 +15,19 @@ import {
   show,
 } from './test-phone';
 
+/** Where a session was left: "Curl, 6 of 10". */
+const left = (name: string, done: number, target: number) => ({
+  ...{ workout_id: `id-${name}`, name },
+  ...{ done, target },
+});
+
 describe('a session that was left', () => {
   it('comes back at rep 7 when the app was closed in rep 7', async () => {
     await countTo(await press(coach.startSession), 7, 2);
     await killApp();
     await openTab();
     const screen = show();
-    await waitFor(() => expect(screen.current.open).toEqual({ name: 'Curl', done: 6, target: 10 }));
+    await waitFor(() => expect(screen.current.open).toEqual(left('Curl', 6, 10)));
 
     act(() => coach.continueSession());
     await waitFor(() => expect(screen.current.run?.cue).toMatchObject({ phase: 'ready', rep: 7 }));
@@ -34,7 +40,7 @@ describe('a session that was left', () => {
     const screen = await press(coach.startSession);
     await countTo(screen, 3, 2);
     act(() => coach.pause());
-    await waitFor(() => expect(screen.current.open).toEqual({ name: 'Curl', done: 2, target: 10 }));
+    await waitFor(() => expect(screen.current.open).toEqual(left('Curl', 2, 10)));
     act(() => coach.continueSession());
     await waitFor(() => expect(screen.current.run?.cue).toMatchObject({ phase: 'ready', rep: 3 }));
   });
@@ -46,15 +52,31 @@ describe('a session that was left', () => {
     await killApp();
     await openTab();
     const again = show();
-    await waitFor(() =>
-      expect(again.current.open).toEqual({ name: 'Stretch', done: 0, target: 2 }),
-    );
+    await waitFor(() => expect(again.current.open).toEqual(left('Stretch', 0, 2)));
     act(() => coach.continueSession());
     await waitFor(() => expect(again.current.run?.cue).toMatchObject({ phase: 'intro', item: 1 }));
     expect(again.current.run?.state.done).toEqual([1, 0]);
   });
 
-  it('is saved as stopped by Start again', async () => {
+  it('of the first version still rests for a minute, as it began', async () => {
+    await countTo(await press(coach.startSession), 9, 2);
+    await killApp();
+    const run = await db.loadRun();
+    if (!run) throw new Error('Nothing was kept');
+    const { break_seconds: _, ...old } = run; // nobody could choose it then
+    await db.saveRun(old);
+    await openTab();
+    const screen = show();
+    await waitFor(() => expect(screen.current.open).toEqual(left('Curl', 8, 10)));
+    act(() => coach.continueSession());
+    await waitFor(() => expect(screen.current.run?.cue).toMatchObject({ phase: 'ready', rep: 9 }));
+    for (let step = 0; step < 300 && screen.current.run?.cue.phase !== 'break'; step++) {
+      await pass(100);
+    }
+    expect(screen.current.run?.cue).toMatchObject({ phase: 'break', of: 60 });
+  });
+
+  it('is saved as stopped by "Start from the beginning"', async () => {
     const screen = await press(coach.startSession);
     await countTo(screen, 3);
     act(() => coach.pause());

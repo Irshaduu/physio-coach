@@ -4,15 +4,17 @@ import {
   addReady,
   LIMITS,
   openPhone,
-  READY,
   readDraft,
   readList,
   STARTING_NUMBERS,
+  saveMe,
   saveWorkout,
   type WorkoutDraft,
 } from '../db';
+import { BODY_PARTS } from '../library';
+import { ml } from '../text/ml';
 import { shrinkPhoto } from '../ui/shrink-photo';
-import { address, open, tap, type } from './test-tools';
+import { address, open, planned, ready, tap, type } from './test-tools';
 
 vi.mock('../ui/shrink-photo');
 
@@ -24,17 +26,22 @@ const mine: WorkoutDraft = {
   description: 'Slowly',
   ...STARTING_NUMBERS,
 };
-const choose = async (label = 'Choose photo') =>
+const choose = async (label = 'Choose a photo') =>
   fireEvent.change(await screen.findByLabelText(label), { target: { files: [PICTURE] } });
 const typed = async (label: string | RegExp = 'Name') =>
   (await screen.findByLabelText<HTMLInputElement>(label)).value;
+/** The parts of the body that are chosen. */
+const chosen = () =>
+  BODY_PARTS.filter(
+    ({ name }) => screen.getByRole('button', { name }).getAttribute('aria-pressed') === 'true',
+  ).map(({ id }) => id);
 
 beforeEach(async () => {
   vi.mocked(shrinkPhoto).mockResolvedValue(small());
   await openPhone();
 });
 
-describe('a new workout', () => {
+describe('a new exercise', () => {
   it('needs only a name', async () => {
     open('/new');
     await tap('Create');
@@ -44,7 +51,7 @@ describe('a new workout', () => {
     expect(screen.queryByRole('alert')).toBeNull();
     await tap('Create');
     expect(
-      await screen.findByRole('link', { name: /Wrist curl 20 times, hold 10 s/ }),
+      await screen.findByRole('link', { name: 'Wrist curl 10 times, hold 5\u00a0s' }),
     ).toBeDefined();
     expect(address()).toBe('/');
   });
@@ -55,7 +62,7 @@ describe('a new workout', () => {
     const create = screen.getByRole('button', { name: 'Create' });
     fireEvent.click(create);
     fireEvent.click(create);
-    expect(await screen.findAllByRole('listitem')).toHaveLength(1);
+    expect(await planned()).toEqual(['Wrist curl']);
   });
 
   it('is not made by the Enter key of the name', async () => {
@@ -66,27 +73,81 @@ describe('a new workout', () => {
     expect(address()).toBe('/new');
   });
 
-  it('takes its own numbers', async () => {
+  it('takes its own numbers, also for both sides', async () => {
     open('/new');
     await type('Name', 'Wrist curl');
-    await tap('Change the numbers');
     await type('Times', '8');
-    await tap('Hold, seconds: less');
+    await tap('Hold: less');
+    await tap('Rest in between: more');
+    await tap(/^Both sides/, 'switch');
     await tap('Create');
-    expect(await screen.findByText('8 times, hold 9 s')).toBeDefined();
+    expect(await screen.findByText('8 times each side, hold 4 s')).toBeDefined();
+    expect(await readList()).toMatchObject([{ rest_seconds: STARTING_NUMBERS.rest_seconds + 1 }]);
+  });
+
+  it('can belong to one part of the body, or to none', async () => {
+    open('/new');
+    await type('Name', 'Leg raise');
+    expect(chosen()).toEqual([]);
+    await tap('Hip');
+    await tap('Knee');
+    expect(chosen()).toEqual(['knee']);
+    await tap('Create');
+    await tap(/^Leg raise/, 'link');
+    await screen.findByRole('button', { name: 'Save' });
+    expect(chosen()).toEqual(['knee']);
+    await tap('Knee'); // a second tap takes it away again
+    expect(chosen()).toEqual([]);
+    await tap('Save');
+    await waitFor(async () =>
+      expect(await readList()).toMatchObject([{ workout: { name: 'Leg raise', body_part: null } }]),
+    );
+  });
+
+  it('is in sight in my plan, wherever somebody came from', async () => {
+    const page = document.documentElement;
+    const seen = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {
+      page.scrollTop = 500; // jsdom has no layout
+    });
+    await addReady(['neck-turn', 'chin-tuck'].map((slug) => ready(slug).id));
+    open('/exercises?part=hip');
+    await tap('Make my own exercise', 'link');
+    await type('Name', 'Wrist curl');
+    await tap('Create');
+    expect(await planned()).toHaveLength(3);
+    expect(address()).toBe('/');
+    const [card] = seen.mock.contexts as HTMLElement[];
+    expect(card?.textContent).toContain('Wrist curl');
+    expect(page.scrollTop).toBe(500); // nothing moved it away again
   });
 
   it('keeps what was typed when the app is closed, or on the way back', async () => {
+    const both = () => screen.getByRole<HTMLInputElement>('switch', { name: /^Both sides/ });
     const first = open('/new');
     await type('Name', 'Wrist curl');
+    await tap('Knee');
+    fireEvent.click(both());
     first.unmount();
     const second = open('/new');
     expect(await typed()).toBe('Wrist curl');
+    expect(chosen()).toEqual(['knee']);
+    expect(both().checked).toBe(true);
     await tap('Create');
     await waitFor(() => expect(address()).toBe('/'));
     second.unmount();
     open('/new');
     expect(await typed()).toBe('');
+    expect(chosen()).toEqual([]);
+    expect(both().checked).toBe(false);
+  });
+
+  it('names the parts of the body in Malayalam', async () => {
+    await saveMe({ language: 'ml' });
+    open('/new');
+    await screen.findByRole('heading', { name: ml.title_new });
+    for (const { name_ml } of BODY_PARTS) {
+      expect(screen.getByRole('button', { name: name_ml })).toBeDefined();
+    }
   });
 });
 
@@ -94,15 +155,15 @@ describe('the photo', () => {
   it('is made smaller and shown', async () => {
     open('/new');
     await type('Name', 'Wrist curl');
-    await choose('Take photo');
+    await choose('Take a photo');
     expect(await screen.findByRole('img', { name: 'My photo' })).toBeDefined();
     await tap('Create');
     await waitFor(() => expect(address()).toBe('/'));
     expect(shrinkPhoto).toHaveBeenCalledWith(PICTURE);
     await tap(/Wrist curl/, 'link');
     expect(await screen.findByRole('img', { name: 'My photo' })).toBeDefined();
-    await tap('Remove photo');
-    expect(screen.getByLabelText('Take photo')).toBeDefined();
+    await tap('Remove the photo');
+    expect(screen.getByLabelText('Take a photo')).toBeDefined();
   });
 
   it('keeps the text when it cannot be read', async () => {
@@ -131,10 +192,10 @@ describe('the photo', () => {
   });
 
   it('is waited for when Create comes first', async () => {
-    let ready: (photo: Blob) => void = () => {};
+    let arrive: (photo: Blob) => void = () => {};
     vi.mocked(shrinkPhoto).mockReturnValue(
       new Promise((done) => {
-        ready = done;
+        arrive = done;
       }),
     );
     open('/new');
@@ -144,7 +205,7 @@ describe('the photo', () => {
     expect(await screen.findByText('Getting the photo ready')).toBeDefined();
     expect(address()).toBe('/new');
     await type(/How to do it/, 'Slowly up'); // typed after Create, and saved all the same
-    ready(small());
+    arrive(small());
     await waitFor(() => expect(address()).toBe('/'));
     await tap(/Wrist curl/, 'link');
     expect(await screen.findByRole('img', { name: 'My photo' })).toBeDefined();
@@ -152,7 +213,7 @@ describe('the photo', () => {
   });
 });
 
-describe('changing a workout', () => {
+describe('changing an exercise', () => {
   it('saves the new text', async () => {
     await saveWorkout(mine);
     open(`/workouts/${mine.id}`);
@@ -178,26 +239,29 @@ describe('changing a workout', () => {
   it('can be deleted, and brought back', async () => {
     await saveWorkout(mine);
     open(`/workouts/${mine.id}`);
-    await tap('Delete this workout');
-    expect(await screen.findByText('Off your list: "Wrist curl"')).toBeDefined();
-    // It was the only one, so the first-time screen comes, with a message of its own.
-    await screen.findByRole('heading', { name: 'It counts out loud. You just move.' });
+    await tap('Delete this exercise');
+    expect(await screen.findByText('Off your plan: "Wrist curl"')).toBeDefined();
+    // It was the only one, so the welcome comes, with a message of its own.
+    await screen.findByRole('heading', { name: 'Your physio exercises, counted out loud' });
     await tap('Undo');
     expect(await screen.findByRole('link', { name: /Wrist curl/ })).toBeDefined();
   });
 
-  it('changes only the numbers of a ready-made one', async () => {
-    await addReady([READY[0]?.id as string]);
-    open(`/workouts/${READY[0]?.id}`);
-    expect(await screen.findByRole('heading', { name: 'Quad Sets' })).toBeDefined();
+  it('is only about the numbers of a ready-made one, which has its own screen', async () => {
+    const chin = ready('chin-tuck');
+    await addReady([chin.id]);
+    open(`/workouts/${chin.id}`);
+    expect(await screen.findByRole('heading', { level: 1, name: chin.name })).toBeDefined();
+    expect(address()).toBe(`/exercises/${chin.id}`);
     expect(screen.queryByLabelText('Name')).toBeNull();
     await type('Times', String(LIMITS.reps.max + 1));
-    await tap('Save');
-    expect(await screen.findByText('50 times, hold 10 s')).toBeDefined();
+    await waitFor(async () => expect(await readList()).toMatchObject([{ reps: 50 }]));
   });
 
-  it('says so when it is not in the list', async () => {
+  it('says so when it is not in the plan', async () => {
     open('/workouts/unknown');
-    expect(await screen.findByText('This workout is not in your list any more.')).toBeDefined();
+    expect(await screen.findByText('This exercise is not in your plan any more.')).toBeDefined();
+    await tap('Go to my plan', 'link');
+    expect(address()).toBe('/');
   });
 });

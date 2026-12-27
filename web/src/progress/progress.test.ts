@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SessionTotal } from '../api/types';
-import { days, sessionScore, summary } from '.';
+import { days, sessionScore, streak, summary } from '.';
 
 const INDIA = 330;
 
@@ -125,6 +125,33 @@ describe('a day', () => {
     expect(days([early])[0]).toMatchObject({ date: '2026-12-26', score: 100 });
     const west = session('2026-12-25', '20:00', 180, { utc_offset_minutes: -300, daily_goal: 1 });
     expect(days([early, west]).map((day) => day.date)).toEqual(['2026-12-25', '2026-12-26']);
+  });
+});
+
+describe('days in a row', () => {
+  const TODAY = '2026-03-02'; // the month before was a short one
+  const last = (...ago: number[]) =>
+    streak(
+      ago.map((count) =>
+        new Date(Date.parse(TODAY) - count * 86_400_000).toISOString().slice(0, 10),
+      ),
+      TODAY,
+    );
+
+  it('are counted back from today, in any order, until a day is missing', () => {
+    expect(last(0)).toBe(1);
+    expect(last(2, 0, 1)).toBe(3);
+    expect(last(0, 1, 2, 4, 5, 6)).toBe(3);
+  });
+
+  it('are not over while today still has time', () => {
+    expect(last(1, 2, 3)).toBe(3);
+    expect(last(2, 3, 4)).toBe(0);
+  });
+
+  it('are none without a session, and two sessions of a day are one day', () => {
+    expect(last()).toBe(0);
+    expect(last(0, 0, 1)).toBe(2);
   });
 });
 

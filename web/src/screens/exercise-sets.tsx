@@ -17,7 +17,7 @@ export function ExerciseSets({ sets, mine, text, language }: SetsProps) {
   return (
     <section>
       <h2 className="mb-3">{text.ready_sets}</h2>
-      <ul className="no-bar -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 desk:mx-0 desk:grid desk:grid-cols-2 desk:gap-4 desk:overflow-visible desk:px-0 broad:grid-cols-3">
+      <ul className="no-bar relative -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 desk:mx-0 desk:grid desk:grid-cols-2 desk:gap-4 desk:overflow-visible desk:px-0 broad:grid-cols-3">
         {sets.map((set) => (
           <li key={set.id} className="w-[min(18.5rem,82vw)] flex-none snap-start desk:w-auto">
             <SetCard set={set} mine={mine} text={text} language={language} />

@@ -1,32 +1,21 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { newId } from '../id';
 import {
-  addReady,
   deleteWorkout,
-  dismissProblem,
   endRun,
   loadRun,
   moveWorkout,
   openPhone,
-  READY,
   readClip,
   readPhoneId,
   STARTING_NUMBERS,
   saveMe,
   saveRun,
   saveSession,
-  saveSettings,
   saveWorkout,
   undoDelete,
-  useList,
-  useMe,
-  useReady,
-  useSending,
-  useSessions,
-  useSettings,
   useUndo,
-  useWorkout,
   type WorkoutDraft,
 } from '.';
 import { readList } from './read';
@@ -133,36 +122,6 @@ describe('making and changing a workout', () => {
       hold_seconds: 1,
       rest_seconds: 0,
     });
-  });
-});
-
-describe('ready-made workouts', () => {
-  const [chin, turn] = READY.map((workout) => workout.id) as [string, string];
-
-  it('come with their own numbers, and once', async () => {
-    await addReady([chin, turn]);
-    await addReady([chin]);
-    expect(await names()).toEqual(['Chin tuck', 'Turn your head']);
-    expect((await readList())[1]).toMatchObject({ ...READY[1]?.suggested, both_sides: true });
-    expect((await readList())[0]?.photo).toBe('/library/chin-tuck.svg');
-    expect(await waiting()).toEqual(['list']);
-  });
-
-  it('change only in their numbers', async () => {
-    await addReady([chin]);
-    await saveWorkout({ ...draft('Mine now', chin), reps: 7 });
-    expect((await readList())[0]).toMatchObject({ workout: { name: 'Chin tuck' }, reps: 7 });
-    expect(await waiting()).toEqual(['list']);
-  });
-
-  it('can be added again after they were deleted', async () => {
-    await addReady([chin]);
-    await deleteWorkout(chin);
-    await finishDeletes();
-    expect(await names()).toEqual([]);
-    expect(await waiting()).toEqual(['list']);
-    await addReady([chin]);
-    expect(await names()).toEqual(['Chin tuck']);
   });
 });
 
@@ -328,48 +287,5 @@ describe('name, choices, sessions', () => {
     expect((await readClip(same.id, 'name'))?.byteLength).toBe(3);
     expect(await readClip('me', 'person')).toBeNull();
     expect(await readClip(same.id, 'description')).toBeNull();
-  });
-});
-
-describe('screens', () => {
-  it('update by themselves', async () => {
-    await openPhone();
-    const { result } = renderHook(() => ({
-      list: useList(),
-      me: useMe(),
-      ready: useReady(),
-      sending: useSending(),
-      sessions: useSessions(),
-      settings: useSettings(),
-      undo: useUndo(),
-      missing: useWorkout('nothing'),
-    }));
-    expect(result.current.list).toBeUndefined(); // still reading
-    await waitFor(() =>
-      expect(result.current).toMatchObject({ list: [], sessions: [], missing: null }),
-    );
-    expect(result.current.ready).toHaveLength(100);
-
-    const same = draft();
-    await act(() => saveWorkout(same));
-    await act(() => saveSettings({ speed: 1.2 }));
-    await waitFor(() => expect(result.current.list).toHaveLength(1));
-    await waitFor(() => expect(result.current.settings).toMatchObject({ voice: null, speed: 1.2 }));
-    expect(result.current.sending.waiting).toBe(2);
-
-    await act(() => deleteWorkout(same.id));
-    await waitFor(() => expect(result.current.undo).toEqual({ id: same.id, name: 'Wrist curl' }));
-    await waitFor(() => expect(result.current.list).toEqual([]));
-  });
-
-  it('show what the server refused, in the right language', async () => {
-    await openPhone();
-    await saveMe({ language: 'ml' });
-    const change = { kind: 'photo' as const, id: 'x' };
-    await db.problems.add({ change, name: 'Wrist curl', code: 'not_a_photo' });
-    const { result } = renderHook(() => useSending());
-    await waitFor(() => expect(result.current.problems[0]?.text).toContain('ഫോട്ടോ'));
-    await act(() => dismissProblem(result.current.problems[0]?.id ?? 0));
-    await waitFor(() => expect(result.current.problems).toEqual([]));
   });
 });
