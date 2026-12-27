@@ -1,5 +1,35 @@
-import { type BrowserContext, expect, type Page } from '@playwright/test';
+import { type BrowserContext, test as base, expect, type Page } from '@playwright/test';
 import { type Language, texts } from '../web/src/text/texts';
+
+/** What a browser writes by itself when an answer is missing, as it is in many tests. */
+const NO_ANSWER = /^(Failed to load resource|Fetch API cannot load)/;
+
+/**
+ * Every test of the whole app. It fails when a screen breaks or the app runs into a mistake, even
+ * for a moment, on whatever phone of the test: React writes each one into the console.
+ */
+export const test = base.extend<{ mistakes: undefined }>({
+  mistakes: [
+    async ({ browser }, use) => {
+      const found: string[] = [];
+      const newContext = browser.newContext.bind(browser);
+      browser.newContext = async (options) => {
+        const context = await newContext(options);
+        context.on('weberror', (mistake) => found.push(String(mistake.error())));
+        context.on('console', (message) => {
+          const isPicture = message.page()?.url().endsWith('.png'); // the browser's own page
+          if (message.type() !== 'error' || isPicture || NO_ANSWER.test(message.text())) return;
+          found.push(message.text());
+        });
+        return context;
+      };
+      await use(undefined);
+      browser.newContext = newContext;
+      expect(found).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 /**
  * A phone with a clock that the test moves, so a session with its rests takes seconds. It is always
@@ -93,14 +123,25 @@ export async function expectPictures(page: Page): Promise<void> {
   await expect.poll(missing).toEqual([]);
 }
 
-/** What the server has of whoever is signed in on this phone. */
-export async function onServer(page: Page): Promise<{
+type Saved = {
   me: { username: string | null; is_guest: boolean };
   workouts: { name: string; photo_url: string | null; mine: boolean }[];
   list: unknown[];
   sessions: { status: string; done: number; target: number }[];
-}> {
-  return page.evaluate(async () => (await fetch('/api/bootstrap')).json());
+};
+/** What the server has of whoever is signed in on this phone. */
+export async function onServer(page: Page): Promise<Saved> {
+  const ask = async () => {
+    const answer = await fetch('/api/bootstrap');
+    if (!answer.ok) throw new Error(`The server says ${answer.status}: ${await answer.text()}`);
+    return answer.json();
+  };
+  let saved: Saved | undefined;
+  // The app may be getting a new cookie at this moment. A question with the old one is refused.
+  await expect(async () => {
+    saved = await page.evaluate(ask);
+  }).toPass({ timeout: 5_000 });
+  return saved as Saved;
 }
 
 /** Waits until the phone has nothing left to send. */

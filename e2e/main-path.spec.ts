@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect } from '@playwright/test';
 import {
   allSent,
   create,
@@ -12,6 +12,7 @@ import {
   PASSWORD,
   photo,
   runUntil,
+  test,
 } from './helpers';
 import { exercise, phase, run, texts } from './phone';
 

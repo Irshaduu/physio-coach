@@ -1,9 +1,9 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { EXERCISES, type Exercise } from '../web/src/library';
 import { nameOf } from '../web/src/text/texts';
 import { firstLetter } from '../web/src/ui/first-letter';
 import { largeText, resize, settled } from './checks';
-import { create, newName, openApp } from './helpers';
+import { create, newName, openApp, test } from './helpers';
 import { coach, type Language, NAMES, phase, run, texts } from './phone';
 import { openState, STATES } from './states';
 
@@ -96,7 +96,7 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
       numbers: { reps: 1, both_sides: false },
       days: [1],
     });
-    await expect(page.getByText(warningOf(first), { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(page.getByText(warningOf(first), { exact: true })).toBeInViewport({ ratio: 0.98 });
     await expect(words).toBeInViewport({ ratio: 0.8 }); // the coach says them, too
 
     const next = page.getByRole('heading', {
@@ -105,11 +105,11 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
     const warning = page.getByText(warningOf(second), { exact: true });
     await run(page, phase(page, text.rest));
     await settled(page);
-    await expect(next).toBeInViewport({ ratio: 1 });
-    await expect(warning).toBeInViewport({ ratio: 1 });
+    await expect(next).toBeInViewport({ ratio: 0.98 });
+    await expect(warning).toBeInViewport({ ratio: 0.98 });
     await run(page, async () => (await next.count()) === 0);
     await settled(page);
-    await expect(warning).toBeInViewport({ ratio: 1 });
+    await expect(warning).toBeInViewport({ ratio: 0.98 });
   });
 }
 

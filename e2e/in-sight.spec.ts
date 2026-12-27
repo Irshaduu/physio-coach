@@ -1,9 +1,10 @@
-import { expect, type Locator, test } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
+import { test } from './helpers';
 import { coach, type Language, phase, phone, run, texts } from './phone';
 
 /** In sight, and not behind the buttons at the bottom. */
 async function expectInSight(what: Locator) {
-  await expect(what).toBeInViewport({ ratio: 1 });
+  await expect(what).toBeInViewport({ ratio: 0.98 }); // half a pixel is only rounding
   const free = await what.evaluate((element) => {
     const { left, width, top, height } = element.getBoundingClientRect();
     return element.contains(document.elementFromPoint(left + width / 2, top + height - 4));

@@ -1,7 +1,7 @@
 import { createServer, request, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { test as base, expect, type Page } from '@playwright/test';
-import { PASSWORD } from './helpers';
+import { expect, type Page } from '@playwright/test';
+import { test as base, PASSWORD } from './helpers';
 
 /**
  * What the line does with one question. `lost`: the server does the work, but nothing of its answer

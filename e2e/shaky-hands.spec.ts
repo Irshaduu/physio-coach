@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from '@playwright/test';
-import { create, openApp, runUntil } from './helpers';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { create, openApp, runUntil, test } from './helpers';
 import { exercise } from './phone';
 
 const MEANT = 1100; // so much later a tap is meant, everywhere

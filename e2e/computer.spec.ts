@@ -1,5 +1,6 @@
-import { devices, expect, type Locator, type Page, test } from '@playwright/test';
+import { devices, expect, type Locator, type Page } from '@playwright/test';
 import { settled, whatIsWrong } from './checks';
+import { test } from './helpers';
 import { type Language, NAMES, texts } from './phone';
 import { openState, STATES } from './states';
 

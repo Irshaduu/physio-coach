@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { expectWelcome } from './helpers';
+import { expect } from '@playwright/test';
+import { expectWelcome, test } from './helpers';
 
 test('opens again without internet', async ({ page, context, browserName }) => {
   test.skip(

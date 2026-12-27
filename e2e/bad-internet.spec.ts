@@ -249,6 +249,7 @@ test('the browser threw the phone’s data away: it comes back, with what was ma
 });
 
 test('every address opens without internet, and every picture', async ({ page, line }) => {
+  test.setTimeout(60_000); // the app is opened fifteen times
   await page.goto(line.address);
   await create(page, 'Wrist curl');
   const change = await page.getByRole('link', { name: 'Wrist curl' }).getAttribute('href');

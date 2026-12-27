@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { largeText, lightLook, resize, whatIsWrong } from './checks';
+import { test } from './helpers';
 import { type Language, NAMES, type State, texts } from './phone';
 import { openState, STATES } from './states';
 
@@ -34,10 +35,6 @@ for (const { name, language, states } of GROUPS) {
         hasTouch: true,
       });
       const page = await context.newPage();
-      page.on('console', (message) => {
-        const text = message.text();
-        if (text.includes('Content Security Policy')) problems.push(`${state.name}: ${text}`);
-      });
       await openState(page, language, state);
       const found = await problemsOf(page, language, state);
       problems.push(...found.map((each) => `${state.name}, ${each}`));
@@ -59,8 +56,8 @@ async function problemsOf(page: Page, language: Language, state: State): Promise
     const atOnce = isSession || height > (isForm ? 600 : 400);
     const words = { short, main: atOnce ? main : [] };
     let wrong = await page.evaluate(whatIsWrong, words);
-    for (let again = 0; wrong.length && again < 10; again++) {
-      await page.waitForTimeout(50); // the chart measures its place, and only then it fits
+    if (wrong.length) {
+      await page.waitForTimeout(200); // the chart measures its new place, and then writes "Today"
       wrong = await page.evaluate(whatIsWrong, words);
     }
     found.push(...wrong.map((each) => `${width} x ${height}: ${each}`));
