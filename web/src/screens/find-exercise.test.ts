@@ -33,8 +33,43 @@ describe('finding an exercise', () => {
     expect(found(words)).toEqual(found(part));
   });
 
+  it('does not mix up the knee and the elbow, whose words are alike', () => {
+    const parts = find('മുട്ടുവേദന').map(({ body_part }) => body_part);
+    expect(parts[0]).toBe('knee');
+    expect(parts).not.toContain('elbow');
+    expect(find('കൈമുട്ടുവേദന').map(({ body_part }) => body_part)).not.toContain('knee');
+  });
+
   it('finds the lower back by the word that people use', () => {
     expect(find('നടുവേദന').some(({ body_part }) => body_part === 'lower-back')).toBe(true);
+  });
+
+  it.each([
+    ['tummy', 'plank'],
+    ['core', 'side-plank'],
+    ['glutes', 'bridge'],
+    ['squats', 'mini-squat'],
+    ['rotator cuff', 'band-pull-apart'],
+    ['carpal tunnel', 'wrist-up-down'],
+    ['sciatica', 'press-up-back'],
+    ['my spine', 'cat-cow'],
+    ['headaches', 'chin-tuck'],
+    ['shin', 'toe-raise'],
+    ['dumbbells', 'biceps-curl'],
+    ['falls', 'stand-on-one-leg'],
+    ['operation', 'quad-set'],
+    ['meniscus', 'heel-slide'],
+    ['വിരൽ', 'finger-spread'],
+    ['ഉള്ളങ്കാൽ', 'foot-roll'],
+    ['ബാലൻസ്', 'stand-on-one-leg'],
+    ['ശ്വാസം', 'belly-breathing'],
+    ['ഭിത്തി', 'wall-sit'],
+    ['മടമ്പുവേദന', 'sole-stretch'],
+    ['ടവൽ', 'towel-twist'],
+    ['എഴുന്നേൽക്കുക', 'sit-to-stand'],
+    ['തോളുവേദന', 'pendulum'],
+  ])('understands the everyday word "%s"', (words, slug) => {
+    expect(found(words)).toContain(slug);
   });
 
   it('finds nothing for words that no exercise has, and for no words', () => {
