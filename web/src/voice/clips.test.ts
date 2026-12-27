@@ -5,7 +5,7 @@ import { lines, numbers, type Phrase } from './lines';
 
 const SOUNDS = 'public/voice/ml';
 /** The files that every session needs. */
-const GENERAL = new Set([...Object.values(lines).map(({ ml }) => ml), ...numbers.map(String)]).size;
+const GENERAL = [...new Set([...Object.values(lines).map(({ ml }) => ml), ...numbers.map(String)])];
 
 /** A phone with an empty place for files, and an internet that has every file. */
 async function phone({ cache = true, internet = true } = {}) {
@@ -37,10 +37,14 @@ describe('the Malayalam files', () => {
     expect(readdirSync(SOUNDS).sort()).toEqual(files.sort());
   });
 
-  it('hold a sound, and are small', () => {
-    const sizes = readdirSync(SOUNDS).map((file) => statSync(`${SOUNDS}/${file}`).size);
+  it('hold a sound, and are small, all the more what everybody loads', async () => {
+    const { clipFile } = await phone();
+    const size = (file: string) => statSync(`${SOUNDS}/${file}`).size;
+    const sizes = readdirSync(SOUNDS).map(size);
     expect(Math.min(...sizes)).toBeGreaterThan(1000);
-    expect(sizes.reduce((sum, size) => sum + size, 0)).toBeLessThan(4 * 1024 * 1024);
+    expect(Math.max(...sizes)).toBeLessThan(80 * 1024);
+    const general = GENERAL.reduce((sum, text) => sum + size(clipFile(text)), 0);
+    expect(general).toBeLessThan(1024 * 1024);
   });
 });
 
@@ -48,13 +52,13 @@ describe('keeping them on the phone', () => {
   it('gets each file once, and then works without internet', async () => {
     const { fixedClip, loadFixedClips, clipFile, asked, kept } = await phone();
     await Promise.all([loadFixedClips([]), loadFixedClips([])]);
-    expect(asked).toHaveBeenCalledTimes(GENERAL);
-    expect(kept.size).toBe(GENERAL);
+    expect(asked).toHaveBeenCalledTimes(GENERAL.length);
+    expect(kept.size).toBe(GENERAL.length);
     asked.mockRejectedValue(new TypeError('no internet'));
     await loadFixedClips([]);
     const sound = new TextDecoder().decode(await fixedClip(lines.hold.ml));
     expect(sound).toContain(clipFile(lines.hold.ml));
-    expect(asked).toHaveBeenCalledTimes(GENERAL);
+    expect(asked).toHaveBeenCalledTimes(GENERAL.length);
   });
 
   it('gets the names of my workouts only, also of one that is added while it loads', async () => {
@@ -63,7 +67,7 @@ describe('keeping them on the phone', () => {
     const loading = loadFixedClips([mine]);
     await loadFixedClips([mine, added]);
     await loading;
-    expect(kept.size).toBe(GENERAL + 4); // two names and two descriptions
+    expect(kept.size).toBe(GENERAL.length + 4); // two names and two descriptions
   });
 
   it('forgets the files of old texts', async () => {
@@ -77,7 +81,7 @@ describe('keeping them on the phone', () => {
     const { fixedClip, loadFixedClips, asked } = await phone({ cache: false });
     await loadFixedClips([]);
     expect((await fixedClip(lines.hold.ml)).byteLength).toBeGreaterThan(0);
-    expect(asked).toHaveBeenCalledTimes(GENERAL);
+    expect(asked).toHaveBeenCalledTimes(GENERAL.length);
   });
 
   it('gives up quietly without internet and tries again the next time', async () => {
