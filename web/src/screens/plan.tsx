@@ -107,6 +107,9 @@ export function PlanPicture({ entry, className }: { entry: ListEntry; className?
   );
 }
 
+/** A name that somebody typed can be long, so it is shortened. Those of the library never are. */
+const NAME = 'text-lg leading-snug font-medium wrap-anywhere';
+
 // The cards get their texts from the plan: asking for the language a hundred times is slow.
 type PlanCardProps = { entry: ListEntry; name: string; text: Texts; number: number };
 
@@ -130,14 +133,14 @@ function PlanCard({ entry, name, text, number }: PlanCardProps) {
         </span>
       </span>
       <span className="min-w-0 flex-1 desk:p-4">
-        <strong className="line-clamp-3 text-lg leading-snug font-medium wrap-anywhere">
+        <strong className={`${NAME} ${entry.workout.mine ? 'line-clamp-3' : 'block'}`}>
           {name}
         </strong>{' '}
         <span className="mt-0.5 block text-sm leading-snug text-soft">
           {text.numbers({ ...entry, moves })}
         </span>
       </span>
-      <span className="text-soft desk:hidden">
+      <span className="text-soft max-[22rem]:hidden desk:hidden">
         <Icon name="next" size={20} />
       </span>
     </Link>
@@ -160,8 +163,12 @@ const OrderCard = memo(function OrderCard(props: OrderCardProps) {
   const { id, name, text, first, last, ...picture } = props;
   return (
     <div className="surface flex items-center gap-2 p-2.5">
-      <Picture name={name} {...picture} className="w-20 flex-none rounded-field" />
-      <strong className="line-clamp-3 min-w-0 flex-1 px-1.5 text-lg leading-snug font-medium wrap-anywhere">
+      <Picture
+        name={name}
+        {...picture}
+        className="w-20 flex-none rounded-field max-[24rem]:w-14 max-[22rem]:hidden"
+      />
+      <strong className={`min-w-0 flex-1 px-1.5 ${NAME} ${props.drawn ? '' : 'line-clamp-3'}`}>
         {name}
       </strong>
       <RoundButton

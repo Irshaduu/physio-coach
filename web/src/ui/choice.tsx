@@ -15,7 +15,7 @@ export function Choice<T extends string | number>(props: ChoiceProps<T>) {
   const name = useId();
   return (
     <fieldset className="min-w-0">
-      <legend className={quiet ? 'sr-only' : 'mb-2 font-medium'}>{label}</legend>
+      <legend className={quiet ? 'sr-only' : 'mb-2 font-medium wrap-anywhere'}>{label}</legend>
       <div className="flex rounded-full bg-ground/70 p-1 outline outline-line -outline-offset-1 not-roomy:flex-wrap">
         {options.map((option) => (
           <label

@@ -49,7 +49,7 @@ export function SecondsRing({ second, of, children, full }: SecondsRingProps) {
       </svg>
       {second > 0 && (
         <p
-          className={`absolute inset-x-0 bottom-[-2.5%] text-center leading-[0.86] font-bold tracking-tighter text-ink tabular-nums ${second > 99 ? 'text-[max(6rem,25cqw)]' : 'text-[max(6rem,30cqw)]'}`}
+          className={`absolute inset-x-0 bottom-[-2.5%] text-center leading-[0.86] font-bold tracking-tighter text-ink tabular-nums ${second > 99 ? 'text-[max(96px,25cqw)]' : 'text-[max(96px,30cqw)]'}`}
         >
           {second}
         </p>

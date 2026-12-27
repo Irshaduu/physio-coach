@@ -27,7 +27,7 @@ export function NumberStepper(props: NumberStepperProps) {
     'grid size-12 flex-none place-items-center rounded-full bg-raised text-ink outline outline-line -outline-offset-1 transition-transform duration-200 ease-out active:scale-90 aria-disabled:opacity-35';
 
   return (
-    <div className="flex items-center gap-x-3 gap-y-1 not-roomy:flex-wrap">
+    <div className="flex items-center gap-x-3 gap-y-1 not-roomy:flex-wrap max-[22rem]:gap-x-1">
       {icon && (
         <span className="text-soft max-[24rem]:hidden">
           <Icon name={icon} size={20} />
@@ -49,7 +49,7 @@ export function NumberStepper(props: NumberStepperProps) {
         >
           <Icon name="minus" size={20} />
         </button>
-        <span className="flex w-18 items-baseline justify-center max-[22rem]:w-14">
+        <span className="flex w-18 items-baseline justify-center">
           <input
             id={`number-${label}`}
             inputMode="numeric"
@@ -66,7 +66,7 @@ export function NumberStepper(props: NumberStepperProps) {
             className="h-12 min-w-12 rounded-small bg-transparent text-center text-xl font-semibold tabular-nums"
           />
           {unit && (
-            <span aria-hidden="true" className="-ml-2 text-sm text-soft">
+            <span aria-hidden="true" className="-ml-2 text-tab text-soft">
               {unit}
             </span>
           )}

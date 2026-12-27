@@ -6,7 +6,7 @@ import { useLanguage, useText } from '../text';
 import { ButtonLink } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { Icon } from '../ui/icon';
-import { Foot, Screen } from '../ui/screen';
+import { Screen } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
 import { BodyMap } from './body-map';
 import { ExerciseCard } from './exercise-card';
@@ -14,7 +14,7 @@ import { ExerciseSets } from './exercise-sets';
 import { find } from './find-exercise';
 
 const GRID =
-  'grid grid-cols-2 gap-3 desk:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desk:gap-4';
+  'grid grid-cols-2 gap-3 max-[18rem]:grid-cols-1 desk:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desk:gap-4';
 const SAMPLE = 6; // of every part, while none is chosen; on a phone four
 
 export function ExercisesScreen() {
@@ -37,47 +37,48 @@ export function ExercisesScreen() {
   if (words) shown = <Found words={words} mine={mine} />;
   else if (chosen) shown = <OnePart part={chosen} mine={mine} />;
   return (
-    <>
-      <Screen
-        tabbed
-        wide
-        title={text.tab_exercises}
-        side={
-          <Link
-            to="/new"
-            aria-label={text.welcome_own}
-            className="flex min-h-12 flex-none items-center gap-2 rounded-full bg-raised px-4 font-medium outline outline-line -outline-offset-1"
-          >
-            <Icon name="plus" size={18} />
-            {text.own_short}
-          </Link>
-        }
-      >
-        <div className="grid grid-cols-1 gap-6 desk:grid-cols-[21rem_minmax(0,1fr)] desk:items-start desk:gap-8">
-          <div className="grid min-w-0 grid-cols-1 gap-4 desk:sticky desk:top-10">
-            <SearchField typed={typed} onType={setTyped} />
-            <div className={words || chosen ? 'hidden desk:block' : ''}>
-              <BodyMap chosen={chosen?.id ?? null} onChoose={choose} />
+    <Screen
+      tabbed
+      wide
+      title={text.tab_exercises}
+      clear={!gone && !ready}
+      foot={
+        <>
+          <UndoMessage />
+          {ready && (
+            <div className="animate-in desk:ml-auto desk:w-80">
+              <ButtonLink to="/">
+                {text.to_plan}
+                <span className="rounded-full bg-on-go/15 px-3 py-0.5 tabular-nums">
+                  {list.length}
+                </span>
+              </ButtonLink>
             </div>
-            {!words && chosen && <PartChips chosen={chosen.id} onChoose={choose} />}
+          )}
+        </>
+      }
+      side={
+        <Link
+          to="/new"
+          aria-label={text.welcome_own}
+          className="flex min-h-12 flex-none items-center gap-2 rounded-full bg-raised px-4 font-medium outline outline-line -outline-offset-1"
+        >
+          <Icon name="plus" size={18} />
+          {text.own_short}
+        </Link>
+      }
+    >
+      <div className="grid grid-cols-1 gap-6 desk:grid-cols-[21rem_minmax(0,1fr)] desk:items-start desk:gap-8">
+        <div className="grid min-w-0 grid-cols-1 gap-4 desk:sticky desk:top-10">
+          <SearchField typed={typed} onType={setTyped} />
+          <div className={words || chosen ? 'hidden desk:block' : ''}>
+            <BodyMap chosen={chosen?.id ?? null} onChoose={choose} />
           </div>
-          <div className="grid min-w-0 grid-cols-1 gap-8">{shown}</div>
+          {!words && chosen && <PartChips chosen={chosen.id} onChoose={choose} />}
         </div>
-      </Screen>
-      <Foot tabbed clear={!gone && !ready}>
-        <UndoMessage />
-        {ready && (
-          <div className="animate-in desk:ml-auto desk:w-80">
-            <ButtonLink to="/">
-              {text.to_plan}
-              <span className="rounded-full bg-on-go/15 px-3 py-0.5 tabular-nums">
-                {list.length}
-              </span>
-            </ButtonLink>
-          </div>
-        )}
-      </Foot>
-    </>
+        <div className="grid min-w-0 grid-cols-1 gap-8">{shown}</div>
+      </div>
+    </Screen>
   );
 }
 
@@ -197,7 +198,7 @@ function EveryPart({ mine, onChoose }: { mine: Set<string>; onChoose: (part: str
         const exercises = EXERCISES.filter(({ body_part }) => body_part === part.id);
         return (
           <section key={part.id}>
-            <div className="mb-2 flex items-center justify-between gap-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-x-3">
               <h2>{language === 'ml' ? part.name_ml : part.name}</h2>
               <button
                 type="button"

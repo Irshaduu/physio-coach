@@ -9,7 +9,7 @@ import { useLanguage, useText, workoutName } from '../text';
 import { longDay, today } from '../text/dates';
 import { Button } from '../ui/button';
 import { Icon } from '../ui/icon';
-import { Foot, Screen } from '../ui/screen';
+import { Screen } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
 import { ContinueButton, type OpenSession } from './continue-button';
 import { Plan, PlanPicture } from './plan';
@@ -31,38 +31,39 @@ export function TodayScreen() {
   if (!list.length && !open) return <Welcome />;
 
   return (
-    <>
-      <Screen
-        tabbed
-        wide
-        title={greeting}
-        top={<p className="-mb-3.5 text-soft">{longDay(today(), language)}</p>}
-      >
-        <div className="grid grid-cols-1 gap-x-7 gap-y-6 desk:grid-cols-[minmax(0,1fr)_19.5rem] desk:items-start">
-          <aside className="grid grid-cols-1 gap-6 desk:col-start-2 desk:row-span-2 desk:row-start-1">
-            <Week />
-            <div className="pocket:hidden">
-              <Tip />
+    <Screen
+      tabbed
+      wide
+      title={greeting}
+      top={<p className="-mb-3.5 text-soft">{longDay(today(), language)}</p>}
+      clear={!gone && !far}
+      foot={
+        <>
+          <UndoMessage />
+          {far && list.length > 0 && (
+            <div className="animate-in desk:hidden">
+              {open ? <ContinueButton open={open} /> : <StartButton />}
             </div>
-          </aside>
-          <div ref={setStart}>
-            <Hero list={list} open={open} minutes={minutes} />
-          </div>
-          <Plan list={list} />
-          <div className="desk:hidden">
+          )}
+        </>
+      }
+    >
+      <div className="grid grid-cols-1 gap-x-7 gap-y-6 desk:grid-cols-[minmax(0,1fr)_19.5rem] desk:items-start">
+        <aside className="grid grid-cols-1 gap-6 desk:col-start-2 desk:row-span-2 desk:row-start-1">
+          <Week />
+          <div className="pocket:hidden">
             <Tip />
           </div>
+        </aside>
+        <div ref={setStart}>
+          <Hero list={list} open={open} minutes={minutes} />
         </div>
-      </Screen>
-      <Foot tabbed clear={!gone && !far}>
-        <UndoMessage />
-        {far && list.length > 0 && (
-          <div className="animate-in desk:hidden">
-            {open ? <ContinueButton open={open} /> : <StartButton />}
-          </div>
-        )}
-      </Foot>
-    </>
+        <Plan list={list} />
+        <div className="desk:hidden">
+          <Tip />
+        </div>
+      </div>
+    </Screen>
   );
 }
 
@@ -86,7 +87,8 @@ function Hero({ list, open, minutes }: HeroProps) {
   const scene = exercise && SCENES[exercise.slug];
   return (
     <section className="surface grid grid-cols-1 overflow-hidden desk:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      <div className="stage relative h-[21dvh] min-h-28 tall:h-[27dvh] desk:order-last desk:h-72">
+      {/* On the smallest phones only a little of it, so that the button below is in sight. */}
+      <div className="stage relative h-[21dvh] min-h-28 tall:h-[27dvh] desk:order-last desk:h-72 pocket:[@media(max-height:37rem)]:h-16 pocket:[@media(max-height:37rem)]:min-h-0">
         {scene ? (
           <Living scene={scene} act="show" className="size-full" />
         ) : (
@@ -102,7 +104,7 @@ function Hero({ list, open, minutes }: HeroProps) {
             </p>
           )}
           {entry && !open && (
-            <p className="mt-1 line-clamp-1 text-soft pocket:hidden">
+            <p className="mt-1 line-clamp-2 text-soft pocket:hidden">
               {text.next_workout(workoutName(entry.workout, language))}
             </p>
           )}

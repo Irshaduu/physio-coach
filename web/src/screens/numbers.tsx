@@ -22,7 +22,7 @@ export function Numbers({ amount, change, sided, moves }: NumbersProps) {
     ['rest_seconds', 'rest', text.rest_seconds],
   ] as const;
   return (
-    <div className="surface grid grid-cols-1 gap-1.5 px-4 py-3">
+    <div className="surface grid grid-cols-1 gap-1.5 px-4 py-3 max-[22rem]:px-3">
       {rows.map(([key, icon, label]) => (
         <NumberStepper
           key={key}

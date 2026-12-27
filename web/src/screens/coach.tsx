@@ -163,31 +163,38 @@ function Coach({ run }: { run: RunView }) {
           phone held sideways the coach has the left half, and everything else the right one. */}
       <div className="no-bar flex min-h-0 flex-1 flex-col overflow-y-auto px-5 text-center sideways:contents desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:grid-rows-[1fr_auto_1fr] desk:gap-x-14 desk:px-10">
         <div className="mt-1 text-ink sideways:col-start-2 sideways:row-start-2 sideways:pr-5 sideways:text-center desk:col-start-2 desk:row-start-1 desk:self-end desk:text-left">
-          <Title className="sideways:line-clamp-1 sideways:text-xl desk:text-4xl">
+          {/* In the rest the warning needs the room more than the name and the picture. */}
+          <Title
+            className={`${resting ? 'text-xl tall:text-2xl' : ''} sideways:line-clamp-2 sideways:text-lg sideways:max-[36rem]:text-base desk:text-4xl`}
+          >
             {cue.phase === 'break' ? text.next_workout(item.name) : item.name}
           </Title>
         </div>
-        <div className="grid min-h-44 flex-1 place-items-center py-2 [container-type:size] sideways:col-start-1 sideways:row-span-4 sideways:row-start-2 sideways:min-h-0 desk:col-start-1 desk:row-span-3 desk:row-start-1">
+        <div
+          className={`grid flex-1 place-items-center py-1 [container-type:size] ${resting ? 'min-h-28' : 'min-h-38'} sideways:col-start-1 sideways:row-span-4 sideways:row-start-2 sideways:min-h-0 desk:col-start-1 desk:row-span-3 desk:row-start-1`}
+        >
           <div className="w-[min(100cqw,100cqh-1.5rem,38rem)]">
             <SessionRing item={item} cue={cue} paused={paused} />
           </div>
         </div>
         <div className="grid justify-items-center gap-1 sideways:col-start-2 sideways:row-start-3 sideways:pr-5 desk:col-start-2 desk:row-start-2 desk:my-6 desk:justify-items-start desk:text-left">
           {!explains && (
-            <p className="text-3xl leading-tight font-semibold desk:text-4xl">{word}</p>
+            <p className="text-3xl leading-tight font-semibold sideways:text-2xl desk:text-4xl">
+              {word}
+            </p>
           )}
           <Times item={item} cue={cue} />
         </div>
         <div className="grid min-h-16 content-start justify-items-center pt-1.5 sideways:no-bar sideways:col-start-2 sideways:row-start-4 sideways:min-h-0 sideways:overflow-y-auto sideways:pr-5 sideways:text-center tall:min-h-19 desk:col-start-2 desk:row-start-3 desk:justify-items-start desk:text-left">
           <p
-            className={`line-clamp-4 wrap-anywhere tall:line-clamp-6 desk:text-lg ${cheer && !paused ? 'text-violet' : 'text-soft'}`}
+            className={`wrap-anywhere desk:text-lg ${cheer && !paused ? 'text-violet' : 'text-soft'}`}
           >
             {line}
           </p>
           {careful && <Careful id={item.workout_id} always={resting} />}
         </div>
       </div>
-      <div className="flex items-start justify-center gap-7 px-5 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink sideways:col-start-2 sideways:row-start-5 sideways:pb-2 desk:pb-10">
+      <div className="flex items-start justify-center gap-7 px-5 pt-2 sideways:gap-4 sideways:px-0 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink sideways:col-start-2 sideways:row-start-5 sideways:pb-2 desk:pb-10">
         <Control
           icon="stop"
           name={text.stop}
@@ -284,7 +291,7 @@ function Control({ icon, name, onClick, large, disabled, className = '' }: Contr
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`group grid w-24 justify-items-center gap-1.5 rounded-field text-sm leading-tight font-medium ${className.includes('invisible') ? 'invisible' : ''}`}
+      className={`group grid w-24 justify-items-center gap-1.5 rounded-field text-tab leading-tight font-medium ${className.includes('invisible') ? 'invisible' : ''}`}
     >
       <span
         className={`grid place-items-center rounded-full transition-transform duration-200 ease-out group-active:scale-90 ${large ? 'size-20 bg-linear-to-b from-go-top to-go text-on-go shadow-go' : `mt-2.5 size-15 outline -outline-offset-1 ${className}`}`}
