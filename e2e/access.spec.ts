@@ -6,7 +6,7 @@ import { type Language, NAMES, type State, texts } from './phone';
 import { openState, STATES } from './states';
 
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
-const PARTS = 3; // side by side
+const PARTS = 6; // side by side, and short enough for a slow day at GitHub
 
 const GROUPS = (['en', 'ml'] satisfies Language[]).flatMap((language) =>
   Array.from({ length: PARTS }, (_, part) => ({
