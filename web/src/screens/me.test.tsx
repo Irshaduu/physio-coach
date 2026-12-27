@@ -100,7 +100,7 @@ describe('my choices', () => {
     open('/me');
     await tap('Light', 'radio');
     expect(document.documentElement.dataset.theme).toBe('light');
-    expect(chosen('Look')).toBe('Light');
+    await waitFor(() => expect(chosen('Look')).toBe('Light'));
     await tap('Dark', 'radio');
     expect(document.documentElement.dataset.theme).toBe('dark');
   });

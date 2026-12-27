@@ -40,12 +40,11 @@ export function chooseTheme(next: Theme): void {
   for (const tell of listeners) tell();
 }
 
+function subscribe(tell: () => void): () => void {
+  listeners.add(tell);
+  return () => listeners.delete(tell);
+}
+
 export function useTheme(): Theme {
-  return useSyncExternalStore(
-    (tell) => {
-      listeners.add(tell);
-      return () => listeners.delete(tell);
-    },
-    () => theme,
-  );
+  return useSyncExternalStore(subscribe, () => theme);
 }
