@@ -53,10 +53,10 @@ Four decisions, and why:
 
 1. **The phone comes first, the server second.** Screens read and write the phone's own tables, so no tap waits for the internet. The phone also makes the IDs. If an answer is lost and something is sent twice, nothing is stored twice.
 2. **A session is one flat list of steps**, made before it starts: say this, count that, one second each. Pause, skip, going back, changing sides and finding the place again after the app was closed are all just positions in that list. A ten-second hold takes ten seconds, to within 50 milliseconds, whatever the voice does.
-3. **The coach is code, not film.** Photos of 100 exercises would need a model, a studio and many megabytes. Here a pose is a handful of joints. A small figure in three dimensions, written for this app without a library, turns it into a drawing and moves from one pose to the next. The figure and the poses of all 100 exercises are 35 KB of compressed code. The pictures in the lists come from the same poses, and a test fails if one is out of date, if a hand misses its place, or if a foot goes through the floor.
+3. **The coach is code, not film.** Photos of 100 exercises would need a model, a studio and many megabytes. Here a pose is a handful of joints. A small figure in three dimensions, written for this app without a library, turns it into a drawing and moves from one pose to the next. The figure and the poses of all 100 exercises are less than 30 KB of compressed code. The pictures in the lists come from the same poses, and a test fails if one is out of date, if a hand misses its place, or if a foot goes through the floor.
 4. **The voice may fail, the session may not.** Saved sounds, then the phone's own voice, then a tone and the text on the screen. Each has a time limit, so the count never waits for a voice that does not answer.
 
-The code of the first load is under 240 KB, a third of it the 100 exercises. It is made for free plans: nothing is asked while nothing waits, and a whole session is a single request.
+The code of the first load is under 240 KB, a quarter of it the 100 exercises. It is made for free plans: nothing is asked while nothing waits, and a whole session is a single request.
 
 | Folder | What is in it |
 |---|---|
