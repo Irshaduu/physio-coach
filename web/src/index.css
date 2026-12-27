@@ -277,7 +277,7 @@
   ::after {
     animation-duration: 0.01ms;
     animation-delay: 0s;
-    transition-duration: 0.01ms;
+    transition: none;
   }
 }
 
