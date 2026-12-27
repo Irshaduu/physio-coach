@@ -3,6 +3,7 @@ import {
   allSent,
   create,
   createShort,
+  expectPictures,
   expectWelcome,
   internet,
   newName,
@@ -61,6 +62,9 @@ test('two own exercises: create, start, finish, see the score', async ({ page })
   await openApp(page);
   await create(page, 'Wrist curl', await photo(page));
   await create(page, 'Finger stretch');
+  await page.goto('/'); // closed and opened again
+  await expect(page.locator('main img')).toHaveCount(2); // the photo: above, and in the plan
+  await expectPictures(page);
 
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.getByRole('heading', { name: 'Wrist curl' })).toBeVisible();
@@ -118,6 +122,7 @@ test('without internet from the first tap to the last, then online: saved once',
   await page.getByRole('button', { name: `Add to my plan: ${name}` }).click();
   await expect(page.getByRole('button', { name: `In your plan: ${name}` })).toBeVisible();
   await page.goto('/'); // closed and opened again
+  await expectPictures(page);
   await page.getByRole('button', { name: 'Start' }).click();
   await runUntil(page, '/done', 1000);
 

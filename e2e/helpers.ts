@@ -81,6 +81,18 @@ export async function runUntil(page: Page, goal: string, step = 500): Promise<vo
   throw new Error(`Still at ${page.url()}, without "${goal}"`);
 }
 
+/** Every picture on the screen is really there, not only its frame. */
+export async function expectPictures(page: Page): Promise<void> {
+  const pictures = page.locator('main img');
+  await expect(pictures.first()).toBeVisible();
+  const missing = () =>
+    pictures.evaluateAll((all) => {
+      const isThere = (each: HTMLImageElement) => each.complete && each.naturalWidth > 0;
+      return (all as HTMLImageElement[]).filter((each) => !isThere(each)).map(({ src }) => src);
+    });
+  await expect.poll(missing).toEqual([]);
+}
+
 /** What the server has of whoever is signed in on this phone. */
 export async function onServer(page: Page): Promise<{
   me: { username: string | null; is_guest: boolean };
