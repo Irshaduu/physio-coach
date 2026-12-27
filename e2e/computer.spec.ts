@@ -76,7 +76,10 @@ for (const [width, height, bar] of [
       expect(problems).toEqual([]);
     });
 
-    test('the bar at the side leads to all four places, with a few keys', async ({ page }) => {
+    test('the bar at the side leads to all four places, with a few keys', async ({
+      page,
+      browserName,
+    }) => {
       await open(page, 'today');
       const text = texts.en;
       const bar = page.getByRole('navigation');
@@ -91,6 +94,8 @@ for (const [width, height, bar] of [
       for (const [word, address] of PLACES) {
         const place = bar.getByRole('link', { name: text[word], exact: true });
         const isHere = () => place.evaluate((link) => link === document.activeElement);
+        // Safari goes to links with Tab only if somebody has switched that on.
+        if (browserName === 'webkit') await place.focus();
         for (let step = 0; step < PLACES.length && !(await isHere()); step++) {
           await page.keyboard.press('Shift+Tab');
         }
@@ -122,8 +127,9 @@ test('a whole session with the keyboard: start, pause with the space bar, stop',
   await expect(page.getByText('Paused', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Stop', exact: true }).focus();
   await page.keyboard.press('Enter');
-  await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Stop', exact: true }).last()).toBeFocused();
+  const question = page.getByRole('dialog');
+  await expect(question.getByRole('button', { name: 'Continue' })).toBeFocused(); // the safe answer
+  await question.getByRole('button', { name: 'Stop', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: 'Stopped' })).toBeVisible();
 });
