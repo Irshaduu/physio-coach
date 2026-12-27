@@ -22,7 +22,7 @@ if find "$published" -name '*.py' | grep .; then
   echo "The server's source code would be on the internet." >&2
   exit 1
 fi
-for file in index.html sw.js static/admin/css/base.css library/quad-sets.webp; do
+for file in index.html sw.js static/admin/css/base.css library/quad-set.svg; do
   test -f "$published/$file" || { echo "Missing in the published folder: $file" >&2; exit 1; }
 done
 size=$(python3 - <<'PYTHON'
