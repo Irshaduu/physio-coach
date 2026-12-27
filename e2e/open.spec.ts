@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { expectWelcome } from './helpers';
 
 test('opens again without internet', async ({ page, context, browserName }) => {
   test.skip(
@@ -6,13 +7,13 @@ test('opens again without internet', async ({ page, context, browserName }) => {
     'Playwright cannot switch the internet off for a WebKit service worker',
   );
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expectWelcome(page);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await context.setOffline(true);
   await page.goto('/progress');
   await expect(page.getByRole('heading', { level: 1, name: 'My progress' })).toBeVisible();
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Workouts' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Today' })).toBeVisible();
 });
 
 test('the app can read from its server and write to it', async ({ page }) => {
@@ -37,10 +38,20 @@ test('the app can read from its server and write to it', async ({ page }) => {
   expect(write).not.toBe(403);
 });
 
-test('the tabs lead to the three main screens', async ({ page }) => {
+test('the tabs lead to the four main screens', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('link', { name: 'Progress' }).click();
-  await expect(page).toHaveURL('/progress');
-  await page.getByRole('link', { name: 'Me', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Me' })).toBeVisible();
+  for (const [tab, address, title] of [
+    ['Exercises', '/exercises', 'Exercises'],
+    ['Progress', '/progress', 'My progress'],
+    ['Me', '/me', 'Me'],
+    ['Today', '/', 'Your physio exercises, counted out loud'],
+  ] as const) {
+    await page.getByRole('link', { name: tab, exact: true }).click();
+    await expect(page).toHaveURL(address);
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeAttached();
+    await expect(page.getByRole('link', { name: tab, exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  }
 });
