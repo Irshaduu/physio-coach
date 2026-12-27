@@ -21,12 +21,13 @@ type ScreenProps = {
 
 export function Screen(props: ScreenProps) {
   const { title, children, foot, back, top, side, tabbed, wide } = props;
+  const isFirst = useLocation().key === 'default'; // the app has just been opened: no time to lose
   return (
     <main
       className={`mx-auto flex w-full flex-1 flex-col ${wide ? 'max-w-xl desk:max-w-6xl' : 'max-w-xl'} ${tabbed ? '' : 'min-h-dvh'}`}
     >
       <div
-        className={`flex flex-1 animate-in flex-col gap-4 px-5 pb-6 desk:px-10 desk:pt-10 desk:pb-12 ${back ? 'pt-3' : 'pt-[max(1.25rem,env(safe-area-inset-top))]'}`}
+        className={`flex flex-1 flex-col gap-4 px-5 pb-6 desk:px-10 desk:pt-10 desk:pb-12 ${isFirst ? '' : 'animate-in'} ${back ? 'pt-3' : 'pt-[max(1.25rem,env(safe-area-inset-top))]'}`}
       >
         {back && <Back />}
         {top}
