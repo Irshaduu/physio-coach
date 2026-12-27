@@ -146,15 +146,15 @@ function Coach({ run }: { run: RunView }) {
   return (
     <main className={`session ${light ? COLOURS[light] : 'text-ink'}`}>
       <PhaseLight light={light} />
-      {/* Held sideways there is no height to lose: the name stands beside the buttons, not below. */}
-      <div className="text-ink [grid-area:head] sideways:grid sideways:grid-cols-[minmax(0,1fr)_auto] sideways:gap-x-3">
+      {/* Where there is no height to lose, the name stands beside the settings, not below them. */}
+      <div className="text-ink [grid-area:head] compact:grid compact:grid-cols-[minmax(0,1fr)_auto] compact:gap-x-3">
         {over !== 'settings' && (
           <NotSaved className="col-span-full mb-2 rounded-small leading-tight" />
         )}
         <SessionBar items={items} done={state.done} at={cue.item} />
-        <div className="mt-1.5 flex min-h-12 items-center gap-3 sideways:contents">
+        <div className="mt-1.5 flex min-h-12 items-center gap-3 compact:contents">
           <p
-            className={`flex min-w-0 flex-1 flex-wrap gap-x-3 leading-tight sideways:mt-2 sideways:text-sm ${state.can_go_back ? 'sideways:hidden' : ''}`}
+            className={`flex min-w-0 flex-1 flex-wrap gap-x-3 leading-tight compact:mt-2 compact:text-sm ${state.can_go_back ? 'compact:hidden' : ''}`}
           >
             <span className="min-w-0 font-medium">
               {text.workout_of(cue.item + 1, items.length)}
@@ -169,7 +169,7 @@ function Coach({ run }: { run: RunView }) {
             <button
               type="button"
               onClick={goBack}
-              className="min-h-12 max-w-[45%] rounded-full bg-raised px-4 leading-tight font-medium text-green outline outline-line sideways:mt-1.5 sideways:max-w-none sideways:justify-self-start"
+              className="min-h-12 max-w-[45%] rounded-full bg-raised px-4 leading-tight font-medium text-green outline outline-line compact:mt-1.5 compact:max-w-none compact:justify-self-start"
             >
               {text.go_back}
             </button>
@@ -181,11 +181,11 @@ function Coach({ run }: { run: RunView }) {
               if (detail) currentTarget.blur(); // as the buttons below: the space bar is for the pause
               openOver('settings')();
             }}
-            className="sideways:col-start-2 sideways:row-span-2 sideways:mt-1.5"
+            className="compact:col-start-2 compact:row-span-2 compact:mt-1.5"
           />
         </div>
         <Title
-          className={`mt-1 text-xl tall:text-2xl sideways:col-start-1 sideways:mt-0.5 sideways:text-lg low:text-base desk:mt-[2dvh] desk:text-4xl ${isOwn ? 'line-clamp-3 short:line-clamp-2 sideways:line-clamp-2' : ''}`}
+          className={`mt-1 text-xl tall:text-2xl compact:col-start-1 compact:mt-0.5 compact:text-lg low:text-base desk:mt-[2dvh] desk:text-4xl ${isOwn ? 'line-clamp-3 compact:line-clamp-2' : ''}`}
         >
           {cue.phase === 'break' ? text.next_workout(item.name) : item.name}
         </Title>

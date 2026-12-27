@@ -132,8 +132,6 @@
 @custom-variant tall (@media (min-height: 46rem));
 @custom-variant short (@media (max-height: 37rem));
 @custom-variant tiny (@media (max-height: 29.99rem));
-/* A phone held sideways with the bars of its browser: only 280 to 360 are left. */
-@custom-variant low (@media (max-height: 23rem) and (orientation: landscape));
 /* A tablet held upright. */
 @custom-variant tablet (
   @media (min-width: 40rem) and (min-height: 50rem) and (orientation: portrait)
@@ -145,6 +143,16 @@
     @slot;
   }
 }
+/* Both, and a small phone held upright: there is no height to lose. */
+@custom-variant compact {
+  @media (max-height: 29.99rem) and (orientation: landscape),
+    (max-width: 61.99rem) and (max-height: 40rem) {
+    @slot;
+  }
+}
+/* A phone held sideways with the bars of its browser: only 280 to 360 are left. After the two
+   above, or they would win. */
+@custom-variant low (@media (max-height: 23rem) and (orientation: landscape));
 /* A computer or a tablet held sideways: the tabs become a bar at the side, wide only from `broad` on. */
 @custom-variant desk (@media (min-width: 62rem) and (min-height: 30rem));
 /* Everything smaller: desk turned around. */

@@ -34,9 +34,18 @@ const SIZES = [
 
 test.use({ viewport: { width: 360, height: 640 }, timezoneId: 'UTC', serviceWorkers: 'block' });
 
+// A sound ends when the clock of the test says so, and never in the middle of measuring.
+test.beforeEach(({ page }) =>
+  page.addInitScript(() => {
+    Object.defineProperty(HTMLMediaElement.prototype, 'onended', { set() {} });
+  }),
+);
+
 type Box = { left: number; right: number; top: number; bottom: number };
 type Seen = {
   stage: Box;
+  /** The coach on it, a photo, or the first letter of the name. */
+  coach: Box;
   name: Box;
   count: Box | null;
   word: Box;
@@ -77,6 +86,7 @@ const look = (page: Page) =>
     const count = main.querySelector('.text-count, .count-long');
     return {
       stage: boxOf(main.querySelector('.stage') as Element),
+      coach: boxOf(main.querySelector('.stage canvas') as Element),
       name: boxOf(main.querySelector('h1') as Element),
       count: count?.textContent ? lettersOf(count) : null,
       word: lettersOf(word),
@@ -125,7 +135,7 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
     const check = async (moment: string) => {
       for (const [width, height] of SIZES) {
         await resize(page, width, height);
-        const { stage, name, count, word, lines, buttons, high } = await look(page);
+        const { stage, coach, name, count, word, lines, buttons, high } = await look(page);
         const where = `${width} x ${height}, ${moment}`;
         if (high > height) problems.push(`${where}: the page is ${high} high`);
         if (lines > 1 && moment !== 'a cheer')
@@ -139,6 +149,9 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
         if (count && meet(count, word)) problems.push(`${where}: the number is on the word`);
         if (meet(word, stage)) problems.push(`${where}: the word is on the coach`);
         if (meet(word, name)) problems.push(`${where}: the word is on the name`);
+        // WebKit gave him the height that the stage would have without its limit, and he was gone.
+        const isOff = coach.top < stage.top - 1 || coach.bottom > stage.bottom + 1;
+        if (isOff) problems.push(`${where}: the coach is not on his stage`);
         // As wide as a phone, and never only what the words have left.
         const least = width > height ? Math.min(width, 1312) * 0.4 : Math.min(width, 832) * 0.85;
         if (stage.right - stage.left < least) problems.push(`${where}: the coach is too narrow`);

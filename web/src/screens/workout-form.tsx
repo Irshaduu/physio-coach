@@ -143,10 +143,11 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
             <label htmlFor="how" className="mb-2 block font-medium">
               {text.how} <span className="font-normal text-soft">({text.optional})</span>
             </label>
+            {/* WebKit makes the empty field one line too low for its example. */}
             <textarea
               id="how"
               ref={howField}
-              className={`${FIELD} block resize-none field-sizing-content`}
+              className={`${FIELD} block min-h-[calc(2lh+1.75rem)] resize-none field-sizing-content max-[21rem]:min-h-[calc(3lh+1.75rem)]`}
               rows={2}
               value={draft.description}
               maxLength={LIMITS.description}

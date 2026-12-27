@@ -92,6 +92,18 @@ test('the first letter of a Malayalam name is all on its stage, however low that
   }
 });
 
+for (const language of ['en', 'ml'] satisfies Language[]) {
+  test(`the example for how to do it can be read to its end: ${language}`, async ({ page }) => {
+    await open(page, 'own, new', language);
+    for (const width of [320, 360, 390]) {
+      await resize(page, width, 640);
+      const field = page.getByRole('textbox', { name: texts[language].how });
+      const cut = await field.evaluate((each) => each.scrollHeight - each.clientHeight);
+      expect(cut, `${width} wide`).toBe(0);
+    }
+  });
+}
+
 /** The one with the longest text of this kind. */
 const longest = (text: (exercise: Exercise) => string) =>
   EXERCISES.reduce((most, each) => (text(each).length > text(most).length ? each : most));

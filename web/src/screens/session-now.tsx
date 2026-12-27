@@ -79,7 +79,8 @@ export function Times({ item, cue, side = true }: TimesProps) {
         {/* Below it on a narrow phone: there it would fit beside "9 of 10", but not "10 of 10". */}
         {item.both_sides && (
           <span className={`text-sm text-soft max-[21rem]:block ${side ? '' : 'hidden'}`}>
-            , {text.side_of(cue.side)}
+            <span className="max-[21rem]:hidden">, </span>
+            {text.side_of(cue.side)}
           </span>
         )}
       </p>

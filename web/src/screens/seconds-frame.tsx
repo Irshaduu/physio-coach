@@ -32,7 +32,8 @@ export function SecondsFrame({ second, of, children, className = '' }: SecondsFr
     <div
       className={`stage relative w-full overflow-hidden rounded-stage [container-type:size] ${className}`}
     >
-      {children}
+      {/* Placed, not only as high as the stage: WebKit forgets that a limit made the stage lower. */}
+      <div className="absolute inset-0">{children}</div>
       <svg aria-hidden="true" className="seconds" strokeLinecap={pieces > 36 ? 'butt' : 'round'}>
         <rect {...line} className="stroke-track" strokeDasharray={`${1 - gap} ${gap}`} />
         {lit > 0 && (
