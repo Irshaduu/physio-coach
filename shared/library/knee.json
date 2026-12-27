@@ -38,7 +38,7 @@
       "id": "bea0266d-f01c-5150-8c9b-420a2b95e252",
       "slug": "heel-prop",
       "name": "Heel on a towel, knee straight",
-      "name_ml": "ഉപ്പൂറ്റി തോർത്തിൽ വെച്ച് മുട്ട് നിവർത്തൽ",
+      "name_ml": "തോർത്തിൽ ഉപ്പൂറ്റി വെച്ച് മുട്ട് നിവർത്തൽ",
       "also": "Heel prop",
       "description": "Lie or sit with your leg straight and a rolled towel under your heel. Let the knee sink down and get straight.",
       "description_ml": "കാൽ നിവർത്തി കിടക്കുകയോ ഇരിക്കുകയോ ചെയ്യുക. ഉപ്പൂറ്റിക്കടിയിൽ ചുരുട്ടിയ തോർത്ത് വെക്കുക. മുട്ട് തനിയെ താഴ്ന്ന് നിവരട്ടെ.",
@@ -55,7 +55,7 @@
         "അങ്ങനെ തന്നെ വെച്ച് ശാന്തമായി ശ്വസിക്കുക."
       ],
       "feel": "A soft stretch at the back of your knee.",
-      "feel_ml": "മുട്ടിന്റെ പിൻഭാഗത്ത് നേരിയ വലിവ്.",
+      "feel_ml": "മുട്ടിന്റെ പിൻഭാഗത്ത് നേരിയ വലിച്ചിൽ.",
       "careful": "Do not put anything under the knee. Do not press it down with your hands.",
       "careful_ml": "മുട്ടിനടിയിൽ ഒന്നും വെക്കരുത്. മുട്ട് കൈകൊണ്ട് അമർത്തരുത്.",
       "needs": ["towel", "mat"],
@@ -88,7 +88,7 @@
         "കാൽ നിവരുന്നതു വരെ ഉപ്പൂറ്റി തിരികെ നീക്കുക."
       ],
       "feel": "Your knee bends. A light pull at the front is fine.",
-      "feel_ml": "മുട്ട് മടങ്ങും. മുട്ടിന്റെ മുന്നിൽ ചെറിയ വലിവ് തോന്നിയാൽ സാരമില്ല.",
+      "feel_ml": "മുട്ട് മടങ്ങും. മുട്ടിന്റെ മുന്നിൽ ചെറിയ വലിച്ചിൽ തോന്നിയാൽ സാരമില്ല.",
       "careful": "Slide slowly. Do not pull with your hands after an operation, unless your physiotherapist told you to.",
       "careful_ml": "പതുക്കെ നീക്കുക. ഓപ്പറേഷൻ കഴിഞ്ഞവർ ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം കൈകൊണ്ട് വലിക്കുക.",
       "needs": ["mat"],
@@ -140,7 +140,7 @@
       "name_ml": "മലർന്നു കിടന്ന് കാൽ ഉയർത്തൽ",
       "also": "Straight leg raise",
       "description": "Lie on your back, one knee bent. Keep the other leg straight and lift it a little, not higher than the bent knee.",
-      "description_ml": "ഒരു മുട്ട് മടക്കി മലർന്നു കിടക്കുക. മറ്റേ കാൽ നിവർത്തിപ്പിടിച്ച് ചെറുതായി ഉയർത്തുക. മടക്കിയ മുട്ടിനേക്കാൾ ഉയരം വേണ്ട.",
+      "description_ml": "ഒരു മുട്ട് മടക്കി മലർന്നു കിടക്കുക. മറ്റേ കാൽ നിവർത്തിപ്പിടിച്ച് ചെറുതായി ഉയർത്തുക. മടക്കിയ മുട്ടിനെക്കാൾ ഉയരം വേണ്ട.",
       "steps": [
         "Lie on your back. Bend one knee. The other leg is straight.",
         "Make the thigh hard and pull your toes to you.",
@@ -150,7 +150,7 @@
       "steps_ml": [
         "മലർന്നു കിടക്കുക. ഒരു മുട്ട് മടക്കുക, മറ്റേ കാൽ നിവർത്തുക.",
         "തുട മുറുക്കിപ്പിടിച്ച് പാദം നിങ്ങളുടെ നേരെ മടക്കുക.",
-        "നിവർത്തിയ കാൽ ചെറുതായി ഉയർത്തുക. മറ്റേ മുട്ടിനേക്കാൾ ഉയരം വേണ്ട.",
+        "നിവർത്തിയ കാൽ ചെറുതായി ഉയർത്തുക. മറ്റേ മുട്ടിനെക്കാൾ ഉയരം വേണ്ട.",
         "അങ്ങനെ പിടിക്കുക. പിന്നെ കാൽ പതുക്കെ താഴ്ത്തുക."
       ],
       "feel": "The front of your thigh and your hip work.",
@@ -170,7 +170,7 @@
       "id": "2af12224-a064-5c9a-a537-de5a5d0a3c4f",
       "slug": "assisted-knee-extension",
       "name": "Straighten your knee with help",
-      "name_ml": "മറ്റേ കാലിന്റെ സഹായത്തോടെ മുട്ട് നിവർത്തൽ",
+      "name_ml": "മറ്റേ കാൽകൊണ്ട് മുട്ട് നിവർത്തൽ",
       "also": "Assisted knee extension, sitting",
       "description": "Sit on the edge of a bed or a table. Put your good foot under the other ankle. The good leg lifts the sore leg, until the knee is as straight as it goes.",
       "description_ml": "കട്ടിലിന്റെയോ മേശയുടെയോ അരികിൽ ഇരിക്കുക. വേദനയില്ലാത്ത പാദം മറ്റേ കണങ്കാലിനടിയിൽ വെക്കുക. വേദനയില്ലാത്ത കാൽകൊണ്ട് വേദനയുള്ള കാൽ ഉയർത്തുക. മുട്ട് പറ്റുന്നത്ര നിവരട്ടെ.",
@@ -203,7 +203,7 @@
       "id": "a0edef47-45de-5f37-a943-9f7da919220f",
       "slug": "assisted-knee-flexion",
       "name": "Bend your knee with help",
-      "name_ml": "മറ്റേ കാലിന്റെ സഹായത്തോടെ മുട്ട് മടക്കൽ",
+      "name_ml": "മറ്റേ കാൽകൊണ്ട് മുട്ട് മടക്കൽ",
       "also": "Assisted knee flexion, sitting",
       "description": "Sit on the edge of a bed or a table. Cross your good leg over the front of the sore leg. Push the sore leg gently back.",
       "description_ml": "കട്ടിലിന്റെയോ മേശയുടെയോ അരികിൽ ഇരിക്കുക. വേദനയില്ലാത്ത കാൽ വേദനയുള്ള കാലിനു മുന്നിൽ കുറുകെ വെക്കുക. വേദനയില്ലാത്ത കാൽകൊണ്ട് വേദനയുള്ള കാൽ പതുക്കെ പിന്നോട്ട് തള്ളുക.",
@@ -220,9 +220,9 @@
         "അങ്ങനെ പിടിക്കുക. പിന്നെ പതുക്കെ അയച്ചിടുക."
       ],
       "feel": "The sore knee bends. You feel a light pull at the front.",
-      "feel_ml": "വേദനയുള്ള മുട്ട് മടങ്ങും. മുട്ടിന്റെ മുന്നിൽ ചെറിയ വലിവ് തോന്നും.",
+      "feel_ml": "വേദനയുള്ള മുട്ട് മടങ്ങും. മുട്ടിന്റെ മുന്നിൽ ചെറിയ വലിച്ചിൽ തോന്നും.",
       "careful": "Push slowly. A pull is fine, sharp pain is not.",
-      "careful_ml": "പതുക്കെ തള്ളുക. ചെറിയ വലിവ് സാരമില്ല, കുത്തുന്ന വേദനയോ കഠിനമായ വേദനയോ വന്നാൽ നിർത്തുക.",
+      "careful_ml": "പതുക്കെ തള്ളുക. ചെറിയ വലിച്ചിൽ സാരമില്ല, കുത്തുന്ന വേദനയോ കഠിനമായ വേദനയോ വന്നാൽ നിർത്തുക.",
       "needs": ["bed"],
       "sided": true,
       "suggested": {
@@ -269,7 +269,7 @@
       "id": "a4ac40c7-0187-5db7-aed1-cb0806a32ce5",
       "slug": "mini-squat",
       "name": "Small squat",
-      "name_ml": "പകുതി ഇരുന്നെഴുന്നേൽക്കൽ",
+      "name_ml": "പകുതി ഇരുന്ന് എണീക്കൽ",
       "also": "Mini squat",
       "description": "Stand and hold the back of a chair. Bend your knees a little, as if you sit down. Then push up again.",
       "description_ml": "കസേരയുടെ പിന്നിൽ, അതിൽ പിടിച്ചു നിൽക്കുക. ഇരിക്കാൻ പോകുന്നതുപോലെ മുട്ടുകൾ ചെറുതായി മടക്കുക. പിന്നെ വീണ്ടും നിവർന്നു നിൽക്കുക.",
@@ -302,7 +302,7 @@
       "id": "14685430-0646-5ad6-a321-9ef0304d0369",
       "slug": "sit-to-stand",
       "name": "Stand up from a chair",
-      "name_ml": "കസേരയിൽ നിന്ന് എഴുന്നേൽക്കൽ",
+      "name_ml": "കസേരയിൽ നിന്ന് എണീക്കൽ",
       "also": "Sit to stand",
       "description": "Sit at the front of a chair. Lean forward and stand up. Use your hands only if you need them. Then sit down slowly.",
       "description_ml": "കസേരയുടെ മുൻഭാഗത്ത് ഇരിക്കുക. മുന്നോട്ട് ആഞ്ഞ് എഴുന്നേൽക്കുക. ആവശ്യമെങ്കിൽ മാത്രം കൈ ഊന്നുക. പിന്നെ പതുക്കെ ഇരിക്കുക.",
@@ -313,7 +313,7 @@
         "Feel the chair at the back of your legs. Then sit down slowly."
       ],
       "steps_ml": [
-        "ഉറപ്പുള്ള കസേരയുടെ മുൻഭാഗത്ത് ഇരിക്കുക. പാദങ്ങൾ മുട്ടിനേക്കാൾ അൽപ്പം പിന്നിൽ വെക്കുക.",
+        "ഉറപ്പുള്ള കസേരയുടെ മുൻഭാഗത്ത് ഇരിക്കുക. പാദങ്ങൾ മുട്ടിനെക്കാൾ അൽപ്പം പിന്നിൽ വെക്കുക.",
         "മുന്നോട്ട് ആഞ്ഞ് എഴുന്നേൽക്കുക. ആവശ്യമെങ്കിൽ മാത്രം കൈ ഊന്നുക.",
         "ഒരു നിമിഷം നിവർന്നു നിൽക്കുക.",
         "കാലിന്റെ പിന്നിൽ കസേര തട്ടുന്നുണ്ടെന്ന് ഉറപ്പാക്കുക. പിന്നെ പതുക്കെ ഇരിക്കുക."
@@ -404,7 +404,7 @@
       "name_ml": "തുടയുടെ പിൻഭാഗത്തെ സ്ട്രെച്ച്",
       "also": "Hamstring stretch",
       "description": "Lie on your back. Put a towel around one foot. Lift that leg with the knee almost straight, and pull it gently to you.",
-      "description_ml": "മലർന്നു കിടക്കുക. ഒരു പാദത്തിൽ തോർത്ത് ചുറ്റിപ്പിടിക്കുക. മുട്ട് ഏതാണ്ട് നിവർത്തി ആ കാൽ ഉയർത്തി പതുക്കെ അടുത്തേക്ക് വലിക്കുക.",
+      "description_ml": "മലർന്നു കിടക്കുക. ഒരു പാദത്തിൽ തോർത്ത് ചുറ്റിപ്പിടിക്കുക. ആ കാൽ ഉയർത്തുക, മുട്ട് ഏതാണ്ട് നിവർന്നിരിക്കണം. പിന്നെ തോർത്ത് പതുക്കെ അടുത്തേക്ക് വലിക്കുക.",
       "steps": [
         "Lie on your back. Put a long towel around the sole of one foot. You may bend the other knee.",
         "Lift that leg. The knee is almost straight.",
@@ -414,11 +414,11 @@
       "steps_ml": [
         "മലർന്നു കിടക്കുക. നീളമുള്ള തോർത്ത് ഒരു ഉള്ളങ്കാലിൽ ചുറ്റിപ്പിടിക്കുക. മറ്റേ മുട്ട് വേണമെങ്കിൽ മടക്കാം.",
         "ആ കാൽ ഉയർത്തുക. മുട്ട് ഏതാണ്ട് നിവർന്നിരിക്കണം.",
-        "വലിവ് തോന്നുന്നതു വരെ തോർത്ത് പതുക്കെ വലിക്കുക.",
+        "വലിച്ചിൽ തോന്നുന്നതു വരെ തോർത്ത് പതുക്കെ വലിക്കുക.",
         "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ കാൽ താഴ്ത്തുക."
       ],
       "feel": "A stretch at the back of your thigh.",
-      "feel_ml": "തുടയുടെ പിൻഭാഗത്ത് ഒരു വലിവ്.",
+      "feel_ml": "തുടയുടെ പിൻഭാഗത്ത് ഒരു വലിച്ചിൽ.",
       "careful": "Pull gently, without bouncing. Stop if your foot tingles, or if pain goes down your leg.",
       "careful_ml": "കുലുക്കാതെ പതുക്കെ വലിക്കുക. പാദം തരിച്ചാലോ വേദന കാലിലേക്ക് ഇറങ്ങിയാലോ നിർത്തുക.",
       "needs": ["towel", "mat"],
@@ -475,16 +475,16 @@
         "Stand and hold a chair or a wall with one hand.",
         "Bend one knee. Hold that ankle behind you with the hand of the same side.",
         "Pull the heel gently to your buttock. The knees stay side by side.",
-        "Hold it and breathe, then let go."
+        "Hold it and breathe. Then put the foot down slowly."
       ],
       "steps_ml": [
         "ഒരു കൈകൊണ്ട് കസേരയിലോ ചുമരിലോ പിടിച്ചു നിൽക്കുക.",
         "ഒരു മുട്ട് പിന്നോട്ട് മടക്കുക. അതേ വശത്തെ കൈകൊണ്ട് ആ കണങ്കാൽ പിടിക്കുക.",
         "ഉപ്പൂറ്റി പതുക്കെ നിതംബത്തിലേക്ക് വലിക്കുക. മുട്ടുകൾ അടുത്തടുത്തുതന്നെ ഇരിക്കണം.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ അയച്ചിടുക."
+        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ കാൽ പതുക്കെ താഴെ വെക്കുക."
       ],
       "feel": "A stretch at the front of your thigh.",
-      "feel_ml": "തുടയുടെ മുൻഭാഗത്ത് ഒരു വലിവ്.",
+      "feel_ml": "തുടയുടെ മുൻഭാഗത്ത് ഒരു വലിച്ചിൽ.",
       "careful": "If you cannot reach your foot, put a towel around it. Do not bend your lower back.",
       "careful_ml": "കാൽ എത്തിപ്പിടിക്കാൻ കഴിയുന്നില്ലെങ്കിൽ അതിൽ ഒരു തോർത്ത് ചുറ്റിപ്പിടിക്കുക. നടുവ് വളയ്ക്കരുത്.",
       "needs": ["chair"],

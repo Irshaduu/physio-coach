@@ -22,7 +22,7 @@
         "തല പതുക്കെ പഴയതുപോലെയാക്കുക."
       ],
       "feel": "A light stretch at the back of your neck.",
-      "feel_ml": "കഴുത്തിന്റെ പിൻഭാഗത്ത് നേരിയ വലിവ്.",
+      "feel_ml": "കഴുത്തിന്റെ പിൻഭാഗത്ത് നേരിയ വലിച്ചിൽ.",
       "careful": "Move gently. Stop if you feel dizzy, or if pain goes into your arm.",
       "careful_ml": "പതുക്കെ ചെയ്യുക. തലകറക്കം തോന്നിയാലോ വേദന കൈയിലേക്ക് പടർന്നാലോ നിർത്തുക.",
       "needs": [],
@@ -55,7 +55,7 @@
         "തല വീണ്ടും നേരെയാക്കുക."
       ],
       "feel": "A soft stretch at the side of your neck.",
-      "feel_ml": "കഴുത്തിന്റെ വശത്ത് നേരിയ വലിവ്.",
+      "feel_ml": "കഴുത്തിന്റെ വശത്ത് നേരിയ വലിച്ചിൽ.",
       "careful": "Go slowly. Stop if you feel dizzy, or if your arm tingles.",
       "careful_ml": "പതുക്കെ ചെയ്യുക. തലകറക്കം തോന്നിയാലോ കൈ തരിച്ചാലോ നിർത്തുക.",
       "needs": ["chair"],
@@ -88,7 +88,7 @@
         "തല പതുക്കെ നേരെയാക്കുക."
       ],
       "feel": "A stretch at the side of your neck, on the other side.",
-      "feel_ml": "കഴുത്തിന്റെ എതിർവശത്ത് ഒരു വലിവ്.",
+      "feel_ml": "കഴുത്തിന്റെ എതിർവശത്ത് ഒരു വലിച്ചിൽ.",
       "careful": "Do not pull your head with your hand. Stop if you feel dizzy, or if your arm tingles.",
       "careful_ml": "തല കൈകൊണ്ട് വലിക്കരുത്. തലകറക്കം തോന്നിയാലോ കൈ തരിച്ചാലോ നിർത്തുക.",
       "needs": ["chair"],
@@ -121,7 +121,7 @@
         "നിർത്താതെ, പതുക്കെ ഇങ്ങനെ തുടരുക."
       ],
       "feel": "A soft stretch at the back and at the front of your neck.",
-      "feel_ml": "കഴുത്തിന്റെ മുന്നിലും പിന്നിലും നേരിയ വലിവ്.",
+      "feel_ml": "കഴുത്തിന്റെ മുന്നിലും പിന്നിലും നേരിയ വലിച്ചിൽ.",
       "careful": "Look up only as far as it feels good. Do not drop your head back. Stop if you feel dizzy, or if your arm tingles.",
       "careful_ml": "സുഖമായി പറ്റുന്നത്ര മാത്രം മുകളിലേക്ക് നോക്കുക. തല പെട്ടെന്ന് പിന്നോട്ട് ഇടരുത്. തലകറക്കം തോന്നിയാലോ കൈ തരിച്ചാലോ നിർത്തുക.",
       "needs": ["chair"],
@@ -155,7 +155,7 @@
         "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ തല പതുക്കെ നേരെയാക്കുക."
       ],
       "feel": "A stretch at the back of your neck, on the other side, down to the shoulder blade.",
-      "feel_ml": "കഴുത്തിന്റെ പിന്നിൽ, മറ്റേ വശത്ത്, തോൾപ്പലക വരെ ഒരു വലിവ്.",
+      "feel_ml": "കഴുത്തിന്റെ പിന്നിൽ, മറ്റേ വശത്ത്, തോൾപ്പലക വരെ ഒരു വലിച്ചിൽ.",
       "careful": "Your hand only rests on the head. Stop if your arm tingles.",
       "careful_ml": "കൈ തലയിൽ വെറുതെ വെച്ചാൽ മതി. കൈ തരിച്ചാൽ നിർത്തുക.",
       "needs": ["chair"],

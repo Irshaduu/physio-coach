@@ -83,13 +83,13 @@
         "Hold it and breathe, then close the book."
       ],
       "steps_ml": [
-        "മുട്ടുകൾ മടക്കി, തലയ്ക്കടിയിൽ തലയണ വെച്ച് ഒരു വശം ചെരിഞ്ഞു കിടക്കുക. രണ്ട് കൈയും മുന്നിൽ, ഉള്ളംകൈകൾ ചേർത്തു വെക്കുക.",
+        "മുട്ടുകൾ മടക്കി, തലയ്ക്കടിയിൽ തലയണ വെച്ച് ഒരു വശം ചെരിഞ്ഞു കിടക്കുക. രണ്ട് കൈയും മുന്നിൽ, ഉള്ളങ്കൈകൾ ചേർത്തു വെക്കുക.",
         "മുകളിലെ കൈ ഉയർത്തി പതുക്കെ മറ്റേ വശത്തേക്ക് കൊണ്ടുപോകുക.",
         "നോട്ടം കൈയുടെ കൂടെ പോകട്ടെ. മുട്ടുകൾ ചേർന്നുതന്നെ ഇരിക്കണം.",
         "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ പുസ്തകം അടയ്ക്കുന്നതുപോലെ കൈ തിരികെ കൊണ്ടുവരിക."
       ],
       "feel": "A stretch over your chest and in your upper back.",
-      "feel_ml": "നെഞ്ചിലും പുറത്തിന്റെ മുകൾഭാഗത്തും ഒരു വലിവ്.",
+      "feel_ml": "നെഞ്ചിലും പുറത്തിന്റെ മുകൾഭാഗത്തും ഒരു വലിച്ചിൽ.",
       "careful": "Your knees stay on the floor. The arm does not have to touch the floor.",
       "careful_ml": "മുട്ടുകൾ നിലത്തുനിന്ന് ഉയരരുത്. കൈ നിലത്ത് തൊടണമെന്നില്ല.",
       "needs": ["mat", "cushion"],
@@ -105,7 +105,7 @@
       "id": "b469abff-41a2-5284-9c09-bd6549de7062",
       "slug": "thread-the-needle",
       "name": "Thread the needle",
-      "name_ml": "സൂചിയിൽ നൂൽ കോർക്കൽ",
+      "name_ml": "സൂചിയിൽ നൂൽ കോർക്കും പോലെ",
       "also": "Thoracic rotation, kneeling",
       "description": "Kneel on your hands and knees. Slide one arm under your body to the other side, until your shoulder comes near the floor.",
       "description_ml": "കൈകളും മുട്ടുകളും നിലത്തു കുത്തി നിൽക്കുക. ഒരു കൈ ശരീരത്തിനടിയിലൂടെ മറ്റേ വശത്തേക്ക് നീക്കുക. ആ തോൾ നിലത്തിനടുത്ത് എത്തണം.",
@@ -122,7 +122,7 @@
         "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ തിരികെ വരിക."
       ],
       "feel": "A stretch between your shoulder blades and in your shoulder.",
-      "feel_ml": "തോൾപ്പലകകൾക്കിടയിലും തോളിലും ഒരു വലിവ്.",
+      "feel_ml": "തോൾപ്പലകകൾക്കിടയിലും തോളിലും ഒരു വലിച്ചിൽ.",
       "careful": "Do not put weight on your neck. If your bones are thin (osteoporosis), or after a knee replacement, ask your physiotherapist first.",
       "careful_ml": "കഴുത്തിൽ ഭാരം കൊടുക്കരുത്. എല്ലിന് ബലക്കുറവ് (ഓസ്റ്റിയോപൊറോസിസ്) ഉള്ളവരും മുട്ട് മാറ്റിവെച്ചവരും ആദ്യം ഫിസിയോതെറാപ്പിസ്റ്റിനോട് ചോദിക്കുക.",
       "needs": ["mat"],
@@ -138,10 +138,10 @@
       "id": "66b0bda5-0249-5ab4-b8bf-0dc09aefbf69",
       "slug": "doorway-stretch",
       "name": "Chest stretch in a doorway",
-      "name_ml": "നെഞ്ചിന്റെ സ്ട്രെച്ച്, വാതിൽക്കൽ",
+      "name_ml": "വാതിൽക്കൽ നിന്ന് നെഞ്ച് സ്ട്രെച്ച്",
       "also": "Pectoral stretch (chest muscle)",
       "description": "Stand in a doorway. Put your forearms on both sides of the frame, elbows at shoulder height. Step forward until you feel a stretch.",
-      "description_ml": "തുറന്ന വാതിൽക്കൽ നിൽക്കുക. കൈമുട്ടുകൾ തോളിന്റെ ഉയരത്തിലാക്കി കൈത്തണ്ടകൾ കട്ടിളയുടെ രണ്ട് വശത്തും വെക്കുക. വലിവ് തോന്നുന്നതു വരെ ഒരു കാൽ പതുക്കെ മുന്നോട്ട് വെക്കുക.",
+      "description_ml": "തുറന്ന വാതിൽക്കൽ നിൽക്കുക. കൈമുട്ടുകൾ തോളിന്റെ ഉയരത്തിലാക്കി കൈത്തണ്ടകൾ കട്ടിളയുടെ രണ്ട് വശത്തും വെക്കുക. വലിച്ചിൽ തോന്നുന്നതു വരെ ഒരു കാൽ പതുക്കെ മുന്നോട്ട് വെക്കുക.",
       "steps": [
         "Stand in an open doorway.",
         "Put both forearms on the frame, with your elbows at the height of your shoulders.",
@@ -152,10 +152,10 @@
         "തുറന്ന വാതിൽക്കൽ നിൽക്കുക.",
         "രണ്ട് കൈത്തണ്ടയും കട്ടിളയിൽ വെക്കുക. കൈമുട്ടുകൾ തോളിന്റെ ഉയരത്തിൽ വരണം.",
         "ഒരു കാൽ ചെറിയൊരു ചുവട് മുന്നോട്ട് വെക്കുക.",
-        "വലിവ് തോന്നുമ്പോൾ അങ്ങനെ നിന്ന് ശ്വസിക്കുക."
+        "വലിച്ചിൽ തോന്നുമ്പോൾ അങ്ങനെ നിന്ന് ശ്വസിക്കുക."
       ],
       "feel": "A stretch across your chest and at the front of your shoulders.",
-      "feel_ml": "നെഞ്ചിലും തോളിന്റെ മുൻഭാഗത്തും ഒരു വലിവ്.",
+      "feel_ml": "നെഞ്ചിലും തോളിന്റെ മുൻഭാഗത്തും ഒരു വലിച്ചിൽ.",
       "careful": "Do not arch your lower back. If a shoulder hurts, put your arms lower. If a shoulder has slipped out of place before, ask first.",
       "careful_ml": "നടുവ് വളയ്ക്കരുത്. തോളിന് വേദനയുണ്ടെങ്കിൽ കൈകൾ കുറച്ചു താഴ്ത്തി വെക്കുക. മുമ്പ് തോളിന്റെ കുഴ തെറ്റിയിട്ടുണ്ടെങ്കിൽ ആദ്യം ഡോക്ടറോട് ചോദിക്കുക.",
       "needs": ["door"],
@@ -188,7 +188,7 @@
         "അങ്ങനെ പിടിക്കുക. പിന്നെ വീണ്ടും നിവർന്നിരിക്കുക."
       ],
       "feel": "A stretch at the front of your chest. Your upper back moves.",
-      "feel_ml": "നെഞ്ചിന്റെ മുൻഭാഗത്ത് ഒരു വലിവ്. പുറത്തിന്റെ മുകൾഭാഗം ചലിക്കും.",
+      "feel_ml": "നെഞ്ചിന്റെ മുൻഭാഗത്ത് ഒരു വലിച്ചിൽ. പുറത്തിന്റെ മുകൾഭാഗം ചലിക്കും.",
       "careful": "Use a firm chair without wheels. Do not pull on your neck. Stop if you feel dizzy.",
       "careful_ml": "ചക്രമില്ലാത്ത, ഉറപ്പുള്ള കസേര എടുക്കുക. കഴുത്തിൽ പിടിച്ചു വലിക്കരുത്. തലകറക്കം തോന്നിയാൽ നിർത്തുക.",
       "needs": ["chair"],
@@ -237,7 +237,7 @@
       "id": "e34da5ec-c4b2-558e-abeb-bbd742771e79",
       "slug": "band-row",
       "name": "Pull a band to your belly, both arms",
-      "name_ml": "രണ്ട് കൈകൊണ്ടും ബാൻഡ് വലിക്കൽ",
+      "name_ml": "ബാൻഡ് പിന്നോട്ട് വലിക്കൽ",
       "also": "Row with a band",
       "description": "Tie a band to the handle of a closed door in front of you. Hold both ends. Pull your elbows back until your hands reach your belly.",
       "description_ml": "മുന്നിലുള്ള അടച്ച വാതിലിന്റെ പിടിയിൽ ബാൻഡ് കെട്ടി രണ്ട് അറ്റവും പിടിക്കുക. കൈകൾ വയറിനടുത്ത് എത്തുന്നതു വരെ കൈമുട്ടുകൾ പിന്നോട്ട് വലിക്കുക.",

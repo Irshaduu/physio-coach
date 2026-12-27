@@ -16,13 +16,13 @@
         "Straighten your arm slowly, as far as it goes."
       ],
       "steps_ml": [
-        "ഇരിക്കുകയോ നിൽക്കുകയോ ചെയ്യുക. ഉള്ളംകൈ മുന്നോട്ടാക്കി കൈ തൂക്കിയിടുക.",
+        "ഇരിക്കുകയോ നിൽക്കുകയോ ചെയ്യുക. ഉള്ളങ്കൈ മുന്നോട്ടാക്കി കൈ തൂക്കിയിടുക.",
         "കൈമുട്ട് മടക്കി കൈപ്പത്തി തോളിനടുത്തേക്ക് കൊണ്ടുവരിക.",
         "അങ്ങനെ പിടിക്കുക.",
         "കൈ പതുക്കെ നിവർത്തുക, പറ്റുന്നിടത്തോളം മാത്രം."
       ],
       "feel": "Your elbow gets loose. You feel a light stretch at the end.",
-      "feel_ml": "കൈമുട്ടിന് അയവ് വരും. അവസാനം നേരിയ വലിവ് തോന്നും.",
+      "feel_ml": "കൈമുട്ടിന് അയവ് വരും. അവസാനം നേരിയ വലിച്ചിൽ തോന്നും.",
       "careful": "Do not push with the other hand. Go only as far as it feels good.",
       "careful_ml": "മറ്റേ കൈകൊണ്ട് തള്ളരുത്. സുഖമായി പറ്റുന്നത്ര മാത്രം മതി.",
       "needs": [],
@@ -38,10 +38,10 @@
       "id": "2278dcb4-65c6-50da-aaa5-1e03c6275c64",
       "slug": "palm-up-down",
       "name": "Turn your palm up and down",
-      "name_ml": "കൈപ്പത്തി മലർത്തലും കമഴ്ത്തലും",
+      "name_ml": "കൈപ്പത്തി മലർത്തലും കമിഴ്ത്തലും",
       "also": "Forearm rotation",
       "description": "Keep your elbow at your side, bent. Turn your palm up to the ceiling and hold it. Then turn it down to the floor.",
-      "description_ml": "കൈമുട്ട് മടക്കി ശരീരത്തോട് ചേർത്തു വെക്കുക. കൈപ്പത്തി മലർത്തി അങ്ങനെ പിടിക്കുക. പിന്നെ കമഴ്ത്തുക.",
+      "description_ml": "കൈമുട്ട് മടക്കി ശരീരത്തോട് ചേർത്തു വെക്കുക. കൈപ്പത്തി മലർത്തി അങ്ങനെ പിടിക്കുക. പിന്നെ കമിഴ്ത്തുക.",
       "steps": [
         "Bend your elbow and keep it at your side. Your palm faces down.",
         "Turn your palm up to the ceiling.",
@@ -49,13 +49,13 @@
         "Turn your palm down again."
       ],
       "steps_ml": [
-        "കൈമുട്ട് മടക്കി ശരീരത്തോട് ചേർത്തു വെക്കുക. കൈപ്പത്തി കമഴ്ന്നിരിക്കട്ടെ.",
+        "കൈമുട്ട് മടക്കി ശരീരത്തോട് ചേർത്തു വെക്കുക. കൈപ്പത്തി കമിഴ്ന്നിരിക്കട്ടെ.",
         "കൈപ്പത്തി മലർത്തുക.",
         "അങ്ങനെ പിടിക്കുക.",
-        "കൈപ്പത്തി വീണ്ടും കമഴ്ത്തുക."
+        "കൈപ്പത്തി വീണ്ടും കമിഴ്ത്തുക."
       ],
       "feel": "A light stretch in your forearm.",
-      "feel_ml": "കൈത്തണ്ടയിൽ നേരിയ വലിവ്.",
+      "feel_ml": "കൈത്തണ്ടയിൽ നേരിയ വലിച്ചിൽ.",
       "careful": "Only the forearm turns. The elbow stays at your side.",
       "careful_ml": "കൈത്തണ്ട മാത്രം തിരിഞ്ഞാൽ മതി. കൈമുട്ട് ശരീരത്തോട് ചേർന്നിരിക്കണം.",
       "needs": [],
@@ -82,7 +82,7 @@
         "Lower it slowly until your arm is straight."
       ],
       "steps_ml": [
-        "നിൽക്കുകയോ ഇരിക്കുകയോ ചെയ്യുക. ഉള്ളംകൈ മുന്നോട്ടാക്കി ചെറിയൊരു ഭാരം പിടിക്കുക.",
+        "നിൽക്കുകയോ ഇരിക്കുകയോ ചെയ്യുക. ഉള്ളങ്കൈ മുന്നോട്ടാക്കി ചെറിയൊരു ഭാരം പിടിക്കുക.",
         "കൈമുട്ട് മടക്കി ഭാരം തോളിനടുത്തേക്ക് ഉയർത്തുക.",
         "ഒരു നിമിഷം അങ്ങനെ പിടിക്കുക.",
         "കൈ നിവരുന്നതു വരെ പതുക്കെ താഴ്ത്തുക."
@@ -140,7 +140,7 @@
       "name_ml": "ഭാരം പതുക്കെ താഴ്ത്തൽ",
       "also": "Eccentric wrist extension",
       "description": "Lay your forearm on a table, palm down, the hand over the edge. Lift the hand with the help of the other one. Then lower it slowly, on its own.",
-      "description_ml": "കൈത്തണ്ട മേശയിൽ കമഴ്ത്തി വെക്കുക. കൈപ്പത്തി മേശയുടെ അരികിനു പുറത്തു വരണം. മറ്റേ കൈയുടെ സഹായത്തോടെ കൈപ്പത്തി ഉയർത്തുക. പിന്നെ സഹായമില്ലാതെ പതുക്കെ താഴ്ത്തുക.",
+      "description_ml": "കൈത്തണ്ട മേശയിൽ കമിഴ്ത്തി വെക്കുക. കൈപ്പത്തി മേശയുടെ അരികിനു പുറത്തു വരണം. മറ്റേ കൈയുടെ സഹായത്തോടെ കൈപ്പത്തി ഉയർത്തുക. പിന്നെ സഹായമില്ലാതെ പതുക്കെ താഴ്ത്തുക.",
       "steps": [
         "Sit at a table. Lay your forearm on it, palm down. The hand with a small weight is over the edge.",
         "Lift that hand with the help of your other hand.",
@@ -148,7 +148,7 @@
         "Lower the weight slowly while the voice counts."
       ],
       "steps_ml": [
-        "മേശയ്ക്കടുത്ത് ഇരിക്കുക. കൈത്തണ്ട മേശയിൽ കമഴ്ത്തി വെക്കുക. ചെറിയ ഭാരം പിടിച്ച കൈപ്പത്തി അരികിനു പുറത്തു വരണം.",
+        "മേശയ്ക്കടുത്ത് ഇരിക്കുക. കൈത്തണ്ട മേശയിൽ കമിഴ്ത്തി വെക്കുക. ചെറിയ ഭാരം പിടിച്ച കൈപ്പത്തി അരികിനു പുറത്തു വരണം.",
         "മറ്റേ കൈയുടെ സഹായത്തോടെ ആ കൈപ്പത്തി ഉയർത്തുക.",
         "മറ്റേ കൈ മാറ്റുക.",
         "എണ്ണുന്നതിനൊപ്പം ഭാരം പതുക്കെ താഴ്ത്തുക."

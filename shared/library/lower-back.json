@@ -55,7 +55,7 @@
         "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ കാൽ താഴ്ത്തുക."
       ],
       "feel": "A stretch in your lower back and your buttock.",
-      "feel_ml": "നടുവിലും നിതംബത്തിലും ഒരു വലിവ്.",
+      "feel_ml": "നടുവിലും നിതംബത്തിലും ഒരു വലിച്ചിൽ.",
       "careful": "Not after a hip replacement, unless your physiotherapist says yes. Hold behind the thigh if your knee hurts.",
       "careful_ml": "ഇടുപ്പ് മാറ്റിവെച്ചവർ ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം ചെയ്യുക. മുട്ടിന് വേദനയുണ്ടെങ്കിൽ തുടയുടെ പിന്നിൽ പിടിക്കുക.",
       "needs": ["mat"],
@@ -88,7 +88,7 @@
         "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ കാലുകൾ ഓരോന്നായി താഴ്ത്തുക."
       ],
       "feel": "A stretch in your lower back.",
-      "feel_ml": "നടുവിൽ ഒരു വലിവ്.",
+      "feel_ml": "നടുവിൽ ഒരു വലിച്ചിൽ.",
       "careful": "Your head stays on the floor. Do not do it after a hip replacement, or if your bones are thin (osteoporosis), unless your physiotherapist says yes.",
       "careful_ml": "തല നിലത്തുതന്നെ ഇരിക്കണം. ഇടുപ്പ് മാറ്റിവെച്ചവരും എല്ലിന് ബലക്കുറവ് (ഓസ്റ്റിയോപൊറോസിസ്) ഉള്ളവരും ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം ചെയ്യുക.",
       "needs": ["mat"],
@@ -121,7 +121,7 @@
         "തോളുകൾ നിലത്തുതന്നെ ഇരിക്കണം."
       ],
       "feel": "A soft stretch in your lower back and at your sides.",
-      "feel_ml": "നടുവിലും വശങ്ങളിലും നേരിയ വലിവ്.",
+      "feel_ml": "നടുവിലും വശങ്ങളിലും നേരിയ വലിച്ചിൽ.",
       "careful": "Roll only as far as it feels good. Not after a hip replacement or a back operation, unless your physiotherapist says yes.",
       "careful_ml": "സുഖമായി പറ്റുന്നത്ര മാത്രം ചെരിക്കുക. ഇടുപ്പ് മാറ്റിവെച്ചവരും നട്ടെല്ലിനോ നടുവിനോ ഓപ്പറേഷൻ കഴിഞ്ഞവരും ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം ചെയ്യുക.",
       "needs": ["mat"],
@@ -254,7 +254,7 @@
         "അങ്ങനെ ഇരുന്ന് ദീർഘമായി ശ്വസിക്കുക."
       ],
       "feel": "A long stretch in your back and under your arms.",
-      "feel_ml": "പുറം മുഴുവനും കക്ഷത്തിനു താഴെയും ഒരു വലിവ്.",
+      "feel_ml": "പുറം മുഴുവനും കക്ഷത്തിനു താഴെയും ഒരു വലിച്ചിൽ.",
       "careful": "Put a pillow on your heels if your knees or your ankles hurt. After a hip or knee replacement, or if your bones are thin (osteoporosis), ask your physiotherapist first.",
       "careful_ml": "മുട്ടിനോ കണങ്കാലിനോ വേദനയുണ്ടെങ്കിൽ ഉപ്പൂറ്റിയിൽ തലയണ വെക്കുക. ഇടുപ്പോ മുട്ടോ മാറ്റിവെച്ചവരും എല്ലിന് ബലക്കുറവ് (ഓസ്റ്റിയോപൊറോസിസ്) ഉള്ളവരും ആദ്യം ഫിസിയോതെറാപ്പിസ്റ്റിനോട് ചോദിക്കുക.",
       "needs": ["mat"],
