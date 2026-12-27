@@ -52,7 +52,7 @@ it('changes the language at once', async () => {
 it('counts as in a real session: up while holding, down while relaxing, and not for ever', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
   open();
-  /** The word below the ring, and the number in it. */
+  /** The word below the coach, and the number beside it. */
   const now = () => {
     const word = screen.getByText(/^(Hold|Relax)$/);
     return `${word.textContent} ${word.parentElement?.textContent?.match(/\d+/)?.[0]}`;

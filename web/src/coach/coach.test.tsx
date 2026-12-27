@@ -210,6 +210,15 @@ describe('what somebody has chosen', () => {
     expect(await sessions()).toMatchObject([{ status: 'finished', done: 6, target: 6 }]);
   });
 
+  it('Malayalam in the middle of a session: its sounds are fetched at once', async () => {
+    const { loadFixedClips } = await import('../voice');
+    const screen = await press(coach.startSession);
+    vi.mocked(loadFixedClips).mockClear();
+    await act(() => db.saveMe({ language: 'ml' }));
+    await waitFor(() => expect(loadFixedClips).toHaveBeenCalledWith(['id-Curl', 'id-Stretch']));
+    expect(screen.current.run?.state.status).toBe('running');
+  });
+
   it('the rest between two exercises, which a session keeps until its end', async () => {
     await db.saveSettings({ break_seconds: 15 });
     await db.saveWorkout(curl);

@@ -150,6 +150,8 @@ test('a guest saves, signs in on a second phone, signs out, and deletes everythi
   await page.getByRole('link', { name: 'Save my progress' }).click();
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  // The button lies where the last tap was. Nobody types so fast that this could be a double tap.
+  await page.clock.runFor(1000);
   await page.getByRole('button', { name: 'Save my progress' }).click();
   await expect(page.getByText('Your progress is safe')).toBeVisible();
 

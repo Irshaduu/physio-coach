@@ -1,9 +1,10 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
 import { addReady, openPhone, saveMe } from '../db';
 import { before, longDay, today } from '../text/dates';
 import { en } from '../text/en';
+import { ml } from '../text/ml';
 import { shown } from './test-figure';
 import { address, open, own, ready, session, tap, under } from './test-tools';
 
@@ -64,6 +65,19 @@ describe('the greeting', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Good morning' })).toBeDefined();
     expect(screen.getByText(longDay('2026-12-26', 'en'))).toBeDefined();
   });
+});
+
+it('changes the language with one tap, and back', async () => {
+  await addReady([chin.id]);
+  open();
+  // The first one is that of the bar at the side of a computer.
+  const button = async (name: string) =>
+    (await screen.findAllByRole('button', { name })).at(-1) as HTMLElement;
+  fireEvent.click(await button('മലയാളം'));
+  expect(await screen.findByRole('heading', { name: ml.my_plan })).toBeDefined();
+  expect((await button('English')).getAttribute('lang')).toBe('en');
+  fireEvent.click(await button('English'));
+  expect(await screen.findByRole('heading', { name: 'My plan' })).toBeDefined();
 });
 
 describe('what comes now', () => {

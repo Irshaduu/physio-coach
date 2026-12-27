@@ -7,17 +7,17 @@ const ONCE = { reps: 1 }; // of each side, so that the second one comes soon
 export const SESSION_STATES: State[] = [
   {
     name: 'session safety',
-    main: ['stop', 'pause', 'skip'],
+    main: ['settings', 'stop', 'pause', 'skip'],
     open: (at) => coach(at, phase(at.page, at.text.about_safety)),
   },
   {
     name: 'session explains',
-    main: ['stop', 'pause', 'skip'],
+    main: ['settings', 'stop', 'pause', 'skip'],
     open: (at) => coach(at, phase(at.page, at.text.how_example)),
   },
   {
     name: 'session explains, ready-made',
-    main: ['stop', 'pause'],
+    main: ['settings', 'stop', 'pause'],
     open: async (at) => {
       const { description, description_ml } = exercise('assisted-knee-extension');
       const words = at.language === 'ml' ? description_ml : description;
@@ -26,12 +26,12 @@ export const SESSION_STATES: State[] = [
   },
   {
     name: 'session hold',
-    main: ['stop', 'pause', 'skip'],
+    main: ['settings', 'stop', 'pause', 'skip'],
     open: (at) => coach(at, phase(at.page, at.text.hold, 7)),
   },
   {
     name: 'session first side',
-    main: ['stop', 'pause'],
+    main: ['settings', 'stop', 'pause'],
     open: async (at) => {
       await coach(at, phase(at.page, at.text.hold, 7), { ready: ['quad-set'] });
       await expect(at.page.getByText(at.text.side_of(1))).toBeVisible();
@@ -39,13 +39,13 @@ export const SESSION_STATES: State[] = [
   },
   {
     name: 'session other side',
-    main: ['stop', 'pause'],
+    main: ['settings', 'stop', 'pause'],
     open: (at) =>
       coach(at, phase(at.page, at.text.other_side, 3), { ready: ['quad-set'], numbers: ONCE }),
   },
   {
     name: 'session second side',
-    main: ['stop', 'pause'],
+    main: ['settings', 'stop', 'pause'],
     open: async (at) => {
       const second = at.page.getByText(at.text.side_of(2));
       await coach(at, async () => (await second.count()) > 0, {
@@ -57,22 +57,22 @@ export const SESSION_STATES: State[] = [
   },
   {
     name: 'session moving',
-    main: ['stop', 'pause'],
+    main: ['settings', 'stop', 'pause'],
     open: (at) => coach(at, phase(at.page, at.text.keep_moving, 7), { ready: ['ankle-circles'] }),
   },
   {
     name: 'session slowly',
-    main: ['stop', 'pause'],
+    main: ['settings', 'stop', 'pause'],
     open: (at) => coach(at, phase(at.page, at.text.slowly, 7), { ready: ['heel-drop'] }),
   },
   {
     name: 'session relax',
-    main: ['stop', 'pause', 'skip'],
+    main: ['settings', 'stop', 'pause', 'skip'],
     open: (at) => coach(at, phase(at.page, at.text.relax, 4)),
   },
   {
     name: 'session rest',
-    main: ['stop', 'pause', 'skip'],
+    main: ['settings', 'stop', 'pause', 'skip'],
     open: (at) =>
       coach(at, phase(at.page, at.text.rest, 28), {
         ready: ['quad-set', 'heel-drop'],
@@ -81,7 +81,7 @@ export const SESSION_STATES: State[] = [
   },
   {
     name: 'session paused',
-    main: ['stop', 'continue', 'skip'],
+    main: ['settings', 'stop', 'continue', 'skip'],
     open: async (at) => {
       await coach(at, phase(at.page, at.text.hold, 7));
       await at.page.getByRole('button', { name: at.text.pause }).click();
@@ -89,7 +89,7 @@ export const SESSION_STATES: State[] = [
   },
   {
     name: 'session away',
-    main: ['stop', 'continue', 'skip'],
+    main: ['settings', 'stop', 'continue', 'skip'],
     open: async (at) => {
       await coach(at, phase(at.page, at.text.hold, 7));
       await at.page.clock.fastForward(120_000);
@@ -98,11 +98,20 @@ export const SESSION_STATES: State[] = [
   },
   {
     name: 'session after skip',
-    main: ['go_back', 'stop', 'pause', 'skip'],
+    main: ['go_back', 'settings', 'stop', 'pause', 'skip'],
     open: async (at) => {
       await coach(at, phase(at.page, at.text.hold, 7), { mine: 2, ready: 1 });
       await at.page.getByRole('button', { name: at.text.skip }).click();
       await expect(at.page.getByRole('button', { name: at.text.go_back })).toBeVisible();
+    },
+  },
+  {
+    name: 'session settings',
+    main: ['continue'],
+    open: async (at) => {
+      await coach(at, phase(at.page, at.text.hold, 7));
+      await at.page.getByRole('button', { name: at.text.settings }).click();
+      await expect(at.page.getByRole('dialog', { name: at.text.settings })).toBeVisible();
     },
   },
   {

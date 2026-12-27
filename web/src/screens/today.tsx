@@ -9,6 +9,7 @@ import { nameOf, useLanguage, useText } from '../text';
 import { longDay } from '../text/dates';
 import { Button } from '../ui/button';
 import { Icon } from '../ui/icon';
+import { LanguageButton } from '../ui/language-button';
 import { Screen } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
 import { useHour, useToday } from '../ui/use-today';
@@ -37,7 +38,12 @@ export function TodayScreen() {
       tabbed
       wide
       title={greeting}
-      top={<p className="-mb-3.5 text-soft">{longDay(now, language)}</p>}
+      top={
+        <div className="-mt-2.5 -mb-5 flex items-center justify-between gap-3 desk:mt-0 desk:-mb-3.5">
+          <p className="text-soft">{longDay(now, language)}</p>
+          <LanguageButton className="-mr-2 flex-none px-2 text-green desk:hidden" />
+        </div>
+      }
       clear={!gone && !far}
       foot={
         <>
@@ -95,7 +101,7 @@ function Hero({ list, open, minutes, setStart }: HeroProps) {
       {/* On the smallest phones only a little of it, so that the button below is in sight. */}
       <div className="stage relative h-[21dvh] min-h-28 tall:h-[27dvh] desk:order-last desk:h-72 pocket:[@media(max-height:37rem)]:h-16 pocket:[@media(max-height:37rem)]:min-h-0">
         {scene ? (
-          <Living scene={scene} act="show" className="size-full" />
+          <Living scene={scene} act="show" fills className="size-full" />
         ) : (
           entry && <PlanPicture entry={entry} className="size-full" />
         )}

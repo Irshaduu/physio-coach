@@ -44,7 +44,7 @@ Stay in your track's folders. Only the lead changes what several tracks use: `se
 
 `shared/library/` has one file for each part of the body, with all texts in both languages, and `index.json` with the parts and the sets. The server and the phone read the same files. The `slug` joins an exercise with its poses in `web/src/figure/scenes/`.
 
-The coach is not a film and not a photo. A pose says where the joints are (`pose.ts`), `skeleton.ts` finds the angles, `body.ts` and `hand.ts` put balls on the bones and draw a line around them, from every side. The same scene becomes a file (`svg()`, for lists) and a moving picture (`paint()`, on a canvas).
+The coach is not a film and not a photo. A pose says where the joints are (`pose.ts`), `skeleton.ts` finds the angles, `body.ts` and `hand.ts` put balls on the bones and draw a line around them, from every side. The same scene becomes a file (`svg()`, for lists) and a moving picture (`paint()`, on a canvas). The frame of a scene is made for pictures of 4 to 3. On a stage of another shape `bestView()` shows the figure as large as it can, and never cuts a face.
 
 A new exercise, or a change of one:
 
@@ -88,7 +88,8 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - No new package without the lead. No second way of doing something that has one. No dead code.
 - Files stay below about 300 lines.
 - Colours, text sizes and corners only from `web/src/index.css`, for the dark and the light look. Text at least 16 px, small labels 14, touch areas 48.
-- Look at every screen you change on 360 x 640, 390 x 844 and 1366 x 768, in both languages. Malayalam is longer.
+- Look at every screen you change on 354 x 498 (a small phone with the bars of its browser), 360 x 640, 390 x 844 and 1366 x 768, in both languages. Malayalam is longer.
+- A session fills the screen exactly: no button has to be scrolled to, nothing lies on the coach, and nothing changes its size while the coach counts. `e2e/session-layout.spec.ts` measures it on 14 screens.
 - The warning of an exercise (`careful`) is on the screen before its first hold, on every size. The coach reads only the description aloud.
 - Screen texts live in `src/text/`, spoken lines in `src/voice/lines.ts`. Simple English, for people of any country.
 - Every address answers 404 for a row that is not the user's. Test it with a second user.

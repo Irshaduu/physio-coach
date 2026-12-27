@@ -1,7 +1,8 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
-import { openPhone } from '../db';
+import { openPhone, readSettings } from '../db';
+import { ml } from '../text/ml';
 import { lines } from '../voice/lines';
 import { run, two } from './test-run';
 import { address, open, tap } from './test-tools';
@@ -18,7 +19,7 @@ describe('during a session', () => {
     run();
     open('/go');
     expect(screen.getByRole('heading', { name: 'Wrist curl' })).toBeDefined();
-    for (const text of ['7', 'Hold', '3 of 20', 'Exercise 2 of 2', 'About 11 min left']) {
+    for (const text of ['7', 'Hold', '3 of 20', 'Exercise 2 of 2', '11 min left']) {
       expect(screen.getByText(text)).toBeDefined();
     }
   });
@@ -137,6 +138,68 @@ describe('during a session', () => {
     open('/go');
     await tap('Undo skip');
     expect(coach.goBack).toHaveBeenCalledOnce();
+  });
+});
+
+describe('settings', () => {
+  const sheet = () => screen.queryByRole('dialog', { name: 'Settings' });
+
+  it('are one tap away: the session waits, and goes on with the way back', async () => {
+    run();
+    open('/go');
+    await tap('Settings');
+    expect(sheet()).not.toBeNull();
+    expect(coach.pause).toHaveBeenCalledOnce();
+    fireEvent.keyDown(document.body, { key: ' ' }); // belongs to what lies on top
+    expect(coach.pause).toHaveBeenCalledOnce();
+    await tap('Continue');
+    expect(coach.resume).toHaveBeenCalledOnce();
+    expect(sheet()).toBeNull();
+    expect(address()).toBe('/go');
+  });
+
+  it('do not pause a second time, and Escape goes on as well', async () => {
+    run({}, { status: 'paused' });
+    open('/go');
+    await tap('Settings');
+    expect(coach.pause).not.toHaveBeenCalled();
+    fireEvent(sheet() as Element, new Event('cancel', { cancelable: true }));
+    expect(coach.resume).toHaveBeenCalledOnce();
+    expect(sheet()).toBeNull();
+  });
+
+  it('change the language of the running session at once', async () => {
+    run();
+    open('/go');
+    await tap('Settings');
+    await tap('മലയാളം', 'radio');
+    expect(await screen.findByRole('dialog', { name: ml.settings })).toBeDefined();
+    expect(screen.getByText(ml.hold)).toBeDefined();
+    await tap('English', 'radio');
+    expect(await screen.findByText('Hold')).toBeDefined();
+  });
+
+  it('let people hear a new speed, once it is kept', async () => {
+    let speed = 0;
+    vi.mocked(coach.tryVoice).mockImplementation(async () => {
+      speed = (await readSettings()).speed;
+    });
+    run();
+    open('/go');
+    await tap('Settings');
+    await tap('Slow', 'radio');
+    await waitFor(() => expect(speed).toBe(0.8));
+    expect(coach.tryVoice).toHaveBeenCalledOnce();
+  });
+
+  it('change the look at once', async () => {
+    run();
+    open('/go');
+    await tap('Settings');
+    await tap('Light', 'radio');
+    expect(document.documentElement.dataset.theme).toBe('light');
+    await tap('Dark', 'radio');
+    expect(document.documentElement.dataset.theme).toBe('dark');
   });
 });
 

@@ -51,6 +51,11 @@ export function useRun(): RunView | null {
       description: textOf({ say: 'description', workout_id: item.workout_id }, words),
     }));
   }, [stored, language, person]);
+  // Somebody may change to Malayalam in the middle of a session.
+  useEffect(() => {
+    if (language !== 'ml' || !stored) return;
+    void loadFixedClips(stored.map(({ workout_id }) => workout_id));
+  }, [language, stored]);
   return useMemo(() => {
     if (!view || !items) return null;
     const { cue } = view;

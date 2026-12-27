@@ -1,16 +1,15 @@
 import { useEffect, useState } from 'react';
-import { saveMe } from '../db';
 import { Living } from '../figure/living';
 import type { Scene } from '../figure/scene';
 import { SCENES } from '../figure/scenes';
-import { useLanguage, useText } from '../text';
+import { useText } from '../text';
 import { ButtonLink } from '../ui/button';
-import { Choice } from '../ui/choice';
 import { Icon } from '../ui/icon';
 import { Brand } from '../ui/logo';
 import { Screen } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
-import { SecondsRing } from './seconds-ring';
+import { LanguageChoice } from './choices';
+import { SecondsFrame } from './seconds-frame';
 
 /** Today while there is no exercise in the plan yet: what the app does, shown by the coach. */
 export function Welcome() {
@@ -21,10 +20,9 @@ export function Welcome() {
       wide
       title={<span className="sr-only">{text.welcome_title}</span>}
       top={
-        <div className="flex items-center justify-between gap-3 desk:justify-end">
-          <div className="desk:hidden">
-            <Brand />
-          </div>
+        // On a computer the bar at the side has both.
+        <div className="flex items-center justify-between gap-3 desk:hidden">
+          <Brand />
           <div className="min-w-0 max-w-52 flex-1">
             <LanguageChoice quiet />
           </div>
@@ -99,17 +97,25 @@ function Preview() {
   return (
     <div
       aria-hidden="true"
-      className={`mx-auto w-full max-w-[min(22rem,30dvh)] desk:max-w-[34rem] ${holds ? 'text-green' : 'text-sky'}`}
+      className={`mx-auto w-full max-w-md desk:max-w-[36rem] ${holds ? 'text-green' : 'text-sky'}`}
     >
-      <SecondsRing second={second} of={holds ? HOLD : RELAX}>
+      <SecondsFrame
+        second={second}
+        of={holds ? HOLD : RELAX}
+        className="h-[25dvh] min-h-28 desk:h-auto desk:aspect-4/3"
+      >
         <Living
           scene={SCENES['straight-leg-raise'] as Scene}
           act={holds ? 'hold' : 'rest'}
-          className="size-full"
+          fills
+          className="size-full p-1.5"
         />
-      </SecondsRing>
-      <p className="mt-2 text-center text-xl font-semibold desk:mt-3 desk:text-3xl">
-        {holds ? text.hold : text.relax}
+      </SecondsFrame>
+      <p className="mt-2 flex items-center justify-between px-1 text-2xl leading-none font-semibold desk:mt-4 desk:text-4xl">
+        <span>{holds ? text.hold : text.relax}</span>
+        <span className="text-4xl font-bold text-ink tabular-nums desk:text-[5.5rem]">
+          {second}
+        </span>
       </p>
     </div>
   );
@@ -141,20 +147,5 @@ function HowItWorks() {
         ))}
       </ol>
     </section>
-  );
-}
-
-export function LanguageChoice({ quiet }: { quiet?: boolean }) {
-  return (
-    <Choice
-      label={useText().language}
-      quiet={quiet}
-      value={useLanguage()}
-      options={[
-        { value: 'en', name: 'English', lang: 'en' },
-        { value: 'ml', name: 'മലയാളം', lang: 'ml' },
-      ]}
-      onChange={(language) => void saveMe({ language })}
-    />
   );
 }

@@ -1,13 +1,15 @@
 import type { RunView } from '../coach';
-import { type Cue, type Item, repsOf } from '../engine';
-import { useText } from '../text';
+import { repsOf } from '../engine';
+import { exerciseOf } from '../library';
+import { useLanguage } from '../text';
+import { Icon, type IconName } from '../ui/icon';
 
 type Items = RunView['items'];
 
 /** One piece for each exercise of the session; each fills up on its own. */
 export function SessionBar({ items, done, at }: { items: Items; done: number[]; at: number }) {
   return (
-    <div aria-hidden="true" className="flex gap-1">
+    <div aria-hidden="true" className="col-span-full flex gap-1">
       {items.map((item, index) => (
         <span
           key={item.workout_id}
@@ -23,39 +25,48 @@ export function SessionBar({ items, done, at }: { items: Items; done: number[]; 
   );
 }
 
-const MOST = 12; // dots of one side; more are only a number
-
-/** How many times are done, as a number and as dots. Both sides have their own. */
-export function Times({ item, cue }: { item: Item; cue: Cue }) {
-  const text = useText();
-  if (cue.phase === 'break' || !cue.rep) {
-    return <p className="font-medium text-soft">{text.numbers(item)}</p>;
-  }
-  const { reps } = item;
-  const sides = item.both_sides ? [1, 2] : [1];
+/** What to watch out for with a ready-made exercise. The coach does not read this aloud. */
+export function Careful({ id }: { id: string }) {
+  const exercise = exerciseOf(id);
+  const ml = useLanguage() === 'ml';
+  if (!exercise) return null;
   return (
-    <>
-      <p className="text-xl font-medium text-ink tabular-nums">
-        {text.times_of(cue.rep, reps)}
-        {item.both_sides && <span className="text-soft">, {text.side_of(cue.side)}</span>}
-      </p>
-      {reps <= MOST && (
-        <div aria-hidden="true" className="flex gap-4 py-1.5 sideways:hidden">
-          {sides.map((side) => (
-            <span key={side} className="flex gap-1.5">
-              {Array.from({ length: reps }, (_, index) => {
-                const nth = (side - 1) * reps + index;
-                const now = side === cue.side && index + 1 === cue.rep;
-                const colour = nth < cue.done ? 'bg-go' : now ? 'bg-current' : 'bg-strong';
-                return (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: the dots never change places
-                  <span key={index} className={`size-2 rounded-full ${colour}`} />
-                );
-              })}
-            </span>
-          ))}
-        </div>
-      )}
-    </>
+    <p className="flex gap-2 text-ink">
+      <span className="pt-0.5 text-amber">
+        <Icon name="care" size={20} />
+      </span>
+      {(ml && exercise.careful_ml) || exercise.careful}
+    </p>
+  );
+}
+
+type ControlProps = {
+  icon: IconName;
+  name: string;
+  onClick: () => void;
+  large?: boolean;
+  disabled?: boolean;
+  className?: string;
+};
+
+/** Round, as on a music player, with its name below it. All names stand on one line. */
+export function Control({ icon, name, onClick, large, disabled, className = '' }: ControlProps) {
+  return (
+    <button
+      type="button"
+      onClick={({ detail, currentTarget }) => {
+        if (detail) currentTarget.blur(); // after a click the space bar pauses, and not this button
+        onClick();
+      }}
+      disabled={disabled}
+      className={`group grid w-24 justify-items-center gap-1.5 rounded-field text-tab leading-tight font-medium short:gap-1 ${disabled ? 'invisible' : ''}`}
+    >
+      <span
+        className={`grid place-items-center rounded-full transition-transform duration-200 ease-out group-active:scale-90 ${large ? 'size-20 bg-linear-to-b from-go-top to-go text-on-go shadow-go short:size-16' : `my-2.5 size-15 outline -outline-offset-1 short:my-1.5 short:size-13 ${className}`}`}
+      >
+        <Icon name={icon} size={large ? 36 : 26} />
+      </span>
+      {name}
+    </button>
   );
 }

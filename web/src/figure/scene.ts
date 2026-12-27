@@ -116,7 +116,7 @@ function parts(scene: Scene, t: number, turn: number) {
   };
 }
 
-function poseAt({ poses, moves }: Scene, t: number): Pose {
+export function poseAt({ poses, moves }: Scene, t: number): Pose {
   const round = moves === 'round';
   const steps = round ? poses.length : poses.length - 1;
   const place = Math.max(0, Math.min(1, t)) * steps;
@@ -125,7 +125,7 @@ function poseAt({ poses, moves }: Scene, t: number): Pose {
   return between(poses[index] as Pose, poses[(index + 1) % poses.length] as Pose, place - index);
 }
 
-function frameOf({ frame, view }: Scene, eye: Camera): Picture['box'] {
+export function frameOf({ frame, view }: Scene, eye: Camera): Picture['box'] {
   const wide = frame.wide * METRE;
   const high = wide / RATIO;
   const [right, up] = frame.at;

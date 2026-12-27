@@ -29,6 +29,7 @@ export const ml: Texts = {
   close: 'ശരി',
   change: 'മാറ്റാം',
   language: 'ഭാഷ',
+  settings: 'ക്രമീകരണങ്ങൾ',
   optional: 'നിർബന്ധമില്ല',
   undo: 'തിരിച്ചു വെക്കാം',
   deleted: (name) => `പ്ലാനിൽ നിന്ന് മാറ്റി: "${name}"`,
@@ -168,7 +169,7 @@ export const ml: Texts = {
   // Session
   workout_of: (number, count) => `വ്യായാമം ${number}/${count}`,
   times_of: (done, count) => `${count}-ൽ ${done}`,
-  side_of: (side) => (side === 1 ? 'ആദ്യത്തെ വശം' : 'രണ്ടാമത്തെ വശം'),
+  side_of: (side) => (side === 1 ? 'ആദ്യ വശം' : 'രണ്ടാം വശം'),
   minutes_left: (minutes) => `ഇനി ${minutes} മിനിറ്റോളം`,
   get_ready: 'തയ്യാറാകൂ',
   hold: 'പിടിക്കൂ',

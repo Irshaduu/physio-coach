@@ -10,7 +10,7 @@ export function PhaseLight({ light }: { light: Light }) {
         <div
           key={colour}
           style={{
-            backgroundImage: `radial-gradient(ellipse 90% 62% at 50% 40%, color-mix(in srgb, var(--color-${colour}) 26%, transparent), transparent 78%)`,
+            backgroundImage: `radial-gradient(ellipse 130% 60% at 50% 72%, color-mix(in srgb, var(--glow-${colour}, var(--color-${colour})) var(--glow, 34%), transparent), transparent 82%)`,
           }}
           className={`absolute inset-0 transition-opacity duration-700 ${colour === light ? '' : 'opacity-0'}`}
         />

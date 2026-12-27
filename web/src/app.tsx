@@ -8,7 +8,7 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router';
-import { useNeedsSignIn, useNotSaved } from './db';
+import { useNeedsSignIn } from './db';
 import { CoachScreen } from './screens/coach';
 import { DemoScreen } from './screens/demo';
 import { EditScreen } from './screens/edit';
@@ -20,9 +20,10 @@ import { ProgressScreen } from './screens/progress';
 import { SaveScreen } from './screens/save';
 import { SignInScreen } from './screens/sign-in';
 import { TodayScreen } from './screens/today';
-import { useLanguage, useText } from './text';
+import { useLanguage } from './text';
 import { review } from './text/review';
 import { Mishap } from './ui/mishap';
+import { NotSaved } from './ui/not-saved';
 import { Shell, TABS } from './ui/shell';
 
 const REVIEW = import.meta.env.MODE === 'review';
@@ -65,17 +66,6 @@ function OpenSignIn() {
   return null;
 }
 
-/** Whatever did not fit on the phone, on whatever screen. */
-function NotSaved() {
-  const text = useText();
-  if (!useNotSaved()) return null;
-  return (
-    <p role="alert" className="sticky top-0 z-30 bg-coral px-4 py-2 text-center text-ground">
-      {text.save_failed}
-    </p>
-  );
-}
-
 /**
  * Shaky hands tap twice. The second tap is thrown away if it would do something else than the first
  * one: when another screen or another button is at the same place by then, or when the button would
@@ -111,7 +101,7 @@ function whatItDoes(target: EventTarget): string {
 export function Screens() {
   return (
     <div className="contents" onClickCapture={useNoSecondTap()}>
-      <NotSaved />
+      {useLocation().pathname !== '/go' && <NotSaved className="sticky top-0 z-30" />}
       <Routes>
         <Route element={<Shell />}>
           <Route index element={<TodayScreen />} />

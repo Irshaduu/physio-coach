@@ -3,15 +3,13 @@ import { tryVoice } from '../coach';
 import { saveSettings, useSettings } from '../db';
 import { useLanguage, useText } from '../text';
 import { Button } from '../ui/button';
-import { Choice } from '../ui/choice';
 import { FIELD } from '../ui/field';
 import { Icon } from '../ui/icon';
-
-const SPEEDS = { slow: 0.8, normal: 1, fast: 1.2 };
+import { SpeedChoice } from './choices';
 
 export function VoiceChoices() {
   const text = useText();
-  const { voice, speed } = useSettings();
+  const { voice } = useSettings();
   const voices = useVoices();
   return (
     <>
@@ -33,15 +31,7 @@ export function VoiceChoices() {
           </select>
         </div>
       )}
-      <Choice
-        label={text.speed}
-        value={speed}
-        options={(['slow', 'normal', 'fast'] as const).map((key) => ({
-          value: SPEEDS[key],
-          name: text[key],
-        }))}
-        onChange={(next) => void saveSettings({ speed: next })}
-      />
+      <SpeedChoice />
       <Button look="second" onClick={tryVoice}>
         <span className="text-green">
           <Icon name="play" size={20} />

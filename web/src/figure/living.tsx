@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
+import { bestView } from './best-view';
 import { keepSharp } from './keep-sharp';
 import { paint } from './paint';
 import { picture, type Scene } from './scene';
@@ -14,6 +15,8 @@ type LivingProps = {
   act: Act;
   /** How long it is held, for exercises that move slowly all the time. */
   seconds?: number;
+  /** As large as this stage allows, instead of as in the lists. Not together with turning. */
+  fills?: boolean;
   /** Lets people turn the figure and look at it from the side. Its name for screen readers. */
   turnName?: string;
   className?: string;
@@ -65,7 +68,8 @@ function placeAt(
 }
 
 /** The coach shows an exercise. Painted only while something moves and somebody can see it. */
-export function Living({ scene, act, seconds = 5, turnName, className = '' }: LivingProps) {
+export function Living(props: LivingProps) {
+  const { scene, act, seconds = 5, fills, turnName, className = '' } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const place = useRef(0); // where the figure is now, from 0 to 1
   const [turn, setTurn] = useState(0);
@@ -89,7 +93,10 @@ export function Living({ scene, act, seconds = 5, turnName, className = '' }: Li
 
     draw.current = () => {
       const { width, height } = element;
-      paint(context, picture(scene, place.current, latest.current), [width, height]);
+      const now = picture(scene, place.current, latest.current);
+      const isLarge = fills && width && height;
+      const shown = isLarge ? { ...now, box: bestView(scene, width, height) } : now;
+      paint(context, shown, [width, height]);
     };
     let slow = false;
     let skipped = false;
@@ -119,7 +126,7 @@ export function Living({ scene, act, seconds = 5, turnName, className = '' }: Li
       letGo();
       sight.disconnect();
     };
-  }, [scene, act, seconds]);
+  }, [scene, act, seconds, fills]);
 
   useEffect(() => {
     latest.current = turn;

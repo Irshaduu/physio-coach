@@ -76,17 +76,14 @@ describe('how far it is', () => {
     expect(bar()).toEqual([0.5, 0.125]);
   });
 
-  it('stands in a dot for each time, also of the other side', () => {
+  it('stands in a dot for each time, and each side begins again', () => {
     run({}, {}, { items: two({ reps: 4 }) });
     const one = open('/go');
     expect(dots()).toEqual(['done', 'done', 'now', 'open']);
     one.unmount();
     run({ side: 2, rep: 1, done: 4 }, {}, { items: two({ reps: 4, both_sides: true }) });
     const both = open('/go');
-    expect(dots()).toEqual([
-      ...['done', 'done', 'done', 'done'],
-      ...['now', 'open', 'open', 'open'],
-    ]);
+    expect(dots()).toEqual(['now', 'open', 'open', 'open']);
     both.unmount();
     run({}, {}, { items: two({ reps: 20 }) });
     open('/go');
@@ -104,13 +101,23 @@ describe('what to be careful about', () => {
     expect(careful()?.className).not.toContain('hidden');
   });
 
-  it('can be read while the coach explains the exercise, before all else on small phones', () => {
+  it('can be read while the coach explains the exercise, before the words that he says', () => {
     const { description } = raise;
     run({ phase: 'intro', rep: 0, second: 0 }, {}, withOne({ ...isReady, description }));
     open('/go');
+    const words = screen.getByText(description);
+    const order = careful()?.compareDocumentPosition(words) ?? 0;
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('comes back whenever somebody pauses, with how to do it', () => {
+    const { description } = raise;
+    run({}, { status: 'paused' }, withOne({ ...isReady, description }));
+    open('/go');
+    expect(screen.getByText('Paused')).toBeDefined();
+    expect(screen.getByText('3 of 20')).toBeDefined();
     expect(screen.getByText(description)).toBeDefined();
-    expect(careful()?.className).toMatch(/(^| )order-first /);
-    expect(careful()?.className).not.toContain('hidden');
+    expect(careful()).not.toBeNull();
   });
 
   it('stays there while somebody pauses to read it, with the description', () => {
@@ -135,6 +142,52 @@ describe('what to be careful about', () => {
     run(rest, {}, { items: two() });
     const { container } = open('/go');
     expect(container.querySelector('.text-left .text-amber')).toBeNull();
+  });
+});
+
+describe('the seconds', () => {
+  /** How many pieces of light are around the coach. */
+  const lit = () =>
+    (document.querySelector('.stroke-current')?.getAttribute('stroke-dasharray')?.split(' ')
+      .length ?? 0) / 2;
+  const count = () => document.querySelector('.text-count')?.textContent;
+
+  it('stand beside the word and never on the coach, who has a light for each', () => {
+    run({ second: 7 });
+    open('/go');
+    expect(count()).toBe('7');
+    expect(document.querySelector('.stage')?.textContent).not.toContain('7');
+    expect(lit()).toBe(7);
+  });
+
+  it.each(['relax', 'switch', 'break'] as const)('go down, from all of them on: %s', (phase) => {
+    run({ phase, second: 0, of: 5, wait: 'voice', say: [] });
+    const word = open('/go');
+    expect(count()).toBe('');
+    expect(lit()).toBe(5);
+    word.unmount();
+    run({ phase, second: 2, of: 5, say: [] });
+    open('/go');
+    expect(count()).toBe('2');
+    expect(lit()).toBe(2);
+  });
+
+  it('go up from none while the word is said', () => {
+    run({ second: 0, wait: 'voice' });
+    open('/go');
+    expect(lit()).toBe(0);
+  });
+
+  it('keep the same place from the first to the last, also where fewer are counted', () => {
+    const place = () => document.querySelector<HTMLElement>('.text-count')?.style.minWidth;
+    run({ second: 9 });
+    const nine = open('/go');
+    const wide = place();
+    expect(wide).toMatch(/^1\.1/); // two digits
+    nine.unmount();
+    run({ phase: 'relax', second: 3, of: 5, say: [] });
+    open('/go');
+    expect(place()).toBe(wide);
   });
 });
 

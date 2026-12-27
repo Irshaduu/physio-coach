@@ -1,12 +1,15 @@
 /** The coach moves with the voice, and nothing runs when nothing moves or nobody can see it. */
 import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { bestView } from './best-view';
 import { BodyFigure } from './body-figure';
 import { type Act, Living } from './living';
+import { paint } from './paint';
 import { picture, type Scene } from './scene';
 
 vi.mock('./paint');
 vi.mock('./scene');
+vi.mock('./best-view');
 
 const FRAME = { at: [0, 0], wide: 2 } as const;
 const HELD: Scene = { poses: [{}, {}], frame: FRAME };
@@ -162,6 +165,20 @@ describe('nothing runs', () => {
     unmount();
     expect(during(10)).toEqual([]);
   });
+});
+
+it('fills its stage only where that is asked for', () => {
+  vi.spyOn(HTMLCanvasElement.prototype, 'clientWidth', 'get').mockReturnValue(300);
+  vi.spyOn(HTMLCanvasElement.prototype, 'clientHeight', 'get').mockReturnValue(200);
+  vi.mocked(picture).mockReturnValue({ shapes: [], box: [0, 0, 4, 3] });
+  vi.mocked(bestView).mockReturnValue([1, 0, 3, 2]);
+  const painted = () => vi.mocked(paint).mock.lastCall?.[1].box;
+  const { unmount } = render(<Living scene={HELD} act="rest" />);
+  expect(painted()).toEqual([0, 0, 4, 3]);
+  unmount();
+  render(<Living scene={HELD} act="rest" fills />);
+  expect(bestView).toHaveBeenLastCalledWith(HELD, 300, 200);
+  expect(painted()).toEqual([1, 0, 3, 2]);
 });
 
 it('the body map turns to its back for the back, then stands still', () => {

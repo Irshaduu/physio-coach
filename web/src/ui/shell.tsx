@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useText } from '../text';
 import { Icon } from './icon';
+import { LanguageButton } from './language-button';
 import { Brand } from './logo';
 
 export const TABS = ['/', '/exercises', '/progress', '/me'];
@@ -23,12 +24,12 @@ export function Shell() {
   return (
     <div className="flex min-h-dvh flex-col desk:pl-(--side)">
       <nav
-        className={`sticky bottom-0 z-20 order-last h-(--tabs) border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] desk:fixed desk:inset-y-0 desk:left-0 desk:block desk:h-auto desk:w-(--side) desk:border-t-0 desk:border-r desk:bg-transparent desk:px-2.5 desk:py-7 broad:px-4 ${main ? '' : 'hidden'}`}
+        className={`sticky bottom-0 z-20 order-last h-(--tabs) border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] desk:fixed desk:inset-y-0 desk:left-0 desk:flex desk:h-auto desk:flex-col desk:w-(--side) desk:border-t-0 desk:border-r desk:bg-transparent desk:px-2.5 desk:py-7 broad:px-4 ${main ? '' : 'hidden'}`}
       >
         <div className="hidden justify-center pb-7 desk:flex broad:justify-start broad:px-3 broad:pb-9">
           <Brand />
         </div>
-        <div className="mx-auto grid h-full max-w-xl grid-cols-4 desk:h-auto desk:max-w-none desk:grid-cols-1 desk:gap-1.5">
+        <div className="mx-auto grid h-full max-w-xl grid-cols-4 desk:mx-0 desk:h-auto desk:max-w-none desk:grid-cols-1 desk:gap-1.5">
           {places.map((place) => (
             <NavLink
               key={place.to}
@@ -43,6 +44,7 @@ export function Shell() {
             </NavLink>
           ))}
         </div>
+        <LanguageButton className="mt-auto justify-center rounded-field text-tab text-soft hover:bg-track pocket:hidden desk:min-h-17 desk:flex-col desk:gap-1 broad:min-h-13 broad:flex-row broad:justify-start broad:gap-3.5 broad:px-4 broad:text-base" />
       </nav>
       <Outlet />
     </div>

@@ -97,7 +97,8 @@ for (const [width, height, bar] of [
         const isHere = () => place.evaluate((link) => link === document.activeElement);
         // Safari goes to links with Tab only if somebody has switched that on.
         if (browserName === 'webkit') await place.focus();
-        for (let step = 0; step < PLACES.length && !(await isHere()); step++) {
+        // From the screen the way back goes by the language, which is below the four places.
+        for (let step = 0; step <= PLACES.length && !(await isHere()); step++) {
           await page.keyboard.press('Shift+Tab');
         }
         await expect(place).toBeFocused();
@@ -109,6 +110,19 @@ for (const [width, height, bar] of [
       }
       await page.goto('/new');
       await expect(bar).toBeVisible(); // on a phone only on the main screens
+    });
+
+    test('the bar at the side changes the language on every screen, with one click', async ({
+      page,
+    }) => {
+      await open(page, 'progress');
+      const bar = page.getByRole('navigation');
+      await bar.getByRole('button', { name: 'മലയാളം' }).click();
+      await expect(page.locator('html')).toHaveAttribute('lang', 'ml');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(texts.ml.title_progress);
+      await page.clock.runFor(1000); // two clicks at once are one
+      await bar.getByRole('button', { name: 'English' }).click();
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(texts.en.title_progress);
     });
   });
 }

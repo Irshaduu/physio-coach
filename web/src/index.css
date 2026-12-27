@@ -55,12 +55,16 @@
   --text-2xl: min(1.6875rem, 8.4vw); /* 27, titles */
   --text-3xl: min(2.125rem, 9.6vw); /* 34, Hold and Relax */
   --text-4xl: min(2.75rem, 11.5vw); /* 44, the first words of the app */
-  /* The number during a workout grows with its ring, and is never smaller than 96. */
-  --text-count: max(96px, 30cqw);
-  --text-count-long: max(96px, 25cqw); /* three digits */
+  /* What to do now, and its seconds: as large as fits side by side in both languages, to be read
+     from across the room. `session` makes them larger on a computer. */
+  --text-word: min(2.375rem, 9.4vw); /* 38: Hold, Relax, Other side */
+  --text-word-long: min(1.625rem, 6.2vw); /* Keep moving; in English there is room for more */
+  --text-count: clamp(80px, min(45vw - 48px, 17dvh), 150px);
+  --text-count-long: calc(var(--text-count) * 0.72); /* three digits */
 
   --radius-*: initial;
   --radius-card: 1.625rem;
+  --radius-stage: 25px; /* not rem: the seconds run around it */
   --radius-field: 1.0625rem;
   --radius-small: 0.75rem;
   --radius-tick: 0.4375rem;
@@ -101,13 +105,27 @@
   --color-stage: #d3ebe0;
   --color-stage-light: #eefaf4;
   --color-stage-dark: #bcdccd;
+  /* The glow behind a session: the dark colours of the words would make it muddy. */
+  --glow-green: #5fe6b8;
+  --glow-sky: #8accff;
+  --glow-amber: #ffd98a;
+  --glow-violet: #cabfff;
+  --glow: 62%;
   --shadow-card: 0 1px 2px #0b211a0f, 0 18px 40px -30px #0b211a66;
   --shadow-go: inset 0 1px 0 #ffffff99, 0 14px 30px -16px #0f9f6fb3;
+}
+
+@utility word-long {
+  font-size: var(--text-word-long);
+  &:lang(en) {
+    font-size: calc(var(--text-word-long) * 1.18);
+  }
 }
 
 /* Sticky buttons only where they leave room: not on a phone held sideways or with very large text. */
 @custom-variant roomy (@media (min-height: 30rem));
 @custom-variant tall (@media (min-height: 46rem));
+@custom-variant short (@media (max-height: 37rem));
 @custom-variant sideways (@media (max-height: 30rem) and (orientation: landscape));
 /* A computer or a tablet held sideways: the tabs become a bar at the side, wide only from `broad` on. */
 @custom-variant desk (@media (min-width: 62rem) and (min-height: 30rem));
@@ -154,6 +172,84 @@
     var(--color-stage) 55%,
     var(--color-stage-dark) 100%
   );
+}
+
+/* The edge of light around the coach, one piece for each second. */
+@utility seconds {
+  --thick: 6px;
+  position: absolute;
+  inset: calc(var(--thick) / 2);
+  width: calc(100% - var(--thick));
+  height: calc(100% - var(--thick));
+  overflow: visible;
+  fill: none;
+  stroke-width: var(--thick);
+  @variant desk {
+    --thick: 9px;
+  }
+}
+
+/*
+ * A session fills the screen exactly, and no button of it has to be scrolled to. The words take what
+ * they need, and the coach gets all the rest: above them on a phone, beside them where it is wide.
+ */
+@utility session {
+  display: grid;
+  height: 100dvh;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: max(12px, env(safe-area-inset-top)) 20px max(12px, env(safe-area-inset-bottom));
+  --gap: 12px;
+  --least: 104px; /* of the coach, while there is much to read */
+  row-gap: var(--gap);
+  grid-template:
+    "head" auto
+    "stage" minmax(var(--least), 1fr)
+    "now" auto
+    "words" minmax(0, auto)
+    "keys" auto / minmax(0, 1fr);
+  @variant short {
+    --gap: 8px;
+    --least: 92px;
+  }
+  @variant not-roomy {
+    --least: 76px;
+  }
+  @variant sideways {
+    --text-word: min(2rem, 5vw);
+    --text-word-long: min(1.5rem, 3.6vw);
+    max-width: 64rem;
+    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+    column-gap: 20px;
+    grid-template:
+      "stage head" auto
+      "stage now" auto
+      "stage words" minmax(0, 1fr)
+      "stage keys" auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  @variant desk {
+    --text-word: min(3.25rem, 3.8vw);
+    --text-word-long: min(2.25rem, 2.6vw);
+    --text-count: min(12.5vw, 24dvh, 230px);
+    max-width: 82rem;
+    padding: 40px;
+    column-gap: 56px;
+    grid-template:
+      "stage head" auto
+      "stage now" auto
+      "stage words" minmax(0, 1fr)
+      "stage keys" auto / minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+/* On the smallest screens long words scroll. Then their last line fades away between them and the
+   buttons, so that people see that there is more. */
+@utility fades {
+  scrollbar-width: none;
+  padding-bottom: var(--gap);
+  margin-bottom: calc(-1 * var(--gap));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6 * var(--gap)), transparent);
 }
 
 /* Hidden, but still there for scrolling with a finger or a wheel. */

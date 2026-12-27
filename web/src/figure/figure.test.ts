@@ -2,10 +2,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { BODY_PARTS, EXERCISES } from '../library';
+import { bestView } from './best-view';
+import { camera } from './camera';
 import { length, sub, type V } from './math';
 import { svg } from './paint';
 import { between, type Pose } from './pose';
-import { picture, type Scene, still } from './scene';
+import { frameOf, picture, type Scene, still } from './scene';
 import { SCENES } from './scenes';
 import { CHEER, PORTRAIT } from './scenes/cheer';
 import { scenes as PARTS, SPOTS } from './scenes/parts';
@@ -69,6 +71,55 @@ describe('the pictures', () => {
       old.map(([name]) => name),
       'these pictures are older than their poses: run npm run draw',
     ).toEqual([]);
+  });
+});
+
+/** From a tall phone to a phone held sideways, as wide as they are high. */
+const STAGES = [0.65, 0.8, 1, 1.15, 4 / 3, 1.5, 1.7, 2, 2.4, 3];
+
+describe('on a stage of any shape', () => {
+  const HIGH = 300;
+  const FACE = 0.12;
+  type Side = 0 | 1;
+  const shapes = STAGES.flatMap((shape) =>
+    SOLVED.map(({ name, scene, moments }) => {
+      const eye = camera(scene.view ?? {}, scene.frame.wide);
+      const box = bestView(scene, shape * HIGH, HIGH);
+      return { name: `${name} at ${shape.toFixed(2)}`, scene, moments, eye, shape, box };
+    }),
+  );
+
+  it('the figure is at least as large as in the lists, and often larger', () => {
+    const larger = shapes.map(({ name, scene, eye, shape, box }) => {
+      const [, , wide, high] = frameOf(scene, eye);
+      const inList = Math.min((shape * HIGH) / wide, HIGH / high);
+      return { name, by: HIGH / box[3] / inList };
+    });
+    expect(larger.filter(({ by }) => by < 0.999)).toEqual([]);
+    expect(larger.filter(({ by }) => by > 1.2).length).toBeGreaterThan(larger.length / 3);
+  });
+
+  it('is not pulled out of shape', () => {
+    const wrong = shapes.filter(({ shape, box }) => Math.abs(box[2] / box[3] - shape) > 0.001);
+    expect(wrong.map(({ name }) => name)).toEqual([]);
+  });
+
+  it('nobody’s face is cut during an exercise', () => {
+    const exercises = new Set(Object.values(SCENES));
+    const cut = shapes.filter(({ scene, moments, eye, box }) => {
+      if (scene.only || !exercises.has(scene)) return false; // from close by there is no face
+      return moments.some(({ body }) => {
+        const { x, y, r } = eye.disc(body.at.head, FACE);
+        const at = [x, y];
+        const sides = [0, 1] as const;
+        const first = (side: Side) => (at[side] as number) - r - (box[side] as number);
+        const last = (side: Side) => first(side) + 2 * r - (box[side + 2] as number);
+        const isThere = sides.every((side) => first(side) >= -1 && last(side) <= 1);
+        const isAway = sides.some((side) => first(side) + 2 * r <= 1 || last(side) - 2 * r >= -1);
+        return !isThere && !isAway;
+      });
+    });
+    expect(cut.map(({ name }) => name)).toEqual([]);
   });
 });
 

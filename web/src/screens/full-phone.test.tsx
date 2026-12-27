@@ -1,7 +1,10 @@
 import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addReady, openPhone } from '../db';
+import { run } from './test-run';
 import { open, ready, tap, type } from './test-tools';
+
+vi.mock('../coach');
 
 /** From now on the phone has no room for anything new. */
 function fill() {
@@ -47,5 +50,17 @@ describe('a phone without room', () => {
     fill();
     await tap('Times: more');
     expect((await screen.findByRole('alert')).textContent).toMatch(/may be full/);
+  });
+
+  it('says so during a session, once, and inside its screen', async () => {
+    run();
+    open('/go');
+    await tap('Settings');
+    fill();
+    await tap('Slow', 'radio');
+    const [message, ...more] = await screen.findAllByRole('alert');
+    expect(message?.textContent).toMatch(/may be full/);
+    expect(message?.closest('main')).not.toBeNull();
+    expect(more).toEqual([]);
   });
 });

@@ -2,17 +2,16 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import type { Me } from '../api/types';
 import { LIMITS, saveMe, saveSettings, useMe, useSettings } from '../db';
 import { useText } from '../text';
-import { chooseTheme, type Theme, useTheme } from '../theme';
 import { ButtonLink } from '../ui/button';
 import { Choice } from '../ui/choice';
 import { FIELD } from '../ui/field';
 import { HomeScreenOffer } from '../ui/home-screen';
 import { Icon, type IconName } from '../ui/icon';
 import { Screen } from '../ui/screen';
+import { LanguageChoice, LookChoice } from './choices';
 import { AccountPart } from './me-account';
 import { MeNews } from './me-news';
 import { VoiceChoices } from './me-voice';
-import { LanguageChoice } from './welcome';
 
 export function MeScreen() {
   const text = useText();
@@ -24,6 +23,11 @@ export function MeScreen() {
           <div className="grid grid-cols-1 gap-5 desk:gap-7">
             <MeNews />
             {me.is_guest && <KeepSafe />}
+            <Group icon="phone" name={text.the_app}>
+              <LanguageChoice />
+              <LookChoice />
+              <HomeScreenOffer />
+            </Group>
             <Group icon="me" name={text.you}>
               <NameField me={me} />
               <Choice
@@ -33,16 +37,11 @@ export function MeScreen() {
                 onChange={(daily_goal) => void saveMe({ daily_goal })}
               />
             </Group>
-            <Group icon="voice" name={text.the_coach}>
-              <LanguageChoice />
-              <VoiceChoices />
-              <BreakChoice />
-            </Group>
           </div>
           <div className="grid grid-cols-1 gap-5 desk:gap-7">
-            <Group icon="phone" name={text.the_app}>
-              <ThemeChoice />
-              <HomeScreenOffer />
+            <Group icon="voice" name={text.the_coach}>
+              <VoiceChoices />
+              <BreakChoice />
             </Group>
             <Group icon="safe" name={text.about}>
               <div className="grid grid-cols-1 gap-3 text-soft">
@@ -108,23 +107,6 @@ function BreakChoice() {
       value={break_seconds}
       options={[15, 30, 60].map((value) => ({ value, name: `${value} ${text.seconds_short}` }))}
       onChange={(next) => void saveSettings({ break_seconds: next })}
-    />
-  );
-}
-
-function ThemeChoice() {
-  const text = useText();
-  const names: Record<Theme, string> = {
-    dark: text.look_dark,
-    light: text.look_light,
-    auto: text.look_auto,
-  };
-  return (
-    <Choice
-      label={text.look}
-      value={useTheme()}
-      options={(['dark', 'light', 'auto'] as const).map((value) => ({ value, name: names[value] }))}
-      onChange={chooseTheme}
     />
   );
 }

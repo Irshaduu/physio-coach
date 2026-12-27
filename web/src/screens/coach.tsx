@@ -2,18 +2,19 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { goBack, pause, type RunView, resume, skip, stop, useOpenSession, useRun } from '../coach';
 import { type Cue, type Phase, repsOf } from '../engine';
-import { exerciseOf } from '../library';
 import { type Language, useLanguage, useText } from '../text';
-import { ButtonLink } from '../ui/button';
+import { ButtonLink, RoundButton } from '../ui/button';
 import { Confirm } from '../ui/confirm';
-import { Icon, type IconName } from '../ui/icon';
+import { NotSaved } from '../ui/not-saved';
 import { Screen, Title } from '../ui/screen';
 import { lines } from '../voice/lines';
 import { ContinueButton } from './continue-button';
 import type { Finish } from './finished';
 import { type Light, PhaseLight } from './phase-light';
-import { SessionBar, Times } from './session-parts';
-import { SessionRing } from './session-ring';
+import { SessionNow, Times } from './session-now';
+import { Careful, Control, SessionBar } from './session-parts';
+import { SessionSettings } from './session-settings';
+import { SessionStage } from './session-stage';
 
 const sum = (numbers: number[]) => numbers.reduce((total, each) => total + each, 0);
 
@@ -37,6 +38,7 @@ function NoRun() {
   return (
     <Screen
       title={text.title_coach}
+      top={<NotSaved className="rounded-small" />}
       foot={
         late && (
           <>
@@ -92,7 +94,7 @@ function Coach({ run }: { run: RunView }) {
   const text = useText();
   const language = useLanguage();
   const navigate = useNavigate();
-  const [stopping, setStopping] = useState(false);
+  const [over, setOver] = useState<'stop' | 'settings' | null>(null); // what lies over the screen
   const onceSkip = useFirstTap();
   const oncePause = useFirstTap();
   const { state, cue, items, spoken } = run;
@@ -107,7 +109,7 @@ function Coach({ run }: { run: RunView }) {
   useEffect(() => {
     if (finished) navigate('/done', { replace: true, state: { done, target } satisfies Finish });
   }, [finished, done, target, navigate]);
-  useSpaceKey(!stopping, oncePause(paused ? resume : pause));
+  useSpaceKey(!over, oncePause(paused ? resume : pause));
 
   if (!item) return null;
   const go = item.moves === 'slow' ? text.slowly : item.moves ? text.keep_moving : text.hold;
@@ -121,95 +123,101 @@ function Coach({ run }: { run: RunView }) {
     done: text.finished_all,
   };
   const word = paused ? text.paused : words[cue.phase];
-  const cheer = cheerOf(cue, language);
-  // While the coach explains an exercise, the words are more important than the ring. They stay when
-  // somebody pauses, because that is what people do who need more time to read.
-  const explains = cue.phase === 'intro';
-  const resting = cue.phase === 'break';
-  // Only what is not on the screen already.
-  let line = cheer ?? '';
-  if (cue.say.some((each) => each.say === 'phrase' && each.id === 'safety')) {
-    line = text.about_safety;
-  } else if (explains) line = item.description;
-  else if (paused) line = state.away ? text.paused_away : '';
-  else if (cue.phase === 'relax' && !cue.of) line = spoken;
+  const cheer = paused ? undefined : cheerOf(cue, language);
   const light = paused ? null : LIGHTS[cue.phase];
-  // Nobody starts an exercise without its warning, so the picture gives way to it on small phones.
-  const careful = resting || (explains && line === item.description);
+  // How it goes can be read while the coach explains it, and whenever somebody pauses.
+  const explains = cue.phase === 'intro' || paused;
+  const isSafety = cue.say.some((each) => each.say === 'phrase' && each.id === 'safety');
+  // The last word of an exercise, or of a time without a rest. Only what is not there already.
+  const isEnd = cue.phase === 'relax' && !cue.of && !paused && spoken !== word;
+
+  const openOver = (what: 'stop' | 'settings') => () => {
+    if (!paused) pause();
+    setOver(what);
+  };
+  const goOn = () => {
+    resume();
+    setOver(null);
+  };
 
   return (
-    <main
-      className={`mx-auto flex h-dvh min-h-[33rem] w-full max-w-xl flex-col sideways:grid sideways:min-h-0 sideways:max-w-5xl sideways:grid-cols-2 sideways:grid-rows-[auto_auto_auto_minmax(0,1fr)_auto] sideways:gap-x-6 desk:max-w-6xl ${light ? COLOURS[light] : 'text-ink'}`}
-    >
+    <main className={`session ${light ? COLOURS[light] : 'text-ink'}`}>
       <PhaseLight light={light} />
-      <div className="px-5 pt-[max(0.75rem,env(safe-area-inset-top))] sideways:col-span-2 desk:px-10 desk:pt-8">
+      {/* Held sideways there is no height to lose: the name stands beside the buttons, not below. */}
+      <div className="text-ink [grid-area:head] sideways:grid sideways:grid-cols-[minmax(0,1fr)_auto_auto] sideways:gap-x-3">
+        <NotSaved className="col-span-full mb-2 rounded-small leading-tight" />
         <SessionBar items={items} done={state.done} at={cue.item} />
-        <div className="mt-2 flex min-h-12 items-center justify-between gap-x-3 text-soft">
-          <p className="font-medium text-ink">{text.workout_of(cue.item + 1, items.length)}</p>
-          {state.can_go_back ? (
+        <div className="mt-1.5 flex min-h-12 items-center gap-3 sideways:contents">
+          <p className="flex min-w-0 flex-1 flex-wrap gap-x-3 leading-tight sideways:mt-2 sideways:text-sm">
+            <span className="min-w-0 font-medium">
+              {text.workout_of(cue.item + 1, items.length)}
+            </span>
+            {!state.can_go_back && (
+              <span className="text-soft">
+                {text.minutes_left(Math.max(1, Math.ceil(run.seconds_left / 60)))}
+              </span>
+            )}
+          </p>
+          {state.can_go_back && (
             <button
               type="button"
               onClick={goBack}
-              className="min-h-12 rounded-full bg-raised px-5 font-medium text-green outline outline-line"
+              className="min-h-12 max-w-[45%] rounded-full bg-raised px-4 leading-tight font-medium text-green outline outline-line sideways:row-span-2 sideways:mt-2 sideways:max-w-36 sideways:self-start"
             >
               {text.go_back}
             </button>
+          )}
+          <RoundButton
+            icon="settings"
+            name={text.settings}
+            onClick={openOver('settings')}
+            className="sideways:col-start-3 sideways:row-span-2 sideways:mt-2"
+          />
+        </div>
+        <Title className="mt-1 text-xl tall:text-2xl sideways:col-start-1 sideways:mt-0.5 sideways:line-clamp-2 sideways:text-lg desk:mt-4 desk:text-4xl">
+          {cue.phase === 'break' ? text.next_workout(item.name) : item.name}
+        </Title>
+      </div>
+      <SessionStage
+        item={item}
+        cue={cue}
+        paused={paused}
+        className="aspect-4/5 max-h-full self-center [grid-area:stage]"
+      />
+      {(cue.phase !== 'intro' || paused) && (
+        <SessionNow
+          item={item}
+          cue={cue}
+          word={word}
+          cheer={cheer}
+          end={isEnd ? spoken : undefined}
+        />
+      )}
+      {(explains || cue.phase === 'break') && (
+        <div className="fades grid min-h-0 content-start gap-2 overflow-y-auto leading-snug text-soft [grid-area:words] desk:text-lg [@media(max-height:21rem)]:text-sm">
+          {state.away && <p className="text-ink">{text.paused_away}</p>}
+          {cue.phase === 'intro' && !paused && (
+            // Where it is tight, the words about what to watch out for are more important.
+            <div className="not-roomy:hidden">
+              <Times item={item} cue={cue} />
+            </div>
+          )}
+          {isSafety ? (
+            <p className="text-ink">{text.about_safety}</p>
           ) : (
-            <p className="text-right">
-              {text.minutes_left(Math.max(1, Math.ceil(run.seconds_left / 60)))}
-            </p>
+            <>
+              <Careful id={item.workout_id} />
+              {explains && item.description && <p>{item.description}</p>}
+            </>
           )}
         </div>
-      </div>
-      {/* On the smallest phones, or with very large text, the middle scrolls. The buttons stay. On a
-          phone held sideways the coach has the left half, and everything else the right one. */}
-      <div className="no-bar flex min-h-0 flex-1 flex-col overflow-y-auto px-5 text-center sideways:contents desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:grid-rows-[1fr_auto_1fr] desk:gap-x-14 desk:px-10">
-        <div className="mt-1 text-ink sideways:col-start-2 sideways:row-start-2 sideways:pr-5 sideways:text-center desk:col-start-2 desk:row-start-1 desk:self-end desk:text-left">
-          <Title
-            className={`${careful ? 'text-xl tall:text-2xl' : ''} sideways:line-clamp-2 sideways:pb-0.5 sideways:text-lg sideways:max-[36rem]:text-base desk:text-4xl`}
-          >
-            {cue.phase === 'break' ? text.next_workout(item.name) : item.name}
-          </Title>
-        </div>
-        <div
-          className={`grid flex-1 place-items-center py-1 [container-type:size] ${careful ? 'min-h-28' : 'min-h-38'} ${careful && explains ? '[@media(max-height:36rem)]:min-h-18' : ''} sideways:col-start-1 sideways:row-span-4 sideways:row-start-2 sideways:min-h-0 desk:col-start-1 desk:row-span-3 desk:row-start-1`}
-        >
-          <div className="w-[min(100cqw,100cqh-1.5rem,38rem)]">
-            <SessionRing item={item} cue={cue} paused={paused} />
-          </div>
-        </div>
-        <div
-          className={`grid justify-items-center gap-1 ${explains && !paused ? 'sideways:hidden' : ''} sideways:col-start-2 sideways:row-start-3 sideways:pr-5 desk:col-start-2 desk:row-start-2 desk:my-6 desk:justify-items-start desk:text-left`}
-        >
-          {(!explains || paused) && (
-            <p className="text-3xl leading-tight font-semibold sideways:text-2xl desk:text-4xl">
-              {word}
-            </p>
-          )}
-          <div
-            className={`grid justify-items-center gap-1 desk:justify-items-start ${careful ? 'sideways:hidden' : ''}`}
-          >
-            <Times item={item} cue={cue} />
-          </div>
-        </div>
-        <div className="grid min-h-16 content-start justify-items-center pt-1.5 sideways:no-bar sideways:col-start-2 sideways:row-start-4 sideways:min-h-0 sideways:overflow-y-auto sideways:pr-5 sideways:text-center tall:min-h-19 desk:col-start-2 desk:row-start-3 desk:justify-items-start desk:text-left">
-          <p
-            className={`wrap-anywhere desk:text-lg ${cheer && !paused ? 'text-violet' : 'text-soft'}`}
-          >
-            {line}
-          </p>
-          {careful && <Careful id={item.workout_id} />}
-        </div>
-      </div>
-      <div className="flex items-start justify-center gap-7 px-5 pt-2 sideways:gap-4 sideways:px-0 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink sideways:col-start-2 sideways:row-start-5 sideways:pb-2 desk:pb-10">
+      )}
+      <div className="flex items-start justify-center gap-7 text-ink [grid-area:keys] short:gap-4 sideways:gap-3">
         <Control
           icon="stop"
           name={text.stop}
           className="bg-coral/15 text-coral outline-coral/30"
-          onClick={() => {
-            if (!paused) pause();
-            setStopping(true);
-          }}
+          onClick={openOver('stop')}
         />
         {paused ? (
           <Control large icon="play" name={text.continue} onClick={oncePause(resume)} />
@@ -224,15 +232,13 @@ function Coach({ run }: { run: RunView }) {
           onClick={onceSkip(skip)}
         />
       </div>
-      {stopping && (
+      {over === 'settings' && <SessionSettings onClose={goOn} />}
+      {over === 'stop' && (
         <Confirm
           title={text.stop_title}
           no={text.continue}
           yes={done ? text.end_and_save : text.stop}
-          onNo={() => {
-            resume();
-            setStopping(false);
-          }}
+          onNo={goOn}
           onYes={() => {
             stop();
             navigate('/done', { replace: true, state: { done, target } satisfies Finish });
@@ -242,24 +248,6 @@ function Coach({ run }: { run: RunView }) {
         </Confirm>
       )}
     </main>
-  );
-}
-
-/**
- * What to watch out for with a ready-made exercise. The coach reads the description aloud but not
- * this, so where there is little room it comes first.
- */
-function Careful({ id }: { id: string }) {
-  const exercise = exerciseOf(id);
-  const ml = useLanguage() === 'ml';
-  if (!exercise) return null;
-  return (
-    <p className="order-first flex gap-2 pb-1.5 text-left text-soft sideways:text-sm tall:order-none tall:pt-2">
-      <span className="pt-0.5 text-amber">
-        <Icon name="care" size={20} />
-      </span>
-      {(ml && exercise.careful_ml) || exercise.careful}
-    </p>
   );
 }
 
@@ -280,35 +268,4 @@ function useSpaceKey(on: boolean, act: () => void): void {
     window.addEventListener('keydown', press);
     return () => window.removeEventListener('keydown', press);
   }, [on]);
-}
-
-type ControlProps = {
-  icon: IconName;
-  name: string;
-  onClick: () => void;
-  large?: boolean;
-  disabled?: boolean;
-  className?: string;
-};
-
-/** Round, as on a music player, with its name below it. */
-function Control({ icon, name, onClick, large, disabled, className = '' }: ControlProps) {
-  return (
-    <button
-      type="button"
-      onClick={({ detail, currentTarget }) => {
-        if (detail) currentTarget.blur(); // after a click the space bar pauses, and not this button
-        onClick();
-      }}
-      disabled={disabled}
-      className={`group grid w-24 justify-items-center gap-1.5 rounded-field text-tab leading-tight font-medium ${disabled ? 'invisible' : ''}`}
-    >
-      <span
-        className={`grid place-items-center rounded-full transition-transform duration-200 ease-out group-active:scale-90 ${large ? 'size-20 bg-linear-to-b from-go-top to-go text-on-go shadow-go' : `mt-2.5 size-15 outline -outline-offset-1 ${className}`}`}
-      >
-        <Icon name={icon} size={large ? 38 : 26} />
-      </span>
-      {name}
-    </button>
-  );
 }
