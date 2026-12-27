@@ -125,8 +125,9 @@ export function stop(): void {
   else live?.runner.stop();
 }
 
-/** Lets people hear the voice and speed they have chosen. */
+/** Lets people hear the voice and speed they have chosen. Never into a session that goes on already. */
 export function tryVoice(): void {
+  if (live?.state.status === 'running') return;
   voice.unlock();
   void voice.say([{ say: 'phrase', id: 'last_relax' }]);
 }

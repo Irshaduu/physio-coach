@@ -15,6 +15,8 @@ export function Dialog({ title, children, onCancel, wide }: DialogProps) {
   useLayoutEffect(() => {
     const shown = dialog.current;
     shown?.showModal();
+    // The browser would take the first of several choices, and a key would then change to that one.
+    shown?.querySelector<HTMLElement>('input:checked')?.focus();
     return () => shown?.close();
   }, []);
   return (
@@ -25,7 +27,7 @@ export function Dialog({ title, children, onCancel, wide }: DialogProps) {
         event.preventDefault();
         onCancel();
       }}
-      className={`surface m-auto mb-[max(1rem,env(safe-area-inset-bottom))] max-h-[calc(100dvh-1.5rem)] w-[min(100%-1.5rem,26rem)] animate-in p-6 text-ink backdrop:bg-black/70 short:p-5 not-roomy:p-4 sm:mb-auto ${wide ? 'sideways:w-[min(100%-1.5rem,42rem)]' : ''}`}
+      className={`surface m-auto mb-[max(1rem,env(safe-area-inset-bottom))] max-h-[calc(100dvh-1.5rem)] w-[min(100%-1.5rem,26rem)] animate-in p-(--pad) text-ink [--pad:24px] backdrop:bg-black/70 short:[--pad:20px] tiny:[--pad:16px] sm:mb-auto ${wide ? 'sideways:w-[min(100%-1.5rem,42rem)]' : ''}`}
     >
       <div className="grid grid-cols-1 gap-3">
         <h2>{title}</h2>

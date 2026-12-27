@@ -67,6 +67,20 @@ describe('during a session', () => {
     expect(screen.getByText(lines.last_relax.en)).toBeDefined();
   });
 
+  it('leaves out the side at the end, where the last word needs the room', () => {
+    const items = two({ both_sides: true });
+    run({ phase: 'relax', second: 0, of: 0 }, {}, { items, spoken: lines.last_relax.en });
+    open('/go');
+    expect(screen.getByText(lines.last_relax.en)).toBeDefined();
+    expect(screen.getByText(/first side/).className).toContain('hidden');
+  });
+
+  it('does not say a word twice where there is no rest', () => {
+    run({ phase: 'relax', second: 0, of: 0 }, {}, { spoken: 'Relax' });
+    open('/go');
+    expect(screen.getAllByText('Relax')).toHaveLength(1);
+  });
+
   it('pauses and goes on', async () => {
     run();
     const first = open('/go');
@@ -261,6 +275,13 @@ describe('stopping', () => {
     expect(screen.getByRole('heading', { name: 'Stopped' })).toBeDefined();
     expect(screen.queryByRole('link', { name: 'Save my progress' })).toBeNull();
   });
+});
+
+it('leads to the end when the app has closed the session itself, after more than an hour', async () => {
+  run({}, { status: 'stopped', done: [20, 2] });
+  open('/go');
+  await waitFor(() => expect(address()).toBe('/done'));
+  expect(screen.getByText('You did 55% of your plan.')).toBeDefined();
 });
 
 it('opens Finished by itself at the end, then Progress', async () => {

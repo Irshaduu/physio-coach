@@ -127,6 +127,24 @@ for (const [width, height, bar] of [
   });
 }
 
+test('settings with the mouse: afterwards the space bar pauses, and does not open them again', async ({
+  page,
+}) => {
+  await open(page, 'session hold', 'ml');
+  const { ml } = texts;
+  const sheet = page.getByRole('dialog', { name: ml.settings });
+  await page.getByRole('button', { name: ml.settings }).click();
+  // Where the focus is, there the arrow keys begin: with the language that is chosen.
+  await expect(sheet.getByRole('radio', { name: 'മലയാളം' })).toBeFocused();
+  await sheet.getByRole('button', { name: ml.continue }).click();
+  await expect(sheet).toHaveCount(0);
+  await page.clock.runFor(1000);
+  await page.keyboard.press('Space');
+  await expect(page.getByText(ml.paused, { exact: true }).first()).toBeVisible();
+  await expect(sheet).toHaveCount(0);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ml');
+});
+
 test('a whole session with the keyboard: start, pause with the space bar, stop', async ({
   page,
 }) => {

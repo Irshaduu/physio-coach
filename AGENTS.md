@@ -89,7 +89,7 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - Files stay below about 300 lines.
 - Colours, text sizes and corners only from `web/src/index.css`, for the dark and the light look. Text at least 16 px, small labels 14, touch areas 48.
 - Look at every screen you change on 354 x 498 (a small phone with the bars of its browser), 360 x 640, 390 x 844 and 1366 x 768, in both languages. Malayalam is longer.
-- A session fills the screen exactly: no button has to be scrolled to, nothing lies on the coach, and nothing changes its size while the coach counts. `e2e/session-layout.spec.ts` measures it on 14 screens.
+- A session fills the screen exactly: no button has to be scrolled to, nothing lies on the coach, and nothing changes its size while the coach counts. `e2e/session-layout.spec.ts` measures it on many screens, from a folded phone to a large monitor.
 - The warning of an exercise (`careful`) is on the screen before its first hold, on every size. The coach reads only the description aloud.
 - Screen texts live in `src/text/`, spoken lines in `src/voice/lines.ts`. Simple English, for people of any country.
 - Every address answers 404 for a row that is not the user's. Test it with a second user.

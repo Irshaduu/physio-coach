@@ -52,7 +52,7 @@ describe('a phone without room', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/may be full/);
   });
 
-  it('says so during a session, once, and inside its screen', async () => {
+  it('says so during a session: on top of the settings, and later in the screen itself', async () => {
     run();
     open('/go');
     await tap('Settings');
@@ -60,7 +60,11 @@ describe('a phone without room', () => {
     await tap('Slow', 'radio');
     const [message, ...more] = await screen.findAllByRole('alert');
     expect(message?.textContent).toMatch(/may be full/);
-    expect(message?.closest('main')).not.toBeNull();
+    expect(message?.closest('dialog')).not.toBeNull();
     expect(more).toEqual([]);
+    await tap('Continue');
+    const [after, ...others] = await screen.findAllByRole('alert');
+    expect(after?.closest('main')).not.toBeNull();
+    expect(others).toEqual([]);
   });
 });

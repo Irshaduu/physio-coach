@@ -60,20 +60,36 @@ for (const name of ['today', 'exercises of the knee', 'exercise', 'own, new', 'm
   });
 }
 
-test('the first letter of a Malayalam name is not cut off in the ring', async ({ page }) => {
+test('the first letter of a Malayalam name is all on its stage, however low that is', async ({
+  page,
+}) => {
   await open(page, 'session explains', 'ml');
-  await resize(page, 320, 568);
   const letter = page.getByText(firstLetter(NAMES.ml[0] as string), { exact: true });
-  const beyond = await letter.evaluate((element) => {
-    const words = document.createRange();
-    words.selectNodeContents(element);
-    const { left, right, top, bottom } = words.getBoundingClientRect();
-    const ring = (element.closest('.stage') as Element).getBoundingClientRect();
-    const [x, y] = [ring.left + ring.width / 2, ring.top + ring.height / 2];
-    const far = [left, right].map((side) => Math.hypot(side - x, (top + bottom) / 2 - y));
-    return Math.max(...far) - ring.width / 2;
-  });
-  expect(beyond).toBeLessThanOrEqual(0);
+  for (const [width, height] of [
+    [320, 454],
+    [320, 568],
+    [360, 640],
+    [640, 360],
+  ] as const) {
+    await resize(page, width, height);
+    const air = await letter.evaluate((element) => {
+      const paper = document.createElement('canvas').getContext('2d') as CanvasRenderingContext2D;
+      const { fontWeight, fontSize, fontFamily } = getComputedStyle(element);
+      paper.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+      const ink = paper.measureText(element.textContent ?? '');
+      const words = document.createRange();
+      words.selectNodeContents(element);
+      const box = words.getBoundingClientRect();
+      const stage = (element.closest('.stage') as Element).getBoundingClientRect();
+      const top = box.top + ink.fontBoundingBoxAscent - ink.actualBoundingBoxAscent;
+      const bottom = box.bottom - ink.fontBoundingBoxDescent + ink.actualBoundingBoxDescent;
+      return Math.min(
+        ...[box.left - stage.left, stage.right - box.right],
+        ...[top - stage.top, stage.bottom - bottom],
+      );
+    });
+    expect(air, `${width} x ${height}`).toBeGreaterThan(4);
+  }
 });
 
 /** The one with the longest text of this kind. */

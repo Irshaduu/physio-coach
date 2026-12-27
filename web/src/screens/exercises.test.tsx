@@ -223,7 +223,7 @@ describe('a ready set', () => {
     await addReady([second.id], new Map([[second.id, mine]]));
     await addReady([first.id]);
     open('/exercises?part=neck');
-    await tap(`Add the other ${others.length}: ${set.name}`);
+    await tap(`Add ${others.length} more: ${set.name}`);
     const button = await screen.findByRole('button', { name: `In your plan: ${set.name}` });
     expect(button.getAttribute('aria-disabled')).toBe('true');
     expect(await inPlan()).toEqual(names([second, first, ...others]));

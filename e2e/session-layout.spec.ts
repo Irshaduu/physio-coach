@@ -1,11 +1,14 @@
 import { expect, type Page } from '@playwright/test';
+import { EXERCISES } from '../web/src/library';
 import { nameOf } from '../web/src/text/texts';
+import { lines } from '../web/src/voice/lines';
 import { resize } from './checks';
 import { test } from './helpers';
 import { coach, exercise, type Language, phase, run, texts } from './phone';
 
-/** Real phones with the bars of their browser, phones held sideways, tablets and computers. */
+/** Phones with the bars of their browser, folded and held sideways, tablets, low and large windows. */
 const SIZES = [
+  [280, 653],
   [320, 454],
   [354, 498],
   [320, 568],
@@ -14,10 +17,17 @@ const SIZES = [
   [390, 844],
   [412, 915],
   [568, 320],
+  [640, 290],
   [640, 360],
   [844, 390],
-  [768, 1024],
+  [900, 560],
+  [768, 954],
+  [820, 1180],
+  [1024, 1366],
   [1024, 768],
+  [1000, 500],
+  [1280, 595],
+  [1366, 625],
   [1366, 768],
   [1920, 1080],
 ] as const;
@@ -25,7 +35,16 @@ const SIZES = [
 test.use({ viewport: { width: 360, height: 640 }, timezoneId: 'UTC', serviceWorkers: 'block' });
 
 type Box = { left: number; right: number; top: number; bottom: number };
-type Seen = { stage: Box; count: Box | null; word: Box; buttons: Box[]; high: number };
+type Seen = {
+  stage: Box;
+  name: Box;
+  count: Box | null;
+  word: Box;
+  /** In how many lines the word stands. */
+  lines: number;
+  buttons: Box[];
+  high: number;
+};
 
 /** Where everything is now. Of the word and the number only what is painted counts, not their line. */
 const look = (page: Page) =>
@@ -48,18 +67,37 @@ const look = (page: Page) =>
         bottom: box.bottom - of.fontBoundingBoxDescent + of.actualBoundingBoxDescent,
       };
     };
+    const linesOf = (what: Element) => {
+      const words = document.createRange();
+      words.selectNodeContents(what);
+      return new Set([...words.getClientRects()].map(({ top }) => Math.round(top))).size;
+    };
     const main = document.querySelector('main') as Element;
-    const count = main.querySelector('.text-count');
+    const word = main.querySelector('.text-violet, .text-word, .word-long') as Element;
+    const count = main.querySelector('.text-count, .count-long');
     return {
       stage: boxOf(main.querySelector('.stage') as Element),
+      name: boxOf(main.querySelector('h1') as Element),
       count: count?.textContent ? lettersOf(count) : null,
-      word: lettersOf(main.querySelector('.text-word, .word-long') as Element),
+      word: lettersOf(word),
+      lines: linesOf(word),
       buttons: [...main.querySelectorAll('button')]
         .filter((each) => each.checkVisibility({ visibilityProperty: true }))
         .map(boxOf),
       high: document.documentElement.scrollHeight,
     };
   });
+
+/** From now on it goes on only when the test says so. */
+async function holdClock(page: Page): Promise<void> {
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200);
+}
+
+/** The longest line with which the coach cheers. */
+const cheers = Object.values(lines).filter((line) => 'when' in line);
+const longest = (language: Language) =>
+  cheers.reduce((most, { [language]: line }) => (line.length > most.length ? line : most), '');
+const LONGEST = { en: longest('en'), ml: longest('ml') };
 
 const meet = (one: Box, other: Box) =>
   Math.min(one.right, other.right) > Math.max(one.left, other.left) &&
@@ -69,36 +107,44 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
   test(`on every screen all is in sight, and nothing lies on the coach: ${language}`, async ({
     page,
   }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(150_000);
     const text = texts[language];
     // One that keeps moving, on both sides: the longest words that there are.
     const both = exercise('ankle-circles');
     await page.clock.install();
     await coach({ page, text, language }, phase(page, text.keep_moving, 9), {
       ready: [both.slug, 'quad-set'],
-      numbers: { reps: 10, hold_seconds: 10, both_sides: true },
+      numbers: { reps: 10, hold_seconds: 10, rest_seconds: 3, both_sides: true },
       days: [1],
     });
     await expect(page.getByRole('heading', { name: nameOf(both, language) })).toBeVisible();
+    await holdClock(page); // while it is measured, the coach does not count on
 
     const problems: string[] = [];
     const places = new Map<string, Box>();
     const check = async (moment: string) => {
       for (const [width, height] of SIZES) {
         await resize(page, width, height);
-        const { stage, count, word, buttons, high } = await look(page);
+        const { stage, name, count, word, lines, buttons, high } = await look(page);
         const where = `${width} x ${height}, ${moment}`;
         if (high > height) problems.push(`${where}: the page is ${high} high`);
+        if (lines > 1 && moment !== 'a cheer')
+          problems.push(`${where}: the word is broken into ${lines} lines`);
         for (const { left, right, top, bottom } of buttons) {
           const isInside = left >= 0 && top >= 0 && right <= width && bottom <= height;
-          if (!isInside) problems.push(`${where}: a button is outside`);
+          const at = `${Math.round(left)} to ${Math.round(right)}, ${Math.round(top)} to ${Math.round(bottom)}`;
+          if (!isInside) problems.push(`${where}: a button is outside, ${at}`);
         }
         if (count && meet(count, stage)) problems.push(`${where}: the number is on the coach`);
         if (count && meet(count, word)) problems.push(`${where}: the number is on the word`);
+        if (meet(word, stage)) problems.push(`${where}: the word is on the coach`);
+        if (meet(word, name)) problems.push(`${where}: the word is on the name`);
         // As wide as a phone, and never only what the words have left.
-        const least = Math.min(width, 576) * (width > height ? 0.4 : 0.85);
+        const least = width > height ? Math.min(width, 1312) * 0.4 : Math.min(width, 832) * 0.85;
         if (stage.right - stage.left < least) problems.push(`${where}: the coach is too narrow`);
-        if (stage.bottom - stage.top < 100) problems.push(`${where}: the coach is too low`);
+        const low = moment === 'rest' ? 75 : 100;
+        if (stage.bottom - stage.top < low) problems.push(`${where}: the coach is too low`);
+        if (moment === 'rest') continue; // there the words need room
         // While it counts, everything stays where it is.
         const before = places.get(`${width} x ${height}`) ?? stage;
         places.set(`${width} x ${height}`, before);
@@ -117,6 +163,28 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
     await check('relax');
     await run(page, phase(page, text.get_ready), 250);
     await check('get ready');
+    /** Half of the way first: a whole one takes longer than the tests ever wait. */
+    const time = async (rep: number) => {
+      const words = page.getByText(text.times_of(rep, 10));
+      await run(page, async () => (await words.count()) > 0);
+    };
+    await time(5);
+    await time(10);
+    await run(page, phase(page, text.keep_moving, 10));
+    await check('the last time');
+    await run(page, phase(page, text.other_side, 3));
+    await check('other side');
+    const cheer = page.locator('main span.text-violet');
+    await run(page, async () => !!(await cheer.count()), 250);
+    await cheer.evaluate((words, longest) => {
+      words.textContent = longest;
+    }, LONGEST[language]);
+    await check('a cheer');
+    await time(5);
+    await run(page, async () => !!(await page.getByText(lines.last_relax[language]).count()), 400);
+    await check('the end');
+    await run(page, phase(page, text.rest, 28));
+    await check('rest');
     expect(problems).toEqual([]);
   });
 }
@@ -143,3 +211,45 @@ test('Malayalam in the middle of a session: it waits, changes, and goes on where
   await run(page, phase(page, ml.relax, 4), 250);
   await expect(page).toHaveURL('/go');
 });
+
+for (const language of ['en', 'ml'] satisfies Language[]) {
+  test(`every ready-made name fits on every screen, also with "Next": ${language}`, async ({
+    page,
+  }) => {
+    const text = texts[language];
+    await page.clock.install();
+    await coach({ page, text, language }, phase(page, text.rest, 28), {
+      ready: ['quad-set', 'heel-drop'],
+      numbers: { reps: 1, both_sides: false },
+      days: [1],
+    });
+    await holdClock(page);
+    const names = EXERCISES.map((each) => text.next_workout(nameOf(each, language)));
+    const problems: string[] = [];
+    for (const [width, height] of SIZES) {
+      await resize(page, width, height);
+      const found = await page.evaluate((names) => {
+        const title = document.querySelector('h1') as HTMLElement;
+        const node = title.firstChild as Text;
+        const old = node.data;
+        const wrong = names.filter((name) => {
+          node.data = name;
+          const word = document.querySelector('main .text-word') as Element;
+          const ends = [...document.querySelectorAll('main button')].map(
+            (each) => each.getBoundingClientRect().bottom,
+          );
+          const line = Number.parseFloat(getComputedStyle(title).lineHeight);
+          const isCut = title.scrollHeight > title.clientHeight + line / 2;
+          const isOver = title.getBoundingClientRect().bottom > word.getBoundingClientRect().top;
+          const stage = (document.querySelector('.stage') as Element).getBoundingClientRect();
+          const isLow = stage.height < 70;
+          return isCut || isOver || isLow || Math.max(...ends) > innerHeight + 0.5;
+        });
+        node.data = old;
+        return wrong;
+      }, names);
+      problems.push(...found.map((name) => `${width} x ${height}: ${name}`));
+    }
+    expect(problems).toEqual([]);
+  });
+}

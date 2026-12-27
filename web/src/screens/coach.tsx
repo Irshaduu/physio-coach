@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { goBack, pause, type RunView, resume, skip, stop, useOpenSession, useRun } from '../coach';
 import { type Cue, type Phase, repsOf } from '../engine';
+import { exerciseOf } from '../library';
 import { type Language, useLanguage, useText } from '../text';
 import { ButtonLink, RoundButton } from '../ui/button';
 import { Confirm } from '../ui/confirm';
@@ -104,11 +105,12 @@ function Coach({ run }: { run: RunView }) {
   const paused = state.status === 'paused';
   // On the last exercise Skip would end the session. Only Stop does that, and it asks first.
   const canSkip = cue.phase === 'break' || cue.item < items.length - 1;
-  const finished = state.status === 'finished';
+  // Also when nobody pressed Stop: after more than an hour the app has ended and saved it by itself.
+  const isOver = state.status === 'finished' || state.status === 'stopped';
 
   useEffect(() => {
-    if (finished) navigate('/done', { replace: true, state: { done, target } satisfies Finish });
-  }, [finished, done, target, navigate]);
+    if (isOver) navigate('/done', { replace: true, state: { done, target } satisfies Finish });
+  }, [isOver, done, target, navigate]);
   useSpaceKey(!over, oncePause(paused ? resume : pause));
 
   if (!item) return null;
@@ -131,6 +133,7 @@ function Coach({ run }: { run: RunView }) {
   // The last word of an exercise, or of a time without a rest. Only what is not there already.
   const isEnd = cue.phase === 'relax' && !cue.of && !paused && spoken !== word;
 
+  const isOwn = !exerciseOf(item.workout_id); // a name that somebody typed can be very long
   const openOver = (what: 'stop' | 'settings') => () => {
     if (!paused) pause();
     setOver(what);
@@ -144,11 +147,15 @@ function Coach({ run }: { run: RunView }) {
     <main className={`session ${light ? COLOURS[light] : 'text-ink'}`}>
       <PhaseLight light={light} />
       {/* Held sideways there is no height to lose: the name stands beside the buttons, not below. */}
-      <div className="text-ink [grid-area:head] sideways:grid sideways:grid-cols-[minmax(0,1fr)_auto_auto] sideways:gap-x-3">
-        <NotSaved className="col-span-full mb-2 rounded-small leading-tight" />
+      <div className="text-ink [grid-area:head] sideways:grid sideways:grid-cols-[minmax(0,1fr)_auto] sideways:gap-x-3">
+        {over !== 'settings' && (
+          <NotSaved className="col-span-full mb-2 rounded-small leading-tight" />
+        )}
         <SessionBar items={items} done={state.done} at={cue.item} />
         <div className="mt-1.5 flex min-h-12 items-center gap-3 sideways:contents">
-          <p className="flex min-w-0 flex-1 flex-wrap gap-x-3 leading-tight sideways:mt-2 sideways:text-sm">
+          <p
+            className={`flex min-w-0 flex-1 flex-wrap gap-x-3 leading-tight sideways:mt-2 sideways:text-sm ${state.can_go_back ? 'sideways:hidden' : ''}`}
+          >
             <span className="min-w-0 font-medium">
               {text.workout_of(cue.item + 1, items.length)}
             </span>
@@ -162,7 +169,7 @@ function Coach({ run }: { run: RunView }) {
             <button
               type="button"
               onClick={goBack}
-              className="min-h-12 max-w-[45%] rounded-full bg-raised px-4 leading-tight font-medium text-green outline outline-line sideways:row-span-2 sideways:mt-2 sideways:max-w-36 sideways:self-start"
+              className="min-h-12 max-w-[45%] rounded-full bg-raised px-4 leading-tight font-medium text-green outline outline-line sideways:mt-1.5 sideways:max-w-none sideways:justify-self-start"
             >
               {text.go_back}
             </button>
@@ -170,11 +177,16 @@ function Coach({ run }: { run: RunView }) {
           <RoundButton
             icon="settings"
             name={text.settings}
-            onClick={openOver('settings')}
-            className="sideways:col-start-3 sideways:row-span-2 sideways:mt-2"
+            onClick={({ detail, currentTarget }) => {
+              if (detail) currentTarget.blur(); // as the buttons below: the space bar is for the pause
+              openOver('settings')();
+            }}
+            className="sideways:col-start-2 sideways:row-span-2 sideways:mt-1.5"
           />
         </div>
-        <Title className="mt-1 text-xl tall:text-2xl sideways:col-start-1 sideways:mt-0.5 sideways:line-clamp-2 sideways:text-lg desk:mt-4 desk:text-4xl">
+        <Title
+          className={`mt-1 text-xl tall:text-2xl sideways:col-start-1 sideways:mt-0.5 sideways:text-lg low:text-base desk:mt-[2dvh] desk:text-4xl ${isOwn ? 'line-clamp-3 short:line-clamp-2 sideways:line-clamp-2' : ''}`}
+        >
           {cue.phase === 'break' ? text.next_workout(item.name) : item.name}
         </Title>
       </div>
@@ -194,7 +206,7 @@ function Coach({ run }: { run: RunView }) {
         />
       )}
       {(explains || cue.phase === 'break') && (
-        <div className="fades grid min-h-0 content-start gap-2 overflow-y-auto leading-snug text-soft [grid-area:words] desk:text-lg [@media(max-height:21rem)]:text-sm">
+        <div className="fades grid min-h-0 content-start gap-2 overflow-y-auto leading-snug text-soft [grid-area:words] tablet:text-lg desk:text-lg low:text-sm">
           {state.away && <p className="text-ink">{text.paused_away}</p>}
           {cue.phase === 'intro' && !paused && (
             // Where it is tight, the words about what to watch out for are more important.

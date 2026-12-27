@@ -100,7 +100,7 @@ export const SESSION_STATES: State[] = [
     name: 'session after skip',
     main: ['go_back', 'settings', 'stop', 'pause', 'skip'],
     open: async (at) => {
-      await coach(at, phase(at.page, at.text.hold, 7), { mine: 2, ready: 1 });
+      await coach(at, phase(at.page, at.text.hold, 7), { mine: 1, ready: 2 });
       await at.page.getByRole('button', { name: at.text.skip }).click();
       await expect(at.page.getByRole('button', { name: at.text.go_back })).toBeVisible();
     },

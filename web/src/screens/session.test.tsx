@@ -46,7 +46,7 @@ describe('the words', () => {
     const change = open('/go');
     expect(screen.getByText('Other side')).toBeDefined();
     expect(screen.getByText('4')).toBeDefined();
-    expect(screen.getByText('10 times each side, hold 10 s')).toBeDefined();
+    expect(screen.getByText(/^0 of 10/).textContent).toBe('0 of 10, second side');
     change.unmount();
     run({ side: 2, done: 12 }, {}, { items });
     open('/go');
@@ -178,12 +178,19 @@ describe('the seconds', () => {
     expect(lit()).toBe(0);
   });
 
+  it('have three digits in a smaller size', () => {
+    run({ second: 101, of: 120 }, {}, { items: two({ hold_seconds: 120 }) });
+    open('/go');
+    expect(screen.getByText('101').className).toContain('count-long');
+    expect(document.querySelector('.text-count')).toBeNull();
+  });
+
   it('keep the same place from the first to the last, also where fewer are counted', () => {
     const place = () => document.querySelector<HTMLElement>('.text-count')?.style.minWidth;
     run({ second: 9 });
     const nine = open('/go');
     const wide = place();
-    expect(wide).toMatch(/^1\.1/); // two digits
+    expect(wide).toMatch(/^1\.2/); // two digits
     nine.unmount();
     run({ phase: 'relax', second: 3, of: 5, say: [] });
     open('/go');

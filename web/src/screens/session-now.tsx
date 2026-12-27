@@ -12,6 +12,10 @@ type SessionNowProps = {
   end?: string;
 };
 
+/** How wide the widest number up to this one is, compared with its height: digits differ here. */
+const widthUpTo = (most: number) =>
+  most < 10 ? 0.62 : most < 40 ? 1.17 : most < 100 ? 1.24 : 1.87;
+
 /**
  * What to do now and how often it was done, and beside it the second that is counted. While it
  * counts nothing here changes its size, or the coach above would jump.
@@ -22,20 +26,27 @@ export function SessionNow({ item, cue, word, cheer, end }: SessionNowProps) {
   const most = cue.phase === 'break' ? cue.of : Math.max(item.hold_seconds, item.rest_seconds);
   const size = word === text.keep_moving ? 'word-long' : 'text-word';
   return (
-    <div className="flex min-h-24 items-end justify-between gap-3 [grid-area:now] tall:min-h-28 short:min-h-21 desk:min-h-48">
+    <div className="flex min-h-[max(var(--now),0.8*var(--text-count))] items-end justify-between gap-3 [grid-area:now]">
       <div className="min-w-0 flex-1">
         <p
-          className={`grid min-h-[calc(1.25*var(--text-word))] content-end leading-tight ${cheer ? 'text-lg font-medium text-violet' : `font-semibold ${size}`}`}
+          className={`relative grid min-h-[calc(1.25*var(--text-word))] content-end leading-tight font-semibold ${size}`}
         >
-          {cheer ?? word}
+          {cheer ? (
+            // Two lines have no room of their own, so they grow up into the gap below the coach.
+            <span className="absolute inset-x-0 bottom-0 text-base font-medium text-violet max-[19rem]:text-sm min-[22rem]:text-lg sideways:text-base low:text-sm">
+              {cheer}
+            </span>
+          ) : (
+            word
+          )}
         </p>
-        <Times item={item} cue={cue} dots={!cheer} />
+        <Times item={item} cue={cue} side={!end} />
       </div>
       {end && <p className="max-w-[48%] self-center text-soft">{end}</p>}
       {!end && !cheer && (
         <p
-          style={{ minWidth: `${0.55 * String(most).length}em` }}
-          className={`-mr-[0.02em] min-h-[0.8em] self-center pr-[0.05em] text-right leading-[0.8] font-bold tracking-tighter text-ink tabular-nums ${most > 99 ? 'text-count-long' : 'text-count'}`}
+          style={{ minWidth: `${0.05 + widthUpTo(most)}em` }}
+          className={`-mr-[0.02em] self-center pr-[0.05em] text-right leading-[0.8] font-bold tracking-tighter text-ink ${most > 99 ? 'count-long' : 'text-count'}`}
         >
           {cue.second || ''}
         </p>
@@ -46,11 +57,18 @@ export function SessionNow({ item, cue, word, cheer, end }: SessionNowProps) {
 
 const MOST = 12; // dots; more are only a number
 
+type TimesProps = {
+  item: Item;
+  cue: Cue;
+  /** Says which side it is, for exercises that have two. False: only where it has its own line. */
+  side?: boolean;
+};
+
 /** How many times are done, as a number and as dots. Each side counts from one again. */
-export function Times({ item, cue, dots = true }: { item: Item; cue: Cue; dots?: boolean }) {
+export function Times({ item, cue, side = true }: TimesProps) {
   const text = useText();
-  if (cue.phase === 'break' || !cue.rep) {
-    return <p className="font-medium text-soft">{text.numbers(item)}</p>;
+  if (cue.phase !== 'switch' && (cue.phase === 'break' || !cue.rep)) {
+    return <p className="leading-snug font-medium text-soft low:text-sm">{text.numbers(item)}</p>;
   }
   const { reps } = item;
   const before = (cue.side - 1) * reps; // done with the other side
@@ -58,9 +76,14 @@ export function Times({ item, cue, dots = true }: { item: Item; cue: Cue; dots?:
     <>
       <p className="text-xl leading-snug font-medium text-ink tabular-nums">
         {text.times_of(cue.rep, reps)}
-        {item.both_sides && <span className="text-base text-soft">, {text.side_of(cue.side)}</span>}
+        {/* Below it on a narrow phone: there it would fit beside "9 of 10", but not "10 of 10". */}
+        {item.both_sides && (
+          <span className={`text-sm text-soft max-[21rem]:block ${side ? '' : 'hidden'}`}>
+            , {text.side_of(cue.side)}
+          </span>
+        )}
       </p>
-      {dots && reps <= MOST && (
+      {reps <= MOST && (
         <div aria-hidden="true" className="mt-1.5 flex gap-1.5">
           {Array.from({ length: reps }, (_, index) => {
             const now = index + 1 === cue.rep;

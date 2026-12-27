@@ -105,7 +105,7 @@ export const en = {
   see_all: (count: number) => `See all ${count}`,
   ready_sets: 'Ready sets',
   add_set: (count: number) => (count === 1 ? 'Add this one' : `Add all ${count}`),
-  add_more: (count: number) => `Add the other ${count}`,
+  add_more: (count: number) => `Add ${count} more`,
   set_added: 'In your plan',
   add_name: (name: string) => `Add to my plan: ${name}`,
   added_name: (name: string) => `In your plan: ${name}`,

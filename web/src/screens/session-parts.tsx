@@ -59,10 +59,10 @@ export function Control({ icon, name, onClick, large, disabled, className = '' }
         onClick();
       }}
       disabled={disabled}
-      className={`group grid w-24 justify-items-center gap-1.5 rounded-field text-tab leading-tight font-medium short:gap-1 ${disabled ? 'invisible' : ''}`}
+      className={`group grid w-24 justify-items-center gap-1.5 rounded-field text-tab leading-tight font-medium short:gap-1 low:gap-0.5 ${disabled ? 'invisible' : ''}`}
     >
       <span
-        className={`grid place-items-center rounded-full transition-transform duration-200 ease-out group-active:scale-90 ${large ? 'size-20 bg-linear-to-b from-go-top to-go text-on-go shadow-go short:size-16' : `my-2.5 size-15 outline -outline-offset-1 short:my-1.5 short:size-13 ${className}`}`}
+        className={`grid place-items-center rounded-full transition-transform duration-200 ease-out group-active:scale-90 ${large ? 'size-(--key) bg-linear-to-b from-go-top to-go text-on-go shadow-go' : `my-[calc((var(--key)-var(--key-beside))/2)] size-(--key-beside) outline -outline-offset-1 ${className}`}`}
       >
         <Icon name={icon} size={large ? 36 : 26} />
       </span>

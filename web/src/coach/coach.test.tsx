@@ -59,6 +59,18 @@ describe('starting', () => {
     expect(speaker.say).toHaveBeenCalledWith([{ say: 'phrase', id: 'last_relax' }]);
   });
 
+  it('does not let people hear the voice into a session that goes on already', async () => {
+    await press(coach.startSession);
+    speaker.say.mockClear();
+    speaker.unlock.mockClear();
+    coach.tryVoice(); // the new speed was saved a moment too late
+    expect(speaker.say).not.toHaveBeenCalled();
+    expect(speaker.unlock).not.toHaveBeenCalled();
+    act(() => coach.pause());
+    coach.tryVoice();
+    expect(speaker.say).toHaveBeenCalledOnce();
+  });
+
   it('does nothing with an empty list', async () => {
     await db.deleteWorkout('id-Curl');
     await db.deleteWorkout('id-Stretch');
