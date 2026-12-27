@@ -89,6 +89,7 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - Files stay below about 300 lines.
 - Colours, text sizes and corners only from `web/src/index.css`, for the dark and the light look. Text at least 16 px, small labels 14, touch areas 48.
 - Look at every screen you change on 360 x 640, 390 x 844 and 1366 x 768, in both languages. Malayalam is longer.
+- The warning of an exercise (`careful`) is on the screen before its first hold, on every size. The coach reads only the description aloud.
 - Screen texts live in `src/text/`, spoken lines in `src/voice/lines.ts`. Simple English, for people of any country.
 - Every address answers 404 for a row that is not the user's. Test it with a second user.
 - Server problems: `raise Refused(status, code, detail)`; codes are in `server/config/problems.py`.
@@ -98,6 +99,9 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - The first address in `X-Forwarded-For` is made up by the visitor. Never count by it.
 - gTTS can wait forever. Give it one time limit for everything.
 - iPhones play sound only if a tap starts it directly, with nothing awaited before.
+- Shaky hands tap twice. `app.tsx` throws the second tap away if it would do something else than the first one, and a question takes no "yes" for a second.
+- An app stays open for days. In a component ask `useToday()`, not `today()`.
+- A narrow window is not a phone. Something hidden that sticks out makes the page wider only with `isMobile: true`.
 - A phone that opens the app on the home network has no https. There `navigator.locks`, `wakeLock`, the service worker and `crypto.randomUUID` are missing (`src/id.ts` helps).
 - `web/src/figure/` also runs in Node, for `npm run draw`. Its files import each other with `.ts` at the end, and nothing from React except in `*.tsx`.
 - All screens load at once, on purpose. After an update the host no longer has the old files, so a part that is loaded later would be missing.
