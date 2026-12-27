@@ -1,6 +1,16 @@
 import { expect, type Page } from '@playwright/test';
-import { account, create, openedTwice, saveAs, somebodyElses, test } from './bad-line';
-import { allSent, newName, onServer, openApp, photo, runUntil } from './helpers';
+import { account, openedTwice, saveAs, somebodyElses, test } from './bad-line';
+import {
+  allSent,
+  create,
+  expectWelcome,
+  newName,
+  onServer,
+  openApp,
+  photo,
+  runUntil,
+} from './helpers';
+import { exercise } from './phone';
 
 const HALF_A_MINUTE = 30_500;
 const HOUR = 60 * 60 * 1000;
@@ -90,7 +100,7 @@ test('the answers to saving, signing in and signing out get lost: trying again w
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(failed).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('link', { name: 'Create my first workout' })).toBeVisible();
+  await expectWelcome(page);
 });
 
 for (const [what, trouble] of [
@@ -176,7 +186,7 @@ test('two tabs save at once, and the app is opened again and again while it send
   expect(saved.list).toHaveLength(3);
 });
 
-test('two phones change the same things: both end up the same, and no workout is lost', async ({
+test('two phones change the same things: both end up the same, and no exercise is lost', async ({
   page,
   line,
   browser,
@@ -196,7 +206,7 @@ test('two phones change the same things: both end up the same, and no workout is
   await second.getByRole('link', { name: 'One' }).click();
   await second.getByRole('textbox', { name: 'Name', exact: true }).fill('One, changed');
   const file = { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: await photo(second) };
-  await second.getByLabel('Choose photo').setInputFiles(file);
+  await second.getByLabel('Choose a photo').setInputFiles(file);
   await expect(second.getByRole('img')).toBeVisible();
   await second.getByRole('button', { name: 'Save' }).click();
   await expect(second.getByRole('link', { name: 'One, changed' })).toBeVisible();
@@ -234,27 +244,42 @@ test('the browser threw the phone’s data away: it comes back, with what was ma
   expect(names(await onServer(page))).toEqual(['Made without the old data', 'Wrist curl']);
 });
 
-test('every address opens without internet', async ({ page, line }) => {
+test('every address opens without internet, and every picture', async ({ page, line }) => {
   await page.goto(line.address);
   await create(page, 'Wrist curl');
   const change = await page.getByRole('link', { name: 'Wrist curl' }).getAttribute('href');
   await openedTwice(page);
   line.rule = () => 'refused';
+  const { id, name } = exercise('quad-set');
   for (const [address, title] of [
-    ['/', 'My workouts'],
-    ['/new', 'New workout'],
-    [change, 'Change workout'],
-    ['/ready', 'Ready workouts'],
-    ['/go', 'Workout'],
-    ['/done', 'Well done'],
+    ['/', /^Good (morning|afternoon|evening)$/],
+    ['/exercises', 'Exercises'],
+    [`/exercises/${id}`, name],
+    ['/new', 'My own exercise'],
+    [change, 'Change my exercise'],
+    ['/go', 'Session'],
+    ['/done', 'Good work'],
     ['/progress', 'My progress'],
     ['/me', 'Me'],
     ['/save', 'Save my progress'],
     ['/sign-in', 'Sign in'],
     ['/demo', 'Demo'],
-    ['/nothing-here', 'My workouts'],
-  ]) {
+    ['/nothing-here', /^Good (morning|afternoon|evening)$/],
+  ] as const) {
     await page.goto(line.address + address);
-    await expect(page.getByRole('heading', { level: 1, name: title ?? '' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();
   }
+
+  await page.goto(`${line.address}/exercises?part=knee`);
+  const missing = () =>
+    page.evaluate(async () => {
+      const pictures = [...document.querySelectorAll<HTMLImageElement>('main img')];
+      const shown = pictures.map(async (each) => {
+        each.loading = 'eager';
+        await each.decode();
+      });
+      const all = await Promise.allSettled(shown);
+      return pictures.length ? all.filter(({ status }) => status === 'rejected').length : -1;
+    });
+  expect(await missing()).toBe(0);
 });
