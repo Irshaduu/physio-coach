@@ -81,7 +81,8 @@ export function whatIsWrong({ short, main }: { short: string[]; main: string[] }
     });
 
   const controls: { of: Element; name: string; box: Box; foot?: Element }[] = [];
-  for (const each of root.querySelectorAll('button, a, input, select, textarea, [role=slider]')) {
+  const WHAT = 'button, a, input, select, textarea, summary, [role=slider]';
+  for (const each of root.querySelectorAll(WHAT)) {
     const hidden = each.matches('.sr-only, [type=checkbox], [type=radio]');
     const of = (hidden && each.closest('label')) || each; // the label is what people press
     const box = of.getBoundingClientRect();

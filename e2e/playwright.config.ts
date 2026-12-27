@@ -37,7 +37,10 @@ export default defineConfig({
   },
   projects: [
     { name: 'android', use: { ...devices['Pixel 7'], launchOptions: { executablePath } } },
-    ...(executablePath ? [] : [{ name: 'iphone', use: { ...devices['iPhone 14'] } }]),
+    // WebKit needs twice the time for the same steps.
+    ...(executablePath
+      ? []
+      : [{ name: 'iphone', use: { ...devices['iPhone 14'] }, timeout: 45_000 }]),
   ],
   webServer: [
     {

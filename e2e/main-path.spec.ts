@@ -206,7 +206,12 @@ test('closed in the middle of a session: Continue goes on where it was', async (
 });
 
 test.describe('with moving pictures', () => {
-  test.use({ contextOptions: { reducedMotion: 'no-preference' }, deviceScaleFactor: 1 });
+  // A small coach, because a thousand pictures of him are painted here.
+  test.use({
+    contextOptions: { reducedMotion: 'no-preference' },
+    viewport: { width: 320, height: 568 },
+    deviceScaleFactor: 1,
+  });
 
   test('the coach holds the position still, and lets go at Relax', async ({ page }) => {
     await openApp(page, '/exercises?part=knee');
