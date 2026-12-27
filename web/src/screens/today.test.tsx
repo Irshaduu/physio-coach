@@ -43,6 +43,21 @@ describe('the greeting', () => {
     expect(await screen.findByRole('heading', { level: 1, name: words })).toBeDefined();
   });
 
+  it('is that of the next morning when the phone is taken up again', async () => {
+    clock(26, 21);
+    await saveMe({ name: 'Asha' });
+    await own('Wrist curl');
+    await session(0, 20);
+    open();
+    await screen.findByRole('heading', { level: 1, name: 'Good evening, Asha' });
+    await under('1 of 1 session today');
+    clock(27, 8);
+    act(() => void document.dispatchEvent(new Event('visibilitychange')));
+    expect(screen.getByRole('heading', { level: 1, name: 'Good morning, Asha' })).toBeDefined();
+    expect(screen.getByText(longDay('2026-12-27', 'en'))).toBeDefined();
+    await under('0 of 1 session today');
+  });
+
   it('goes without a name, and says which day it is', async () => {
     await own('Wrist curl');
     open();
@@ -95,16 +110,13 @@ describe('what comes now', () => {
     expect(screen.queryByText(/^0 exercises/)).toBeNull();
   });
 
-  it('stays in reach while somebody looks through a long plan', async () => {
-    let scroll: ((past: boolean) => void) | undefined;
+  it('stays in reach wherever its button is, above the screen or below it', async () => {
+    let scroll: ((seen: number) => void) | undefined;
     vi.stubGlobal(
       'IntersectionObserver',
       class {
         constructor(tell: (seen: object[]) => void) {
-          scroll = (past) =>
-            act(() =>
-              tell([{ isIntersecting: !past, boundingClientRect: { top: past ? -9 : 9 } }]),
-            );
+          scroll = (seen) => act(() => tell([{ intersectionRatio: seen }]));
         }
         observe() {}
         disconnect() {}
@@ -114,10 +126,12 @@ describe('what comes now', () => {
     open();
     const starts = () => screen.getAllByRole('button', { name: 'Start' }).length;
     await waitFor(() => expect(scroll).toBeDefined());
-    scroll?.(true);
+    scroll?.(0);
     expect(starts()).toBe(2);
-    scroll?.(false);
+    scroll?.(1);
     expect(starts()).toBe(1);
+    scroll?.(0.5); // half behind the tabs, on a very small phone
+    expect(starts()).toBe(2);
   });
 });
 

@@ -1,12 +1,13 @@
 import { type PointerEvent, useState } from 'react';
 import { Link } from 'react-router';
-import { addReady, deleteWorkout, staticAddress } from '../db';
+import { deleteWorkout, staticAddress } from '../db';
 import { Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
 import { type Exercise, picturePath } from '../library';
 import { exerciseName, type Language, type Texts } from '../text';
 import { Icon } from '../ui/icon';
 import { Picture } from '../ui/stage';
+import { addToPlan } from './chosen';
 
 type ExerciseCardProps = {
   exercise: Exercise;
@@ -45,7 +46,7 @@ export function ExerciseCard({ exercise, added, text, language }: ExerciseCardPr
         type="button"
         aria-label={added ? text.added_name(name) : text.add_name(name)}
         aria-pressed={added}
-        onClick={() => void (added ? deleteWorkout(exercise.id) : addReady([exercise.id]))}
+        onClick={() => (added ? void deleteWorkout(exercise.id) : addToPlan([exercise.id]))}
         className="absolute top-1 right-1 grid size-12 place-items-center rounded-full"
       >
         <span

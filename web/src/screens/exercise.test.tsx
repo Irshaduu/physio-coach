@@ -91,6 +91,7 @@ describe('the numbers', () => {
     await tap(`${reps + 1} times, hold ${hold_seconds}\u00a0s: Change`);
     const [place] = scrolled.mock.contexts as HTMLElement[];
     expect(place?.contains(screen.getByLabelText('Times'))).toBe(true);
+    expect(document.activeElement?.textContent).toBe('How much');
   });
 
   it('ask for both sides only where there are two', async () => {
@@ -161,7 +162,7 @@ describe('in my plan', () => {
   });
 
   it('is taken off, brought back, and added again', async () => {
-    await addReady([chin.id], { ...chin.suggested, reps: 9 });
+    await addReady([chin.id], new Map([[chin.id, { ...chin.suggested, reps: 9 }]]));
     openOne(chin);
     await tap('Take off my plan');
     expect(await screen.findByText(`Off your plan: "${chin.name}"`)).toBeDefined();
@@ -178,6 +179,34 @@ describe('in my plan', () => {
     expect(await planned()).toEqual([chin.name]);
     expect(await kept()).toMatchObject({ reps: 9 });
     expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
+  });
+
+  it('shows what is saved after Undo, not what was tried in between', async () => {
+    await addReady([chin.id]);
+    openOne(chin);
+    await tap('Take off my plan');
+    await screen.findByRole('button', { name: 'Add to my plan' });
+    await tap('Times: more');
+    expect(await value('Times')).toBe(String(chin.suggested.reps + 1));
+    await tap('Undo');
+    await screen.findByRole('link', { name: 'In your plan' });
+    expect(await value('Times')).toBe(String(chin.suggested.reps));
+    expect(await kept()).toMatchObject({ reps: chin.suggested.reps });
+  });
+
+  it('gives the focus to the name when the button that had it is gone', async () => {
+    await addReady([chin.id]);
+    openOne(chin);
+    const bin = await screen.findByRole('button', { name: 'Take off my plan' });
+    bin.focus();
+    fireEvent.click(bin);
+    const undo = await screen.findByRole('button', { name: 'Undo' });
+    const name = screen.getByRole('heading', { level: 1 });
+    expect(document.activeElement).toBe(name);
+    undo.focus();
+    fireEvent.click(undo);
+    await screen.findByRole('link', { name: 'In your plan' });
+    await waitFor(() => expect(document.activeElement).toBe(name));
   });
 
   it('has the numbers on the screen when it is added again right away', async () => {

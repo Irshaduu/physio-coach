@@ -89,11 +89,19 @@ function usePlace(): void {
   }, [key]);
 }
 
-/** Every screen has one. It takes the focus at first, so that screen readers say where we are. */
+/**
+ * Every screen has one. It takes the focus at first, so that screen readers say where we are, and
+ * whenever a button is gone that had it: from nowhere they would begin at the top of the page.
+ */
 export function Title({ children, className = '' }: { children: ReactNode; className?: string }) {
   const title = useRef<HTMLHeadingElement>(null);
   usePlace(); // before the plan looks for a new exercise
   useLayoutEffect(() => title.current?.focus({ preventScroll: true }), []);
+  useLayoutEffect(() => {
+    const { activeElement: at, body } = document;
+    const isGone = at === body || (at instanceof HTMLButtonElement && !at.getClientRects().length);
+    if (isGone) title.current?.focus({ preventScroll: true });
+  });
   return (
     <h1 ref={title} tabIndex={-1} className={`min-w-0 outline-none wrap-anywhere ${className}`}>
       {children}

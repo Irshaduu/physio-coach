@@ -223,7 +223,8 @@ describe('what somebody has chosen', () => {
 
   it('an exercise that moves, which the coach does not tell to hold', async () => {
     const pump = db.READY.find(({ photo_url }) => photo_url?.includes('ankle-pump'));
-    await db.addReady([pump?.id as string], { ...small, both_sides: false });
+    const id = pump?.id as string;
+    await db.addReady([id], new Map([[id, { ...small, both_sides: false }]]));
     await db.moveWorkout(pump?.id as string, -1);
     await db.moveWorkout(pump?.id as string, -1);
     const screen = await press(coach.startSession);

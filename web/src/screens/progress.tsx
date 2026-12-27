@@ -2,12 +2,13 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import { useMe, useSessions } from '../db';
 import { type Day, days, GOOD, sessionScore, streak, summary } from '../progress';
 import { useLanguage, useText } from '../text';
-import { before, longDay, startTime, today } from '../text/dates';
+import { before, longDay, startTime } from '../text/dates';
 import { Button, ButtonLink } from '../ui/button';
 import { Choice } from '../ui/choice';
 import { Icon } from '../ui/icon';
 import { Ring } from '../ui/ring';
 import { Screen } from '../ui/screen';
+import { useToday } from '../ui/use-today';
 import { DayChart } from './day-chart';
 import { MonthCalendar } from './month-calendar';
 
@@ -17,12 +18,13 @@ export function ProgressScreen() {
   const text = useText();
   const sessions = useSessions();
   const all = useMemo(() => sessions && days(sessions), [sessions]);
+  const now = useToday();
   return (
     <Screen tabbed wide title={text.title_progress}>
       {all && (
         <div className="grid grid-cols-1 gap-5 desk:grid-cols-[minmax(0,1fr)_21rem] desk:items-start desk:gap-7">
           <div className="grid min-w-0 grid-cols-1 gap-5">
-            <Today day={all.find((day) => day.date === today())} />
+            <Today day={all.find((day) => day.date === now)} />
             {all.length > 0 && <Overview all={all} />}
           </div>
           {all.length > 0 && <MonthCalendar all={all} />}
@@ -72,7 +74,7 @@ function Today({ day }: { day: Day | undefined }) {
 /** The four numbers and the chart, for the last 30 days or for all. */
 function Overview({ all }: { all: Day[] }) {
   const text = useText();
-  const now = today();
+  const now = useToday();
   const monthAgo = before(now, MONTH - 1);
   const latest = all.at(-1)?.date ?? now;
   const [range, setRange] = useState<'month' | 'all'>(latest < monthAgo ? 'all' : 'month');

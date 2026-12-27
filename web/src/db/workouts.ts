@@ -54,16 +54,17 @@ export async function saveWorkout(draft: WorkoutDraft, photo?: Blob | null): Pro
 }
 
 /** Puts ready-made workouts at the end of my list, with these numbers or those they suggest. */
-export async function addReady(ids: string[], numbers?: Numbers): Promise<void> {
+export async function addReady(ids: string[], numbers?: Map<string, Numbers>): Promise<void> {
   await write(async () => {
     for (const id of ids) {
       const ready = READY.find((workout) => workout.id === id);
       if (!ready?.suggested) continue;
       await db.workouts.put(ready);
       const row = await db.list.get(id); // also there when it was taken off a moment ago
-      if (row && !numbers) continue;
+      const mine = numbers?.get(id);
+      if (row && !mine) continue;
       const position = row?.position ?? (await nextPosition());
-      await db.list.put({ workout_id: id, position, ...(numbers ?? ready.suggested) });
+      await db.list.put({ workout_id: id, position, ...(mine ?? ready.suggested) });
     }
     await queueList();
   });

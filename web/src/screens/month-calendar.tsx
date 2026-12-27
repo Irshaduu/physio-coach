@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import type { Day } from '../progress';
 import { useLanguage, useText } from '../text';
-import { longDay, monthOf, today, weekday } from '../text/dates';
+import { longDay, monthOf, weekday } from '../text/dates';
 import { RoundButton } from '../ui/button';
 import { Ring } from '../ui/ring';
+import { useToday } from '../ui/use-today';
 
 const DAY = 86_400_000;
 const at = (date: string, by: number) =>
@@ -19,7 +20,7 @@ const monthAfter = (date: string, by: number) => {
 export function MonthCalendar({ all }: { all: Day[] }) {
   const text = useText();
   const language = useLanguage();
-  const now = today();
+  const now = useToday();
   const [month, setMonth] = useState(monthAfter(now, 0));
   const byDate = useMemo(() => new Map(all.map((day) => [day.date, day])), [all]);
   const oldest = monthAfter(all[0]?.date ?? now, 0);

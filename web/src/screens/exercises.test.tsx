@@ -17,7 +17,7 @@ import { address, open, planned, ready, session, tap, type, under } from './test
 
 vi.mock('../figure/living', () => import('./test-figure'));
 
-const chin = ready('chin-tuck');
+const [chin, turn] = [ready('chin-tuck'), ready('neck-turn')];
 const set = SETS.find(({ id }) => id === 'neck-easy') as ExerciseSet;
 const names = (exercises: Exercise[]) => exercises.map(({ name }) => name);
 const ofPart = (part: string) => EXERCISES.filter(({ body_part }) => body_part === part);
@@ -123,6 +123,20 @@ describe('searching', () => {
     expect(address()).toBe('/new');
   });
 
+  it('is still there on the way back from an exercise, but not on a new visit', async () => {
+    const words = () => screen.getByRole<HTMLInputElement>('searchbox').value;
+    open('/exercises');
+    fireEvent.change(await screen.findByRole('searchbox'), { target: { value: 'tennis elbow' } });
+    const found = await screen.findAllByRole('link', { name: /weight/i });
+    fireEvent.click(found[0] as HTMLElement);
+    await tap('Back');
+    await waitFor(() => expect(words()).toBe('tennis elbow'));
+    await tap('Me', 'link');
+    await tap('Exercises', 'link');
+    await screen.findByRole('heading', { level: 1, name: 'Exercises' });
+    expect(words()).toBe('');
+  });
+
   it('is over when a part is chosen', async () => {
     open('/exercises');
     await type('Search', 'bicycle');
@@ -165,6 +179,14 @@ describe('the round button of a card', () => {
     expect(await inPlan()).toEqual([chin.name]);
   });
 
+  it('adds with the numbers that somebody has chosen on its page', async () => {
+    open(`/exercises/${turn.id}`);
+    fireEvent.change(await screen.findByLabelText('Times'), { target: { value: '9' } });
+    await tap('Exercises', 'link');
+    await tap(`Add to my plan: ${turn.name}`);
+    await waitFor(async () => expect(await readList()).toMatchObject([{ reps: 9 }]));
+  });
+
   it('adds with the numbers that the exercise suggests', async () => {
     open('/exercises?part=neck');
     await tap(`Add to my plan: ${chin.name}`);
@@ -188,7 +210,7 @@ describe('a ready set', () => {
   it('adds only what is not in the plan yet, and nothing twice', async () => {
     const [first, second, ...others] = all as [Exercise, Exercise, ...Exercise[]];
     const mine = { ...second.suggested, reps: 4 };
-    await addReady([second.id], mine);
+    await addReady([second.id], new Map([[second.id, mine]]));
     await addReady([first.id]);
     open('/exercises?part=neck');
     await tap(`Add the other ${others.length}: ${set.name}`);

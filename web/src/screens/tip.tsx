@@ -1,12 +1,12 @@
 import { Living } from '../figure/living';
 import { PORTRAIT } from '../figure/scenes/cheer';
 import { useText } from '../text';
-import { today } from '../text/dates';
+import { useToday } from '../ui/use-today';
 
 /** One good piece of advice, another one every day. */
 export function Tip() {
   const { tips, tip_title } = useText();
-  const day = Math.floor(Date.parse(today()) / 86_400_000);
+  const day = Math.floor(Date.parse(useToday()) / 86_400_000);
   return (
     <section className="surface flex items-center gap-4 p-4 desk:p-5">
       <span className="stage size-18 flex-none overflow-hidden rounded-full">

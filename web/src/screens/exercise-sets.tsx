@@ -1,8 +1,9 @@
-import { addReady, staticAddress } from '../db';
+import { staticAddress } from '../db';
 import { type ExerciseSet, exercisesOf, picturePath } from '../library';
 import type { Language, Texts } from '../text';
 import { Icon } from '../ui/icon';
 import { Picture } from '../ui/stage';
+import { addToPlan } from './chosen';
 
 type SetsProps = {
   sets: ExerciseSet[];
@@ -63,7 +64,7 @@ function SetCard({ set, mine, text, language }: Omit<SetsProps, 'sets'> & { set:
         <button
           type="button"
           aria-disabled={!missing.length}
-          onClick={() => void addReady(missing.map(({ id }) => id))}
+          onClick={() => addToPlan(missing.map(({ id }) => id))}
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-raised px-4 font-medium text-green outline outline-line -outline-offset-1 transition-transform duration-200 ease-out active:scale-[.97] aria-disabled:text-soft"
         >
           <Icon name={missing.length ? 'plus' : 'done'} size={18} />

@@ -3,9 +3,10 @@ import { Link } from 'react-router';
 import { useMe, useSessions } from '../db';
 import { type Day, days, streak } from '../progress';
 import { useLanguage, useText } from '../text';
-import { before, longDay, today, weekday } from '../text/dates';
+import { before, longDay, weekday } from '../text/dates';
 import { Icon } from '../ui/icon';
 import { Ring } from '../ui/ring';
+import { useToday } from '../ui/use-today';
 
 /** The last seven days as rings, today at the end, and how many days in a row. */
 export function Week() {
@@ -16,7 +17,7 @@ export function Week() {
     () => new Map(days(sessions ?? []).map((day) => [day.date, day])),
     [sessions],
   );
-  const now = today();
+  const now = useToday();
   const week = Array.from({ length: 7 }, (_, index) => before(now, 6 - index));
   const inARow = streak([...all.keys()], now);
   const done = Math.min(all.get(now)?.parts ?? 0, goal);

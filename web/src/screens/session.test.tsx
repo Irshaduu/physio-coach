@@ -104,12 +104,13 @@ describe('what to be careful about', () => {
     expect(careful()?.className).not.toContain('hidden');
   });
 
-  it('stands below the description where the screen has room for both', () => {
+  it('can be read while the coach explains the exercise, before all else on small phones', () => {
     const { description } = raise;
     run({ phase: 'intro', rep: 0, second: 0 }, {}, withOne({ ...isReady, description }));
     open('/go');
     expect(screen.getByText(description)).toBeDefined();
-    expect(careful()?.className).toMatch(/(^| )hidden .*tall:flex/);
+    expect(careful()?.className).toMatch(/(^| )order-first /);
+    expect(careful()?.className).not.toContain('hidden');
   });
 
   it('is not there while somebody does it or has stopped it, nor for an own exercise', () => {

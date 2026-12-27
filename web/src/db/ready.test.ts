@@ -23,7 +23,7 @@ it('come with their own numbers, and once', async () => {
 });
 
 it('come with the numbers that somebody chose', async () => {
-  await addReady([chin.id], seven);
+  await addReady([chin.id], new Map([[chin.id, seven]]));
   expect(await readList()).toMatchObject([{ workout: { name: chin.name }, ...seven }]);
 });
 
@@ -53,7 +53,7 @@ it('can be added again after they were deleted', async () => {
 });
 
 it('come back as they were when they were taken off a moment ago', async () => {
-  await addReady([chin.id, turn.id], seven);
+  await addReady([chin.id, turn.id], new Map([chin, turn].map(({ id }) => [id, seven])));
   await deleteWorkout(chin.id);
   await addReady([chin.id]);
   await finishDeletes(); // the six seconds are over
@@ -64,7 +64,7 @@ it('come back as they were when they were taken off a moment ago', async () => {
 it('come back with other numbers when somebody chose them in that moment', async () => {
   await addReady([chin.id, turn.id]);
   await deleteWorkout(chin.id);
-  await addReady([chin.id], seven);
+  await addReady([chin.id], new Map([[chin.id, seven]]));
   await finishDeletes();
   expect(await names()).toEqual([chin.name, turn.name]);
   expect((await readList())[0]).toMatchObject(seven);

@@ -133,6 +133,7 @@ function Coach({ run }: { run: RunView }) {
   // While the coach explains an exercise, the words are more important than the ring.
   const explains = cue.phase === 'intro' && !paused;
   const resting = cue.phase === 'break';
+  // Nobody starts an exercise without its warning, so the picture gives way to it on small phones.
   const careful = !paused && (resting || (explains && line === item.description));
 
   return (
@@ -163,21 +164,22 @@ function Coach({ run }: { run: RunView }) {
           phone held sideways the coach has the left half, and everything else the right one. */}
       <div className="no-bar flex min-h-0 flex-1 flex-col overflow-y-auto px-5 text-center sideways:contents desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:grid-rows-[1fr_auto_1fr] desk:gap-x-14 desk:px-10">
         <div className="mt-1 text-ink sideways:col-start-2 sideways:row-start-2 sideways:pr-5 sideways:text-center desk:col-start-2 desk:row-start-1 desk:self-end desk:text-left">
-          {/* In the rest the warning needs the room more than the name and the picture. */}
           <Title
-            className={`${resting ? 'text-xl tall:text-2xl' : ''} sideways:line-clamp-2 sideways:text-lg sideways:max-[36rem]:text-base desk:text-4xl`}
+            className={`${careful ? 'text-xl tall:text-2xl' : ''} sideways:line-clamp-2 sideways:pb-0.5 sideways:text-lg sideways:max-[36rem]:text-base desk:text-4xl`}
           >
             {cue.phase === 'break' ? text.next_workout(item.name) : item.name}
           </Title>
         </div>
         <div
-          className={`grid flex-1 place-items-center py-1 [container-type:size] ${resting ? 'min-h-28' : 'min-h-38'} sideways:col-start-1 sideways:row-span-4 sideways:row-start-2 sideways:min-h-0 desk:col-start-1 desk:row-span-3 desk:row-start-1`}
+          className={`grid flex-1 place-items-center py-1 [container-type:size] ${careful ? 'min-h-28 [@media(max-height:36rem)]:min-h-18' : 'min-h-38'} sideways:col-start-1 sideways:row-span-4 sideways:row-start-2 sideways:min-h-0 desk:col-start-1 desk:row-span-3 desk:row-start-1`}
         >
           <div className="w-[min(100cqw,100cqh-1.5rem,38rem)]">
             <SessionRing item={item} cue={cue} paused={paused} />
           </div>
         </div>
-        <div className="grid justify-items-center gap-1 sideways:col-start-2 sideways:row-start-3 sideways:pr-5 desk:col-start-2 desk:row-start-2 desk:my-6 desk:justify-items-start desk:text-left">
+        <div
+          className={`grid justify-items-center gap-1 ${explains ? 'sideways:hidden' : ''} sideways:col-start-2 sideways:row-start-3 sideways:pr-5 desk:col-start-2 desk:row-start-2 desk:my-6 desk:justify-items-start desk:text-left`}
+        >
           {!explains && (
             <p className="text-3xl leading-tight font-semibold sideways:text-2xl desk:text-4xl">
               {word}
@@ -191,7 +193,7 @@ function Coach({ run }: { run: RunView }) {
           >
             {line}
           </p>
-          {careful && <Careful id={item.workout_id} always={resting} />}
+          {careful && <Careful id={item.workout_id} />}
         </div>
       </div>
       <div className="flex items-start justify-center gap-7 px-5 pt-2 sideways:gap-4 sideways:px-0 pb-[max(1rem,env(safe-area-inset-bottom))] text-ink sideways:col-start-2 sideways:row-start-5 sideways:pb-2 desk:pb-10">
@@ -239,15 +241,15 @@ function Coach({ run }: { run: RunView }) {
 }
 
 /**
- * What to watch out for with a ready-made exercise. The rest before it has time and room for that;
- * while the coach explains the exercise, only larger screens have.
+ * What to watch out for with a ready-made exercise. The coach reads the description aloud but not
+ * this, so where there is little room it comes first.
  */
-function Careful({ id, always }: { id: string; always: boolean }) {
+function Careful({ id }: { id: string }) {
   const exercise = exerciseOf(id);
   const ml = useLanguage() === 'ml';
   if (!exercise) return null;
   return (
-    <p className={`gap-2 text-left text-soft ${always ? 'flex' : 'hidden tall:mt-2 tall:flex'}`}>
+    <p className="order-first flex gap-2 pb-1.5 text-left text-soft sideways:text-sm tall:order-none tall:pt-2">
       <span className="pt-0.5 text-amber">
         <Icon name="care" size={20} />
       </span>

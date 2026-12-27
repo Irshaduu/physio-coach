@@ -6,11 +6,12 @@ import { Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
 import { exerciseOf } from '../library';
 import { useLanguage, useText, workoutName } from '../text';
-import { longDay, today } from '../text/dates';
+import { longDay } from '../text/dates';
 import { Button } from '../ui/button';
 import { Icon } from '../ui/icon';
 import { Screen } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
+import { useHour, useToday } from '../ui/use-today';
 import { ContinueButton, type OpenSession } from './continue-button';
 import { Plan, PlanPicture } from './plan';
 import { Tip } from './tip';
@@ -23,6 +24,7 @@ export function TodayScreen() {
   const minutes = useListMinutes(list);
   const greeting = useGreeting();
   const language = useLanguage();
+  const now = useToday();
   const [start, setStart] = useState<HTMLElement | null>(null);
   const far = useOutOfSight(start);
   const gone = useUndo();
@@ -35,7 +37,7 @@ export function TodayScreen() {
       tabbed
       wide
       title={greeting}
-      top={<p className="-mb-3.5 text-soft">{longDay(today(), language)}</p>}
+      top={<p className="-mb-3.5 text-soft">{longDay(now, language)}</p>}
       clear={!gone && !far}
       foot={
         <>
@@ -55,9 +57,7 @@ export function TodayScreen() {
             <Tip />
           </div>
         </aside>
-        <div ref={setStart}>
-          <Hero list={list} open={open} minutes={minutes} />
-        </div>
+        <Hero list={list} open={open} minutes={minutes} setStart={setStart} />
         <Plan list={list} />
         <div className="desk:hidden">
           <Tip />
@@ -71,15 +71,20 @@ export function TodayScreen() {
 function useGreeting(): string {
   const text = useText();
   const name = useMe()?.name ?? '';
-  const hour = new Date().getHours();
+  const hour = useHour();
   if (hour >= 4 && hour < 12) return text.good_morning(name);
   return hour >= 12 && hour < 17 ? text.good_afternoon(name) : text.good_evening(name);
 }
 
-type HeroProps = { list: ListEntry[]; open: OpenSession; minutes: number };
+type HeroProps = {
+  list: ListEntry[];
+  open: OpenSession;
+  minutes: number;
+  setStart: (place: HTMLElement | null) => void;
+};
 
 /** What comes now: the coach shows the first exercise, or the one where somebody stopped. */
-function Hero({ list, open, minutes }: HeroProps) {
+function Hero({ list, open, minutes, setStart }: HeroProps) {
   const text = useText();
   const language = useLanguage();
   const entry = (open && list.find((each) => each.workout.id === open.workout_id)) ?? list[0];
@@ -109,7 +114,7 @@ function Hero({ list, open, minutes }: HeroProps) {
             </p>
           )}
         </div>
-        <div className="grid grid-cols-1 gap-1.5">
+        <div ref={setStart} className="grid grid-cols-1 gap-1.5">
           {open && <ContinueButton open={open} />}
           {list.length > 0 && <StartButton again={!!open} />}
         </div>
@@ -135,14 +140,16 @@ function StartButton({ again }: { again?: boolean }) {
   );
 }
 
-/** True as soon as somebody has scrolled past it. */
+/** True while it is above the screen, or below it, or behind the tabs. */
 function useOutOfSight(what: HTMLElement | null): boolean {
   const [far, setFar] = useState(false);
   useEffect(() => {
     if (!what || !('IntersectionObserver' in window)) return;
-    const sight = new IntersectionObserver(([entry]) => {
-      setFar(!!entry && !entry.isIntersecting && entry.boundingClientRect.top < 0);
-    });
+    const tabs = document.querySelector('nav')?.offsetHeight ?? 0;
+    const options = { threshold: [0, 0.9], rootMargin: `0px 0px -${tabs}px 0px` };
+    const sight = new IntersectionObserver((seen) => {
+      setFar((seen.at(-1)?.intersectionRatio ?? 1) < 0.9);
+    }, options);
     sight.observe(what);
     return () => sight.disconnect();
   }, [what]);

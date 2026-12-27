@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { addReady, openPhone, saveMe } from '../db';
 import { EXERCISES } from '../library';
@@ -34,6 +34,18 @@ describe('the order', () => {
       await screen.findByRole('link', { name: 'Three 10 times, hold 5\u00a0s' }),
     ).toBeDefined();
     expect(screen.queryByRole('button', { name: 'Three: up' })).toBeNull();
+  });
+
+  it('is changed with one button, which keeps the focus', async () => {
+    await own('One');
+    await own('Two');
+    open();
+    const button = await screen.findByRole('button', { name: 'Change the order' });
+    button.focus();
+    fireEvent.click(button);
+    expect(screen.getByRole('button', { name: 'Done' })).toBe(document.activeElement);
+    fireEvent.click(document.activeElement as HTMLElement);
+    expect(screen.getByRole('button', { name: 'Change the order' })).toBe(document.activeElement);
   });
 
   it('ends at the first and the last place', async () => {
@@ -76,7 +88,8 @@ describe('a card', () => {
     const moving = EXERCISES.find(({ moves, sided }) => moves && !sided) ?? chin;
     await own('Wrist curl', { reps: 1, hold_seconds: 7 });
     await own('Leg raise', { reps: 8, hold_seconds: 6, both_sides: true });
-    await addReady([moving.id], { ...moving.suggested, reps: 3, hold_seconds: 30 });
+    const numbers = { ...moving.suggested, reps: 3, hold_seconds: 30 };
+    await addReady([moving.id], new Map([[moving.id, numbers]]));
     open();
     expect((await card('Wrist curl')).textContent).toContain('1 time, hold 7\u00a0s');
     expect((await card('Leg raise')).textContent).toContain('8 times each side, hold 6\u00a0s');

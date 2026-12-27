@@ -1,4 +1,4 @@
-import { useDeferredValue, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigationType, useSearchParams } from 'react-router';
 import { useHasSessions, useList, useUndo } from '../db';
 import { BODY_PARTS, type BodyPart, EXERCISES, type Exercise, SETS } from '../library';
@@ -17,6 +17,8 @@ const GRID =
   'grid grid-cols-2 gap-3 max-[18rem]:grid-cols-1 desk:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desk:gap-4';
 const SAMPLE = 6; // of every part, while none is chosen; on a phone four
 
+let lastTyped = '';
+
 export function ExercisesScreen() {
   const text = useText();
   const list = useList();
@@ -26,7 +28,11 @@ export function ExercisesScreen() {
   const mine = useMemo(() => new Set(list?.map(({ workout }) => workout.id)), [list]);
   const [params, setParams] = useSearchParams();
   const chosen = BODY_PARTS.find(({ id }) => id === params.get('part')) ?? null;
-  const [typed, setTyped] = useState('');
+  // On the way back from an exercise the words are still there.
+  const [typed, setTyped] = useState(useNavigationType() === 'POP' ? lastTyped : '');
+  useEffect(() => {
+    lastTyped = typed;
+  }, [typed]);
   const words = useDeferredValue(typed.trim());
   const choose = (part: string | null) => {
     setTyped('');

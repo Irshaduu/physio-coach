@@ -1,5 +1,5 @@
 import { memo, useDeferredValue, useLayoutEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigationType } from 'react-router';
 import { type ListEntry, moveWorkout } from '../db';
 import { exerciseOf } from '../library';
 import { type Texts, useLanguage, useText, workoutName } from '../text';
@@ -11,7 +11,8 @@ import { Picture } from '../ui/stage';
 export function Plan({ list }: { list: ListEntry[] }) {
   const text = useText();
   const language = useLanguage();
-  const rest = useDeferredValue(list); // a long plan: first what is in sight, then the others
+  // A long plan: first what is in sight. On the way back all of it, or the place is not there yet.
+  const rest = useDeferredValue(true, useNavigationType() === 'POP');
   const [ordering, setOrdering] = useState(false);
   useLayoutEffect(() => {
     const card = saved && document.getElementById(saved);
@@ -26,22 +27,17 @@ export function Plan({ list }: { list: ListEntry[] }) {
       <div className="mb-3 flex items-center justify-between gap-2">
         <h2>{text.my_plan}</h2>
         <div className="flex gap-2">
-          {list.length > 1 &&
-            (order ? (
-              <button
-                type="button"
-                onClick={() => setOrdering(false)}
-                className="min-h-12 rounded-full bg-raised px-5 font-medium text-green outline outline-line"
-              >
-                {text.order_done}
-              </button>
-            ) : (
-              <RoundButton
-                icon="order"
-                name={text.change_order}
-                onClick={() => setOrdering(true)}
-              />
-            ))}
+          {list.length > 1 && (
+            <button
+              type="button"
+              aria-label={order ? undefined : text.change_order}
+              title={order ? undefined : text.change_order}
+              onClick={() => setOrdering(!order)}
+              className={`grid h-12 min-w-12 place-items-center rounded-full bg-raised font-medium outline outline-line -outline-offset-1 ${order ? 'px-5 text-green' : ''}`}
+            >
+              {order ? text.order_done : <Icon name="order" />}
+            </button>
+          )}
           <Link
             to="/exercises"
             aria-label={text.add_exercise}

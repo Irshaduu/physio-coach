@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react';
 import { useParams } from 'react-router';
 import type { Numbers as Amount } from '../api/types';
-import { addReady, deleteWorkout, saveWorkout, useWorkout } from '../db';
+import { deleteWorkout, saveWorkout, useWorkout } from '../db';
 import { Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
 import { BODY_PARTS, type Exercise, exerciseOf, type Moves } from '../library';
@@ -10,6 +10,7 @@ import { Button, ButtonLink, RoundButton } from '../ui/button';
 import { Icon, type IconName } from '../ui/icon';
 import { Back, InnerFoot, Screen, Title, useBack } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
+import { addToPlan, chosen } from './chosen';
 import { Numbers } from './numbers';
 
 /** One exercise of the library: the coach shows it, and what to know about it. */
@@ -55,7 +56,9 @@ function OneExercise({ exercise }: { exercise: Exercise }) {
         </div>
         {amount && (
           <section id={HOW_MUCH} className="scroll-mt-6">
-            <h2 className="mb-3">{text.how_much}</h2>
+            <h2 tabIndex={-1} className="mb-3 outline-none">
+              {text.how_much}
+            </h2>
             <Numbers
               amount={amount.now}
               change={amount.change}
@@ -94,7 +97,11 @@ function Short({ amount, moves }: { amount: Amount; moves?: Moves }) {
   return (
     <button
       type="button"
-      onClick={() => document.getElementById(HOW_MUCH)?.scrollIntoView({ block: 'center' })}
+      onClick={() => {
+        const place = document.getElementById(HOW_MUCH);
+        place?.scrollIntoView({ block: 'center' });
+        place?.querySelector('h2')?.focus({ preventScroll: true });
+      }}
       className="-mt-1.5 flex min-h-12 items-center gap-3 self-start justify-self-start rounded-full bg-raised py-2 pr-3.5 pl-4.5 text-left font-medium outline outline-line -outline-offset-1 desk:hidden"
     >
       {text.numbers({ ...amount, moves })}
@@ -165,8 +172,6 @@ function Fact({ icon, colour, name, children }: FactProps) {
   );
 }
 
-/** What somebody chose here: for the moment when it is added, also after it was taken off. */
-const chosen = new Map<string, Amount>();
 const numbersOf = ({ reps, hold_seconds, rest_seconds, both_sides }: Amount): Amount => ({
   reps,
   hold_seconds,
@@ -178,6 +183,11 @@ const numbersOf = ({ reps, hold_seconds, rest_seconds, both_sides }: Amount): Am
 function useAmount(exercise: Exercise) {
   const entry = useWorkout(exercise.id);
   const [amount, setAmount] = useState<Amount | null>(null); // since this screen is open
+  const [there, setThere] = useState(false);
+  if (there !== !!entry) {
+    setThere(!!entry);
+    if (entry) setAmount(null); // it is back in the plan, with the numbers that it had
+  }
   if (entry === undefined) return;
   const now = amount ?? entry ?? chosen.get(exercise.id) ?? exercise.suggested;
   const change = (some: Partial<Amount>) => {
@@ -220,7 +230,7 @@ function PlanButtons({ exercise }: { exercise: Exercise }) {
       ) : (
         <Button
           onClick={() => {
-            void addReady([exercise.id], chosen.get(exercise.id));
+            addToPlan([exercise.id]);
             goBack();
           }}
         >
