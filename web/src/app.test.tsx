@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
-import { openPhone, saveMe } from './db';
+import { addReady, openPhone, readList, saveMe } from './db';
 import { putSetting } from './db/schema';
 import { address, open, own, ready, tap, type } from './screens/test-tools';
 import { ml } from './text/ml';
@@ -114,21 +114,61 @@ describe('shaky hands', () => {
     expect(address()).toBe('/me');
   });
 
+  /** A tap at one and the same place, whatever is there now. */
+  const tapAt = (element: Element | null, detail = 1) =>
+    fireEvent.click(element as Element, { clientX: 100, clientY: 300, detail });
+  const chance = () => act(() => new Promise((done) => setTimeout(done, 50)));
+
   it('take nothing back with a second tap on what is on or off', async () => {
     await openPhone();
     open('/exercises?part=neck');
     const [button] = await screen.findAllByRole('button', { name: /^Add to my plan: / });
-    const click = (detail = 1) =>
-      fireEvent.click(button as HTMLElement, { clientX: 100, clientY: 300, detail });
     const isOn = () => button?.getAttribute('aria-pressed');
-    click();
+    tapAt(button as Element);
     await waitFor(() => expect(isOn()).toBe('true'));
-    click(2);
-    await act(() => new Promise((done) => setTimeout(done, 50))); // it had its chance
+    tapAt(button as Element, 2);
+    await chance();
     expect(isOn()).toBe('true');
     vi.advanceTimersByTime(501);
-    click(); // half a second later somebody means it
+    tapAt(button as Element); // half a second later somebody means it
     await waitFor(() => expect(isOn()).toBe('false'));
+  });
+
+  it('press nothing that has come to the place of the first button', async () => {
+    await openPhone();
+    await addReady([chin.id]);
+    open(`/exercises/${chin.id}`);
+    tapAt(await screen.findByRole('button', { name: 'Take off my plan' }));
+    const add = await screen.findByRole('button', { name: 'Add to my plan' });
+    tapAt(add, 2);
+    await chance();
+    expect(await readList()).toEqual([]);
+    vi.advanceTimersByTime(501);
+    tapAt(add);
+    await waitFor(async () => expect(await readList()).toHaveLength(1));
+  });
+
+  it('may still be quick on a button that goes on doing the same', async () => {
+    await openPhone();
+    open(`/exercises/${chin.id}`);
+    const more = await screen.findByRole('button', { name: 'Times: more' });
+    const times = screen.getByLabelText<HTMLInputElement>('Times');
+    const before = Number(times.value);
+    for (const detail of [1, 2, 3]) tapAt(more, detail);
+    await waitFor(() => expect(times.value).toBe(String(before + 3)));
+  });
+
+  it('turn a switch only once', async () => {
+    await openPhone();
+    open('/new');
+    const both = await screen.findByRole<HTMLInputElement>('switch', { name: /^Both sides/ });
+    tapAt(both.closest('label'));
+    expect(both.checked).toBe(true);
+    tapAt(both.closest('label'), 2);
+    expect(both.checked).toBe(true);
+    vi.advanceTimersByTime(501);
+    tapAt(both.closest('label'));
+    expect(both.checked).toBe(false);
   });
 });
 

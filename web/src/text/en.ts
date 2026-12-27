@@ -172,7 +172,6 @@ export const en = {
   // Session
   workout_of: (number: number, count: number) => `Exercise ${number} of ${count}`,
   times_of: (done: number, count: number) => `${done} of ${count}`,
-  times: 'Times',
   side_of: (side: number): string => (side === 1 ? 'first side' : 'second side'),
   minutes_left: (minutes: number) => `About ${minutes} min left`,
   get_ready: 'Get ready',

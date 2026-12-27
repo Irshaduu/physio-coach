@@ -28,8 +28,8 @@ export function stepsOf(
 }
 
 /**
- * Where to go on after the app was closed or left. A rep that was cut off starts again, and
- * nobody has to rest a second time.
+ * Where to go on after the app was closed or left. A rep that was cut off starts again, the coach
+ * says again that it is the other side, and nobody has to rest a second time.
  */
 export function comeBackTo(cues: Cue[], index: number): number {
   const left = cues[index];
@@ -39,6 +39,9 @@ export function comeBackTo(cues: Cue[], index: number): number {
       ({ phase, item, side, rep }) =>
         phase === 'ready' && item === left.item && side === left.side && rep === left.rep,
     );
+  }
+  if (left.phase === 'switch') {
+    return cues.findIndex(({ phase, item }) => phase === 'switch' && item === left.item);
   }
   return cues.findIndex(({ phase }, at) => at >= index && phase !== 'relax' && phase !== 'break');
 }

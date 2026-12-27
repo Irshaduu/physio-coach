@@ -104,12 +104,12 @@ export function DayChart({ days, from, to }: DayChartProps) {
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="stroke-go"
+          className="stroke-green"
         />
         {shown && (
           <path d={`M${shown.spot.x} ${TOP}V${level(0)}`} className="stroke-soft" strokeWidth="1" />
         )}
-        <g className="fill-go stroke-card" strokeWidth="2">
+        <g className="fill-green stroke-card" strokeWidth="2">
           {spots.length <= MOST_DOTS &&
             spots.map((spot, index) => (
               <circle key={days[index]?.date} cx={spot.x} cy={spot.y} r={index === near ? 7 : 5} />

@@ -104,7 +104,7 @@ export const ml: Texts = {
   set_added: 'പ്ലാനിൽ ഉണ്ട്',
   add_name: (name) => `പ്ലാനിൽ ചേർക്കാം: ${name}`,
   added_name: (name) => `പ്ലാനിൽ ഉണ്ട്: ${name}`,
-  own_short: 'സ്വന്തമായി',
+  own_short: 'സ്വന്തം',
   own_title: 'ഇവിടെ ഇല്ലേ?',
   own_more: 'സ്വന്തം ഫോട്ടോ വെച്ച് സ്വന്തം വ്യായാമം ഉണ്ടാക്കാം.',
 
@@ -168,7 +168,6 @@ export const ml: Texts = {
   // Session
   workout_of: (number, count) => `വ്യായാമം ${number}/${count}`,
   times_of: (done, count) => `${count}-ൽ ${done}`,
-  times: 'തവണ',
   side_of: (side) => (side === 1 ? 'ആദ്യത്തെ വശം' : 'രണ്ടാമത്തെ വശം'),
   minutes_left: (minutes) => `ഇനി ${minutes} മിനിറ്റോളം`,
   get_ready: 'തയ്യാറാകൂ',

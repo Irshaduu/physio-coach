@@ -74,26 +74,35 @@ function NotSaved() {
 }
 
 /**
- * Shaky hands tap twice. When the first tap opened another screen, or another part of the body, the
- * second one would press what lies at the same place there. And on a button that is on or off it
- * would take back what the first one did. So it is thrown away. Other places work at once.
+ * Shaky hands tap twice. The second tap is thrown away if it would do something else than the first
+ * one: when another screen or another button is at the same place by then, or when the button would
+ * take back what it has just done. Other places work at once, and so does the same button again.
  */
 function useNoSecondTap() {
   const { pathname, search } = useLocation();
   const place = pathname + search;
-  const last = useRef({ place, x: 0, y: 0, at: Number.NEGATIVE_INFINITY });
+  const last = useRef({ place, does: '', x: 0, y: 0, at: Number.NEGATIVE_INFINITY });
   return (event: MouseEvent) => {
-    if (!event.detail) return; // a key, or a screen reader
+    // A key or a screen reader has no detail. A label passes its tap on to its own switch.
+    if (!event.detail || event.target instanceof HTMLInputElement) return;
     const { clientX: x, clientY: y } = event;
     const before = last.current;
-    last.current = { place, x, y, at: performance.now() };
-    const isSwitch = event.target instanceof Element && event.target.closest('[aria-pressed]');
-    const wait = place !== before.place ? 1000 : isSwitch ? 500 : 0;
-    const near = Math.hypot(x - before.x, y - before.y) < 48;
-    if (!near || last.current.at - before.at >= wait) return;
+    last.current = { place, does: whatItDoes(event.target), x, y, at: performance.now() };
+    const { does, at } = last.current;
+    const wait = place !== before.place ? 1000 : does !== before.does ? 500 : 0;
+    if (Math.hypot(x - before.x, y - before.y) >= 48 || at - before.at >= wait) return;
     event.preventDefault();
     event.stopPropagation();
   };
+}
+
+/** The name of what was tapped, and whether it is on: a tap would then turn it off. */
+function whatItDoes(target: EventTarget): string {
+  const button = target instanceof Element && target.closest('a, button, label');
+  if (!button) return '';
+  const on = button instanceof HTMLLabelElement && (button.control as HTMLInputElement)?.checked;
+  const name = button.getAttribute('aria-label') ?? button.textContent;
+  return `${name} ${on || button.getAttribute('aria-pressed')}`;
 }
 
 export function Screens() {
