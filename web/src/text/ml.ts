@@ -74,7 +74,6 @@ export const ml: Texts = {
   order_done: 'കഴിഞ്ഞു',
   move_up: (name) => `${name}: മുകളിലേക്ക്`,
   move_down: (name) => `${name}: താഴേക്ക്`,
-  this_week: 'ഈ ആഴ്ച',
   days_in_a_row: (days) => (days === 1 ? 'ദിവസം' : 'ദിവസം തുടർച്ചയായി'),
   day_score: (day, score) => `${day}: ${score}%`,
   day_empty: (day) => `${day}: സെഷൻ ഇല്ല`,

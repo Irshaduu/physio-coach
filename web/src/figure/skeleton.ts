@@ -45,7 +45,7 @@ export type Side = 'L' | 'R';
 /** Which way a hand points: along the fingers, to the thumb, out of the palm. */
 export type HandFrame = { along: V; thumb: V; palm: V; fist: number; fingers?: Fingers };
 /** Which way a foot points: along the toes, up from the sole, and the toes' own direction. */
-export type FootFrame = { along: V; up: V; toes: V };
+type FootFrame = { along: V; up: V; toes: V };
 
 export type Skeleton = {
   at: Joints;
