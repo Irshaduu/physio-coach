@@ -27,7 +27,14 @@ export default defineConfig({
   expect: { timeout: 5_000 },
   reporter: 'line',
   outputDir: '../web/test-results',
-  use: { baseURL: `http://localhost:${PORT}`, trace: 'off', locale: 'en-GB' },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    trace: 'off',
+    locale: 'en-GB',
+    // A session of twenty minutes passes in seconds. Every picture of the moving coach would be
+    // painted all the same, so only the test about him asks for them.
+    contextOptions: { reducedMotion: 'reduce' },
+  },
   projects: [
     { name: 'android', use: { ...devices['Pixel 7'], launchOptions: { executablePath } } },
     ...(executablePath ? [] : [{ name: 'iphone', use: { ...devices['iPhone 14'] } }]),
