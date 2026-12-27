@@ -1,8 +1,12 @@
 import { type BrowserContext, expect, type Page } from '@playwright/test';
+import { type Language, texts } from '../web/src/text/texts';
 
-/** A phone with a clock that the test moves, so a workout with its breaks takes seconds. */
+/**
+ * A phone with a clock that the test moves, so a session with its rests takes seconds. It is always
+ * ten in the morning there: a session after midnight does not count for the day.
+ */
 export async function openApp(page: Page, address = '/'): Promise<void> {
-  await page.clock.install();
+  await page.clock.install({ time: new Date().setHours(10, 0, 0, 0) });
   await page.goto(address);
 }
 
@@ -27,64 +31,52 @@ export async function photo(page: Page): Promise<Buffer> {
   return Buffer.from(base64, 'base64');
 }
 
-type Texts = {
-  name: string;
-  change: string;
-  reps: string;
-  hold: string;
-  rest: string;
-  choose: string;
-  create: string;
-};
-const ENGLISH: Texts = {
-  name: 'Name',
-  change: 'Change',
-  reps: 'Times',
-  hold: 'Hold, seconds',
-  rest: 'Rest, seconds',
-  choose: 'Choose photo',
-  create: 'Create',
-};
-export const MALAYALAM: Texts = {
-  name: 'പേര്',
-  change: 'മാറ്റുക',
-  reps: 'തവണ',
-  hold: 'പിടിക്കുക, സെക്കൻഡ്',
-  rest: 'വിശ്രമം, സെക്കൻഡ്',
-  choose: 'ഗാലറിയിൽ നിന്ന് എടുക്കുക',
-  create: 'ഉണ്ടാക്കുക',
-};
-
-/** Fills the form for a new workout of one short repetition. The form is open already. */
+type Short = { language?: Language; picture?: Buffer };
+/** Fills the form for an own exercise: two times, for two seconds. The form is open already. */
 export async function createShort(
   page: Page,
   name: string,
-  { text = ENGLISH, picture }: { text?: Texts; picture?: Buffer } = {},
+  { language = 'en', picture }: Short = {},
 ): Promise<void> {
+  const text = texts[language];
   await page.getByRole('textbox', { name: text.name, exact: true }).fill(name);
-  await page.getByRole('button', { name: text.change }).click();
   for (const [field, value] of [
     [text.reps, '2'],
-    [text.hold, '2'],
-    [text.rest, '1'],
+    [text.hold_seconds, '2'],
+    [text.rest_seconds, '1'],
   ] as const) {
     await page.getByRole('textbox', { name: field, exact: true }).fill(value);
   }
   if (picture) {
     const file = { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: picture };
-    await page.getByLabel(text.choose).setInputFiles(file);
-    await expect(page.getByRole('img')).toBeVisible();
+    await page.getByLabel(text.choose_photo).setInputFiles(file);
+    await expect(page.getByRole('img', { name: text.photo_mine })).toBeVisible();
   }
   await page.getByRole('button', { name: text.create, exact: true }).click();
   await expect(page.getByRole('link', { name })).toBeVisible();
 }
 
+/** Makes an own exercise from Today: out of the welcome, or out of a plan by way of the exercises. */
+export async function create(page: Page, name: string, picture?: Buffer): Promise<void> {
+  const own = page.getByRole('link', { name: 'Make my own exercise' });
+  const add = page.getByRole('link', { name: 'Add an exercise' });
+  await expect(own.or(add)).toBeVisible();
+  if (await add.count()) await add.click();
+  await own.click();
+  await createShort(page, name, { picture });
+}
+
+/** The first screen of all, also after everything was deleted. */
+export async function expectWelcome(page: Page): Promise<void> {
+  await expect(page.getByRole('link', { name: 'Choose my exercises' })).toBeVisible();
+}
+
 /** Lets the coach run until this address is open, or this text is on the screen. */
-export async function runUntil(page: Page, goal: string): Promise<void> {
-  for (let step = 0; step < 800; step++) {
+export async function runUntil(page: Page, goal: string, step = 500): Promise<void> {
+  for (let count = 0; count < 800; count++) {
     if (new URL(page.url()).pathname === goal) return;
     if (!goal.startsWith('/') && (await page.getByText(goal).count())) return;
-    await page.clock.runFor(500);
+    await page.clock.runFor(step);
   }
   throw new Error(`Still at ${page.url()}, without "${goal}"`);
 }
@@ -94,7 +86,7 @@ export async function onServer(page: Page): Promise<{
   me: { username: string | null; is_guest: boolean };
   workouts: { name: string; photo_url: string | null; mine: boolean }[];
   list: unknown[];
-  sessions: { done: number; target: number }[];
+  sessions: { status: string; done: number; target: number }[];
 }> {
   return page.evaluate(async () => (await fetch('/api/bootstrap')).json());
 }

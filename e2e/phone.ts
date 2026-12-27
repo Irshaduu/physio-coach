@@ -1,17 +1,29 @@
 import { expect, type Page } from '@playwright/test';
-import library from '../shared/library.json';
-import { en } from '../web/src/text/en';
-import { ml } from '../web/src/text/ml';
+import type { Numbers } from '../web/src/api/types';
+import { EXERCISES, type Exercise, picturePath } from '../web/src/library';
+import { type Language, type Texts, texts } from '../web/src/text/texts';
 
 /** A phone filled for the tests of single screens, and the coach on it. */
 
-export type Language = 'en' | 'ml';
-export type Tools = { page: Page; text: typeof en; language: Language };
+export { type Language, texts };
+export type Tools = { page: Page; text: Texts; language: Language };
+type Word = { [Key in keyof Texts]: Texts[Key] extends string ? Key : never }[keyof Texts];
 
-export const texts = { en, ml };
+export type State = {
+  name: string;
+  /** Has to be in sight at once, also on the smallest phone. */
+  main?: Word[];
+  open: (tools: Tools) => Promise<void>;
+};
+
+/** The longest step that is still allowed as a name. */
+const LONG_NAME = EXERCISES.flatMap(({ steps_ml }) => steps_ml)
+  .filter((step) => step.length <= 80)
+  .reduce((longest, step) => (step.length > longest.length ? step : longest));
+/** What somebody called their own exercises: a short name and a long one. */
 export const NAMES = {
   en: ['Wrist curl', 'Straighten both knees slowly while sitting on the edge of the bed'],
-  ml: ['കൈത്തണ്ട മടക്കൽ', 'കട്ടിലിന്റെ അരികിൽ ഇരുന്ന് രണ്ട് മുട്ടും പതുക്കെ നിവർത്തുക'],
+  ml: [texts.ml.name_example, LONG_NAME],
 };
 export const ME = {
   id: 0,
@@ -23,6 +35,13 @@ export const ME = {
   daily_goal: 1,
 };
 export const id = (number: number) => `00000000-0000-4000-8000-${String(number).padStart(12, '0')}`;
+
+/** An exercise of the library, by its short name. */
+export function exercise(slug: string): Exercise {
+  const found = EXERCISES.find((each) => each.slug === slug);
+  if (!found) throw new Error(`No exercise "${slug}"`);
+  return found;
+}
 
 type Row = Record<string, unknown>;
 /** Puts rows into the phone's own tables, as if they had always been there. */
@@ -47,9 +66,18 @@ export async function put(page: Page, rows: Record<string, Row[]>): Promise<void
   );
 }
 
-type Phone = { mine?: number; ready?: number; me?: Partial<typeof ME>; days?: number[] };
+export type Phone = {
+  /** How many exercises of their own. */
+  mine?: number;
+  /** Exercises of the library: so many, or these. */
+  ready?: number | string[];
+  numbers?: Partial<Numbers>;
+  me?: Partial<typeof ME>;
+  /** So many days ago there was a session. */
+  days?: number[];
+};
 
-/** Opens the app on a phone that has workouts and, so many days ago, sessions. No server. */
+/** Opens the app on a phone that has all this already. No server. */
 export async function phone(
   { page, language }: Tools,
   address: string,
@@ -57,7 +85,7 @@ export async function phone(
 ): Promise<void> {
   await page.route('**/api/**', (route) => route.abort());
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await opened(page);
   const own = NAMES[language].slice(0, has.mine ?? 0).map((name, index) => ({
     id: id(index + 1),
     name,
@@ -65,22 +93,28 @@ export async function phone(
     mine: true,
     name_ml: '',
     description_ml: '',
-    body_part: null,
+    body_part: index ? 'knee' : null,
     photo_url: null,
+    suggested: null,
   }));
-  const ready = library.workouts.slice(0, has.ready ?? 0).map((each) => ({
+  const { ready = 0 } = has;
+  const library = typeof ready === 'number' ? EXERCISES.slice(0, ready) : ready.map(exercise);
+  const chosen = library.map((each) => ({
     ...each,
     mine: false,
-    photo_url: each.static_photo,
+    photo_url: picturePath(each),
   }));
-  const numbers = { reps: 4, hold_seconds: 10, rest_seconds: 5 };
   const now = await page.evaluate(() => Date.now());
   await put(page, {
-    workouts: [...own, ...ready],
-    list: [...own, ...ready].map((each, position) => ({
-      workout_id: each.id,
+    workouts: [...own, ...chosen],
+    list: [...own, ...chosen].map(({ id, suggested }, position) => ({
+      workout_id: id,
       position,
-      ...numbers,
+      reps: 4,
+      hold_seconds: 10,
+      rest_seconds: 5,
+      both_sides: suggested?.both_sides ?? false,
+      ...has.numbers,
     })),
     sessions: (has.days ?? []).map((ago) => ({
       id: id(1000 + ago),
@@ -94,21 +128,25 @@ export async function phone(
     settings: [{ key: 'me', value: { ...ME, language, ...has.me } }],
   });
   await page.goto(address);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await opened(page);
 }
 
-/** Starts the list and lets the coach run until this is true. */
+/** Every screen has a title. That of the welcome is only for screen readers. */
+const opened = (page: Page) => expect(page.getByRole('heading', { level: 1 })).toBeAttached();
+
+/** Starts the plan and lets the coach run until this is true. */
 export async function coach(tools: Tools, until: () => Promise<boolean>, has: Phone = { mine: 2 }) {
   const { page, text } = tools;
   await phone(tools, '/', has);
-  await page.getByRole('button', { name: text.start }).click();
+  await page.getByRole('button', { name: text.start, exact: true }).click();
   await run(page, until);
 }
 
-export async function run(page: Page, until: () => Promise<boolean>) {
-  for (let step = 0; step < 700; step++) {
+/** Every second of a session is seen, and no more: the tests wait for a hundred of them. */
+export async function run(page: Page, until: () => Promise<boolean>, step = 800) {
+  for (let done = 0; done < 200_000; done += step) {
     if (await until()) return;
-    await page.clock.runFor(300);
+    await page.clock.runFor(step);
   }
   throw new Error('The coach never came there');
 }

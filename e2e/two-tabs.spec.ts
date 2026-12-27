@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect } from '@playwright/test';
-import { create, openedTwice, saveAs, test } from './bad-line';
-import { newName, openApp, runUntil } from './helpers';
+import { openedTwice, saveAs, test } from './bad-line';
+import { create, expectWelcome, newName, openApp, runUntil } from './helpers';
 
 test('an update waits for a tap, also when the tap comes in another tab', async ({
   page,
@@ -20,7 +20,7 @@ test('an update waits for a tap, also when the tap comes in another tab', async 
       : undefined;
   await page.goto(`${line.address}/me`);
   await expect(page.getByText('A new version is ready.')).toBeVisible();
-  await page.getByRole('link', { name: 'Workouts' }).click();
+  await page.getByRole('link', { name: 'Today' }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
 
@@ -33,7 +33,7 @@ test('an update waits for a tap, also when the tap comes in another tab', async 
   );
   await second.getByRole('button', { name: 'Update now' }).click();
   await expect(second.getByText('A new version is ready.')).toHaveCount(0);
-  expect(await reloaded).toBe(false); // it would stop the workout
+  expect(await reloaded).toBe(false); // it would stop the session
 });
 
 test('signed out in one tab while another one counts: the next person sees nothing of it', async ({
@@ -46,16 +46,16 @@ test('signed out in one tab while another one counts: the next person sees nothi
   await saveAs(page, line.address, newName());
   await page.goto(line.address);
   await page.getByRole('button', { name: 'Start' }).click();
-  await runUntil(page, '1 of 2 times');
+  await runUntil(page, '1 of 2');
   const second = await context.newPage();
   await second.goto(`${line.address}/me`);
   await second.getByRole('button', { name: 'Sign out' }).click();
-  await expect(second.getByRole('link', { name: 'Create my first workout' })).toBeVisible();
+  await expectWelcome(second);
   for (let step = 0; step < 60; step++) await page.clock.runFor(500); // the first tab goes on
 
   await second.goto(`${line.address}/progress`);
   await expect(second.getByText('After your first session you see here')).toBeVisible();
   await second.goto(line.address);
-  await expect(second.getByRole('link', { name: 'Create my first workout' })).toBeVisible();
+  await expectWelcome(second);
   await expect(second.getByText('A private name')).toHaveCount(0);
 });

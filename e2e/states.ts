@@ -1,9 +1,9 @@
 import { expect, type Page } from '@playwright/test';
-import library from '../shared/library.json';
 import { photo } from './helpers';
 import {
   ACCOUNT,
   coach,
+  exercise,
   hour,
   id,
   type Language,
@@ -15,27 +15,44 @@ import {
   put,
   refused,
   run,
+  type State,
   TEN,
   type Tools,
   texts,
 } from './phone';
+import { SESSION_STATES } from './session-states';
 
-/** Every state of every screen, each reached from an empty phone, in both languages. */
-type State = { name: string; open: (tools: Tools) => Promise<void> };
-
+/**
+ * Every state of every screen, each reached from an empty phone, in both languages. The first word
+ * of a name is the screen.
+ */
 export const STATES: State[] = [
-  { name: 'first time', open: (at) => phone(at, '/') },
-  { name: 'workouts 1', open: (at) => phone(at, '/', { mine: 1 }) },
-  { name: 'workouts 9', open: (at) => phone(at, '/', { mine: 2, ready: 7 }) },
+  { name: 'welcome', main: ['welcome_choose'], open: (at) => phone(at, '/') },
   {
-    name: 'workouts order',
+    name: 'welcome undo',
+    main: ['undo', 'welcome_choose'],
+    open: async (at) => {
+      await phone(at, `/workouts/${id(1)}`, { mine: 1 });
+      await at.page.getByRole('button', { name: at.text.delete_workout }).click();
+      await expect(at.page.getByRole('button', { name: at.text.undo })).toBeVisible();
+    },
+  },
+  {
+    name: 'today',
+    main: ['start'],
+    open: (at) => phone(at, '/', { mine: 2, ready: 7, days: TEN }),
+  },
+  { name: 'today with one exercise', main: ['start'], open: (at) => phone(at, '/', { mine: 1 }) },
+  {
+    name: 'today sorting',
     open: async (at) => {
       await phone(at, '/', { mine: 2, ready: 2 });
       await at.page.getByRole('button', { name: at.text.change_order }).click();
     },
   },
   {
-    name: 'workouts undo',
+    name: 'today undo',
+    main: ['undo'],
     open: async (at) => {
       await phone(at, '/', { mine: 2, ready: 2 });
       await at.page.locator(`a[href="/workouts/${id(2)}"]`).click();
@@ -44,16 +61,66 @@ export const STATES: State[] = [
     },
   },
   {
-    name: 'workouts continue',
+    name: 'today with an open session',
+    main: ['continue'],
     open: async (at) => {
       await coach(at, phase(at.page, at.text.relax, 4));
       await at.page.goto('/');
       await expect(at.page.getByRole('button', { name: at.text.start_again })).toBeVisible();
     },
   },
-  { name: 'new empty', open: (at) => phone(at, '/new') },
   {
-    name: 'new error',
+    name: 'today, scrolled past Start',
+    open: async (at) => {
+      await phone(at, '/', { mine: 2, ready: 7 });
+      await at.page.locator('ol li').last().scrollIntoViewIfNeeded();
+      const start = at.page.getByRole('button', { name: at.text.start, exact: true });
+      await expect(start).toHaveCount(2);
+      await expect(start.last()).toBeInViewport({ ratio: 1 });
+    },
+  },
+  { name: 'exercises', main: ['to_plan'], open: (at) => phone(at, '/exercises', { ready: 2 }) },
+  {
+    name: 'exercises of the knee',
+    main: ['to_plan'],
+    open: (at) => phone(at, '/exercises?part=knee', { ready: ['quad-set', 'heel-slide'] }),
+  },
+  {
+    name: 'exercises, a set is added',
+    main: ['to_plan'],
+    open: async (at) => {
+      await phone(at, '/exercises?part=knee');
+      const all = at.page.getByRole('button', { name: at.text.add_set(5) }).first();
+      await all.click();
+      await expect(at.page.getByRole('button', { name: at.text.set_added }).first()).toBeVisible();
+    },
+  },
+  { name: 'exercises found', open: (at) => search(at, at.text.need.towel) },
+  { name: 'exercises, nothing found', open: (at) => search(at, 'xyz') },
+  {
+    name: 'exercise',
+    main: ['add_to_plan'],
+    open: (at) => phone(at, `/exercises/${exercise('quad-set').id}`),
+  },
+  {
+    name: 'exercise in the plan',
+    main: ['in_plan', 'take_off'],
+    open: (at) => phone(at, `/exercises/${exercise('quad-set').id}`, { ready: ['quad-set'] }),
+  },
+  {
+    name: 'exercise undo',
+    main: ['undo', 'add_to_plan'],
+    open: async (at) => {
+      await phone(at, `/exercises/${exercise('quad-set').id}`, { ready: ['quad-set'] });
+      await at.page.getByRole('button', { name: at.text.take_off }).click();
+      await expect(at.page.getByRole('button', { name: at.text.undo })).toBeVisible();
+    },
+  },
+  { name: 'exercise that is gone', main: ['back'], open: (at) => phone(at, '/exercises/unknown') },
+  { name: 'own, new', main: ['create'], open: (at) => phone(at, '/new') },
+  {
+    name: 'own without a name',
+    main: ['create'],
     open: async (at) => {
       await phone(at, '/new');
       await at.page.locator('button[type=submit]').click();
@@ -61,7 +128,8 @@ export const STATES: State[] = [
     },
   },
   {
-    name: 'new photo',
+    name: 'own photo',
+    main: ['create'],
     open: async (at) => {
       await phone(at, '/new');
       const file = { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: await photo(at.page) };
@@ -70,7 +138,8 @@ export const STATES: State[] = [
     },
   },
   {
-    name: 'new photo failed',
+    name: 'own photo failed',
+    main: ['create'],
     open: async (at) => {
       await phone(at, '/new');
       const file = { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('no') };
@@ -79,102 +148,27 @@ export const STATES: State[] = [
     },
   },
   {
-    name: 'new numbers',
-    open: async (at) => {
-      await phone(at, '/new');
-      await at.page.getByRole('button', { name: at.text.change_numbers }).click();
-    },
-  },
-  { name: 'change own', open: (at) => phone(at, `/workouts/${id(2)}`, { mine: 2 }) },
-  {
-    name: 'change ready',
-    open: (at) => phone(at, `/workouts/${library.workouts[7]?.id}`, { ready: 9 }),
-  },
-  { name: 'ready', open: (at) => phone(at, '/ready') },
-  {
-    name: 'ready added',
-    open: async (at) => {
-      await phone(at, '/ready');
-      await at.page.locator('li button').first().click();
-      await expect(at.page.locator('li button').first()).toHaveAttribute('aria-disabled', 'true');
-    },
-  },
-  { name: 'ready none', open: (at) => phone(at, '/ready', { ready: 9 }) },
-  { name: 'coach intro', open: (at) => coach(at, phase(at.page, at.text.about_safety)) },
-  { name: 'coach hold', open: (at) => coach(at, phase(at.page, at.text.hold, 7)) },
-  { name: 'coach relax', open: (at) => coach(at, phase(at.page, at.text.relax, 4)) },
-  { name: 'coach break', open: (at) => coach(at, phase(at.page, at.text.rest, 58)) },
-  {
-    name: 'coach paused',
-    open: async (at) => {
-      await coach(at, phase(at.page, at.text.hold, 7));
-      await at.page.getByRole('button', { name: at.text.pause }).click();
-    },
+    name: 'own, change',
+    main: ['save'],
+    open: (at) => phone(at, `/workouts/${id(2)}`, { mine: 2 }),
   },
   {
-    name: 'coach away',
-    open: async (at) => {
-      await coach(at, phase(at.page, at.text.hold, 7));
-      await at.page.clock.fastForward(120_000);
-      await run(at.page, phase(at.page, at.text.paused_away));
-    },
+    name: 'own that is gone',
+    main: ['to_plan'],
+    open: (at) => phone(at, `/workouts/${id(2)}`, { mine: 1 }),
   },
-  {
-    name: 'coach after skip',
-    open: async (at) => {
-      await coach(at, phase(at.page, at.text.hold, 7), { mine: 2, ready: 1 });
-      await at.page.getByRole('button', { name: at.text.skip }).click();
-      await expect(at.page.getByRole('button', { name: at.text.go_back })).toBeVisible();
-    },
-  },
-  {
-    name: 'coach stop, nothing done',
-    open: async (at) => {
-      await coach(at, phase(at.page, at.text.hold, 7));
-      await at.page.getByRole('button', { name: at.text.stop, exact: true }).click();
-    },
-  },
-  {
-    name: 'coach stop, something done',
-    open: async (at) => {
-      await coach(at, phase(at.page, at.text.relax, 4));
-      await at.page.getByRole('button', { name: at.text.stop, exact: true }).click();
-    },
-  },
-  {
-    name: 'coach after a reload',
-    open: async (at) => {
-      await coach(at, phase(at.page, at.text.relax, 4));
-      await at.page.reload();
-      await run(at.page, phase(at.page, at.text.to_workouts));
-    },
-  },
-  {
-    name: 'coach without a session',
-    open: async (at) => {
-      await phone(at, '/go');
-      await run(at.page, phase(at.page, at.text.no_run));
-    },
-  },
-  ...[
-    [20, 20],
-    [0, 20],
-  ].map(([done, target]) => ({
-    name: `finished ${done}`,
-    open: async (at: Tools) => {
-      await phone(at, '/done', { mine: 1, days: [0] });
-      await at.page.evaluate((usr) => history.replaceState({ usr, key: 'finish', idx: 0 }, ''), {
-        done,
-        target,
-      });
-      await at.page.reload();
-      await expect(at.page.getByRole('heading', { level: 1 })).toBeVisible();
-    },
-  })),
+  ...SESSION_STATES,
+  { name: 'progress', open: (at) => phone(at, '/progress', { days: TEN }) },
   { name: 'progress 0', open: (at) => phone(at, '/progress') },
   { name: 'progress 1', open: (at) => phone(at, '/progress', { days: [0] }) },
-  { name: 'progress 10', open: (at) => phone(at, '/progress', { days: TEN }) },
   { name: 'progress 400', open: (at) => phone(at, '/progress', { days: many(400) }) },
+  {
+    name: 'progress, the month before',
+    open: async (at) => {
+      await phone(at, '/progress', { days: many(40) });
+      await at.page.getByRole('button', { name: at.text.month_before }).click();
+    },
+  },
   {
     name: 'progress at night',
     open: async (at) => {
@@ -183,15 +177,10 @@ export const STATES: State[] = [
       await expect(at.page.getByText(at.text.at_night)).toBeVisible();
     },
   },
-  {
-    name: 'me guest',
-    open: async (at) => {
-      await phone(at, '/me');
-      await at.page.locator('summary').click();
-    },
-  },
+  { name: 'me', main: ['title_save'], open: (at) => phone(at, '/me') },
   {
     name: 'me delete',
+    main: ['keep', 'yes_delete'],
     open: async (at) => {
       await phone(at, '/me');
       await at.page.getByRole('button', { name: at.text.delete_everything }).click();
@@ -217,6 +206,7 @@ export const STATES: State[] = [
   },
   {
     name: 'me sign out anyway',
+    main: ['cancel', 'sign_out_anyway'],
     open: async (at) => {
       await phone(at, '/me', { me: ACCOUNT });
       await put(at.page, {
@@ -230,9 +220,10 @@ export const STATES: State[] = [
       await expect(at.page.getByRole('dialog')).toBeVisible();
     },
   },
-  { name: 'save', open: (at) => phone(at, '/save') },
+  { name: 'save', main: ['title_save'], open: (at) => phone(at, '/save') },
   {
     name: 'save missing',
+    main: ['title_save'],
     open: async (at) => {
       await phone(at, '/save');
       await at.page.locator('button[type=submit]').click();
@@ -240,15 +231,17 @@ export const STATES: State[] = [
   },
   {
     name: 'save weak password',
+    main: ['title_save'],
     open: async (at) => {
       await phone(at, '/save');
       await refused(at, 422, 'weak_password', 'password');
     },
   },
-  { name: 'saved', open: (at) => phone(at, '/save', { me: ACCOUNT }) },
-  { name: 'sign in', open: (at) => phone(at, '/sign-in') },
+  { name: 'saved', main: ['to_plan'], open: (at) => phone(at, '/save', { me: ACCOUNT }) },
+  { name: 'sign in', main: ['title_sign_in'], open: (at) => phone(at, '/sign-in') },
   {
     name: 'sign in wrong',
+    main: ['title_sign_in'],
     open: async (at) => {
       await phone(at, '/sign-in');
       await refused(at, 401, 'wrong_sign_in');
@@ -256,6 +249,7 @@ export const STATES: State[] = [
   },
   {
     name: 'demo in use',
+    main: ['to_plan'],
     open: async (at) => {
       await phone(at, '/demo', { mine: 1, me: ACCOUNT });
       await expect(at.page.getByText(at.text.demo_not_empty)).toBeVisible();
@@ -263,6 +257,7 @@ export const STATES: State[] = [
   },
   {
     name: 'demo failed',
+    main: ['try_again'],
     open: async (at) => {
       await phone(at, '/demo');
       await expect(at.page.getByRole('button', { name: at.text.try_again })).toBeVisible();
@@ -270,7 +265,18 @@ export const STATES: State[] = [
   },
 ];
 
+async function search(at: Tools, words: string) {
+  await phone(at, '/exercises');
+  await at.page.getByRole('searchbox').fill(words);
+  await expect(at.page.getByRole('status').first()).toBeVisible();
+}
+
 export async function openState(page: Page, language: Language, state: State): Promise<void> {
+  const text = texts[language];
   await page.clock.install({ time: hour(10) });
-  await state.open({ page, language, text: texts[language] });
+  await state.open({ page, language, text });
+  for (const word of state.main ?? []) {
+    const control = page.getByRole('button', { name: text[word] });
+    await expect(control.or(page.getByRole('link', { name: text[word] })).first()).toBeVisible();
+  }
 }

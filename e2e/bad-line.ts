@@ -1,7 +1,7 @@
 import { createServer, request, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { test as base, expect, type Page } from '@playwright/test';
-import { createShort, PASSWORD } from './helpers';
+import { PASSWORD } from './helpers';
 
 /**
  * What the line does with one question. `lost`: the server does the work, but nothing of its answer
@@ -72,11 +72,6 @@ export const test = base.extend<{ line: Awaited<ReturnType<typeof badLine>> }>({
     line.close();
   },
 });
-
-export async function create(page: Page, name: string, picture?: Buffer): Promise<void> {
-  await page.getByRole('link', { name: /^(Create my first|Add a) workout$/ }).click();
-  await createShort(page, name, { picture });
-}
 
 export async function account(page: Page, button: string, username: string): Promise<void> {
   await page.getByLabel('Username').fill(username);
