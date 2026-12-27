@@ -30,24 +30,27 @@ export function FinishedScreen() {
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-center">
       <PhaseLight light={nothing ? null : 'green'} />
-      <div className="flex flex-1 animate-in flex-col items-center justify-center gap-5 py-8">
+      <div className="flex flex-1 animate-in flex-col items-center justify-center gap-5 py-4 tall:py-8">
         {!nothing && (
-          <Ring
-            part={(percent ?? 100) / 100}
-            thick={5}
-            className="w-[min(17rem,38dvh)] aspect-square"
-          >
-            <span className="stage size-[84%] overflow-hidden rounded-full">
-              <Living
-                scene={CHEER}
-                act="show"
-                className="mx-auto h-full w-[133%] -translate-x-[12.4%]"
-              />
-            </span>
-          </Ring>
+          // As large as there is room for: the button below has to be in sight.
+          <div className="grid max-h-68 min-h-28 w-full flex-[1_1_7rem] place-items-center [container-type:size]">
+            <Ring
+              part={(percent ?? 100) / 100}
+              thick={5}
+              className="w-[min(100cqw,100cqh)] aspect-square"
+            >
+              <span className="stage size-[84%] overflow-hidden rounded-full">
+                <Living
+                  scene={CHEER}
+                  act="show"
+                  className="mx-auto h-full w-[133%] -translate-x-[12.4%]"
+                />
+              </span>
+            </Ring>
+          </div>
         )}
         <div className="grid gap-2">
-          <Title className="text-3xl">{title}</Title>
+          <Title className="tall:text-3xl">{title}</Title>
           {percent !== null && (
             <p className="text-lg text-soft">
               {nothing ? text.finished_nothing : text.finished_part(percent)}
@@ -71,6 +74,9 @@ export function FinishedScreen() {
   );
 }
 
+/** Two beside each other, also on the smallest phone. */
+const FACT = 'surface flex max-w-44 flex-[1_1_8rem] flex-col-reverse justify-end px-3 py-3.5';
+
 function Facts({ done }: { done: number }) {
   const text = useText();
   const sessions = useSessions();
@@ -80,13 +86,13 @@ function Facts({ done }: { done: number }) {
     today(),
   );
   return (
-    <dl className="flex flex-wrap justify-center gap-3">
-      <div className="surface flex min-w-32 flex-col-reverse px-5 py-3.5">
+    <dl className="flex w-full flex-wrap justify-center gap-3">
+      <div className={FACT}>
         <dt className="text-sm text-soft">{text.finished_times(done)}</dt>
         <dd className="text-2xl font-semibold tabular-nums">{done}</dd>
       </div>
       {inARow > 0 && (
-        <div className="surface flex min-w-32 flex-col-reverse px-5 py-3.5">
+        <div className={FACT}>
           <dt className="text-sm text-soft">{text.days_in_a_row(inARow)}</dt>
           <dd className="flex items-center justify-center gap-1.5 text-2xl font-semibold text-amber tabular-nums">
             <Icon name="flame" size={24} />

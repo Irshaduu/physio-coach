@@ -45,7 +45,7 @@ export function MonthCalendar({ all }: { all: Day[] }) {
           />
         </div>
       </div>
-      <div aria-hidden="true" className="grid grid-cols-7 pb-1.5 text-center text-sm text-soft">
+      <div aria-hidden="true" className="grid grid-cols-7 pb-1.5 text-center text-tab text-soft">
         {Array.from({ length: 7 }, (_, index) => {
           const date = at('2026-12-21', index); // a Monday
           return <span key={date}>{weekday(date, language)}</span>;
@@ -60,18 +60,18 @@ export function MonthCalendar({ all }: { all: Day[] }) {
             <li
               key={date}
               style={index ? undefined : { gridColumnStart: empty + 1 }}
-              className={`grid place-items-center ${date > now ? 'opacity-35' : ''}`}
+              className="grid place-items-center"
             >
               {day ? (
                 <Ring part={day.score / 100} thick={11} className="aspect-square w-full max-w-10">
-                  <span aria-hidden="true" className="text-sm font-medium tabular-nums">
+                  <span aria-hidden="true" className="text-tab font-medium tabular-nums">
                     {index + 1}
                   </span>
                 </Ring>
               ) : (
                 <span
                   aria-hidden="true"
-                  className={`grid aspect-square w-full max-w-10 place-items-center rounded-full text-sm text-soft tabular-nums ${date === now ? 'outline-2 outline-strong -outline-offset-2' : ''}`}
+                  className={`grid aspect-square w-full max-w-10 place-items-center rounded-full text-tab tabular-nums ${date > now ? 'text-faint' : 'text-soft'} ${date === now ? 'outline-2 outline-strong -outline-offset-2' : ''}`}
                 >
                   {index + 1}
                 </span>

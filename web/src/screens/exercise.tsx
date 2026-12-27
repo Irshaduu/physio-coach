@@ -153,14 +153,14 @@ type FactProps = { icon: IconName; colour: string; name: string; children: React
 
 function Fact({ icon, colour, name, children }: FactProps) {
   return (
-    <div className="surface flex gap-3.5 p-4">
-      <span className={`pt-0.5 ${colour}`}>
-        <Icon name={icon} />
-      </span>
-      <div>
-        <dt className="font-medium">{name}</dt>
-        <dd className="text-soft first-letter:uppercase">{children}</dd>
-      </div>
+    <div className="surface relative py-4 pr-4 pl-13">
+      <dt className="font-medium">
+        <span className={`absolute top-4.5 left-4 ${colour}`}>
+          <Icon name={icon} />
+        </span>
+        {name}
+      </dt>
+      <dd className="text-soft first-letter:uppercase">{children}</dd>
     </div>
   );
 }

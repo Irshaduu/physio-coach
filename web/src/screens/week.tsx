@@ -27,7 +27,7 @@ export function Week() {
         {inARow > 1 && (
           <Link
             to="/progress"
-            className="-my-3 flex min-h-12 desk:my-0 flex-none items-center gap-1.5 rounded-full font-semibold text-amber"
+            className="-my-3 flex min-h-12 min-w-12 desk:my-0 flex-none items-center justify-end gap-1.5 rounded-full font-semibold text-amber"
           >
             <Icon name="flame" size={20} />
             {inARow}
@@ -62,14 +62,14 @@ function DayRing({ date, day, now }: { date: string; day: Day | undefined; now: 
             <Icon name="done" size={16} />
           </span>
         ) : (
-          <span aria-hidden="true" className="text-sm font-medium text-soft tabular-nums">
+          <span aria-hidden="true" className="text-tab font-medium text-soft tabular-nums">
             {Number(date.slice(8))}
           </span>
         )}
       </Ring>
       <span
         aria-hidden="true"
-        className={`text-sm ${now ? 'font-semibold text-green' : 'text-soft'}`}
+        className={`text-tab ${now ? 'font-semibold text-green' : 'text-soft'}`}
       >
         {weekday(date, language)}
       </span>

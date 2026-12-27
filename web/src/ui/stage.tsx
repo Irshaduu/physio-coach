@@ -25,7 +25,7 @@ export function Picture(props: PictureProps) {
   const source = photo ?? (part && known ? staticAddress(partPath(part)) : null);
   return (
     <span
-      className={`stage relative grid aspect-4/3 place-items-center overflow-hidden ${className}`}
+      className={`stage relative grid aspect-4/3 place-items-center overflow-hidden [container-type:inline-size] ${className}`}
     >
       {source ? (
         <img
@@ -36,7 +36,7 @@ export function Picture(props: PictureProps) {
           className={`size-full ${drawn || !photo ? 'object-contain' : 'object-cover'}`}
         />
       ) : (
-        <span aria-hidden="true" className="text-3xl font-semibold text-green">
+        <span aria-hidden="true" className="text-[min(2.125rem,38cqw)] font-semibold text-green">
           {firstLetter(name)}
         </span>
       )}

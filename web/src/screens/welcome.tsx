@@ -42,8 +42,10 @@ export function Welcome() {
             {text.welcome_title}
           </p>
           <p className="mb-1 text-soft desk:mb-4 desk:text-lg">{text.welcome_more}</p>
-          <UndoMessage />
           <div className="z-10 -mx-5 px-5 roomy:pocket:sticky roomy:pocket:bottom-(--tabs) roomy:pocket:bg-linear-to-t roomy:pocket:from-ground roomy:pocket:from-70% roomy:pocket:to-transparent roomy:pocket:pt-5 roomy:pocket:pb-3 desk:mx-0 desk:px-0">
+            <div className="text-left *:not-empty:mb-2 desk:max-w-sm">
+              <UndoMessage />
+            </div>
             <ButtonLink to="/exercises" className="w-full desk:max-w-sm">
               {text.welcome_choose}
             </ButtonLink>
@@ -129,7 +131,7 @@ function HowItWorks() {
             <span className="grid size-12 flex-none place-items-center rounded-full bg-raised text-green">
               <Icon name={icon} />
             </span>
-            <span>
+            <span className="min-w-0 wrap-anywhere">
               <strong className="block text-lg font-semibold">
                 {index + 1}. {name}
               </strong>

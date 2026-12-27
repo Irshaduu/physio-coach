@@ -8,6 +8,8 @@ type ScreenProps = {
   children?: ReactNode;
   /** The main button. It stays in sight while the rest scrolls. */
   foot?: ReactNode;
+  /** Nothing is in the foot now. */
+  clear?: boolean;
   back?: boolean;
   /** Above the title. */
   top?: ReactNode;
@@ -20,7 +22,7 @@ type ScreenProps = {
 };
 
 export function Screen(props: ScreenProps) {
-  const { title, children, foot, back, top, side, tabbed, wide } = props;
+  const { title, children, foot, clear, back, top, side, tabbed, wide } = props;
   const isFirst = useLocation().key === 'default'; // the app has just been opened: no time to lose
   return (
     <main
@@ -37,13 +39,17 @@ export function Screen(props: ScreenProps) {
         </header>
         {children}
       </div>
-      {foot && <Foot tabbed={tabbed}>{foot}</Foot>}
+      {foot && (
+        <Foot tabbed={tabbed} clear={clear}>
+          {foot}
+        </Foot>
+      )}
     </main>
   );
 }
 
-/** Stays at the bottom while the rest scrolls below it and fades away. `clear`: it is empty now. */
-export function Foot(props: { tabbed?: boolean; clear?: boolean; children: ReactNode }) {
+/** Stays at the bottom while the rest scrolls below it and fades away. */
+function Foot(props: { tabbed?: boolean; clear?: boolean; children: ReactNode }) {
   const { tabbed, clear, children } = props;
   return (
     <div
