@@ -11,6 +11,9 @@ URL.createObjectURL = () => `blob:picture-${++count}`;
 URL.revokeObjectURL = () => {};
 
 Element.prototype.scrollIntoView = () => {}; // jsdom has no layout
+Element.prototype.getClientRects = function () {
+  return (this.isConnected ? [{}] : []) as unknown as DOMRectList; // so everything counts as seen
+};
 
 // Nor does it paint or measure. The coach on the screen stays away, and nobody is told of a size or
 // of what comes into sight. The tests that are about it bring their own.

@@ -1,4 +1,4 @@
-import { type ReactNode, useLayoutEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router';
 import { useText } from '../text';
 import { Icon } from './icon';
@@ -97,10 +97,18 @@ export function Title({ children, className = '' }: { children: ReactNode; class
   const title = useRef<HTMLHeadingElement>(null);
   usePlace(); // before the plan looks for a new exercise
   useLayoutEffect(() => title.current?.focus({ preventScroll: true }), []);
+  const last = useRef<EventTarget | null>(null); // what had the focus: an iPhone gives it to no button
+  useEffect(() => {
+    const keep = ({ target }: FocusEvent) => {
+      last.current = target;
+    };
+    document.addEventListener('focusin', keep);
+    return () => document.removeEventListener('focusin', keep);
+  }, []);
   useLayoutEffect(() => {
-    const { activeElement: at, body } = document;
-    const isGone = at === body || (at instanceof HTMLButtonElement && !at.getClientRects().length);
-    if (isGone) title.current?.focus({ preventScroll: true });
+    const button = last.current;
+    if (!(button instanceof HTMLElement) || !button.matches('a, button')) return;
+    if (!button.getClientRects().length) title.current?.focus({ preventScroll: true });
   });
   return (
     <h1 ref={title} tabIndex={-1} className={`min-w-0 outline-none wrap-anywhere ${className}`}>

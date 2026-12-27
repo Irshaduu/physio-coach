@@ -1,6 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { useState } from 'react';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import '../screens/test-tools';
 import { Choice } from './choice';
 import { Confirm } from './confirm';
@@ -8,6 +8,8 @@ import { firstLetter } from './first-letter';
 import { NumberStepper } from './number-stepper';
 import { Picture } from './stage';
 import { Switch } from './switch';
+
+afterEach(() => vi.useRealTimers());
 
 function Times({ start = 20 }: { start?: number }) {
   const [value, setValue] = useState(start);
@@ -93,6 +95,19 @@ it('a question takes Escape as "no"', () => {
   fireEvent(screen.getByRole('dialog', { name: 'Delete everything?' }), new Event('cancel'));
   expect(no).toHaveBeenCalledOnce();
   expect(yes).not.toHaveBeenCalled();
+});
+
+it('a question does not take the second tap of shaky hands as "yes"', () => {
+  vi.useFakeTimers();
+  const [no, yes] = [vi.fn(), vi.fn()];
+  render(<Confirm title="Stop this session?" no="Continue" yes="Stop" onNo={no} onYes={yes} />);
+  const button = screen.getByRole('button', { name: 'Stop' });
+  act(() => void vi.advanceTimersByTime(900));
+  fireEvent.click(button, { detail: 2 });
+  expect(yes).not.toHaveBeenCalled();
+  act(() => void vi.advanceTimersByTime(100));
+  fireEvent.click(button, { detail: 1 });
+  expect(yes).toHaveBeenCalledOnce();
 });
 
 it('a tile shows one whole letter, also in Malayalam', () => {
