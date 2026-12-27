@@ -46,7 +46,7 @@ function Names({ parts, chosen, onChoose }: BodyMapProps & { parts: string[] }) 
               type="button"
               aria-pressed={on}
               onClick={() => onChoose(on ? null : id)}
-              className="min-h-14 rounded-field bg-ground/55 px-1 py-1.5 text-sm leading-tight font-medium outline outline-line backdrop-blur-xs transition-transform duration-200 ease-out hover:bg-ground/75 active:scale-95 aria-pressed:bg-go aria-pressed:text-on-go"
+              className="min-h-14 rounded-field bg-ground/55 px-0.5 py-1.5 text-sm leading-tight font-medium outline outline-line backdrop-blur-xs transition-transform duration-200 ease-out hover:bg-ground/75 active:scale-95 aria-pressed:bg-go aria-pressed:text-on-go"
             >
               {language === 'ml' ? part.name_ml : part.name}
             </button>

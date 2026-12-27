@@ -32,8 +32,10 @@ export function ExerciseCard({ exercise, added, text, language }: ExerciseCardPr
         <Picture name={name} photo={staticAddress(picturePath(exercise))} drawn className="w-full">
           {scene && <Living scene={scene} act="show" className="stage absolute inset-0" />}
         </Picture>
-        <span className="block p-3.5 pt-3 pb-4">
-          <strong className="line-clamp-3 leading-snug font-medium wrap-anywhere">{name}</strong>{' '}
+        <span className="block p-3.5 pt-3 pb-4 max-[22rem]:px-2">
+          <strong className="line-clamp-3 leading-snug font-medium wrap-anywhere max-[22rem]:text-sm">
+            {name}
+          </strong>{' '}
           <span className="mt-1 block text-sm leading-snug text-soft">
             {text.numbers({ ...exercise.suggested, moves: exercise.moves })}
           </span>

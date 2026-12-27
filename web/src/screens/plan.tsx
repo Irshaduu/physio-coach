@@ -130,7 +130,7 @@ function PlanCard({ entry, name, text, number }: PlanCardProps) {
         </span>
       </span>
       <span className="min-w-0 flex-1 desk:p-4">
-        <strong className="line-clamp-2 text-lg leading-snug font-medium wrap-anywhere">
+        <strong className="line-clamp-3 text-lg leading-snug font-medium wrap-anywhere">
           {name}
         </strong>{' '}
         <span className="mt-0.5 block text-sm leading-snug text-soft">

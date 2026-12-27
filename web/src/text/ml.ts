@@ -13,7 +13,7 @@ export const ml: Texts = {
   title_coach: 'സെഷൻ',
   title_progress: 'എന്റെ പുരോഗതി',
   title_me: 'ഞാൻ',
-  title_save: 'പുരോഗതി സൂക്ഷിച്ചു വെക്കാം',
+  title_save: 'പുരോഗതി സൂക്ഷിക്കാം',
   title_sign_in: 'സൈൻ ഇൻ',
   title_demo: 'ഡെമോ',
 
@@ -253,8 +253,8 @@ export const ml: Texts = {
   break_seconds: 'വ്യായാമങ്ങൾക്കിടയിലെ വിശ്രമം',
   the_app: 'ആപ്പ്',
   look: 'നിറം',
-  look_dark: 'ഇരുണ്ടത്',
-  look_light: 'തെളിഞ്ഞത്',
+  look_dark: 'കറുപ്പ്',
+  look_light: 'വെളുപ്പ്',
   look_auto: 'ഫോൺ പോലെ',
   about: 'ആപ്പിനെയും സ്വകാര്യതയെയും കുറിച്ച്',
   about_safety: lines.safety.ml, // the coach says the same

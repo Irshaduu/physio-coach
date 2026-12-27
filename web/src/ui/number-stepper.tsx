@@ -29,11 +29,14 @@ export function NumberStepper(props: NumberStepperProps) {
   return (
     <div className="flex items-center gap-x-3 gap-y-1 not-roomy:flex-wrap">
       {icon && (
-        <span className="text-soft">
+        <span className="text-soft max-[24rem]:hidden">
           <Icon name={icon} size={20} />
         </span>
       )}
-      <label htmlFor={`number-${label}`} className="min-w-0 flex-1 font-medium leading-snug">
+      <label
+        htmlFor={`number-${label}`}
+        className="min-w-0 flex-1 font-medium leading-snug max-[22rem]:text-sm"
+      >
         {label}
       </label>
       <div className="flex flex-none items-center">
@@ -46,7 +49,7 @@ export function NumberStepper(props: NumberStepperProps) {
         >
           <Icon name="minus" size={20} />
         </button>
-        <span className="flex w-18 items-baseline justify-center">
+        <span className="flex w-18 items-baseline justify-center max-[22rem]:w-14">
           <input
             id={`number-${label}`}
             inputMode="numeric"
