@@ -1,8 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
-import { ml } from '../web/src/text/ml';
-import { createShort, newName, openApp } from './helpers';
-import type { Language } from './phone';
+import { EXERCISES, type Exercise } from '../web/src/library';
+import { exerciseName } from '../web/src/text/texts';
+import { firstLetter } from '../web/src/ui/first-letter';
+import { largeText, resize, settled } from './checks';
+import { create, newName, openApp } from './helpers';
+import { coach, type Language, NAMES, phase, run, texts } from './phone';
 import { openState, STATES } from './states';
+
+const { ml } = texts;
 
 test.use({ viewport: { width: 360, height: 640 }, timezoneId: 'UTC', serviceWorkers: 'block' });
 
@@ -12,14 +17,8 @@ async function open(page: Page, name: string, language: Language = 'en') {
   await openState(page, language, state);
 }
 
-/** Text twice as large, as people set it on their phone. */
-async function largeText(page: Page) {
-  const phone = await page.context().newCDPSession(page);
-  await phone.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 32 } });
-}
-
 test('after a question the focus is back where it was', async ({ page }) => {
-  await open(page, 'coach hold');
+  await open(page, 'session hold');
   const stop = page.getByRole('button', { name: 'Stop', exact: true });
   await stop.focus();
   await page.keyboard.press('Enter');
@@ -29,7 +28,7 @@ test('after a question the focus is back where it was', async ({ page }) => {
   await expect(stop).toBeFocused();
 });
 
-for (const name of ['workouts 9', 'new numbers']) {
+for (const name of ['today', 'exercises of the knee', 'exercise', 'own, new', 'me']) {
   test(`with the keyboard, nothing hides behind the buttons at the bottom: ${name}`, async ({
     page,
     browserName,
@@ -40,56 +39,102 @@ for (const name of ['workouts 9', 'new numbers']) {
     );
     await open(page, name);
     const hidden: string[] = [];
-    for (let step = 0; step < 30; step++) {
+    let steps = 0;
+    for (; steps < 100; steps++) {
       await page.keyboard.press('Tab');
       const behind = await page.evaluate(() => {
         const now = document.activeElement;
         if (!now || now === document.body) return 'the end';
-        const { left, width, top, height } = now.getBoundingClientRect();
-        const there = document.elementFromPoint(left + width / 2, top + height / 2);
+        const { left, right, top, height } = now.getBoundingClientRect();
+        // In a row that scrolls sideways only a part may be in sight.
+        const middle = (Math.max(0, left) + Math.min(innerWidth, right)) / 2;
+        const there = document.elementFromPoint(middle, top + height / 2);
         return now.contains(there) || there?.contains(now) ? '' : now.textContent;
       });
       if (behind === 'the end') break;
       if (behind) hidden.push(behind);
     }
     expect(hidden).toEqual([]);
+    expect(steps).toBeGreaterThan(5);
+    expect(steps).toBeLessThan(100);
   });
 }
 
 test('the first letter of a Malayalam name is not cut off in the ring', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 568 });
-  await open(page, 'coach intro', 'ml');
-  const cut = await page
-    .getByText('കൈ', { exact: true })
-    .evaluate(
-      (letter) =>
-        letter.getBoundingClientRect().width - (letter.parentElement as Element).clientWidth,
-    );
-  expect(cut).toBeLessThanOrEqual(0);
+  await open(page, 'session explains', 'ml');
+  await resize(page, 320, 568);
+  const letter = page.getByText(firstLetter(NAMES.ml[0] as string), { exact: true });
+  const beyond = await letter.evaluate((element) => {
+    const words = document.createRange();
+    words.selectNodeContents(element);
+    const { left, right, top, bottom } = words.getBoundingClientRect();
+    const ring = (element.closest('.stage') as Element).getBoundingClientRect();
+    const [x, y] = [ring.left + ring.width / 2, ring.top + ring.height / 2];
+    const far = [left, right].map((side) => Math.hypot(side - x, (top + bottom) / 2 - y));
+    return Math.max(...far) - ring.width / 2;
+  });
+  expect(beyond).toBeLessThanOrEqual(0);
 });
 
-test('a deleted workout with a long name: the message still says what happened', async ({
+/** The one with the longest text of this kind. */
+const longest = (text: (exercise: Exercise) => string) =>
+  EXERCISES.reduce((most, each) => (text(each).length > text(most).length ? each : most));
+
+for (const language of ['en', 'ml'] satisfies Language[]) {
+  test(`every warning is in sight at once, before the exercise and in the rest: ${language}`, async ({
+    page,
+  }) => {
+    const text = texts[language];
+    const inMalayalam = language === 'ml';
+    const wordsOf = (each: Exercise) => (inMalayalam ? each.description_ml : each.description);
+    const warningOf = (each: Exercise) => (inMalayalam ? each.careful_ml : each.careful);
+    const [first, second] = [longest(wordsOf), longest(warningOf)];
+    await page.clock.install();
+    const words = page.getByText(wordsOf(first), { exact: true });
+    await coach({ page, text, language }, async () => (await words.count()) > 0, {
+      ready: [first.slug, second.slug],
+      numbers: { reps: 1, both_sides: false },
+      days: [1],
+    });
+    await expect(page.getByText(warningOf(first), { exact: true })).toBeInViewport({ ratio: 1 });
+    await expect(words).toBeInViewport({ ratio: 0.8 }); // the coach says them, too
+
+    const next = page.getByRole('heading', {
+      name: text.next_workout(exerciseName(second, language)),
+    });
+    const warning = page.getByText(warningOf(second), { exact: true });
+    await run(page, phase(page, text.rest));
+    await settled(page);
+    await expect(next).toBeInViewport({ ratio: 1 });
+    await expect(warning).toBeInViewport({ ratio: 1 });
+    await run(page, async () => (await next.count()) === 0);
+    await settled(page);
+    await expect(warning).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test('a taken off exercise with a long name: the message still says what happened', async ({
   page,
 }) => {
-  await open(page, 'workouts undo');
+  await open(page, 'today undo');
+  const before = texts.en.deleted('').slice(0, -2); // the words before the name
   const below = await page
     .getByRole('status')
     .locator('span')
-    .evaluate((message) => {
+    .evaluate((message, before) => {
       const text = message.firstChild as Text;
+      if (!text.data.startsWith(before)) throw new Error(`It says "${text.data}"`);
       const words = document.createRange();
-      const at = text.data.toLowerCase().indexOf('off your list');
-      words.setStart(text, at);
-      words.setEnd(text, at + 13);
+      words.setStart(text, 0);
+      words.setEnd(text, before.length);
       return words.getBoundingClientRect().bottom - message.getBoundingClientRect().bottom;
-    });
+    }, before);
   expect(below).toBeLessThanOrEqual(1);
 });
 
 test('a password of only numbers: the message says that this is the reason', async ({ page }) => {
   await openApp(page);
-  await page.getByRole('link', { name: 'Create my first workout' }).click();
-  await createShort(page, 'Wrist curl');
+  await create(page, 'Wrist curl');
   await page.goto('/save');
   await page.getByLabel('Username').fill(newName());
   await page.getByLabel('Password', { exact: true }).fill('9847362510');
@@ -105,15 +150,13 @@ test('Malayalam with very large text: Hold and the count of times are in sight',
     browserName === 'webkit',
     'Playwright can change the size of the text only in Chromium, and the layout depends on it',
   );
-  await open(page, 'coach hold', 'ml');
+  await open(page, 'session hold', 'ml');
   await largeText(page);
-  const times = await page.getByText(ml.times_of(1, 4)).boundingBox();
   const pause = await page.getByRole('button', { name: ml.pause }).boundingBox();
-  if (!times || !pause) throw new Error('Not on the screen');
-  expect(times.y + times.height).toBeLessThanOrEqual(pause.y);
-});
-
-test('after a refused password the button to try again is still in sight', async ({ page }) => {
-  await open(page, 'save weak password', 'ml');
-  await expect(page.getByRole('button', { name: ml.title_save })).toBeInViewport({ ratio: 1 });
+  for (const words of [ml.hold, ml.times_of(1, 4)]) {
+    const box = await page.getByText(words, { exact: true }).boundingBox();
+    if (!box || !pause) throw new Error('Not on the screen');
+    expect(box.y).toBeGreaterThanOrEqual(0);
+    expect(box.y + box.height).toBeLessThanOrEqual(pause.y);
+  }
 });

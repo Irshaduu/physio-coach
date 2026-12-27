@@ -30,7 +30,7 @@ for (const [width, height] of [
   for (const language of ['en', 'ml'] satisfies Language[]) {
     for (const open of [false, true]) {
       const state = `${width} x ${height}, ${language}${open ? ', with an open session' : ''}`;
-      test(`a tenth workout can be added, and is seen at once: ${state}`, async ({ page }) => {
+      test(`a tenth exercise can be added, and is seen at once: ${state}`, async ({ page }) => {
         const text = texts[language];
         await page.setViewportSize({ width, height });
         await page.clock.install();
@@ -43,14 +43,18 @@ for (const [width, height] of [
           await expectOneLine(page.getByRole('button', { name: text.start, exact: true }));
         }
 
-        const add = page.getByRole('link', { name: text.add_workout, exact: true });
-        await expectInSight(add);
-        await expectOneLine(add);
-        await add.click();
+        const exercises = page.getByRole('link', { name: text.tab_exercises, exact: true });
+        await expectInSight(exercises);
+        await expectOneLine(exercises);
+        await exercises.click();
+        const own = page.getByRole('link', { name: text.welcome_own, exact: true });
+        await expectInSight(own);
+        await expectOneLine(own);
+        await own.click();
         await page.getByRole('textbox', { name: text.name, exact: true }).fill('Number ten');
         await page.getByRole('button', { name: text.create, exact: true }).click();
         await expectInSight(page.getByRole('link', { name: 'Number ten' }));
-        await expectInSight(add);
+        await expectInSight(exercises);
       });
     }
   }
@@ -58,18 +62,23 @@ for (const [width, height] of [
 
 test('the very first session shows the safety line, then what to do', async ({ page }) => {
   const text = texts.en;
+  const STEP = 300;
   await page.clock.install();
   await coach({ page, text, language: 'en' }, phase(page, text.about_safety), { mine: 1 });
   const how = page.getByText(text.how_example);
   await expect(how).toHaveCount(0);
   let safety = 0;
   let description = 0;
-  await run(page, async () => {
-    safety += await page.getByText(text.about_safety).count();
-    description += await how.count();
-    return (await page.getByText(text.hold, { exact: true }).count()) > 0;
-  });
-  // The test tool moves on in steps of 0.3 s. Reading takes about 0.4 s a word.
-  expect(safety * 0.3).toBeGreaterThan(4);
-  expect(description * 0.3).toBeGreaterThan(3);
+  await run(
+    page,
+    async () => {
+      safety += await page.getByText(text.about_safety).count();
+      description += await how.count();
+      return (await page.getByText(text.hold, { exact: true }).count()) > 0;
+    },
+    STEP,
+  );
+  // Reading takes about 0.4 s a word.
+  expect((safety * STEP) / 1000).toBeGreaterThan(4);
+  expect((description * STEP) / 1000).toBeGreaterThan(3);
 });
