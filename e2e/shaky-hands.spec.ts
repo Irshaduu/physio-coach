@@ -1,68 +1,93 @@
 import { expect, type Locator, type Page, test } from '@playwright/test';
-import { create, runUntil } from './helpers';
+import { create, openApp, runUntil } from './helpers';
 import { exercise } from './phone';
 
-const AGAIN = 600; // from then on a tap is meant
+const MEANT = 1100; // so much later a tap is meant, everywhere
 
-/** Where a finger lands: not the middle, because there two tabs meet. */
-async function placeOf(what: Locator): Promise<[number, number]> {
+type Place = [x: number, y: number];
+/** Not the middle, because there two tabs meet. */
+async function placeOf(what: Locator): Promise<Place> {
   const box = await what.boundingBox();
   if (!box) throw new Error('Not on the screen');
   return [box.x + box.width / 4, box.y + box.height / 2];
 }
 
-async function tapTwice(page: Page, what: Locator, between = 100) {
-  const place = await placeOf(what);
-  await page.touchscreen.tap(...place);
-  await page.waitForTimeout(between);
+/** From now on the app's clock goes on only with the test, so pauses are exact on a slow computer. */
+async function holdClock(page: Page): Promise<void> {
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + MEANT);
+}
+
+/** Waits for what a tap does at once. The clock goes on by as little as the phone's tables need. */
+async function expectSoon(page: Page, what: Locator): Promise<void> {
+  const isThere = async () => {
+    await page.clock.runFor(5);
+    return what.isVisible();
+  };
+  await expect.poll(isThere, { intervals: [20] }).toBe(true);
+}
+
+/** Touches the same place again after a pause. */
+async function touchAgain(page: Page, place: Place, pause: number): Promise<void> {
+  await page.clock.runFor(pause);
   await page.touchscreen.tap(...place);
 }
 
 test('a double tap on Create opens Today, and one tap later the tabs work', async ({ page }) => {
-  await page.goto('/');
+  await openApp(page);
   await page.getByRole('link', { name: 'Make my own exercise' }).click();
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Wrist curl');
   const place = await placeOf(page.getByRole('button', { name: 'Create', exact: true }));
-
-  await page.mouse.click(...place);
-  await page.waitForURL('/');
-  await page.mouse.click(...place); // here lies a tab now
-  await page.waitForTimeout(AGAIN);
+  await holdClock(page);
+  await page.touchscreen.tap(...place);
+  await expectSoon(page, page.getByRole('link', { name: 'Wrist curl' }));
+  await touchAgain(page, place, 300); // here lies a tab now
   await expect(page).toHaveURL('/');
-  await expect(page.getByRole('link', { name: 'Wrist curl' })).toBeVisible();
-
-  await page.mouse.click(...place);
+  await touchAgain(page, place, MEANT);
   await expect(page).toHaveURL('/exercises');
 });
 
 test('a double tap on a part of the body and on + does it once', async ({ page }) => {
-  await page.goto('/exercises');
-  await tapTwice(page, page.getByRole('button', { name: 'Upper back' }));
-  await expect(page.getByRole('heading', { name: /^Upper back \d+$/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /^In your plan/ })).toHaveCount(0);
+  await openApp(page, '/exercises');
+  const part = await placeOf(page.getByRole('button', { name: 'Knee', exact: true }));
+  await holdClock(page);
+  await page.touchscreen.tap(...part);
+  const all = page.getByRole('button', { name: /^Add all 5.*Knee, gentle start$/ });
+  await expectSoon(page, all);
+  await touchAgain(page, part, 300); // it lies here now
+  await page.clock.resume();
+  await page.waitForTimeout(MEANT);
+  await expect(all).toBeVisible();
 
-  await page.waitForTimeout(AGAIN);
-  const { name } = exercise('cat-cow');
+  const { name } = exercise('seated-knee-extension');
   const add = page.getByRole('button', { name: `Add to my plan: ${name}` });
-  await add.scrollIntoViewIfNeeded();
-  await tapTwice(page, add);
   const added = page.getByRole('button', { name: `In your plan: ${name}` });
-  await page.waitForTimeout(AGAIN);
+  await add.scrollIntoViewIfNeeded();
+  const place = await placeOf(add);
+  await holdClock(page);
+  await page.touchscreen.tap(...place);
+  await expectSoon(page, added);
+  await touchAgain(page, place, 300);
+  await page.clock.resume();
+  await page.waitForTimeout(MEANT);
   await expect(added).toBeVisible();
-  await added.click(); // a tap of its own takes it off
+  await page.touchscreen.tap(...place); // a tap of its own takes it off
   await expect(add).toBeVisible();
 });
 
-test('a double tap on Stop does not end the session', async ({ page }) => {
-  await page.clock.install();
-  await page.goto('/');
+test('touching Stop two or three times does not end the session', async ({ page }) => {
+  await openApp(page);
   await create(page, 'Wrist curl');
   await page.getByRole('button', { name: 'Start' }).click();
   await runUntil(page, '2 of 2'); // something to lose
-  await tapTwice(page, page.getByRole('button', { name: 'Stop', exact: true }), 300);
-  await expect(page.getByRole('dialog', { name: 'Stop this session?' })).toBeVisible();
-  await page.waitForTimeout(AGAIN);
-  await expect(page.getByRole('dialog', { name: 'Stop this session?' })).toBeVisible();
-  await page.getByRole('button', { name: 'End and save' }).click(); // a tap of its own ends it
+  const place = await placeOf(page.getByRole('button', { name: 'Stop', exact: true }));
+  const question = page.getByRole('dialog', { name: 'Stop this session?' });
+  await holdClock(page);
+  await page.touchscreen.tap(...place);
+  await expectSoon(page, question);
+  await touchAgain(page, place, 300); // here lies "End and save" now
+  await touchAgain(page, place, 400);
+  await page.clock.runFor(MEANT);
+  await expect(question).toBeVisible();
+  await page.touchscreen.tap(...place); // a tap of its own ends it
   await expect(page.getByText('You did 50% of your plan.')).toBeVisible();
 });
