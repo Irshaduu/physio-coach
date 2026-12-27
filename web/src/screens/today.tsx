@@ -114,9 +114,11 @@ function Hero({ list, open, minutes, setStart }: HeroProps) {
             </p>
           )}
         </div>
-        <div ref={setStart} className="grid grid-cols-1 gap-1.5">
-          {open && <ContinueButton open={open} />}
-          {list.length > 0 && <StartButton again={!!open} />}
+        <div className="grid grid-cols-1 gap-1.5">
+          <div ref={setStart}>
+            {open ? <ContinueButton open={open} /> : list.length > 0 && <StartButton />}
+          </div>
+          {open && list.length > 0 && <StartButton again />}
         </div>
       </div>
     </section>
@@ -145,13 +147,23 @@ function useOutOfSight(what: HTMLElement | null): boolean {
   const [far, setFar] = useState(false);
   useEffect(() => {
     if (!what || !('IntersectionObserver' in window)) return;
-    const tabs = document.querySelector('nav')?.offsetHeight ?? 0;
-    const options = { threshold: [0, 0.9], rootMargin: `0px 0px -${tabs}px 0px` };
-    const sight = new IntersectionObserver((seen) => {
-      setFar((seen.at(-1)?.intersectionRatio ?? 1) < 0.9);
-    }, options);
-    sight.observe(what);
-    return () => sight.disconnect();
+    let sight: IntersectionObserver | undefined;
+    const watch = () => {
+      sight?.disconnect();
+      const nav = document.querySelector('nav')?.getBoundingClientRect();
+      const tabs = nav?.top ? nav.height : 0; // where there is room, they are a bar at the side
+      const options = { threshold: [0, 0.9], rootMargin: `0px 0px -${tabs}px 0px` };
+      sight = new IntersectionObserver((seen) => {
+        setFar((seen.at(-1)?.intersectionRatio ?? 1) < 0.9);
+      }, options);
+      sight.observe(what);
+    };
+    watch();
+    window.addEventListener('resize', watch); // also when a tablet is turned
+    return () => {
+      sight?.disconnect();
+      window.removeEventListener('resize', watch);
+    };
   }, [what]);
   return far;
 }

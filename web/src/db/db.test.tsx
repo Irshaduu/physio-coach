@@ -18,6 +18,7 @@ import {
   useUndo,
   type WorkoutDraft,
 } from '.';
+import { photoAddresses } from './photos';
 import { readList } from './read';
 import { db, getSetting } from './schema';
 import { clearPhone } from './store';
@@ -66,6 +67,15 @@ describe('making and changing a workout', () => {
     expect(entry).toMatchObject({ workout: { name: 'Wrist curl', mine: true }, reps: 10 });
     expect(entry?.photo).toMatch(/^blob:/);
     expect(new TextDecoder().decode((await db.photos.toArray())[0]?.bytes)).toBe('first');
+  });
+
+  it('has one address for its photo when two parts of the screen ask at the same moment', async () => {
+    const taken = vi.spyOn(URL, 'revokeObjectURL');
+    await saveWorkout(draft(), photo('first'));
+    const [first, second] = await Promise.all([photoAddresses(), photoAddresses()]);
+    expect([...first.values()]).toMatchObject([expect.stringMatching(/^blob:/)]);
+    expect(second).toEqual(first);
+    expect(taken).not.toHaveBeenCalled(); // or the picture on the screen would be broken
   });
 
   it('puts the workout, its photo and then the list in line for the server', async () => {

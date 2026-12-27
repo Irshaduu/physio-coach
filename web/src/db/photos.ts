@@ -17,6 +17,8 @@ export async function photoAddresses(): Promise<Map<string, string>> {
     if (!stored) continue;
     const { workout_id, stamp, type, bytes } = stored;
     const before = shown.get(workout_id);
+    // Another part of the screen asked at the same moment and shows it already.
+    if (before?.stamp === stamp) continue;
     if (before) URL.revokeObjectURL(before.url);
     shown.set(workout_id, { stamp, url: URL.createObjectURL(new Blob([bytes], { type })) });
   }

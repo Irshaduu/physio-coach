@@ -92,6 +92,26 @@ describe('what comes now', () => {
     expect(address()).toBe('/go');
   });
 
+  it('keeps an eye on Continue only, and not on what stands below it', async () => {
+    const watched: Element[] = [];
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        observe(what: Element) {
+          watched.push(what);
+        }
+        disconnect() {}
+      },
+    );
+    vi.mocked(coach.useOpenSession).mockReturnValue(leftOpen);
+    await addReady([chin.id, turn.id]);
+    open();
+    await screen.findByRole('button', { name: 'Start from the beginning' });
+    await waitFor(() => expect(watched).not.toEqual([]));
+    expect(watched[0]?.querySelectorAll('button')).toHaveLength(1);
+    expect(watched[0]?.textContent).toMatch(/^Continue/);
+  });
+
   it('can start from the beginning instead', async () => {
     vi.mocked(coach.useOpenSession).mockReturnValue(leftOpen);
     await addReady([chin.id, turn.id]);
@@ -112,13 +132,16 @@ describe('what comes now', () => {
 
   it('stays in reach wherever its button is, above the screen or below it', async () => {
     let scroll: ((seen: number) => void) | undefined;
+    const watched = new Set<Element>();
     vi.stubGlobal(
       'IntersectionObserver',
       class {
         constructor(tell: (seen: object[]) => void) {
           scroll = (seen) => act(() => tell([{ intersectionRatio: seen }]));
         }
-        observe() {}
+        observe(what: Element) {
+          watched.add(what);
+        }
         disconnect() {}
       },
     );
@@ -132,6 +155,7 @@ describe('what comes now', () => {
     expect(starts()).toBe(1);
     scroll?.(0.5); // half behind the tabs, on a very small phone
     expect(starts()).toBe(2);
+    expect([...watched].map((place) => place.textContent)).toEqual(['Start']);
   });
 });
 
