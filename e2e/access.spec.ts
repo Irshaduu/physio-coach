@@ -58,7 +58,11 @@ async function problemsOf(page: Page, language: Language, state: State): Promise
     // Held sideways a phone shows only the buttons of a session at once.
     const atOnce = isSession || height > (isForm ? 600 : 400);
     const words = { short, main: atOnce ? main : [] };
-    const wrong = await page.evaluate(whatIsWrong, words);
+    let wrong = await page.evaluate(whatIsWrong, words);
+    for (let again = 0; wrong.length && again < 10; again++) {
+      await page.waitForTimeout(50); // the chart measures its place, and only then it fits
+      wrong = await page.evaluate(whatIsWrong, words);
+    }
     found.push(...wrong.map((each) => `${width} x ${height}: ${each}`));
   };
   const axe = async (where: string, rules?: string) => {
@@ -69,18 +73,21 @@ async function problemsOf(page: Page, language: Language, state: State): Promise
     }
   };
 
+  // Names and colours are the same in every browser, and colours in both languages.
+  const isChromium = page.context().browser()?.browserType().name() === 'chromium';
+  const looksAtColours = isChromium && language === 'en';
   await look(360, 640);
-  await axe('dark');
+  if (isChromium) await axe('dark');
   await look(320, 568);
   await look(640, 360);
-  await look(390, 844);
   await look(1366, 768);
+  if (looksAtColours) await axe('dark, computer', 'color-contrast');
   await lightLook(page);
-  await axe('light, computer', 'color-contrast');
-  await resize(page, 390, 844);
+  if (looksAtColours) await axe('light, computer', 'color-contrast');
+  await look(390, 844);
+  if (!isChromium) return found;
   await axe('light', 'color-contrast');
-  if (page.context().browser()?.browserType().name() !== 'chromium') return found;
-  await largeText(page); // Playwright can do that only there
+  await largeText(page); // Playwright can do that only in Chromium
   const wrong = await page.evaluate(whatIsWrong, { short, main: [] });
   found.push(...wrong.map((each) => `large text: ${each}`));
   return found;

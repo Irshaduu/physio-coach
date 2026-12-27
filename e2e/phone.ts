@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import type { Numbers } from '../web/src/api/types';
+import { db } from '../web/src/db/schema';
 import { EXERCISES, type Exercise, picturePath } from '../web/src/library';
 import { type Language, type Texts, texts } from '../web/src/text/texts';
 
@@ -44,7 +45,30 @@ export function exercise(slug: string): Exercise {
 }
 
 type Row = Record<string, unknown>;
-/** Puts rows into the phone's own tables, as if they had always been there. */
+/** The app's own tables, and what is in them. */
+const TABLES = db.tables.map(({ name, schema: { primKey, indexes } }) => ({
+  name,
+  options: { keyPath: primKey.keyPath, autoIncrement: primKey.auto },
+  indexes: indexes.map(({ name, keyPath, unique }) => ({ name, keyPath, options: { unique } })),
+}));
+type Filled = { version: number; tables: typeof TABLES; rows: Record<string, Row[]> };
+
+/** Runs in the page before the app, and does something only the first time. */
+function fill({ version, tables, rows }: Filled): void {
+  const open = indexedDB.open('physiocoach', version);
+  open.onupgradeneeded = () => {
+    for (const { name, options, indexes } of tables) {
+      const table = open.result.createObjectStore(name, options as IDBObjectStoreParameters);
+      for (const each of indexes) {
+        table.createIndex(each.name, each.keyPath as string | string[], each.options);
+      }
+      for (const row of rows[name] ?? []) table.put(row);
+    }
+  };
+  open.onsuccess = () => open.result.close();
+}
+
+/** Puts more rows into the tables, on a phone that is open already. */
 export async function put(page: Page, rows: Record<string, Row[]>): Promise<void> {
   await page.evaluate(
     (rows) =>
@@ -84,8 +108,6 @@ export async function phone(
   has: Phone = {},
 ): Promise<void> {
   await page.route('**/api/**', (route) => route.abort());
-  await page.goto('/');
-  await opened(page);
   const own = NAMES[language].slice(0, has.mine ?? 0).map((name, index) => ({
     id: id(index + 1),
     name,
@@ -105,7 +127,7 @@ export async function phone(
     photo_url: picturePath(each),
   }));
   const now = await page.evaluate(() => Date.now());
-  await put(page, {
+  const rows = {
     workouts: [...own, ...chosen],
     list: [...own, ...chosen].map(({ id, suggested }, position) => ({
       workout_id: id,
@@ -126,13 +148,13 @@ export async function phone(
       target: 20,
     })),
     settings: [{ key: 'me', value: { ...ME, language, ...has.me } }],
-  });
+  };
+  // Dexie calls its first version 10.
+  await page.addInitScript(fill, { version: db.verno * 10, tables: TABLES, rows });
   await page.goto(address);
-  await opened(page);
+  // Every screen has a title. That of the welcome is only for screen readers.
+  await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
 }
-
-/** Every screen has a title. That of the welcome is only for screen readers. */
-const opened = (page: Page) => expect(page.getByRole('heading', { level: 1 })).toBeAttached();
 
 /** Starts the plan and lets the coach run until this is true. */
 export async function coach(tools: Tools, until: () => Promise<boolean>, has: Phone = { mine: 2 }) {

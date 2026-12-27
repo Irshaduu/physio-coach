@@ -124,7 +124,11 @@ for (const [what, trouble] of [
     for (let round = 0; round < 12; round++) {
       const before = line.asked.length;
       await page.clock.runFor(HALF_A_MINUTE);
-      await expect.poll(() => line.asked.length).toBeGreaterThan(before);
+      const asked = async () => {
+        await page.clock.runFor(1000); // the half minute begins when the last answer has come
+        return line.asked.length;
+      };
+      await expect.poll(asked, { intervals: [50] }).toBeGreaterThan(before);
     }
     expect(line.asked.length).toBeLessThanOrEqual(12 * 4); // a few questions each time, no more
     expect((await waiting(page))[1]).toBe(0);
