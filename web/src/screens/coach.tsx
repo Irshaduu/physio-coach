@@ -171,7 +171,7 @@ function Coach({ run }: { run: RunView }) {
           </Title>
         </div>
         <div
-          className={`grid flex-1 place-items-center py-1 [container-type:size] ${careful ? 'min-h-28 [@media(max-height:36rem)]:min-h-18' : 'min-h-38'} sideways:col-start-1 sideways:row-span-4 sideways:row-start-2 sideways:min-h-0 desk:col-start-1 desk:row-span-3 desk:row-start-1`}
+          className={`grid flex-1 place-items-center py-1 [container-type:size] ${careful ? 'min-h-28' : 'min-h-38'} ${careful && explains ? '[@media(max-height:36rem)]:min-h-18' : ''} sideways:col-start-1 sideways:row-span-4 sideways:row-start-2 sideways:min-h-0 desk:col-start-1 desk:row-span-3 desk:row-start-1`}
         >
           <div className="w-[min(100cqw,100cqh-1.5rem,38rem)]">
             <SessionRing item={item} cue={cue} paused={paused} />
