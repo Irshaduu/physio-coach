@@ -15,9 +15,11 @@ if (!process.env.TEST_WORKER_INDEX) {
   mkdirSync(data, { recursive: true });
 }
 
-// The cloud computer comes with its own Chromium, and without WebKit (the iPhone's browser).
+// The cloud computer comes with its own Chromium, and without WebKit (the iPhone's browser), until
+// scripts/get-webkit.sh has fetched it.
 const OWN = '/opt/pw-browsers/chromium';
 const executablePath = existsSync(OWN) ? OWN : undefined;
+const webkit = process.env.E2E_WEBKIT;
 
 export default defineConfig({
   testDir: '.',
@@ -38,9 +40,15 @@ export default defineConfig({
   projects: [
     { name: 'android', use: { ...devices['Pixel 7'], launchOptions: { executablePath } } },
     // WebKit needs twice the time for the same steps.
-    ...(executablePath
+    ...(executablePath && !webkit
       ? []
-      : [{ name: 'iphone', use: { ...devices['iPhone 14'] }, timeout: 45_000 }]),
+      : [
+          {
+            name: 'iphone',
+            use: { ...devices['iPhone 14'], launchOptions: { executablePath: webkit } },
+            timeout: 45_000,
+          },
+        ]),
   ],
   webServer: [
     {

@@ -79,7 +79,7 @@ npm run build && npm run check:size && npm run e2e   # the whole app in a phone-
 
 GitHub runs all of it on every push.
 
-Several worktrees can run side by side. Each needs its own install, its own ports (`runserver 8020`, `API=http://127.0.0.1:8020 npm run dev -- --port 5180`) and its own `E2E_PORT` for `npm run e2e`; the test server takes the next number. Do not run Playwright's own browser download on the cloud computer: the tests find the Chromium that is there.
+Several worktrees can run side by side. Each needs its own install, its own ports (`runserver 8020`, `API=http://127.0.0.1:8020 npm run dev -- --port 5180`) and its own `E2E_PORT` for `npm run e2e`; the test server takes the next number. Do not run Playwright's own browser download on the cloud computer: the tests find the Chromium that is there. For the iPhone's engine, in `web/`: `../scripts/get-webkit.sh`, then `E2E_WEBKIT=~/.cache/webkit/pw_run.sh npm run e2e -- --project=iphone`.
 
 ## Rules
 
@@ -107,4 +107,6 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - `web/src/figure/` also runs in Node, for `npm run draw`. Its files import each other with `.ts` at the end, and nothing from React except in `*.tsx`.
 - All screens load at once, on purpose. After an update the host no longer has the old files, so a part that is loaded later would be missing.
 - Never run Vercel's build tool here, only `scripts/with-postgres.sh scripts/check-vercel.sh`, which uses a copy.
-- The cloud computer has only Chromium. WebKit, the iPhone's engine, runs on GitHub.
+- WebKit, the iPhone's engine, is not on the cloud computer. Get it with `scripts/get-webkit.sh` and look at every changed screen in it too: once it hid the coach, and in Chromium all was well.
+- In a box with a shape (`aspect-ratio`) and a limit (`max-height`), WebKit gives `height: 100%` the height without the limit. Use `absolute inset-0`.
+- WebKit on Linux plays sounds with GStreamer, which can lock up for ever. No iPhone has that: `e2e/helpers.ts` keeps MP3s away from it.

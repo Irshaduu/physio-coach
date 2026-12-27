@@ -1,5 +1,20 @@
 import { type BrowserContext, test as base, expect, type Page } from '@playwright/test';
 import { type Language, texts } from '../web/src/text/texts';
+import { tone } from '../web/src/voice/sound';
+
+/**
+ * WebKit on Linux plays sounds with GStreamer, which now and then locks up for ever when an MP3 is
+ * stopped while it starts. No iPhone has that. So there the Malayalam voice is silence, as a WAV.
+ */
+async function withoutMp3(context: BrowserContext): Promise<void> {
+  const silence = [...new Uint8Array(await tone(0).arrayBuffer())];
+  await context.addInitScript((bytes) => {
+    const silence = new Blob([new Uint8Array(bytes)], { type: 'audio/wav' });
+    const addressOf = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (what) =>
+      addressOf(what instanceof Blob && what.type === 'audio/mpeg' ? silence : what);
+  }, silence);
+}
 
 /** What a browser writes by itself when an answer is missing, as it is in many tests. */
 const NO_ANSWER = /^(Failed to load resource|Fetch API cannot load)/;
@@ -15,6 +30,7 @@ export const test = base.extend<{ mistakes: undefined }>({
       const newContext = browser.newContext.bind(browser);
       browser.newContext = async (options) => {
         const context = await newContext(options);
+        if (browser.browserType().name() === 'webkit') await withoutMp3(context);
         context.on('weberror', (mistake) => found.push(String(mistake.error())));
         context.on('console', (message) => {
           const isPicture = message.page()?.url().endsWith('.png'); // the browser's own page

@@ -67,9 +67,15 @@ jobs:
         run: git diff --exit-code
 
   whole-app:
-    name: Whole app
+    name: Whole app, ${{ matrix.phone }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false # the other phone is still worth knowing
+      matrix:
+        include:
+          - { phone: android, browser: chromium }
+          - { phone: iphone, browser: webkit }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -82,10 +88,10 @@ jobs:
           cache-dependency-path: web/package-lock.json
       - run: pip install uv==0.11.32 && uv sync --locked
       - run: npm ci --prefix web --no-audit --no-fund
-      - run: npx playwright install --with-deps chromium webkit
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
         working-directory: web
       - run: npm run build --prefix web
-      - run: scripts/with-postgres.sh npm run e2e --prefix web
+      - run: scripts/with-postgres.sh npm run e2e --prefix web -- --project=${{ matrix.phone }}
 
   windows:
     name: Start on Windows

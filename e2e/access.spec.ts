@@ -56,8 +56,9 @@ async function problemsOf(page: Page, language: Language, state: State): Promise
     const atOnce = isSession || height > (isForm ? 600 : 400);
     const words = { short, main: atOnce ? main : [] };
     let wrong = await page.evaluate(whatIsWrong, words);
-    if (wrong.length) {
-      await page.waitForTimeout(200); // the chart measures its new place, and then writes "Today"
+    // The chart measures its new place, and then writes "Today". A slow computer needs a moment.
+    for (let tries = 0; wrong.length && tries < 10; tries++) {
+      await page.waitForTimeout(200);
       wrong = await page.evaluate(whatIsWrong, words);
     }
     found.push(...wrong.map((each) => `${width} x ${height}: ${each}`));
