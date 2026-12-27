@@ -20,7 +20,7 @@ import { ProgressScreen } from './screens/progress';
 import { SaveScreen } from './screens/save';
 import { SignInScreen } from './screens/sign-in';
 import { TodayScreen } from './screens/today';
-import { useLanguage } from './text';
+import { keepLanguage, useLanguage } from './text';
 import { review } from './text/review';
 import { Mishap } from './ui/mishap';
 import { NotSaved } from './ui/not-saved';
@@ -34,6 +34,7 @@ export function App() {
   const language = useLanguage();
   useEffect(() => {
     document.documentElement.lang = language;
+    keepLanguage(language);
   }, [language]);
 
   return (

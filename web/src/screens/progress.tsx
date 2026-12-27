@@ -1,4 +1,5 @@
 import { useDeferredValue, useMemo, useState } from 'react';
+import type { Me } from '../api/types';
 import { useMe, useSessions } from '../db';
 import { type Day, days, GOOD, sessionScore, streak, summary } from '../progress';
 import { useLanguage, useText } from '../text';
@@ -19,12 +20,13 @@ export function ProgressScreen() {
   const sessions = useSessions();
   const all = useMemo(() => sessions && days(sessions), [sessions]);
   const now = useToday();
+  const goal = useMe()?.daily_goal;
   return (
     <Screen tabbed wide title={text.title_progress}>
-      {all && (
+      {all && goal && (
         <div className="grid grid-cols-1 gap-5 desk:grid-cols-[minmax(0,1fr)_21rem] desk:items-start desk:gap-7">
           <div className="grid min-w-0 grid-cols-1 gap-5">
-            <Today day={all.find((day) => day.date === now)} />
+            <Today day={all.find((day) => day.date === now)} goal={goal} />
             {all.length > 0 && <Overview all={all} />}
           </div>
           {all.length > 0 && <MonthCalendar all={all} />}
@@ -49,10 +51,8 @@ function NoHistory() {
   );
 }
 
-function Today({ day }: { day: Day | undefined }) {
+function Today({ day, goal }: { day: Day | undefined; goal: Me['daily_goal'] }) {
   const text = useText();
-  const goal = useMe()?.daily_goal;
-  if (!goal) return null;
   const done = Math.min(day?.parts ?? 0, goal);
   const atNight = day && !day.parts; // saved, but such a session never counted for the day
   const goals = { 1: text.goal_1, 2: text.goal_2, 3: text.goal_3 };

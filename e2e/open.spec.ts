@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { expectWelcome, test } from './helpers';
+import { phone, texts } from './phone';
 
 test('opens again without internet', async ({ page, context, browserName }) => {
   test.skip(
@@ -54,4 +55,26 @@ test('the tabs lead to the four main screens', async ({ page }) => {
       'page',
     );
   }
+});
+
+test('opens in the language of last time at once, without a flash of the other one', async ({
+  page,
+}) => {
+  const { en, ml } = texts;
+  await phone({ page, text: ml, language: 'ml' }, '/progress', { days: [0, 1] });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(ml.title_progress);
+  /** Every text that is on the screen while the app opens, also for one moment only. */
+  await page.addInitScript(() => {
+    const seen = new Set<string>();
+    Object.assign(window, { seen });
+    new MutationObserver(() => {
+      for (const each of document.querySelectorAll('nav a, h1')) seen.add(each.textContent ?? '');
+    }).observe(document, { childList: true, subtree: true, characterData: true });
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(ml.title_progress);
+  const seen = await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
+  expect(seen).toContain(ml.tab_today);
+  expect(seen).not.toContain(en.tab_today);
+  expect(seen).not.toContain(en.title_progress);
 });
