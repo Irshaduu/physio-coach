@@ -113,15 +113,25 @@ describe('what to be careful about', () => {
     expect(careful()?.className).not.toContain('hidden');
   });
 
-  it('is not there while somebody does it or has stopped it, nor for an own exercise', () => {
+  it('stays there while somebody pauses to read it, with the description', () => {
+    const { description } = raise;
+    const paused = { status: 'paused' } as const;
+    run({ phase: 'intro', rep: 0, second: 0 }, paused, withOne({ ...isReady, description }));
+    const intro = open('/go');
+    expect(screen.getByText('Paused')).toBeDefined();
+    expect(screen.getByText(description)).toBeDefined();
+    expect(careful()).not.toBeNull();
+    intro.unmount();
+    run(rest, paused, withOne(isReady));
+    open('/go');
+    expect(careful()).not.toBeNull();
+  });
+
+  it('is not there while somebody does it, nor for an own exercise', () => {
     run({}, {}, withOne(isReady));
     const hold = open('/go');
     expect(careful()).toBeNull();
     hold.unmount();
-    run(rest, { status: 'paused' }, withOne(isReady));
-    const paused = open('/go');
-    expect(careful()).toBeNull();
-    paused.unmount();
     run(rest, {}, { items: two() });
     const { container } = open('/go');
     expect(container.querySelector('.text-left .text-amber')).toBeNull();

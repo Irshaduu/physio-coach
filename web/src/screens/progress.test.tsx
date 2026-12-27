@@ -88,6 +88,9 @@ it('shows 400 days: the last month first, older ones on request', async () => {
   expect(facts('Active days', 'days in a row')).toEqual(['400', '400']);
   await tap('Show older days');
   expect(history.getAllByRole('listitem')).toHaveLength(60);
+  fireEvent.pointerMove(screen.getByRole('img'), { clientX: 9999 }); // the mouse stays there
+  await tap('Last 30 days', 'radio');
+  expect(chart()).toMatch(/^Scores of 30 days/);
 });
 
 it('the chart says the score of the day that somebody points at', async () => {

@@ -25,7 +25,7 @@ export function Switch({ label, more, on, onChange }: SwitchProps) {
       />
       <span
         aria-hidden="true"
-        className="relative h-8 w-13.5 flex-none rounded-full bg-strong peer-checked:bg-go after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white after:transition-transform after:duration-200 after:ease-out peer-checked:after:translate-x-5.5"
+        className="relative h-8 w-13.5 flex-none rounded-full bg-strong peer-checked:bg-green after:absolute after:top-1 after:left-1 after:size-6 after:rounded-full after:bg-white peer-checked:after:bg-ground after:transition-transform after:duration-200 after:ease-out peer-checked:after:translate-x-5.5"
       />
     </label>
   );

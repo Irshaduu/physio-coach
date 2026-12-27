@@ -2,11 +2,10 @@ import { useMe } from '../db';
 import { type Language, phoneLanguage, type Texts, texts } from './texts';
 
 export {
-  exerciseName,
   type Language,
+  nameOf,
   type Texts,
   workoutDescription,
-  workoutName,
 } from './texts';
 
 /** The last known one, so that a new screen does not flash in the phone's language first. */

@@ -3,7 +3,7 @@ import { useText } from '../text';
 import { Icon } from './icon';
 import { Brand } from './logo';
 
-const TABS = ['/', '/exercises', '/progress', '/me'];
+export const TABS = ['/', '/exercises', '/progress', '/me'];
 
 /**
  * Around every screen except a running session. On a phone the four places are tabs below the main

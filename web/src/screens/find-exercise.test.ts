@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { EXERCISES } from '../library';
 import { find } from './find-exercise';
 
 const found = (words: string) => find(words).map(({ slug }) => slug);
@@ -31,6 +32,17 @@ describe('finding an exercise', () => {
   ])('"%s" finds what "%s" finds', (words, part) => {
     expect(found(words).length).toBeGreaterThan(3);
     expect(found(words)).toEqual(found(part));
+  });
+
+  it.each([
+    ['knee pain', 'knee'],
+    ['shoulder', 'shoulder'],
+    ['my hand hurts', 'hand'],
+    ['തോളുവേദന', 'shoulder'],
+  ])('begins with that part of the body: "%s"', (words, part) => {
+    const parts = find(words).map(({ body_part }) => body_part);
+    const count = EXERCISES.filter(({ body_part }) => body_part === part).length;
+    expect(parts.slice(0, count)).toEqual(Array(count).fill(part));
   });
 
   it('does not mix up the knee and the elbow, whose words are alike', () => {

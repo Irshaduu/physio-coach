@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { keepSharp } from './keep-sharp';
 import { paint } from './paint';
 import { picture, type Scene } from './scene';
 import { BODY, SPOTS } from './scenes/parts';
@@ -37,19 +38,11 @@ export function BodyFigure({ part, className = '' }: { part: string | null; clas
       draw();
       if (part < 1) frame = requestAnimationFrame(step);
     };
-    const resize = () => {
-      const sharp = Math.min(2, window.devicePixelRatio || 1);
-      element.width = Math.round(element.clientWidth * sharp);
-      element.height = Math.round(element.clientHeight * sharp);
-      draw();
-    };
-    resize();
-    const size = new ResizeObserver(resize);
-    size.observe(element);
+    const letGo = keepSharp(element, draw);
     if (from !== to) frame = requestAnimationFrame(step);
     return () => {
       cancelAnimationFrame(frame);
-      size.disconnect();
+      letGo();
     };
   }, [part]);
   return (

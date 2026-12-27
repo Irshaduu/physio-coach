@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test';
 import { EXERCISES, type Exercise } from '../web/src/library';
-import { exerciseName } from '../web/src/text/texts';
+import { nameOf } from '../web/src/text/texts';
 import { firstLetter } from '../web/src/ui/first-letter';
 import { largeText, resize, settled } from './checks';
 import { create, newName, openApp } from './helpers';
@@ -100,7 +100,7 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
     await expect(words).toBeInViewport({ ratio: 0.8 }); // the coach says them, too
 
     const next = page.getByRole('heading', {
-      name: text.next_workout(exerciseName(second, language)),
+      name: text.next_workout(nameOf(second, language)),
     });
     const warning = page.getByText(warningOf(second), { exact: true });
     await run(page, phase(page, text.rest));

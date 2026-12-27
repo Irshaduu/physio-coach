@@ -1,14 +1,12 @@
 import { useMemo, useState } from 'react';
 import type { Day } from '../progress';
 import { useLanguage, useText } from '../text';
-import { longDay, monthOf, weekday } from '../text/dates';
+import { before, longDay, monthOf, weekday } from '../text/dates';
 import { RoundButton } from '../ui/button';
 import { Ring } from '../ui/ring';
 import { useToday } from '../ui/use-today';
 
 const DAY = 86_400_000;
-const at = (date: string, by: number) =>
-  new Date(Date.parse(date) + by * DAY).toISOString().slice(0, 10);
 /** The first day of a month, so many months later. */
 const monthAfter = (date: string, by: number) => {
   const first = new Date(`${date.slice(0, 7)}-01T00:00:00Z`);
@@ -48,13 +46,13 @@ export function MonthCalendar({ all }: { all: Day[] }) {
       </div>
       <div aria-hidden="true" className="grid grid-cols-7 pb-1.5 text-center text-tab text-soft">
         {Array.from({ length: 7 }, (_, index) => {
-          const date = at('2026-12-21', index); // a Monday
+          const date = before('2026-12-21', -index); // a Monday
           return <span key={date}>{weekday(date, language)}</span>;
         })}
       </div>
       <ol className="grid grid-cols-7 gap-1">
         {Array.from({ length: count }, (_, index) => {
-          const date = at(month, index);
+          const date = before(month, -index);
           const day = byDate.get(date);
           const name = longDay(date, language);
           return (

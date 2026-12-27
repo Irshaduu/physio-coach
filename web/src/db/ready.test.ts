@@ -22,6 +22,14 @@ it('come with their own numbers, and once', async () => {
   expect(await waiting()).toEqual(['list']);
 });
 
+it('have the texts and the picture of this app, also when the phone keeps older ones', async () => {
+  await addReady([chin.id]);
+  await db.workouts.update(chin.id, { name: 'Old name', photo_url: '/library/old.webp' });
+  expect(await readList()).toMatchObject([
+    { workout: { name: chin.name, name_ml: chin.name_ml }, photo: '/library/chin-tuck.svg' },
+  ]);
+});
+
 it('come with the numbers that somebody chose', async () => {
   await addReady([chin.id], new Map([[chin.id, seven]]));
   expect(await readList()).toMatchObject([{ workout: { name: chin.name }, ...seven }]);

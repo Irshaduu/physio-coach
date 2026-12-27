@@ -1,6 +1,6 @@
 import { READY } from '../db';
 import type { Item, Line } from '../engine';
-import { type Language, workoutDescription, workoutName } from '../text';
+import { type Language, nameOf, workoutDescription } from '../text';
 import { lines } from './lines';
 
 export type Words = { language: Language; items: Item[]; person: string };
@@ -18,7 +18,7 @@ export function textOf(line: Line, { language, items, person }: Words): string {
   if (line.say === 'number') return String(line.n);
   if (line.say === 'person') return person;
   const ready = READY.find((workout) => workout.id === line.workout_id);
-  if (ready) return (line.say === 'name' ? workoutName : workoutDescription)(ready, language);
+  if (ready) return (line.say === 'name' ? nameOf : workoutDescription)(ready, language);
   return items.find((item) => item.workout_id === line.workout_id)?.[line.say] ?? '';
 }
 

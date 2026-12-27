@@ -1,11 +1,11 @@
 import { type ReactNode, useState } from 'react';
 import { useParams } from 'react-router';
 import type { Numbers as Amount } from '../api/types';
-import { deleteWorkout, saveWorkout, useWorkout } from '../db';
+import { deleteWorkout, type ListEntry, saveWorkout, useWorkout } from '../db';
 import { Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
 import { BODY_PARTS, type Exercise, exerciseOf, type Moves } from '../library';
-import { exerciseName, type Language, useLanguage, useText } from '../text';
+import { type Language, nameOf, useLanguage, useText } from '../text';
 import { Button, ButtonLink, RoundButton } from '../ui/button';
 import { Icon, type IconName } from '../ui/icon';
 import { Back, InnerFoot, Screen, Title, useBack } from '../ui/screen';
@@ -33,7 +33,8 @@ export function ExerciseScreen() {
 function OneExercise({ exercise }: { exercise: Exercise }) {
   const text = useText();
   const language = useLanguage();
-  const amount = useAmount(exercise);
+  const entry = useWorkout(exercise.id);
+  const amount = useAmount(exercise, entry);
   const scene = SCENES[exercise.slug];
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 animate-in flex-col gap-4 px-5 pt-3 desk:max-w-6xl desk:px-10 desk:pt-8">
@@ -42,7 +43,12 @@ function OneExercise({ exercise }: { exercise: Exercise }) {
       <div className="flex flex-1 flex-col gap-6 desk:grid desk:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] desk:grid-rows-[auto_auto_1fr] desk:items-start desk:gap-x-10">
         <div className="surface stage relative aspect-4/3 w-full overflow-hidden desk:max-h-[max(15rem,calc(100dvh-31.5rem))]">
           {scene && (
-            <Living scene={scene} act="show" turnable={text.turn_picture} className="size-full" />
+            <Living
+              scene={scene}
+              act="show"
+              turnName={text.turn_picture}
+              className="absolute inset-0"
+            />
           )}
           <span className="pointer-events-none absolute right-3 bottom-3 grid size-10 place-items-center rounded-full bg-ground/55 text-ink">
             <Icon name="turn" />
@@ -67,7 +73,7 @@ function OneExercise({ exercise }: { exercise: Exercise }) {
             />
           </section>
         )}
-        <PlanButtons exercise={exercise} />
+        {entry !== undefined && <PlanButtons exercise={exercise} entry={entry} />}
       </div>
     </main>
   );
@@ -78,12 +84,8 @@ function Names({ exercise, language }: { exercise: Exercise; language: Language 
   const part = BODY_PARTS.find(({ id }) => id === exercise.body_part);
   return (
     <header>
-      {part && (
-        <p className="mb-1 font-medium text-green">
-          {language === 'ml' ? part.name_ml : part.name}
-        </p>
-      )}
-      <Title className="desk:text-3xl">{exerciseName(exercise, language)}</Title>
+      {part && <p className="mb-1 font-medium text-green">{nameOf(part, language)}</p>}
+      <Title className="desk:text-3xl">{nameOf(exercise, language)}</Title>
       <p className="mt-1.5 text-soft">{text.also(exercise.also)}</p>
     </header>
   );
@@ -151,7 +153,7 @@ function Facts({ exercise, ml }: { exercise: Exercise; ml: boolean }) {
           {exercise.needs.map((need) => text.need[need]).join(', ') || text.need_nothing}
         </Fact>
       </dl>
-      <p className="mt-3 text-sm text-soft">{text.ask_first}</p>
+      <p className="mt-3 text-soft">{text.ask_first}</p>
     </div>
   );
 }
@@ -180,8 +182,7 @@ const numbersOf = ({ reps, hold_seconds, rest_seconds, both_sides }: Amount): Am
 });
 
 /** The numbers of an exercise, and how to change them. Undefined while they are read. */
-function useAmount(exercise: Exercise) {
-  const entry = useWorkout(exercise.id);
+function useAmount(exercise: Exercise, entry: ListEntry | null | undefined) {
   const [amount, setAmount] = useState<Amount | null>(null); // since this screen is open
   const [there, setThere] = useState(false);
   if (there !== !!entry) {
@@ -201,11 +202,9 @@ function useAmount(exercise: Exercise) {
   return { now, change };
 }
 
-function PlanButtons({ exercise }: { exercise: Exercise }) {
+function PlanButtons({ exercise, entry }: { exercise: Exercise; entry: ListEntry | null }) {
   const text = useText();
   const goBack = useBack();
-  const entry = useWorkout(exercise.id);
-  if (entry === undefined) return null;
   return (
     <InnerFoot>
       <UndoMessage />

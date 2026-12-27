@@ -56,8 +56,8 @@
   --text-3xl: min(2.125rem, 9.6vw); /* 34, Hold and Relax */
   --text-4xl: min(2.75rem, 11.5vw); /* 44, the first words of the app */
   /* The number during a workout grows with its ring, and is never smaller than 96. */
-  --text-count: max(96px, 37cqmin);
-  --text-count-long: max(96px, 30cqmin); /* three digits */
+  --text-count: max(96px, 30cqw);
+  --text-count-long: max(96px, 25cqw); /* three digits */
 
   --radius-*: initial;
   --radius-card: 1.625rem;
@@ -255,6 +255,16 @@
     opacity: 0;
     transform: scale(0.86);
   }
+}
+
+/* The first thing to see on a slow line: index.html has it, until the app is there. */
+.opening {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.022em;
 }
 
 /* color-mix came with the oldest browsers that can run the app (Chrome 111, iOS 16.4). */

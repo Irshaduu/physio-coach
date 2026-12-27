@@ -51,16 +51,23 @@ describe('what to know about an exercise', () => {
     openOne(chin);
     const coach = await screen.findByRole('slider', { name: 'Turn the coach' });
     const turn = () => Number(coach.getAttribute('aria-valuenow'));
+    const press = (key: string) => fireEvent.keyDown(coach, { key });
     expect(turn()).toBe(0);
-    fireEvent.keyDown(coach, { key: 'ArrowLeft' });
-    expect(turn()).toBe(10);
-    for (let press = 0; press < 20; press++) fireEvent.keyDown(coach, { key: 'ArrowRight' });
+    press('ArrowRight');
+    press('ArrowUp');
+    expect(turn()).toBe(20);
+    press('ArrowDown');
+    for (let count = 0; count < 20; count++) press('ArrowLeft');
     expect(turn()).toBe(-60); // never the back: nobody could copy that
-    fireEvent.pointerDown(coach, { clientX: 100, pointerId: 1 });
-    fireEvent.pointerMove(coach, { clientX: 0, pointerId: 1 });
+    press('End');
+    expect(turn()).toBe(60);
+    press('Home');
+    expect(turn()).toBe(-60);
+    fireEvent.pointerDown(coach, { clientX: 0, pointerId: 1 });
+    fireEvent.pointerMove(coach, { clientX: 100, pointerId: 1 });
     expect(turn()).toBe(-15);
     fireEvent.pointerUp(coach, { pointerId: 1 });
-    fireEvent.pointerMove(coach, { clientX: 100, pointerId: 1 });
+    fireEvent.pointerMove(coach, { clientX: 0, pointerId: 1 });
     expect(turn()).toBe(-15);
   });
 
@@ -202,7 +209,7 @@ describe('in my plan', () => {
     fireEvent.click(bin);
     const undo = await screen.findByRole('button', { name: 'Undo' });
     const name = screen.getByRole('heading', { level: 1 });
-    expect(document.activeElement).toBe(name);
+    await waitFor(() => expect(document.activeElement).toBe(name));
     undo.focus();
     fireEvent.click(undo);
     await screen.findByRole('link', { name: 'In your plan' });

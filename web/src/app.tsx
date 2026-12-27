@@ -22,7 +22,8 @@ import { SignInScreen } from './screens/sign-in';
 import { TodayScreen } from './screens/today';
 import { useLanguage, useText } from './text';
 import { review } from './text/review';
-import { Shell } from './ui/shell';
+import { Mishap } from './ui/mishap';
+import { Shell, TABS } from './ui/shell';
 
 const REVIEW = import.meta.env.MODE === 'review';
 /** The review build runs inside another page, so it keeps its addresses to itself. */
@@ -38,7 +39,9 @@ export function App() {
     <Router>
       {REVIEW && <ReviewNote />}
       <OpenSignIn />
-      <Screens />
+      <Mishap>
+        <Screens />
+      </Mishap>
     </Router>
   );
 }
@@ -52,7 +55,7 @@ function OpenSignIn() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const asked = useRef(false);
-  const busy = !['/', '/exercises', '/progress', '/me'].includes(pathname); // a workout, or a half-filled form
+  const busy = !TABS.includes(pathname); // a workout, or a half-filled form
   useEffect(() => {
     if (!needed) asked.current = false;
     if (!needed || busy || asked.current) return;

@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from 'react';
+import { keepSharp } from './keep-sharp';
 import { paint } from './paint';
 import { picture, type Scene } from './scene';
 
@@ -13,8 +14,8 @@ type LivingProps = {
   act: Act;
   /** How long it is held, for exercises that move slowly all the time. */
   seconds?: number;
-  /** Lets people turn the figure and look at it from the side. */
-  turnable?: string;
+  /** Lets people turn the figure and look at it from the side. Its name for screen readers. */
+  turnName?: string;
   className?: string;
 };
 
@@ -38,7 +39,8 @@ function placeAt(
     const part = Math.min(1, ms / time);
     return { t: from + (to - from) * smooth(part), rests: part === 1 };
   };
-  if (act === 'rest') return go(0);
+  // Around a circle the end is the beginning: from its second half that way is the shorter one.
+  if (act === 'rest') return go(moves === 'round' && from > 0.5 ? 1 : 0);
   const over = act === 'show' && ms > SHOWN * (pace ?? (TO_MOVE + STAY) * 2);
   if (moves === 'back') {
     // From wherever it is, on into the swing.
@@ -63,12 +65,11 @@ function placeAt(
 }
 
 /** The coach shows an exercise. Painted only while something moves and somebody can see it. */
-export function Living({ scene, act, seconds = 5, turnable, className = '' }: LivingProps) {
+export function Living({ scene, act, seconds = 5, turnName, className = '' }: LivingProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const place = useRef(0); // where the figure is now, from 0 to 1
   const [turn, setTurn] = useState(0);
   const latest = useRef(turn);
-  latest.current = turn;
   const draw = useRef(() => {});
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: another scene starts at its beginning
@@ -106,17 +107,8 @@ export function Living({ scene, act, seconds = 5, turnable, className = '' }: Li
       slow = performance.now() - before > SLOW;
       frame = rests || !visible ? 0 : requestAnimationFrame(step);
     };
-    const resize = () => {
-      const sharp = Math.min(2, window.devicePixelRatio || 1);
-      element.width = Math.round(element.clientWidth * sharp);
-      element.height = Math.round(element.clientHeight * sharp);
-      draw.current();
-    };
-
     if (still) place.current = act === 'rest' ? 0 : 1;
-    resize();
-    const size = new ResizeObserver(resize);
-    size.observe(element);
+    const letGo = keepSharp(element, () => draw.current());
     const sight = new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
       if (visible && !frame && !still) frame = requestAnimationFrame(step);
@@ -124,16 +116,18 @@ export function Living({ scene, act, seconds = 5, turnable, className = '' }: Li
     sight.observe(element);
     return () => {
       cancelAnimationFrame(frame);
-      size.disconnect();
+      letGo();
       sight.disconnect();
     };
   }, [scene, act, seconds]);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: painted again when it was turned
-  useEffect(() => draw.current(), [turn]);
+  useEffect(() => {
+    latest.current = turn;
+    draw.current();
+  }, [turn]);
 
   const view = <canvas ref={canvas} className="block size-full" />;
-  if (!turnable) {
+  if (!turnName) {
     return (
       <div aria-hidden="true" className={className}>
         {view}
@@ -141,7 +135,7 @@ export function Living({ scene, act, seconds = 5, turnable, className = '' }: Li
     );
   }
   return (
-    <Turn name={turnable} turn={turn} onTurn={setTurn} className={className}>
+    <Turn name={turnName} turn={turn} onTurn={setTurn} className={className}>
       {view}
     </Turn>
   );
@@ -155,7 +149,7 @@ type TurnProps = {
   children: React.ReactNode;
 };
 
-/** Turning with a finger, a mouse or the arrow keys. */
+/** Turning with a finger, a mouse or the keys of a slider. To the right the number grows. */
 function Turn({ name, turn, onTurn, className, children }: TurnProps) {
   const held = useRef<{ x: number; turn: number } | null>(null);
   const to = (next: number) => onTurn(Math.round(Math.max(-WIDEST, Math.min(WIDEST, next))));
@@ -163,10 +157,14 @@ function Turn({ name, turn, onTurn, className, children }: TurnProps) {
     if (held.current) to(held.current.turn - (event.clientX - held.current.x) * 0.45);
   };
   const press = (event: KeyboardEvent) => {
-    const by = { ArrowLeft: 10, ArrowRight: -10 }[event.key];
-    if (!by) return;
+    const [left, right] = [turn + 10, turn - 10];
+    const next = {
+      ...{ ArrowLeft: left, ArrowDown: left, ArrowRight: right, ArrowUp: right },
+      ...{ Home: WIDEST, End: -WIDEST },
+    }[event.key];
+    if (next === undefined) return;
     event.preventDefault();
-    to(turn + by);
+    to(next);
   };
   const letGo = () => {
     held.current = null;
@@ -177,7 +175,7 @@ function Turn({ name, turn, onTurn, className, children }: TurnProps) {
       aria-label={name}
       aria-valuemin={-WIDEST}
       aria-valuemax={WIDEST}
-      aria-valuenow={turn}
+      aria-valuenow={-turn}
       tabIndex={0}
       onKeyDown={press}
       onPointerDown={(event) => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useText } from '../text';
 import { Icon, type IconName } from './icon';
 
@@ -17,6 +17,7 @@ type NumberStepperProps = {
 export function NumberStepper(props: NumberStepperProps) {
   const { label, unit, icon, value, min, max, onChange } = props;
   const text = useText();
+  const id = useId();
   const [typed, setTyped] = useState<string | null>(null); // only while typing
   const change = (next: number) => onChange(Math.min(max, Math.max(min, next)));
   const step = (by: 1 | -1) => {
@@ -33,10 +34,7 @@ export function NumberStepper(props: NumberStepperProps) {
           <Icon name={icon} size={20} />
         </span>
       )}
-      <label
-        htmlFor={`number-${label}`}
-        className="min-w-0 flex-1 font-medium leading-snug max-[22rem]:text-sm"
-      >
+      <label htmlFor={id} className="min-w-0 flex-1 font-medium leading-snug max-[22rem]:text-sm">
         {label}
       </label>
       <div className="flex flex-none items-center">
@@ -51,7 +49,7 @@ export function NumberStepper(props: NumberStepperProps) {
         </button>
         <span className="flex w-18 items-baseline justify-center">
           <input
-            id={`number-${label}`}
+            id={id}
             inputMode="numeric"
             autoComplete="off"
             value={typed ?? value}
