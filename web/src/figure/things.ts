@@ -7,7 +7,7 @@ import { add, cross, dot, mul, spin, sub, unit, type V } from './math.ts';
 import { between, type Place } from './pose.ts';
 import { type Joints, placeOf, type Side } from './skeleton.ts';
 
-export type Material = keyof typeof THINGS;
+type Material = keyof typeof THINGS;
 
 type Still =
   | {

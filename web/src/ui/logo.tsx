@@ -1,5 +1,5 @@
 /** A ring that counts, and somebody who stretches: the ring is the body, the ball is the head. */
-export function Logo({ size = 32 }: { size?: number }) {
+function Logo({ size = 32 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="4 4 54 54" className="flex-none" aria-hidden="true">
       <path

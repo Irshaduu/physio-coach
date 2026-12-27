@@ -61,7 +61,7 @@ export type Picture = {
 };
 
 /** How wide a picture is, compared with its height. */
-export const RATIO = 4 / 3;
+const RATIO = 4 / 3;
 
 /** The scene at a moment between the first pose (0) and the last one (1), seen `turn` degrees on. */
 export function picture(scene: Scene, t: number, turn = 0): Picture {

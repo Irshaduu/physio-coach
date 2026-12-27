@@ -77,7 +77,6 @@ export const en = {
   order_done: 'Done',
   move_up: (name: string) => `${name}: up`,
   move_down: (name: string) => `${name}: down`,
-  this_week: 'This week',
   days_in_a_row: (days: number): string => (days === 1 ? 'day in a row' : 'days in a row'),
   day_score: (day: string, score: number) => `${day}: ${score}%`,
   day_empty: (day: string) => `${day}: no session`,

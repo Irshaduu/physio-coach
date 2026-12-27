@@ -39,7 +39,7 @@ export type Exercise = {
   suggested: Numbers;
 };
 
-export type Need =
+type Need =
   | 'ball'
   | 'band'
   | 'bed'

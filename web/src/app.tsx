@@ -123,5 +123,6 @@ export function Screens() {
 
 function ReviewNote() {
   const text = review[useLanguage()];
+  if (useLocation().pathname === '/go') return null; // a session fills the whole screen
   return <p className="bg-raised px-4 py-2 text-center text-sm">{text.note}</p>;
 }

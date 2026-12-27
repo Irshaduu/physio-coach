@@ -37,7 +37,7 @@ export function Welcome() {
         <div className="flex flex-col gap-3 text-center desk:order-first desk:text-left">
           <p
             aria-hidden="true"
-            className="text-3xl leading-[1.12] font-semibold tracking-tight desk:text-4xl"
+            className="text-3xl leading-[1.12] font-semibold tracking-tight text-balance desk:text-4xl"
           >
             {text.welcome_title}
           </p>
@@ -99,7 +99,7 @@ function Preview() {
   return (
     <div
       aria-hidden="true"
-      className={`mx-auto w-full max-w-[min(22rem,30dvh)] tall:max-w-[min(22rem,35dvh)] desk:max-w-[34rem] ${holds ? 'text-green' : 'text-sky'}`}
+      className={`mx-auto w-full max-w-[min(22rem,30dvh)] desk:max-w-[34rem] ${holds ? 'text-green' : 'text-sky'}`}
     >
       <SecondsRing second={second} of={holds ? HOLD : RELAX}>
         <Living

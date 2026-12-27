@@ -8,8 +8,6 @@ import type { Thing } from '../things.ts';
 export const MAT_TOP = 0.03;
 export const MAT: Thing = { box: [0.03, 0, 0], size: [2, MAT_TOP, 0.64], of: 'mat', near: -2 };
 
-export const STANDING: Scene['frame'] = { at: [0, 0.84], wide: 2.4 };
-export const SITTING: Scene['frame'] = { at: [0.12, 0.72], wide: 2.1 };
 export const LYING: Scene['frame'] = { at: [0.03, 0.34], wide: 2.12 };
 
 type Feet = {
