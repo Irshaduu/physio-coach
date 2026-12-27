@@ -86,7 +86,7 @@ function KeepSafe() {
         </span>
         <div>
           <h2>{text.keep_safe}</h2>
-          <p className="text-soft">{text.keep_safe_more}</p>
+          <p className="text-ink/85">{text.keep_safe_more}</p>
         </div>
       </div>
       <div className="grid grid-cols-1 gap-1">
