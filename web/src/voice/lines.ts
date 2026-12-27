@@ -16,11 +16,11 @@ export const lines = {
   workout: { en: 'Exercise', ml: 'വ്യായാമം' }, // then its number
   rep: { en: 'Rep', ml: 'തവണ' }, // then its number
   hold: { en: 'Hold', ml: 'പിടിക്കൂ' },
-  go: { en: 'Keep moving', ml: 'ചെയ്തുകൊണ്ടിരിക്കൂ' },
+  go: { en: 'Keep moving', ml: 'പതുക്കെ തുടരൂ' },
   slowly: { en: 'Slowly', ml: 'പതുക്കെ' },
   other_side: { en: 'Now the other side.', ml: 'ഇനി മറ്റേ വശം.' },
-  relax: { en: 'Relax', ml: 'അയച്ചു വിടൂ' },
-  last_relax: { en: 'And relax. Well done.', ml: 'അയച്ചു വിടൂ. നന്നായിരുന്നു.' },
+  relax: { en: 'Relax', ml: 'അയച്ചിടൂ' },
+  last_relax: { en: 'And relax. Well done.', ml: 'അയച്ചിടൂ. നന്നായിരുന്നു.' },
   rest: { en: 'Take a short rest.', ml: 'കുറച്ചു നേരം വിശ്രമിക്കൂ.' },
   next_up: { en: 'Next up:', ml: 'അടുത്തത്:' }, // then the name
   done: { en: 'You finished your session. Well done.', ml: 'ഈ സെഷൻ കഴിഞ്ഞു. വളരെ നന്നായി.' },
@@ -96,17 +96,17 @@ export const lines = {
   middle_control: {
     when: 'middle',
     en: 'Good control. Keep it like that.',
-    ml: 'നല്ല നിയന്ത്രണം. ഇങ്ങനെ തന്നെ തുടരാം.',
+    ml: 'നന്നായി വരുന്നുണ്ട്. ഇങ്ങനെ തന്നെ തുടരാം.',
   },
   middle_step: {
     when: 'middle',
     en: 'Every time is a step towards recovery.',
-    ml: 'ഓരോ തവണയും സുഖപ്പെടലിലേക്കുള്ള ഒരു ചുവടാണ്.',
+    ml: 'ഓരോ തവണയും സുഖമാകാനുള്ള ഒരു ചുവടാണ്.',
   },
   middle_for_yourself: {
     when: 'middle',
     en: 'You are doing this for yourself.',
-    ml: 'ഇത് നിങ്ങൾ നിങ്ങൾക്കു വേണ്ടി ചെയ്യുന്നതാണ്.',
+    ml: 'ഇത് ചെയ്യുന്നത് നിങ്ങൾക്കു വേണ്ടിത്തന്നെയാണ്.',
   },
   middle_exactly: {
     when: 'middle',
@@ -116,7 +116,7 @@ export const lines = {
   middle_regular: {
     when: 'middle',
     en: 'Practising regularly is what helps most.',
-    ml: 'മുടങ്ങാതെ ചെയ്യുന്നതാണ് ഏറ്റവും ഗുണം ചെയ്യുക.',
+    ml: 'മുടങ്ങാതെ ചെയ്താലാണ് ഏറ്റവും ഗുണം കിട്ടുക.',
   },
   middle_small: {
     when: 'middle',
@@ -158,7 +158,7 @@ export const lines = {
     when: 'middle',
     body_part: 'knee',
     en: 'You are taking good care of your knee.',
-    ml: 'നിങ്ങൾ മുട്ടിനെ നന്നായി ശ്രദ്ധിക്കുന്നുണ്ട്.',
+    ml: 'മുട്ടിന്റെ കാര്യം നിങ്ങൾ നന്നായി ശ്രദ്ധിക്കുന്നുണ്ട്.',
   },
   late_with_you: { when: 'late', en: 'I am right here with you.', ml: 'ഞാൻ കൂടെത്തന്നെയുണ്ട്.' },
   late_tomorrow: {
@@ -169,7 +169,7 @@ export const lines = {
   late_patience: {
     when: 'late',
     en: 'Recovery takes patience, and you have it.',
-    ml: 'സുഖപ്പെടാൻ ക്ഷമ വേണം. നിങ്ങൾക്ക് അതുണ്ട്.',
+    ml: 'സുഖമാകാൻ ക്ഷമ വേണം. നിങ്ങൾക്ക് അതുണ്ട്.',
   },
   late_almost: { when: 'late', en: 'This one is almost done.', ml: 'ഇത് തീരാറായി.' },
   late_little_left: { when: 'late', en: 'Only a little is left.', ml: 'ഇനി കുറച്ചു മാത്രം ബാക്കി.' },
@@ -188,7 +188,7 @@ export const lines = {
   late_determined: {
     when: 'late',
     en: 'Your determination is wonderful.',
-    ml: 'നിങ്ങളുടെ നിശ്ചയദാർഢ്യം ഗംഭീരമാണ്.',
+    ml: 'നിങ്ങളുടെ മനക്കരുത്ത് ഗംഭീരമാണ്.',
   },
   late_worth_it: {
     when: 'late',
@@ -210,7 +210,7 @@ export const lines = {
     when: 'late',
     body_part: 'knee',
     en: 'Nearly there. Your knee can rest soon.',
-    ml: 'തീരാറായി. മുട്ടിന് ഉടനെ വിശ്രമിക്കാം.',
+    ml: 'തീരാറായി. മുട്ടിന് ഉടനെ വിശ്രമം കിട്ടും.',
   },
 } satisfies Record<string, Phrase>;
 

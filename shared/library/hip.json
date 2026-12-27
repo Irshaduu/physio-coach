@@ -24,7 +24,7 @@
       "feel": "The side of your buttock works.",
       "feel_ml": "നിതംബത്തിന്റെ വശത്തെ പേശി മുറുകും.",
       "careful": "Not in the first weeks after a hip replacement, unless your physiotherapist says yes.",
-      "careful_ml": "ഇടുപ്പ് മാറ്റിവെച്ച് ആദ്യത്തെ ആഴ്ചകളിൽ ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം ചെയ്യുക.",
+      "careful_ml": "ഇടുപ്പ് മാറ്റിവെച്ചവർ ആദ്യത്തെ ആഴ്ചകളിൽ ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം ചെയ്യുക.",
       "needs": ["mat"],
       "sided": true,
       "suggested": {
@@ -74,7 +74,7 @@
       "name_ml": "നിന്നുകൊണ്ട് കാൽ വശത്തേക്ക്",
       "also": "Standing hip abduction",
       "description": "Stand tall and hold a chair. Lift one straight leg slowly out to the side. Your body stays upright.",
-      "description_ml": "കസേര പിടിച്ച് നിവർന്നു നിൽക്കുക. ഒരു കാൽ നിവർത്തിത്തന്നെ പതുക്കെ വശത്തേക്ക് ഉയർത്തുക. ശരീരം ചെരിയരുത്.",
+      "description_ml": "കസേരയിൽ പിടിച്ച് നിവർന്നു നിൽക്കുക. ഒരു കാൽ നിവർത്തിപ്പിടിച്ച് പതുക്കെ വശത്തേക്ക് ഉയർത്തുക. ശരീരം ചെരിയരുത്.",
       "steps": [
         "Stand behind a firm chair and hold it.",
         "Lift one straight leg slowly out to the side.",
@@ -82,15 +82,15 @@
         "Hold it, then lower the leg slowly."
       ],
       "steps_ml": [
-        "ഉറപ്പുള്ള കസേരയുടെ പിന്നിൽ അത് പിടിച്ചു നിൽക്കുക.",
-        "ഒരു കാൽ നിവർത്തിത്തന്നെ പതുക്കെ വശത്തേക്ക് ഉയർത്തുക.",
+        "ഉറപ്പുള്ള കസേരയുടെ പിന്നിൽ, അതിൽ പിടിച്ചു നിൽക്കുക.",
+        "ഒരു കാൽ നിവർത്തിപ്പിടിച്ച് പതുക്കെ വശത്തേക്ക് ഉയർത്തുക.",
         "കാൽവിരലുകൾ മുന്നോട്ടായിരിക്കണം. ശരീരം ചെരിയരുത്.",
         "അങ്ങനെ പിടിക്കുക. പിന്നെ കാൽ പതുക്കെ താഴ്ത്തുക."
       ],
       "feel": "The side of your hip works.",
       "feel_ml": "ഇടുപ്പിന്റെ വശത്തെ പേശികൾ മുറുകും.",
       "careful": "A small lift is enough. Hold the chair well.",
-      "careful_ml": "ചെറുതായി ഉയർത്തിയാൽ മതി. കസേര നന്നായി പിടിക്കുക.",
+      "careful_ml": "ചെറുതായി ഉയർത്തിയാൽ മതി. കസേരയിൽ നന്നായി പിടിക്കുക.",
       "needs": ["chair"],
       "sided": true,
       "suggested": {
@@ -107,7 +107,7 @@
       "name_ml": "നിന്നുകൊണ്ട് കാൽ പിന്നോട്ട്",
       "also": "Standing hip extension",
       "description": "Stand tall and hold a chair. Move one straight leg slowly back. Do not bend your body forward.",
-      "description_ml": "കസേര പിടിച്ച് നിവർന്നു നിൽക്കുക. ഒരു കാൽ നിവർത്തിത്തന്നെ പതുക്കെ പിന്നോട്ട് നീക്കുക. ശരീരം മുന്നോട്ട് കുനിയരുത്.",
+      "description_ml": "കസേരയിൽ പിടിച്ച് നിവർന്നു നിൽക്കുക. ഒരു കാൽ നിവർത്തിപ്പിടിച്ച് പതുക്കെ പിന്നോട്ട് നീക്കുക. ശരീരം മുന്നോട്ട് കുനിയരുത്.",
       "steps": [
         "Stand behind a firm chair and hold it.",
         "Move one straight leg slowly back.",
@@ -115,9 +115,9 @@
         "Hold it, then bring the leg back."
       ],
       "steps_ml": [
-        "ഉറപ്പുള്ള കസേരയുടെ പിന്നിൽ അത് പിടിച്ചു നിൽക്കുക.",
-        "ഒരു കാൽ നിവർത്തിത്തന്നെ പതുക്കെ പിന്നോട്ട് നീക്കുക.",
-        "നിതംബം മുറുക്കുക. ശരീരം നേരെ നിൽക്കണം.",
+        "ഉറപ്പുള്ള കസേരയുടെ പിന്നിൽ, അതിൽ പിടിച്ചു നിൽക്കുക.",
+        "ഒരു കാൽ നിവർത്തിപ്പിടിച്ച് പതുക്കെ പിന്നോട്ട് നീക്കുക.",
+        "നിതംബം മുറുക്കിപ്പിടിക്കുക. ശരീരം നേരെ നിൽക്കണം.",
         "അങ്ങനെ പിടിക്കുക. പിന്നെ കാൽ തിരികെ കൊണ്ടുവരിക."
       ],
       "feel": "Your buttock works.",
@@ -156,7 +156,7 @@
       "feel": "A stretch at the front of the hip of the kneeling leg.",
       "feel_ml": "മുട്ടുകുത്തിയ കാലിന്റെ ഇടുപ്പിനു മുന്നിൽ ഒരു വലിവ്.",
       "careful": "Put a pillow under your knee. Hold a chair if you feel unsteady. After a hip or knee replacement, ask first.",
-      "careful_ml": "മുട്ടിനടിയിൽ തലയണ വെക്കുക. ബാലൻസ് കുറവാണെങ്കിൽ കസേര പിടിക്കുക. ഇടുപ്പോ മുട്ടോ മാറ്റിവെച്ചവർ ആദ്യം ഡോക്ടറോട് ചോദിക്കുക.",
+      "careful_ml": "മുട്ടിനടിയിൽ തലയണ വെക്കുക. ബാലൻസ് കുറവാണെങ്കിൽ കസേരയിൽ പിടിക്കുക. ഇടുപ്പോ മുട്ടോ മാറ്റിവെച്ചവർ ആദ്യം ഡോക്ടറോട് ചോദിക്കുക.",
       "needs": ["cushion"],
       "sided": true,
       "suggested": {
@@ -184,7 +184,7 @@
         "മുട്ടുകൾ മടക്കി മലർന്നു കിടക്കുക.",
         "ഒരു കണങ്കാൽ മറ്റേ മുട്ടിനു മുകളിൽ വെക്കുക.",
         "മറ്റേ കാലിന്റെ തുടയ്ക്കു പിന്നിൽ പിടിച്ച് പതുക്കെ അടുത്തേക്ക് വലിക്കുക.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ അയച്ചു വിടുക."
+        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ അയച്ചിടുക."
       ],
       "feel": "A stretch deep in your buttock, on the side of the crossed leg.",
       "feel_ml": "മുകളിൽ വെച്ച കാലിന്റെ വശത്ത്, നിതംബത്തിന്റെ ഉള്ളിൽ ഒരു വലിവ്.",
@@ -203,10 +203,10 @@
       "id": "4f728103-5826-589d-a183-3e88b1ed967c",
       "slug": "buttock-squeeze",
       "name": "Squeeze your buttocks",
-      "name_ml": "നിതംബം മുറുക്കൽ",
+      "name_ml": "നിതംബം മുറുക്കിപ്പിടിക്കൽ",
       "also": "Glute set",
       "description": "Lie on your back with your legs straight. Squeeze your buttocks together. Hold it and keep breathing, then let go.",
-      "description_ml": "കാലുകൾ നിവർത്തി മലർന്നു കിടക്കുക. നിതംബം മുറുക്കുക. ശ്വസിച്ചുകൊണ്ട് അങ്ങനെ പിടിക്കുക, പിന്നെ അയച്ചു വിടുക.",
+      "description_ml": "കാലുകൾ നിവർത്തി മലർന്നു കിടക്കുക. നിതംബം മുറുക്കിപ്പിടിക്കുക. ശ്വസിച്ചുകൊണ്ടിരിക്കുക, പിന്നെ അയച്ചിടുക.",
       "steps": [
         "Lie on your back with your legs straight.",
         "Squeeze your buttocks together.",
@@ -215,9 +215,9 @@
       ],
       "steps_ml": [
         "കാലുകൾ നിവർത്തി മലർന്നു കിടക്കുക.",
-        "നിതംബം മുറുക്കുക.",
+        "നിതംബം മുറുക്കിപ്പിടിക്കുക.",
         "അങ്ങനെ പിടിച്ച് ശ്വസിച്ചുകൊണ്ടിരിക്കുക.",
-        "പതുക്കെ അയച്ചു വിടുക."
+        "പതുക്കെ അയച്ചിടുക."
       ],
       "feel": "Your buttocks work.",
       "feel_ml": "നിതംബത്തിലെ പേശികൾ മുറുകും.",
@@ -236,7 +236,7 @@
       "id": "44d7ac26-8303-547d-a788-a97f015cbfad",
       "slug": "butterfly",
       "name": "Butterfly stretch",
-      "name_ml": "ചിത്രശലഭം പോലെ ഇരിക്കൽ",
+      "name_ml": "പൂമ്പാറ്റയെപ്പോലെ ഇരിക്കൽ",
       "also": "Inner thigh stretch",
       "description": "Sit on the floor. Put the soles of your feet together and let your knees sink to the sides.",
       "description_ml": "നിലത്തിരിക്കുക. ഉള്ളങ്കാലുകൾ തമ്മിൽ ചേർത്തു വെക്കുക. മുട്ടുകൾ വശങ്ങളിലേക്ക് താഴാൻ വിടുക.",
@@ -283,7 +283,7 @@
         "ഉറപ്പുള്ള കസേരയിൽ നിവർന്നിരിക്കുക. പിന്നോട്ട് ചാരരുത്.",
         "ഒരു മുട്ട് ചെറുതായി ഉയർത്തുക.",
         "അത് പതുക്കെ താഴ്ത്തി മറ്റേ മുട്ട് ഉയർത്തുക.",
-        "ശാന്തമായ താളത്തിൽ തുടരുക."
+        "ധൃതിയില്ലാതെ, ഒരേ താളത്തിൽ തുടരുക."
       ],
       "feel": "The front of your hips and your thighs work.",
       "feel_ml": "ഇടുപ്പിന്റെ മുൻഭാഗത്തെയും തുടയിലെയും പേശികൾ മുറുകും.",
@@ -306,7 +306,7 @@
       "name_ml": "കമിഴ്ന്നു കിടന്ന് കാൽ ഉയർത്തൽ",
       "also": "Prone leg raise",
       "description": "Lie on your front with straight legs. Squeeze your buttock and lift one straight leg a little. Your hips stay on the floor.",
-      "description_ml": "കാലുകൾ നിവർത്തി കമിഴ്ന്നു കിടക്കുക. നിതംബം മുറുക്കി ഒരു കാൽ നിവർത്തിത്തന്നെ ചെറുതായി ഉയർത്തുക. ഇടുപ്പ് നിലത്തുതന്നെ ഇരിക്കണം.",
+      "description_ml": "കാലുകൾ നിവർത്തി കമിഴ്ന്നു കിടക്കുക. നിതംബം മുറുക്കി ഒരു കാൽ നിവർത്തിപ്പിടിച്ച് ചെറുതായി ഉയർത്തുക. ഇടുപ്പ് നിലത്തുതന്നെ ഇരിക്കണം.",
       "steps": [
         "Lie on your front. Your forehead rests on your hands.",
         "Squeeze your buttock.",
@@ -315,8 +315,8 @@
       ],
       "steps_ml": [
         "കമിഴ്ന്നു കിടക്കുക. നെറ്റി കൈകളിൽ വെക്കുക.",
-        "നിതംബം മുറുക്കുക.",
-        "ഒരു കാൽ നിവർത്തിത്തന്നെ നിലത്തുനിന്ന് ചെറുതായി ഉയർത്തുക.",
+        "നിതംബം മുറുക്കിപ്പിടിക്കുക.",
+        "ഒരു കാൽ നിവർത്തിപ്പിടിച്ച് നിലത്തുനിന്ന് ചെറുതായി ഉയർത്തുക.",
         "അങ്ങനെ പിടിക്കുക. പിന്നെ കാൽ പതുക്കെ താഴ്ത്തുക."
       ],
       "feel": "Your buttock and the back of your thigh work.",

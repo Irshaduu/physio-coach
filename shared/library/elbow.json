@@ -74,7 +74,7 @@
       "name_ml": "ഭാരം പിടിച്ച് കൈമുട്ട് മടക്കൽ",
       "also": "Elbow flexion with a weight",
       "description": "Hold a small weight, such as a small water bottle. Bend your elbow slowly and lift it. Then lower it slowly.",
-      "description_ml": "ചെറിയ ഒരു വെള്ളക്കുപ്പി പോലെ ചെറിയൊരു ഭാരം പിടിക്കുക. കൈമുട്ട് പതുക്കെ മടക്കി അത് ഉയർത്തുക. പിന്നെ പതുക്കെ താഴ്ത്തുക.",
+      "description_ml": "വെള്ളം നിറച്ച ചെറിയൊരു കുപ്പിയോ മറ്റോ കൈയിൽ പിടിക്കുക. കൈമുട്ട് പതുക്കെ മടക്കി അത് ഉയർത്തുക. പിന്നെ പതുക്കെ താഴ്ത്തുക.",
       "steps": [
         "Stand or sit. Hold a small weight, palm to the front.",
         "Bend your elbow and lift the weight to your shoulder.",
@@ -107,7 +107,7 @@
       "name_ml": "കൈ തലയ്ക്കു മുകളിലേക്ക് നിവർത്തൽ",
       "also": "Triceps extension",
       "description": "Hold a small weight behind your head, with your elbow up. Straighten your arm to the ceiling. Then lower it slowly.",
-      "description_ml": "കൈമുട്ട് മുകളിലാക്കി, ചെറിയൊരു ഭാരം തലയ്ക്കു പിന്നിൽ പിടിക്കുക. കൈ മുകളിലേക്ക് നിവർത്തുക. പിന്നെ പതുക്കെ താഴ്ത്തുക.",
+      "description_ml": "ഒരു കൈയിൽ ചെറിയൊരു ഭാരം പിടിച്ച് തലയ്ക്കു പിന്നിലേക്ക് കൊണ്ടുവരിക. കൈമുട്ട് മുകളിലായിരിക്കണം. കൈ മുകളിലേക്ക് നിവർത്തുക. പിന്നെ പതുക്കെ താഴ്ത്തുക.",
       "steps": [
         "Sit tall with a small weight in one hand. Lift that arm and bend the elbow, so that the weight is behind your head.",
         "Hold that elbow with your other hand.",
@@ -140,7 +140,7 @@
       "name_ml": "ഭാരം പതുക്കെ താഴ്ത്തൽ",
       "also": "Eccentric wrist extension",
       "description": "Lay your forearm on a table, palm down, the hand over the edge. Lift the hand with the help of the other one. Then lower it slowly, on its own.",
-      "description_ml": "കൈത്തണ്ട മേശയിൽ കമഴ്ത്തി വെക്കുക, കൈപ്പത്തി മേശയുടെ അരികിനു പുറത്ത്. മറ്റേ കൈയുടെ സഹായത്തോടെ കൈപ്പത്തി ഉയർത്തുക. പിന്നെ സഹായമില്ലാതെ പതുക്കെ താഴ്ത്തുക.",
+      "description_ml": "കൈത്തണ്ട മേശയിൽ കമഴ്ത്തി വെക്കുക. കൈപ്പത്തി മേശയുടെ അരികിനു പുറത്തു വരണം. മറ്റേ കൈയുടെ സഹായത്തോടെ കൈപ്പത്തി ഉയർത്തുക. പിന്നെ സഹായമില്ലാതെ പതുക്കെ താഴ്ത്തുക.",
       "steps": [
         "Sit at a table. Lay your forearm on it, palm down. The hand with a small weight is over the edge.",
         "Lift that hand with the help of your other hand.",
@@ -185,7 +185,7 @@
         "ചുരുട്ടിയ തോർത്ത് രണ്ട് കൈകൊണ്ടും മുന്നിൽ പിടിക്കുക.",
         "ഒരു കൈ മുന്നോട്ടും മറ്റേ കൈ പിന്നോട്ടും തിരിക്കുക.",
         "പിരിച്ചത് അങ്ങനെ പിടിക്കുക.",
-        "അയച്ചു വിടുക. അടുത്ത തവണ മറ്റേ ദിശയിലേക്ക് പിരിക്കുക."
+        "അയച്ചിടുക. അടുത്ത തവണ മറ്റേ ദിശയിലേക്ക് പിരിക്കുക."
       ],
       "feel": "Your forearms and your grip work.",
       "feel_ml": "കൈത്തണ്ടയിലെയും കൈപ്പത്തിയിലെയും പേശികൾ മുറുകും.",

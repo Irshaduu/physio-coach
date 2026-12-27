@@ -51,7 +51,7 @@
       "steps_ml": [
         "ഒരു കൈ മുന്നോട്ട് നീട്ടി കൈപ്പത്തി മലർത്തുക.",
         "മറ്റേ കൈകൊണ്ട് ആ വിരലുകൾ പിടിക്കുക.",
-        "അവ താഴേക്ക് മടക്കി പതുക്കെ നിങ്ങളുടെ അടുത്തേക്ക് വലിക്കുക.",
+        "വിരലുകൾ താഴേക്ക് മടക്കി പതുക്കെ നിങ്ങളുടെ അടുത്തേക്ക് വലിക്കുക.",
         "അങ്ങനെ പിടിക്കുക. കൈമുട്ട് മടങ്ങരുത്."
       ],
       "feel": "A stretch on the inside of your forearm.",
@@ -74,7 +74,7 @@
       "name_ml": "കൈപ്പത്തി മേലോട്ടും താഴോട്ടും",
       "also": "Wrist flexion and extension",
       "description": "Lay your forearm on a table, the hand over the edge. Move your hand slowly up and down.",
-      "description_ml": "കൈത്തണ്ട മേശയിൽ വെക്കുക, കൈപ്പത്തി മേശയുടെ അരികിനു പുറത്ത്. കൈപ്പത്തി പതുക്കെ മേലോട്ടും താഴോട്ടും ചലിപ്പിക്കുക.",
+      "description_ml": "കൈത്തണ്ട മേശയിൽ വെക്കുക. കൈപ്പത്തി മേശയുടെ അരികിനു പുറത്തു വരണം. അത് പതുക്കെ മേലോട്ടും താഴോട്ടും ചലിപ്പിക്കുക.",
       "steps": [
         "Sit at a table. Lay your forearm on it, palm down. The hand is over the edge.",
         "Lift your hand up slowly.",
@@ -142,7 +142,7 @@
       "name_ml": "ഭാരം പിടിച്ച് കൈക്കുഴ മടക്കൽ",
       "also": "Wrist flexion with a weight",
       "description": "Lay your forearm on a table, palm up, the hand over the edge. Hold a small weight. Lift it with your wrist only.",
-      "description_ml": "കൈത്തണ്ട മേശയിൽ മലർത്തി വെക്കുക, കൈപ്പത്തി മേശയുടെ അരികിനു പുറത്ത്. ചെറിയൊരു ഭാരം പിടിച്ച് കൈക്കുഴ മാത്രം മടക്കി അത് ഉയർത്തുക.",
+      "description_ml": "കൈത്തണ്ട മേശയിൽ മലർത്തി വെക്കുക. കൈപ്പത്തി മേശയുടെ അരികിനു പുറത്തു വരണം. ചെറിയൊരു ഭാരം പിടിച്ച് കൈക്കുഴ മാത്രം മടക്കി അത് ഉയർത്തുക.",
       "steps": [
         "Sit at a table. Lay your forearm on it, palm up. The hand is over the edge.",
         "Hold a small weight, such as a small water bottle.",
@@ -151,7 +151,7 @@
       ],
       "steps_ml": [
         "മേശയ്ക്കടുത്ത് ഇരിക്കുക. കൈത്തണ്ട മേശയിൽ മലർത്തി വെക്കുക. കൈപ്പത്തി അരികിനു പുറത്തു വരണം.",
-        "ചെറിയ വെള്ളക്കുപ്പി പോലെ ചെറിയൊരു ഭാരം പിടിക്കുക.",
+        "വെള്ളം നിറച്ച ചെറിയൊരു കുപ്പിയോ മറ്റോ കൈയിൽ പിടിക്കുക.",
         "കൈക്കുഴ മടക്കി ഭാരം ഉയർത്തുക.",
         "അങ്ങനെ പിടിക്കുക. പിന്നെ പതുക്കെ താഴ്ത്തുക."
       ],
@@ -374,7 +374,7 @@
       "name_ml": "മൃദുവായ പന്ത് ഞെക്കൽ",
       "also": "Grip strengthening",
       "description": "Hold a soft ball in your hand. Squeeze it with all fingers. Hold it, then let go slowly.",
-      "description_ml": "മൃദുവായ ഒരു പന്ത് കൈയിൽ പിടിക്കുക. എല്ലാ വിരലുകളും കൊണ്ട് അത് ഞെക്കുക. അങ്ങനെ പിടിക്കുക, പിന്നെ പതുക്കെ അയച്ചു വിടുക.",
+      "description_ml": "മൃദുവായ ഒരു പന്ത് കൈയിൽ പിടിക്കുക. എല്ലാ വിരലുകളും കൊണ്ട് അത് ഞെക്കുക. അങ്ങനെ പിടിക്കുക, പിന്നെ പതുക്കെ അയച്ചിടുക.",
       "steps": [
         "Hold a soft ball or a rolled sock in your hand.",
         "Squeeze it with all fingers and the thumb.",
@@ -385,7 +385,7 @@
         "മൃദുവായ പന്തോ ചുരുട്ടിയ സോക്സോ കൈയിൽ പിടിക്കുക.",
         "തള്ളവിരലടക്കം എല്ലാ വിരലുകളും കൊണ്ട് ഞെക്കുക.",
         "അങ്ങനെ പിടിക്കുക.",
-        "പതുക്കെ അയച്ചു വിടുക."
+        "പതുക്കെ അയച്ചിടുക."
       ],
       "feel": "Your hand and your forearm work.",
       "feel_ml": "കൈപ്പത്തിയിലെയും കൈത്തണ്ടയിലെയും പേശികൾ മുറുകും.",
