@@ -36,7 +36,7 @@ test('a question that is closed without an answer: the session waits, the focus 
 });
 
 for (const name of ['pause', 'plan', 'exercises of the knee', 'exercise', 'own, new', 'me']) {
-  test(`with the keyboard, nothing hides behind the buttons at the bottom: ${name}`, async ({
+  test(`with the keyboard it can be seen where one is, and nothing hides it: ${name}`, async ({
     page,
     browserName,
   }) => {
@@ -46,6 +46,7 @@ for (const name of ['pause', 'plan', 'exercises of the knee', 'exercise', 'own, 
     );
     await open(page, name);
     const hidden: string[] = [];
+    const unseen: string[] = [];
     let steps = 0;
     for (; steps < 100; steps++) {
       await page.keyboard.press('Tab');
@@ -60,8 +61,16 @@ for (const name of ['pause', 'plan', 'exercises of the knee', 'exercise', 'own, 
       });
       if (behind === 'the end') break;
       if (behind) hidden.push(behind);
+      const [name, line] = await page.evaluate(() => {
+        const now = document.activeElement as Element;
+        const shown = now.matches('.sr-only') ? (now.closest('label') as Element) : now;
+        const { outlineStyle, outlineWidth } = getComputedStyle(shown);
+        return [shown.textContent || shown.id, `${outlineStyle} ${outlineWidth}`] as const;
+      });
+      if (line !== 'solid 3px') unseen.push(`${name}: ${line}`);
     }
     expect(hidden).toEqual([]);
+    expect(unseen).toEqual([]);
     expect(steps).toBeGreaterThan(5);
     expect(steps).toBeLessThan(100);
   });
@@ -173,7 +182,7 @@ test('a password of only numbers: the message says that this is the reason', asy
   await page.goto('/save');
   await page.getByLabel('Username').fill(newName());
   await page.getByLabel('Password', { exact: true }).fill('9847362510');
-  await page.getByRole('button', { name: 'Save my progress' }).click();
+  await page.getByRole('button', { name: 'Make an account' }).click();
   await expect(page.getByRole('alert')).toContainText('numbers');
 });
 

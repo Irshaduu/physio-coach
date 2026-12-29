@@ -1,4 +1,11 @@
-import { useDeferredValue, useLayoutEffect, useRef } from 'react';
+import {
+  useDeferredValue,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Link, useNavigationType } from 'react-router';
 import { useOpenSession } from '../coach';
 import { deleteWorkout, type ListEntry, moveWorkout, useList } from '../db';
@@ -9,6 +16,7 @@ import { Icon, type IconName } from '../ui/icon';
 import { Screen, useBack } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
 import { ContinueBar } from './continue-bar';
+import { DeleteQuestion } from './delete-question';
 import { addressOf, PlanPicture } from './plan-picture';
 
 /** My exercises, in the order in which the coach goes through them, and all that can be changed. */
@@ -21,7 +29,12 @@ export function PlanScreen() {
   const moved = useStayUnderFinger();
   // A long plan: first what is in sight. On the way back all of it, or the place is not there yet.
   const rest = useDeferredValue(true, useNavigationType() === 'POP');
-  if (!list) return <main className="flex-1" />; // still reading
+  const isEmpty = list?.length === 0;
+  const leave = useEffectEvent(goBack);
+  useEffect(() => {
+    if (isEmpty) leave(); // Home says what to do next, and has Undo as well
+  }, [isEmpty]);
+  if (!list?.length) return <main className="flex-1" />; // still reading, or on the way
   return (
     <Screen
       back
@@ -96,7 +109,9 @@ type PlanCardProps = {
 /** A name that somebody typed can be long, so it is shortened. Those of the library never are. */
 function PlanCard({ entry, name, text, isFirst, isLast, onMove }: PlanCardProps) {
   const card = useRef<HTMLLIElement>(null);
+  const [asks, setAsks] = useState(false); // whether to delete
   const { workout } = entry;
+  const remove = () => void deleteWorkout(workout.id);
   const move = (by: 1 | -1) => () => card.current && onMove(card.current, by);
   return (
     <li
@@ -111,7 +126,7 @@ function PlanCard({ entry, name, text, isFirst, isLast, onMove }: PlanCardProps)
         <PlanPicture entry={entry} className="w-26 flex-none rounded-field max-[22rem]:w-20" />
         <span className="min-w-0 flex-1">
           <strong
-            className={`text-lg leading-snug font-medium wrap-anywhere ${workout.mine ? 'line-clamp-3' : 'block'}`}
+            className={`text-lg leading-snug font-medium wrap-anywhere max-[22rem]:text-base ${workout.mine ? 'line-clamp-3' : 'block'}`}
           >
             {name}
           </strong>{' '}
@@ -131,9 +146,19 @@ function PlanCard({ entry, name, text, isFirst, isLast, onMove }: PlanCardProps)
           word={workout.mine ? text.delete : text.take_out}
           of={name}
           className="text-coral"
-          onClick={() => void deleteWorkout(workout.id)}
+          onClick={() => (workout.mine ? setAsks(true) : remove())}
         />
       </div>
+      {asks && (
+        <DeleteQuestion
+          name={name}
+          onNo={() => setAsks(false)}
+          onYes={() => {
+            setAsks(false);
+            remove();
+          }}
+        />
+      )}
     </li>
   );
 }
@@ -157,7 +182,7 @@ function CardButton({ icon, word, of, isOff, onClick, className = '' }: CardButt
       onClick={() => isOff || onClick()}
       className={`flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-field bg-raised px-1 leading-tight font-medium wrap-anywhere transition-transform duration-200 ease-out active:scale-95 aria-disabled:opacity-35 max-[24rem]:px-0.5 max-[24rem]:text-sm ${className}`}
     >
-      <span className="max-[24rem]:hidden">
+      <span className="max-[28rem]:hidden">
         <Icon name={icon} size={18} />
       </span>
       {word}

@@ -184,13 +184,13 @@ it('fills its stage only where that is asked for', () => {
 it('the body map turns to its back for the back, then stands still', () => {
   const turned = () => vi.mocked(picture).mock.lastCall?.[2];
   const glows = () => vi.mocked(picture).mock.lastCall?.[0].feel?.map(({ joint }) => joint);
-  const view = render(<BodyFigure part={null} />);
+  const view = render(<BodyFigure part={null} onPoint={() => {}} />);
   expect([turned(), glows()]).toEqual([0, undefined]);
-  view.rerender(<BodyFigure part="lower-back" />);
+  view.rerender(<BodyFigure part="lower-back" onPoint={() => {}} />);
   during(1);
   expect([turned(), glows()]).toEqual([180, ['waist']]);
   expect(during(10)).toEqual([]);
-  view.rerender(<BodyFigure part="knee" />);
+  view.rerender(<BodyFigure part="knee" onPoint={() => {}} />);
   during(1);
   expect([turned(), glows()]).toEqual([0, ['kneeL', 'kneeR']]);
   expect(during(10)).toEqual([]);

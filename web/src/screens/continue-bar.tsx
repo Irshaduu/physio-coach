@@ -12,6 +12,7 @@ export function ContinueBar({ open }: { open: OpenSession }) {
   const isGoing = useRef(false); // shaky hands tap twice
   const item = open.items[open.cue.item];
   if (!item) return null;
+  const isOver = open.cue.phase === 'done'; // what was left has been taken out of the plan
   const goOn = () => {
     if (isGoing.current) return;
     isGoing.current = true;
@@ -24,13 +25,13 @@ export function ContinueBar({ open }: { open: OpenSession }) {
       className="flex min-h-16 w-full items-center gap-3 rounded-full bg-raised py-1.5 pr-5 pl-2 text-left shadow-card outline-2 outline-go -outline-offset-2 transition-transform duration-200 ease-out active:scale-[.985]"
     >
       <span className="grid size-12 flex-none place-items-center rounded-full bg-linear-to-b from-go-top to-go text-on-go">
-        <Icon name="play" size={24} />
+        <Icon name={isOver ? 'done' : 'play'} size={24} />
       </span>
       <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 leading-tight">
-        <strong className="font-semibold">{text.continue}</strong>{' '}
-        <span className="text-sm text-soft">{howFar(item, open.cue, text)}</span>{' '}
+        <strong className="font-semibold">{isOver ? text.done : text.continue}</strong>{' '}
+        {!isOver && <span className="text-sm text-soft">{howFar(item, open.cue, text)}</span>}{' '}
         <span className={`w-full text-sm text-soft ${item.own ? 'truncate' : ''}`}>
-          {item.name}
+          {isOver ? text.nothing_left : item.name}
         </span>
       </span>
     </button>

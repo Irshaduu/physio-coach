@@ -43,8 +43,6 @@ export function MeScreen() {
             <Group icon="safe" name={text.about}>
               <div className="grid grid-cols-1 gap-3 text-soft">
                 <p className="text-ink">{text.about_safety}</p>
-                <p>{text.about_private}</p>
-                <p>{text.about_delete}</p>
                 <Link
                   to="/privacy"
                   className="flex min-h-12 items-center self-start font-medium text-green"
@@ -82,16 +80,16 @@ function KeepSafe() {
   return (
     <section className="surface stage grid grid-cols-1 gap-4 p-5 desk:p-6">
       <div className="flex items-start gap-3.5">
-        <span className="grid size-12 flex-none place-items-center rounded-full bg-ground/50 text-green">
+        <span className="grid size-12 flex-none place-items-center rounded-full bg-ground/50 text-green max-[22rem]:hidden">
           <Icon name="safe" />
         </span>
-        <div>
-          <h2>{text.keep_safe}</h2>
+        <div className="min-w-0">
+          <h2 className="wrap-anywhere">{text.keep_safe}</h2>
           <p className="text-ink/85">{text.keep_safe_more}</p>
         </div>
       </div>
       <div className="grid grid-cols-1 gap-1">
-        <ButtonLink to="/save">{text.title_save}</ButtonLink>
+        <ButtonLink to="/save">{text.title_account}</ButtonLink>
         <ButtonLink look="text" to="/sign-in">
           {text.have_account}
         </ButtonLink>

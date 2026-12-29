@@ -8,7 +8,7 @@ export function UndoMessage() {
   return <div role="status">{gone && <Gone key={gone.id} {...gone} />}</div>;
 }
 
-function Gone({ id, name }: { id: string; name: string }) {
+function Gone({ id, name, mine }: { id: string; name: string; mine: boolean }) {
   const text = useText();
   const undo = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -21,7 +21,9 @@ function Gone({ id, name }: { id: string; name: string }) {
   }, []);
   return (
     <div className="flex animate-in items-center justify-between gap-3 rounded-field bg-ink py-1 pr-1 pl-4 font-medium text-ground shadow-card">
-      <span className="line-clamp-2 min-w-0 wrap-anywhere">{text.deleted(name)}</span>
+      <span className="line-clamp-2 min-w-0 wrap-anywhere">
+        {mine ? text.deleted(name) : text.taken_out(name)}
+      </span>
       <button
         ref={undo}
         type="button"

@@ -16,7 +16,7 @@ describe('every address', () => {
     ['/exercises/some-id', 'Exercises'],
     ['/new', 'My own exercise'],
     ['/workouts/some-id', 'Change my exercise'],
-    ['/plan', 'My plan'],
+    ['/plan', 'Your physio exercises, counted out loud'], // there is no plan yet
     ['/go', 'Your physio exercises, counted out loud'], // no session is running
     ['/done', 'Good work'],
     ['/progress', 'My progress'],
@@ -153,7 +153,7 @@ describe('shaky hands', () => {
     await openPhone();
     await addReady([chin.id]);
     open(`/exercises/${chin.id}`);
-    tapAt(await screen.findByRole('button', { name: 'Take off my plan' }));
+    tapAt(await screen.findByRole('button', { name: 'Take out of my plan' }));
     const add = await screen.findByRole('button', { name: 'Add to my plan' });
     tapAt(add, 2);
     await chance();

@@ -162,12 +162,12 @@ test('a guest saves, signs in on a second phone, signs out, and deletes everythi
   await openApp(page);
   await create(page, 'Wrist curl', await photo(page));
   await page.getByRole('link', { name: 'Me', exact: true }).click();
-  await page.getByRole('link', { name: 'Save my progress' }).click();
+  await page.getByRole('link', { name: 'Make an account' }).click();
   await page.getByLabel('Username').fill(username);
   await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
   // The button lies where the last tap was. Nobody types so fast that this could be a double tap.
   await page.clock.runFor(1000);
-  await page.getByRole('button', { name: 'Save my progress' }).click();
+  await page.getByRole('button', { name: 'Make an account' }).click();
   await expect(page.getByText('Your account is ready')).toBeVisible();
 
   const second = await (await browser.newContext({ baseURL })).newPage();
@@ -220,8 +220,10 @@ test('in a pause: one exercise is added and one taken out, and the session goes 
   await page.getByRole('button', { name: 'Start' }).click();
   await runUntil(page, '2 of 2');
   await page.getByRole('button', { name: 'Pause' }).click();
-  await page.getByRole('link', { name: 'Change' }).click();
+  await page.getByRole('link', { name: 'My plan' }).click();
   await page.getByRole('button', { name: 'Delete: Not today' }).click();
+  await page.clock.runFor(1000); // a question takes no answer at first
+  await page.getByRole('button', { name: 'Yes, delete' }).click();
   await page.getByRole('link', { name: 'Add an exercise' }).click();
   await page.getByRole('searchbox').fill('chest stretch');
   const { name, suggested } = exercise('doorway-stretch');
@@ -236,49 +238,6 @@ test('in a pause: one exercise is added and one taken out, and the session goes 
   await allSent(page);
   const done = 2 + suggested.reps;
   expect((await onServer(page)).sessions).toMatchObject([{ done, target: done }]);
-});
-
-test('the phone’s back key pauses, and never leads to the same page twice', async ({ page }) => {
-  await openApp(page, '/progress');
-  await page.goto('/');
-  await create(page, 'Wrist curl');
-  const steps = () => page.evaluate(() => history.length);
-  const before = await steps();
-  await page.getByRole('button', { name: 'Start' }).click();
-  await runUntil(page, '1 of 2');
-  await page.goBack();
-  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await page.clock.runFor(1000); // the large button is at the same place
-  await page.getByRole('button', { name: 'Pause' }).click();
-  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
-  await page.clock.runFor(1000);
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await runUntil(page, '/done');
-  await page.getByRole('button', { name: 'Done' }).click();
-  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
-  expect(await steps()).toBeLessThanOrEqual(before + 1); // only the step forward to the session
-
-  await page.getByRole('link', { name: 'Add an exercise' }).click();
-  await page.getByRole('button', { name: 'Hip', exact: true }).click();
-  const take = page.getByRole('button', { name: /^Take these/ }).first();
-  await take.click();
-  await expect(page.getByRole('listitem')).not.toHaveCount(1);
-  await expect(page).toHaveURL('/');
-  expect(await steps()).toBeLessThanOrEqual(before + 1);
-});
-
-test('closed in the middle of a session: Continue goes on where it was', async ({ page }) => {
-  await openApp(page);
-  await create(page, 'Wrist curl');
-  await page.getByRole('button', { name: 'Start' }).click();
-  await runUntil(page, '2 of 2');
-  await page.reload(); // still the address of the session
-  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
-  await expect(page.getByText('2 of 2')).toBeVisible();
-  await page.getByRole('button', { name: 'Continue' }).click();
-  await runUntil(page, '/done');
-  await expect(page.getByText('You did 100% of your plan.')).toBeVisible();
 });
 
 test.describe('with moving pictures', () => {

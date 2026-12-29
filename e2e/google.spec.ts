@@ -50,7 +50,9 @@ test('an answer that belongs to somebody else is refused, and nothing is lost', 
   page,
 }) => {
   await answer(page, () => ({ code: 'a-code', state: 'of-somebody-else' }));
-  await expect(page.getByRole('alert')).toHaveText('Google did not confirm it. Please try again.');
+  await expect(page.getByRole('alert')).toHaveText(
+    'Signing in with Google did not work. Please try again.',
+  );
   await expect(page.getByRole('button', { name: 'Continue with Google' })).toBeVisible();
   await page.getByRole('link', { name: 'Go to Home' }).click();
   await expectFirstPage(page);

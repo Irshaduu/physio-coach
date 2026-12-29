@@ -65,7 +65,7 @@ describe('signing in', () => {
     await type('Username', 'asha');
     await type('Password', 'long enough');
     await tap('Sign in');
-    await tap('Continue, drop them');
+    await tap('Continue and lose them');
     expect(phone.signIn).toHaveBeenLastCalledWith('asha', 'long enough', { drop: true });
     await waitFor(() => expect(address()).toBe('/'));
   });
@@ -91,11 +91,12 @@ describe('saving my progress', () => {
     open('/save');
     await type('Username', 'asha');
     await type('Password', 'short');
-    await tap('Save my progress');
+    await tap('Make an account');
     expect(screen.getByRole('alert').textContent).toMatch(/too easy/);
     await type('Password', 'long enough');
-    await tap('Save my progress');
+    await tap('Make an account');
     expect(await screen.findByRole('heading', { name: 'Your account is ready' })).toBeDefined();
+    expect(screen.getByText('Your username: asha')).toBeDefined(); // to write it down
     expect(phone.saveProgress).toHaveBeenCalledOnce();
   });
 
@@ -111,7 +112,7 @@ describe('saving my progress', () => {
     open('/save');
     await type('Username', 'asha');
     await type('Password', 'long enough');
-    await tap('Save my progress');
+    await tap('Make an account');
     expect(await screen.findByText(/This username is taken/)).toBeDefined();
   });
 });

@@ -19,10 +19,11 @@ export function BodyMap({ chosen, onChoose }: BodyMapProps) {
         <h2>{text.where}</h2>
         <p className="text-soft">{text.where_more}</p>
       </div>
-      <div className="relative grid grid-cols-[minmax(0,1fr)_minmax(0,0.86fr)_minmax(0,1fr)] p-2.5">
+      <div className="relative grid grid-cols-[minmax(0,1fr)_minmax(0,0.86fr)_minmax(0,1fr)] p-2.5 max-[22rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.55fr)_minmax(0,1fr)]">
         <BodyFigure
           part={chosen}
-          className="pointer-events-none absolute inset-x-0 inset-y-2 h-[calc(100%-1rem)] w-full"
+          onPoint={(part) => onChoose(part === chosen ? null : part)}
+          className="absolute inset-x-0 inset-y-2 h-[calc(100%-1rem)] w-full"
         />
         <Names parts={SIDES.left} chosen={chosen} onChoose={onChoose} />
         <span />
@@ -46,7 +47,7 @@ function Names({ parts, chosen, onChoose }: BodyMapProps & { parts: string[] }) 
               type="button"
               aria-pressed={on}
               onClick={() => onChoose(on ? null : id)}
-              className="min-h-14 rounded-field bg-ground/55 px-0.5 py-1.5 text-sm leading-tight font-medium outline outline-line backdrop-blur-xs transition-transform duration-200 ease-out hover:bg-ground/75 active:scale-95 aria-pressed:bg-go aria-pressed:text-on-go"
+              className="min-h-14 rounded-field bg-ground/55 px-1.5 py-1.5 max-[24rem]:px-0.5 text-sm leading-tight font-medium outline outline-line backdrop-blur-xs transition-transform duration-200 ease-out hover:bg-ground/75 active:scale-95 aria-pressed:bg-go aria-pressed:text-on-go"
             >
               {nameOf(part, language)}
             </button>

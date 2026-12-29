@@ -1,5 +1,6 @@
 import { type SubmitEvent, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
+import type { Numbers as Amount } from '../api/types';
 import {
   type DraftPhoto,
   deleteWorkout,
@@ -17,6 +18,7 @@ import { nameOf, useLanguage, useText } from '../text';
 import { Button } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { InnerFoot, Screen, useBack } from '../ui/screen';
+import { DeleteQuestion } from './delete-question';
 import { Numbers } from './numbers';
 import { blobOf, PhotoField, usePhoto } from './photo-field';
 import { newest } from './plan-picture';
@@ -52,6 +54,7 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
     keep();
   });
   const [problem, setProblem] = useState(false);
+  const [asks, setAsks] = useState(false); // whether to delete
   const saving = useRef(false);
   const nameField = useRef<HTMLInputElement>(null);
   const howField = useRef<HTMLTextAreaElement>(null);
@@ -88,18 +91,26 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
     }
   };
 
-  const remove = () => {
-    void deleteWorkout(draft.id);
-    void forgetDraft(of);
-    goBack();
-  };
-
   const numbers = {
     reps: draft.reps,
     hold_seconds: draft.hold_seconds,
     rest_seconds: draft.rest_seconds,
     both_sides: draft.both_sides ?? false,
   };
+  /** Those of an exercise in the plan count at once, as with a ready-made one. */
+  const changeNumbers = (some: Partial<Amount>) => {
+    change(some);
+    if (!entry) return;
+    const { id, name, description, body_part } = entry.workout; // not what is still being typed
+    void saveWorkout({ id, name, description, body_part, ...numbers, ...some });
+  };
+
+  const remove = () => {
+    void deleteWorkout(draft.id);
+    void forgetDraft(of);
+    goBack();
+  };
+
   return (
     <Screen back wide title={entry ? text.title_change : text.title_new}>
       <form
@@ -158,15 +169,18 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
           <PhotoField photo={photo} />
         </div>
         <div className="grid grid-cols-1 gap-5">
-          <BodyParts chosen={draft.body_part} onChoose={(body_part) => change({ body_part })} />
           <section>
             <h2 className="mb-2 text-base font-medium">{text.how_much}</h2>
-            <Numbers amount={numbers} change={change} sided />
+            <Numbers amount={numbers} change={changeNumbers} sided />
           </section>
+          <BodyParts chosen={draft.body_part} onChoose={(body_part) => change({ body_part })} />
           {entry && (
-            <Button look="danger" onClick={remove}>
+            <Button look="danger" onClick={() => setAsks(true)}>
               {text.delete_workout}
             </Button>
+          )}
+          {entry && asks && (
+            <DeleteQuestion name={entry.workout.name} onNo={() => setAsks(false)} onYes={remove} />
           )}
         </div>
         <InnerFoot>

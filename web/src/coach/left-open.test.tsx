@@ -70,7 +70,8 @@ describe('a session that was left', () => {
     await db.deleteWorkout('id-Stretch');
     await db.saveWorkout({ id: 'id-New', name: 'New', description: '', ...numbers });
     await waitFor(() => expect(left(screen.current)).toBe('Curl 2 of 4'));
-    expect(screen.current.open?.items.map(({ name }) => name)).toEqual(['Curl', 'New']);
+    const names = () => screen.current.open?.items.map(({ name }) => name);
+    await waitFor(() => expect(names()).toEqual(['Curl', 'New']));
     act(() => void coach.continueSession());
     await waitFor(() => expect(screen.current.run?.cue).toMatchObject({ phase: 'ready', rep: 3 }));
     for (let second = 0; second < 60; second++) await pass(1000);

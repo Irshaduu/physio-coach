@@ -9,8 +9,7 @@ import {
   useOpenSession,
 } from '../coach';
 import { type ListEntry, useIsNew, useList, useMe, useSessions } from '../db';
-import { type Item, repsOf } from '../engine';
-import { days, streak } from '../progress';
+import { days, GOOD, streak } from '../progress';
 import { useLanguage, useText } from '../text';
 import { Icon } from '../ui/icon';
 import { LanguageButton } from '../ui/language-button';
@@ -18,7 +17,8 @@ import { NotSaved } from '../ui/not-saved';
 import { Title } from '../ui/screen';
 import { useHour, useToday } from '../ui/use-today';
 import { EmptyHome } from './empty-home';
-import { ExerciseStage } from './exercise-stage';
+import { ExerciseStage, GladStage } from './exercise-stage';
+import { finishOf } from './finished';
 import { FirstScreen } from './first';
 import { FROM_HOME } from './go-home';
 import { HomePlan } from './home-plan';
@@ -41,8 +41,6 @@ export function HomeScreen() {
   return <Home list={list} open={open} />;
 }
 
-const sum = (numbers: number[]) => numbers.reduce((total, each) => total + each, 0);
-
 type HomeProps = { list: ListEntry[]; open: OpenSession | null };
 
 function Home({ list, open: now }: HomeProps) {
@@ -56,6 +54,7 @@ function Home({ list, open: now }: HomeProps) {
   // Until the session is on the screen, everything stays as it was.
   const open = left === undefined ? now : left;
   const item = open ? open.items[open.cue.item] : first;
+  const isOver = open?.cue.phase === 'done'; // what was left has been taken out of the plan
   const go = (begin: () => Promise<void>) => () => {
     if (left !== undefined) return;
     begin().then(
@@ -70,22 +69,36 @@ function Home({ list, open: now }: HomeProps) {
   if (!item) return null;
   return (
     <main className="player home">
-      {open ? <PausedHead open={open} /> : <Head list={list} />}
-      <ExerciseStage
-        item={item}
-        act={open ? 'rest' : 'show'}
-        mirrored={open?.cue.side === 2}
-        className="text-green"
-      />
-      <Now item={item} more={open ? howFar(item, open.cue, text) : text.numbers(item)}>
+      {open ? <PausedHead open={open} isOver={isOver} /> : <Head list={list} />}
+      {isOver ? (
+        <GladStage />
+      ) : (
+        <ExerciseStage
+          item={item}
+          act={open ? 'rest' : 'show'}
+          mirrored={open?.cue.side === 2}
+          className="text-green"
+        />
+      )}
+      <Now
+        name={isOver ? text.nothing_left : item.name}
+        isOwn={!!item.own}
+        more={isOver ? '' : open ? howFar(item, open.cue, text) : text.numbers(item)}
+        isListed={!open}
+      >
         {open?.away && <p>{text.paused_away}</p>}
-        {open && <Careful id={item.workout_id} />}
+        {open && !isOver && <Careful id={item.workout_id} />}
       </Now>
-      <HomePlan list={list} open={open} now={item.workout_id} />
+      <HomePlan list={list} open={open} now={isOver ? '' : item.workout_id} />
       <Keys>
-        {open && <Control icon="stop" name={text.stop} onClick={() => setAsks(true)} />}
-        <Control large icon="play" name={open ? text.continue : text.start} onClick={press} />
-        {open && (
+        {open && !isOver && <Control icon="stop" name={text.stop} onClick={() => setAsks(true)} />}
+        <Control
+          large
+          icon={isOver ? 'done' : 'play'}
+          name={isOver ? text.done : open ? text.continue : text.start}
+          onClick={press}
+        />
+        {open && !isOver && (
           <Control
             icon="skip"
             name={text.skip}
@@ -96,7 +109,7 @@ function Home({ list, open: now }: HomeProps) {
       </Keys>
       {open && asks && (
         <StopQuestion
-          finish={{ ...FROM_HOME, done: sum(open.done), target: sum(open.items.map(repsOf)) }}
+          finish={{ ...FROM_HOME, ...finishOf(open.items, open.done) }}
           onContinue={press}
           onClose={() => setAsks(false)}
         />
@@ -110,17 +123,24 @@ const TITLE = 'text-xl tall:text-2xl low:text-base desk:text-2xl';
 function Head({ list }: { list: ListEntry[] }) {
   const text = useText();
   const minutes = useListMinutes(list);
-  const { done, goal, inARow } = useDays();
+  const { day, goal, inARow } = useDays();
+  const isDone = !!day && day.parts >= goal && day.score >= GOOD; // one of 200 times is no tick
   const greeting = useGreeting();
   return (
     <div className="[grid-area:head]">
       <NotSaved className="mb-2 rounded-small leading-tight" />
       {/* With very large text the rest goes below the greeting. */}
       <div className="flex min-h-12 flex-wrap items-center justify-end gap-x-2">
-        {done ? (
+        {isDone ? (
           <p className="flex min-w-0 flex-[1_1_5.5rem] items-center gap-1.5 leading-tight font-medium text-green">
             <Icon name="done" size={20} />
-            {text.sessions_today(done, goal)}
+            {text.sessions_today(goal, goal)}
+          </p>
+        ) : day ? (
+          <p className="min-w-0 flex-[1_1_5.5rem] leading-tight text-soft">
+            {day.parts < goal && day.sessions.length === day.parts
+              ? text.sessions_today(day.parts, goal)
+              : text.day_score(text.today, day.score)}
           </p>
         ) : (
           <p className="min-w-0 flex-[1_1_5.5rem] leading-tight text-soft">{greeting}</p>
@@ -144,7 +164,7 @@ function Head({ list }: { list: ListEntry[] }) {
   );
 }
 
-function PausedHead({ open }: { open: OpenSession }) {
+function PausedHead({ open, isOver }: { open: OpenSession; isOver: boolean }) {
   const text = useText();
   const { items, done, cue, seconds_left } = open;
   return (
@@ -153,10 +173,12 @@ function PausedHead({ open }: { open: OpenSession }) {
       <div className="flex min-h-12 items-center gap-2">
         <div className="min-w-0 flex-1">
           <Title className={TITLE}>{text.paused}</Title>
-          <p className="leading-snug text-soft">
-            {text.workout_of(cue.item + 1, items.length)},{' '}
-            {text.minutes_left(toMinutes(seconds_left))}
-          </p>
+          {!isOver && (
+            <p className="leading-snug text-soft">
+              {text.workout_of(cue.item + 1, items.length)},{' '}
+              {text.minutes_left(toMinutes(seconds_left))}
+            </p>
+          )}
         </div>
         <HeadLanguage />
       </div>
@@ -172,17 +194,27 @@ function HeadLanguage() {
   return <LanguageButton className="-mr-2 flex-none px-2 text-green desk:hidden" />;
 }
 
+type NowProps = {
+  name: string;
+  /** Somebody typed it, so it can be long. */
+  isOwn: boolean;
+  more: string;
+  /** On a computer it stands in the list right below. */
+  isListed: boolean;
+  children: ReactNode;
+};
+
 /** The exercise that comes now, and where there is room in a pause, what to be careful about. */
-function Now({ item, more, children }: { item: Item; more: string; children: ReactNode }) {
+function Now({ name, isOwn, more, isListed, children }: NowProps) {
   const text = useText();
   return (
     <div className="flex min-h-0 flex-col gap-2 [grid-area:now]">
       <div className="flex min-h-12 flex-none items-center gap-3">
-        <div className="min-w-0 flex-1">
+        <div className={`min-w-0 flex-1 ${isListed ? 'desk:invisible' : ''}`}>
           <h2
-            className={`text-lg leading-tight short:text-base desk:text-xl ${item.own ? 'line-clamp-2' : ''}`}
+            className={`text-lg leading-tight short:text-base desk:text-xl ${isOwn ? 'line-clamp-2' : ''}`}
           >
-            {item.name}
+            {name}
           </h2>
           <p className="text-sm leading-snug text-soft low:hidden desk:text-base">{more}</p>
         </div>
@@ -191,7 +223,7 @@ function Now({ item, more, children }: { item: Item; more: string; children: Rea
           className="flex min-h-12 flex-none items-center gap-2 rounded-full bg-raised px-4 font-medium outline outline-line -outline-offset-1 max-[23rem]:px-3"
         >
           <Icon name="edit" size={18} />
-          {text.change}
+          {text.my_plan}
         </Link>
       </div>
       <div className="fades grid max-h-32 min-h-0 content-start gap-1.5 overflow-y-auto leading-snug text-soft empty:hidden short:hidden sideways:hidden desk:not-tall:hidden">
@@ -210,15 +242,15 @@ function useGreeting(): string {
   return hour >= 12 && hour < 17 ? text.good_afternoon(name) : text.good_evening(name);
 }
 
-/** What was done today, and how many days in a row there was something. */
+/** Today, if anything counts for it already, and how many days in a row there was something. */
 function useDays() {
   const sessions = useSessions();
   const goal = useMe()?.daily_goal ?? 1;
   const today = useToday();
   return useMemo(() => {
     const all = days(sessions ?? []);
-    const parts = all.find(({ date }) => date === today)?.parts ?? 0;
+    const day = all.find(({ date, parts }) => date === today && parts > 0);
     const dates = all.map(({ date }) => date);
-    return { done: Math.min(parts, goal), goal, inARow: streak(dates, today) };
+    return { day, goal, inARow: streak(dates, today) };
   }, [sessions, goal, today]);
 }

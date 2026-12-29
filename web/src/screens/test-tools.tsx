@@ -1,6 +1,7 @@
 /** For the tests of the screens. */
-import { fireEvent, render, screen, within } from '@testing-library/react';
-import { MemoryRouter, useLocation } from 'react-router';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { useEffect } from 'react';
+import { MemoryRouter, useLocation, useNavigate } from 'react-router';
 import type { SessionTotal } from '../api/types';
 import { Screens } from '../app';
 import { STARTING_NUMBERS, saveSession, saveWorkout, type WorkoutDraft } from '../db';
@@ -15,8 +16,20 @@ HTMLDialogElement.prototype.close = function () {
   this.open = false;
 };
 
+let goBack = () => {};
+
 function Address() {
-  return <output data-testid="address">{useLocation().pathname}</output>;
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  useEffect(() => {
+    goBack = () => navigate(-1);
+  });
+  return (
+    <>
+      <output data-testid="address">{pathname}</output>
+      <output data-testid="where">{search}</output>
+    </>
+  );
 }
 
 /** Opens the app at an address, or at one with what the screen before hands over. */
@@ -35,6 +48,9 @@ export function open(
 }
 
 export const address = () => screen.getByTestId('address').textContent;
+export const where = () => screen.getByTestId('where').textContent;
+/** The one of the phone, or of the browser. */
+export const backKey = () => act(() => goBack());
 
 /** Taps a button or a link, once it is there. */
 export async function tap(

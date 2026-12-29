@@ -9,7 +9,7 @@ export const privacy: Record<Language, Privacy> = {
     parts: [
       [
         'What we keep',
-        'What you type and do in the app: your plan, your own exercises with their photos, your sessions, your choices, and your name if you give one. All of it is on this phone and, as soon as there is internet, on our server. With an account you get it back on any phone.',
+        'What you type and do in the app: your plan, your own exercises with their photos, your sessions, your language, your daily goal, and your name if you give one. All of it is on this phone and, as soon as there is internet, on our server. With an account you have it on any phone.',
       ],
       [
         'What we do not ask for',
@@ -19,13 +19,14 @@ export const privacy: Record<Language, Privacy> = {
         'Who can see it',
         'The app shows your photos and your progress only to you. The place and the time are taken out of a photo before it leaves your phone.',
       ],
-      [
-        'With a username',
-        'We store your password in a way that nobody can read, not even us. To keep robots away, our server counts how often somebody tries to sign in from one internet address, and forgets it soon after.',
-      ],
+      ['With a username', 'We store your password in a way that nobody can read, not even us.'],
       [
         'With Google',
         'Google sends us your name and your picture. We keep only your first name, to greet you, and the number of your Google account, to know you again. We do not ask for your email.',
+      ],
+      [
+        'Against robots',
+        'Our server counts how often somebody tries to sign in, or starts anew, from one internet address. It forgets that soon after.',
       ],
       [
         'How to delete everything',
@@ -43,7 +44,7 @@ export const privacy: Record<Language, Privacy> = {
     parts: [
       [
         'ഞങ്ങൾ സൂക്ഷിക്കുന്നത്',
-        'ആപ്പിൽ നിങ്ങൾ എഴുതുന്നതും ചെയ്യുന്നതും: പ്ലാൻ, സ്വന്തം വ്യായാമങ്ങളും അവയുടെ ഫോട്ടോകളും, സെഷനുകൾ, നിങ്ങൾ തിരഞ്ഞെടുത്ത കാര്യങ്ങൾ, പേര് നൽകിയാൽ അതും. ഇതെല്ലാം ഈ ഫോണിലും, ഇന്റർനെറ്റ് ഉള്ളപ്പോൾ ഞങ്ങളുടെ സെർവറിലും സൂക്ഷിക്കും. അക്കൗണ്ട് ഉണ്ടെങ്കിൽ ഏത് ഫോണിലും എല്ലാം തിരികെ കിട്ടും.',
+        'ആപ്പിൽ നിങ്ങൾ എഴുതുന്നതും ചെയ്യുന്നതും: പ്ലാൻ, സ്വന്തം വ്യായാമങ്ങളും അവയുടെ ഫോട്ടോകളും, സെഷനുകൾ, ഭാഷ, ദിവസത്തെ ലക്ഷ്യം, പേര് നൽകിയാൽ അതും. ഇതെല്ലാം ഈ ഫോണിലും, ഇന്റർനെറ്റ് ഉള്ളപ്പോൾ ഞങ്ങളുടെ സെർവറിലും സൂക്ഷിക്കും. അക്കൗണ്ട് ഉണ്ടെങ്കിൽ ഏത് ഫോണിലും ഇതെല്ലാം കിട്ടും.',
       ],
       [
         'ഞങ്ങൾ ചോദിക്കാത്തത്',
@@ -53,13 +54,14 @@ export const privacy: Record<Language, Privacy> = {
         'ആർക്കൊക്കെ കാണാം',
         'നിങ്ങളുടെ ഫോട്ടോകളും പുരോഗതിയും ആപ്പ് നിങ്ങൾക്ക് മാത്രമേ കാണിക്കൂ. ഫോട്ടോ ഫോണിൽ നിന്ന് പോകുന്നതിനു മുൻപ് അതിലെ സ്ഥലവും സമയവും നീക്കം ചെയ്യും.',
       ],
-      [
-        'യൂസർനെയിം ഉപയോഗിച്ചാൽ',
-        'ആർക്കും, ഞങ്ങൾക്കു പോലും, വായിക്കാൻ കഴിയാത്ത രീതിയിലാണ് പാസ്‌വേഡ് സൂക്ഷിക്കുന്നത്. റോബോട്ടുകളെ തടയാൻ, ഒരു ഇന്റർനെറ്റ് അഡ്രസിൽ നിന്ന് എത്ര തവണ സൈൻ ഇൻ ചെയ്യാൻ ശ്രമിച്ചു എന്ന് സെർവർ എണ്ണും. കുറച്ചു കഴിഞ്ഞാൽ അത് മായ്ച്ചു കളയും.',
-      ],
+      ['യൂസർനെയിം ഉപയോഗിച്ചാൽ', 'ആർക്കും, ഞങ്ങൾക്കു പോലും, വായിക്കാൻ കഴിയാത്ത രീതിയിലാണ് പാസ്‌വേഡ് സൂക്ഷിക്കുന്നത്.'],
       [
         'ഗൂഗിൾ ഉപയോഗിച്ചാൽ',
         'ഗൂഗിൾ നിങ്ങളുടെ പേരും ചിത്രവും ഞങ്ങൾക്ക് അയച്ചുതരും. ഞങ്ങൾ സൂക്ഷിക്കുന്നത് രണ്ടു കാര്യം മാത്രം: പേര് വിളിച്ച് സ്വാഗതം ചെയ്യാൻ ആദ്യത്തെ പേരും, നിങ്ങളെ തിരിച്ചറിയാൻ ഗൂഗിൾ അക്കൗണ്ടിന്റെ നമ്പറും. ഇമെയിൽ ചോദിക്കില്ല.',
+      ],
+      [
+        'റോബോട്ടുകളെ തടയാൻ',
+        'ഒരു ഇന്റർനെറ്റ് അഡ്രസിൽ നിന്ന് എത്ര തവണ സൈൻ ഇൻ ചെയ്യാനോ പുതുതായി തുടങ്ങാനോ ശ്രമിച്ചു എന്ന് സെർവർ എണ്ണും. കുറച്ചു കഴിഞ്ഞാൽ അത് മായ്ച്ചു കളയും.',
       ],
       [
         'എല്ലാം ഇല്ലാതാക്കാൻ',

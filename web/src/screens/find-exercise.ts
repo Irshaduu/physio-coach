@@ -116,3 +116,13 @@ export function find(typed: string): Exercise[] {
   ];
   return [...new Set(found)].map(({ exercise }) => exercise);
 }
+
+/** The parts of the body that somebody looks for: "back" is two of them, and "towel" is none. */
+export function partsFor(typed: string): string[] {
+  const words = wordsOf(typed);
+  if (!words.length) return [];
+  return [...partNames].flatMap(([id, names]) => {
+    const all = plain(names);
+    return words.every((word) => all.includes(word)) ? [id] : [];
+  });
+}

@@ -66,6 +66,28 @@ describe('the greeting', () => {
   });
 });
 
+describe('what was done today', () => {
+  /** What stands there, and whether it has a tick. */
+  const words = async (line: RegExp) => {
+    const shown = await screen.findByText(line);
+    return `${shown.querySelector('svg') ? 'tick: ' : ''}${shown.textContent}`;
+  };
+  beforeEach(() => own('Wrist curl'));
+
+  it.each([
+    [1, [20], 'tick: 1 of 1 session today'],
+    [1, [14], 'tick: 1 of 1 session today'],
+    [1, [2], 'Today: 10%'], // hardly begun
+    [3, [20], '1 of 3 sessions today'],
+    [2, [20, 20], 'Today: 50%'], // both in the morning, and only one of them counts
+  ] as const)('with a goal of %i, after %j of 20 times', async (goal, all, expected) => {
+    await saveMe({ daily_goal: goal });
+    for (const done of all) await session(0, done, { goal });
+    open();
+    expect(await words(/today|Today/)).toBe(expected);
+  });
+});
+
 describe('days in a row', () => {
   const flame = () => screen.queryByRole('link', { name: /days in a row$/ });
 
@@ -154,7 +176,7 @@ describe('before Start', () => {
     await addReady([chin.id]);
     open();
     await screen.findByRole('heading', { level: 1 });
-    fireEvent.keyDown(screen.getByRole('link', { name: 'Change' }), { key: ' ' });
+    fireEvent.keyDown(screen.getByRole('link', { name: 'My plan' }), { key: ' ' });
     fireEvent.keyDown(document.body, { key: 'x' });
     expect(coach.startSession).not.toHaveBeenCalled();
     fireEvent.keyDown(document.body, { key: ' ' });
@@ -248,6 +270,18 @@ describe('a pause', () => {
     await waitFor(() => expect(address()).toBe('/'));
   });
 
+  it('is over with one tap when what was left has been taken out of the plan', async () => {
+    waits({ phase: 'done', rep: 0 });
+    open();
+    expect(await screen.findByRole('heading', { name: 'Nothing is left to do.' })).toBeDefined();
+    expect(screen.queryByRole('heading', { name: 'Wrist curl' })).toBeNull();
+    expect(screen.queryByText(/min left/)).toBeNull();
+    expect(['Continue', 'Stop', 'Skip'].filter(has)).toEqual([]);
+    await tap('Done');
+    expect(coach.continueSession).toHaveBeenCalledExactlyOnceWith(); // it goes on to its end
+    await waitFor(() => expect(address()).toBe('/go'));
+  });
+
   it('can go on when the plan is empty by now', async () => {
     waits();
     open();
@@ -292,7 +326,7 @@ describe('the plan in small pictures', () => {
     expect(address()).toBe('/exercises');
     first.unmount();
     open();
-    await tap('Change', 'link');
+    await tap('My plan', 'link');
     expect(address()).toBe('/plan');
   });
 

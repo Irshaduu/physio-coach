@@ -47,7 +47,9 @@ for (const { name, language, states } of GROUPS) {
 async function problemsOf(page: Page, language: Language, state: State): Promise<string[]> {
   const found: string[] = [];
   const main = (state.main ?? []).map((word) => texts[language][word]);
-  const short = [...NAMES[language], texts[language].deleted('').slice(0, -1)];
+  const { deleted, taken_out, delete_title } = texts[language];
+  const short = [...NAMES[language], ...[deleted(''), taken_out('')].map((it) => it.slice(0, -1))];
+  short.push(delete_title(NAMES[language][1] as string));
   const isSession = state.name.startsWith('session');
   // With a password, or with what is wrong about it: longer than the smallest phone.
   const isForm = /^(save|sign in wrong)\b/.test(state.name);
@@ -87,7 +89,7 @@ async function problemsOf(page: Page, language: Language, state: State): Promise
   if (!isChromium) return found;
   await axe('light', 'color-contrast');
   await largeText(page); // Playwright can do that only in Chromium
-  const wrong = await page.evaluate(whatIsWrong, { short, main: [] });
+  const wrong = await page.evaluate(whatIsWrong, { short, main: [], large: true });
   found.push(...wrong.map((each) => `large text: ${each}`));
   return found;
 }

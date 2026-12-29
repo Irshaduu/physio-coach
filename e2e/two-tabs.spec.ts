@@ -54,7 +54,9 @@ test('signed out in one tab while another one counts: the next person sees nothi
   for (let step = 0; step < 60; step++) await page.clock.runFor(500); // the first tab goes on
 
   await second.goto(`${line.address}/progress`);
-  await expect(second.getByText('After your first session you see here')).toBeVisible();
+  await expect(
+    second.getByText('After your first session you can see your progress here'),
+  ).toBeVisible();
   await second.goto(line.address);
   await expectFirstPage(second);
   await expect(second.getByText('A private name')).toHaveCount(0);

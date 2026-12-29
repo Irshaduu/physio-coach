@@ -109,7 +109,7 @@ describe('the way back', () => {
   });
 
   it.each([
-    ['google_refused', 'Google did not confirm it. Please try again.'],
+    ['google_refused', 'Signing in with Google did not work. Please try again.'],
     ['too_many', 'Too many tries. Please wait a few minutes.'],
   ])('says what went wrong at Google, and offers it again: %s', async (problem, words) => {
     back(problem);
@@ -138,7 +138,7 @@ describe('the way back', () => {
   it('asks before changes of another person are dropped', async () => {
     vi.mocked(phone.withGoogle).mockResolvedValueOnce({ ok: false, code: 'others_waiting' });
     back();
-    await tap('Continue, drop them');
+    await tap('Continue and lose them');
     expect(phone.withGoogle).toHaveBeenLastCalledWith({ drop: true });
     await act(async () => {});
     await waitFor(() => expect(address()).toBe('/exercises'));

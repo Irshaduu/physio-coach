@@ -162,5 +162,5 @@ test('a whole session with the keyboard: start, pause with the space bar, stop',
   await expect(question.getByRole('button', { name: 'Continue' })).toBeFocused(); // the safe answer
   await question.getByRole('button', { name: 'Stop', exact: true }).focus();
   await page.keyboard.press('Enter');
-  await expect(page.getByRole('heading', { name: 'Stopped' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible(); // nothing was done
 });

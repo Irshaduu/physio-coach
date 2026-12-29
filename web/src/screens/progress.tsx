@@ -92,7 +92,7 @@ function Overview({ all }: { all: Day[] }) {
   );
   const facts = [
     [text.days_in_a_row(inARow), inARow],
-    [text.active_days, active],
+    [text.active_days(active), active],
     [text.average, `${average}%`],
     [text.good_days, `${good}%`],
   ];

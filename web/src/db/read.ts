@@ -77,11 +77,13 @@ export function useSending(): { waiting: number; problems: { id: number; text: s
 }
 
 /** The workout that was just deleted, while Undo is possible. */
-export function useUndo(): { id: string; name: string } | null {
+export function useUndo(): { id: string; name: string; mine: boolean } | null {
   const undo = useLiveQuery(async () => {
     const workout = await db.workouts.filter((each) => !!each.deleted_at).first();
     const language = (await getSetting('me'))?.language ?? phoneLanguage();
-    return workout ? { id: workout.id, name: nameOf(newest(workout), language) } : null;
+    if (!workout) return null;
+    const { id, mine } = workout;
+    return { id, name: nameOf(newest(workout), language), mine };
   });
   return undo ?? null;
 }

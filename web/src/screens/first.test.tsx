@@ -25,7 +25,7 @@ it('says what the app does, and nobody has to sign up', async () => {
 });
 
 it.each([
-  ['Use a username', '/sign-in'],
+  ['Sign in', '/sign-in'],
   ['Privacy', '/privacy'],
 ])('"%s" opens %s', async (name, place) => {
   open();

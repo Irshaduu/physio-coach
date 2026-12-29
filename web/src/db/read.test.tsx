@@ -50,7 +50,9 @@ it('updates by itself', async () => {
   expect(result.current.sending.waiting).toBe(2);
 
   await act(() => deleteWorkout(same.id));
-  await waitFor(() => expect(result.current.undo).toEqual({ id: same.id, name: 'Wrist curl' }));
+  await waitFor(() =>
+    expect(result.current.undo).toEqual({ id: same.id, name: 'Wrist curl', mine: true }),
+  );
   await waitFor(() => expect(result.current.list).toEqual([]));
 });
 

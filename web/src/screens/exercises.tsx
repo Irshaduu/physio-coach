@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router';
 import { useOpenSession } from '../coach';
 import { type ListEntry, useHasSessions, useList, useUndo } from '../db';
 import { BODY_PARTS, type BodyPart, EXERCISES, type Exercise, SETS } from '../library';
@@ -12,7 +12,7 @@ import { UndoMessage } from '../ui/undo-message';
 import { BodyMap } from './body-map';
 import { ExerciseCard } from './exercise-card';
 import { ExerciseSets } from './exercise-sets';
-import { find } from './find-exercise';
+import { find, partsFor } from './find-exercise';
 import { useGoHome } from './go-home';
 
 const GRID =
@@ -57,9 +57,14 @@ export function ExercisesScreen() {
   }, [typed]);
   const words = useDeferredValue(typed.trim());
   const { state } = useLocation();
+  const navigate = useNavigate();
+  /** The first part is a step of its own, so that the phone's back key brings the map back. */
   const choose = (part: string | null) => {
     setTyped('');
-    setParams(part ? { part } : {}, { replace: true, state }); // and still from Home, if so
+    if (!part && state?.map) navigate(-1);
+    else if (part && !chosen) {
+      setParams({ part }, { state: { map: true, home: state?.home && state.home + 1 } });
+    } else setParams(part ? { part } : {}, { replace: true, state });
   };
 
   let shown = <EveryPart mine={mine} onChoose={choose} />;
@@ -243,15 +248,21 @@ function EveryPart({ mine, onChoose }: { mine: Set<string>; onChoose: (part: str
 
 function Found({ words, mine }: { words: string; mine: Set<string> }) {
   const text = useText();
+  const language = useLanguage();
   const found = useMemo(() => find(words), [words]);
+  const parts = partsFor(words);
+  const sets = SETS.filter(({ body_part }) => parts.includes(body_part));
   return (
-    <section>
-      <p role="status" className="mb-3 text-soft">
-        {found.length ? text.exercises_count(found.length) : text.search_none}
-      </p>
-      <Cards exercises={found} mine={mine} />
-      {!found.length && <OwnExercise />}
-    </section>
+    <>
+      <ExerciseSets sets={sets} mine={mine} text={text} language={language} />
+      <section>
+        <p role="status" className="mb-3 text-soft">
+          {found.length ? text.exercises_count(found.length) : text.search_none}
+        </p>
+        <Cards exercises={found} mine={mine} />
+        {!found.length && <OwnExercise />}
+      </section>
+    </>
   );
 }
 

@@ -2,7 +2,7 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
-import { addReady, openPhone, readList, saveMe } from '../db';
+import { addReady, goOnAsGuest, openPhone, readList, saveMe } from '../db';
 import { EXERCISES } from '../library';
 import { ml } from '../text/ml';
 import { waits } from './test-run';
@@ -74,21 +74,43 @@ describe('the order', () => {
 });
 
 describe('taking out', () => {
-  it('can be undone, also when it was the last one', async () => {
-    await addReady([chin.id]);
+  it('can be undone', async () => {
+    await addReady([chin.id, ready('neck-turn').id]);
     open('/plan');
     await tap(`Take out: ${chin.name}`);
-    await waitFor(() => expect(screen.queryAllByRole('listitem')).toEqual([]));
+    expect(await screen.findByText(`Taken out: "${chin.name}"`)).toBeDefined();
+    await inOrder([ready('neck-turn').name]);
     await tap('Undo');
     expect(await card(chin.name)).toBeDefined();
   });
 
-  it('is called Delete for an own exercise, because then it is gone', async () => {
+  it('leads to Home when nothing is left, and can still be undone there', async () => {
+    await goOnAsGuest();
+    await addReady([chin.id]);
+    open('/plan');
+    await tap(`Take out: ${chin.name}`);
+    await waitFor(() => expect(address()).toBe('/'));
+    expect(
+      await screen.findByRole('heading', { name: 'Choose your first exercises' }),
+    ).toBeDefined();
+    await tap('Undo');
+    expect(await screen.findByRole('heading', { name: chin.name })).toBeDefined();
+  });
+
+  it('is called Delete for an own exercise, and asks first, because then it is gone', async () => {
     await own('Wrist curl');
+    await own('Leg raise');
     open('/plan');
     await tap('Delete: Wrist curl');
-    await waitFor(async () => expect(await readList()).toEqual([]));
     expect(screen.queryByRole('button', { name: /^Take out/ })).toBeNull();
+    const question = screen.getByRole('dialog', { name: 'Delete "Wrist curl"?' });
+    fireEvent.click(within(question).getByRole('button', { name: 'Keep it' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(names()).toEqual(['Wrist curl', 'Leg raise']);
+    await tap('Delete: Wrist curl');
+    await tap('Yes, delete');
+    await inOrder(['Leg raise']);
+    expect(await screen.findByText('Deleted: "Wrist curl"')).toBeDefined();
   });
 });
 
@@ -159,6 +181,14 @@ describe('from here', () => {
     open('/plan');
     await tap('Add an exercise', 'link');
     expect(address()).toBe('/exercises');
+  });
+
+  it('a session in which nothing is left ends with one tap', async () => {
+    await own('Wrist curl');
+    waits({ phase: 'done', rep: 0 });
+    open('/plan');
+    fireEvent.click(await screen.findByRole('button', { name: 'Done Nothing is left to do.' }));
+    expect(coach.continueSession).toHaveBeenCalledOnce();
   });
 
   it('a session that waits goes on with one tap', async () => {

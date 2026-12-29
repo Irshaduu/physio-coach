@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { coach, exercise, paused, phase, phone, run, type State, type Tools } from './phone';
+import { coach, exercise, paused, phase, phone, run, type State } from './phone';
 
 const ONCE = { reps: 1 }; // of each side, so that the second one comes soon
 
@@ -81,17 +81,17 @@ export const SESSION_STATES: State[] = [
   },
   {
     name: 'pause',
-    main: ['stop', 'continue', 'skip', 'change', 'add_exercise'],
+    main: ['stop', 'continue', 'skip', 'my_plan', 'add_exercise'],
     open: (at) => paused(at, { mine: 1, ready: 5 }),
   },
   {
     name: 'pause of an own exercise',
-    main: ['stop', 'continue', 'skip', 'change', 'add_exercise'],
+    main: ['stop', 'continue', 'skip', 'my_plan', 'add_exercise'],
     open: (at) => paused(at),
   },
   {
     name: 'pause, away',
-    main: ['stop', 'continue', 'change', 'add_exercise'],
+    main: ['stop', 'continue', 'my_plan', 'add_exercise'],
     open: async (at) => {
       await coach(at, phase(at.page, at.text.hold, 7), { ready: ['quad-set'] });
       await at.page.clock.fastForward(120_000);
@@ -131,20 +131,17 @@ export const SESSION_STATES: State[] = [
       await at.page.getByRole('button', { name: at.text.stop, exact: true }).click();
     },
   },
-  ...[
-    [20, 20],
-    [0, 20],
-  ].map(([done, target]) => ({
-    name: `finished ${done}`,
-    main: ['done'] as State['main'],
-    open: async (at: Tools) => {
+  {
+    name: 'finished 20',
+    main: ['done'],
+    open: async (at) => {
       await phone(at, '/done', { mine: 1, days: [0, 1, 2] });
-      await at.page.evaluate((usr) => history.replaceState({ usr, key: 'finish', idx: 0 }, ''), {
-        done,
-        target,
+      await at.page.evaluate(() => {
+        const usr = { done: 20, target: 20 };
+        history.replaceState({ usr, key: 'finish', idx: 0 }, '');
       });
       await at.page.reload();
       await expect(at.page.getByRole('heading', { level: 1 })).toBeVisible();
     },
-  })),
+  },
 ];

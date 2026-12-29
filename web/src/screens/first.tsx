@@ -56,7 +56,7 @@ export function FirstScreen() {
         <div className="-mb-1 flex flex-wrap justify-center gap-x-2">
           {(
             [
-              ['/sign-in', text.use_username],
+              ['/sign-in', text.title_sign_in],
               ['/privacy', text.privacy],
             ] as const
           ).map(([to, name]) => (

@@ -50,7 +50,7 @@ export function HomePlan({ list, open, now }: HomePlanProps) {
       >
         <ol
           ref={row}
-          className="no-bar relative -ml-5 flex min-w-0 gap-2 overflow-x-auto py-0.5 pr-5 pl-5 pocket:fades-right sideways:-ml-0.5 sideways:pl-0.5 desk:ml-0 desk:grid desk:min-h-0 desk:flex-1 desk:content-start desk:overflow-y-auto desk:p-0.5"
+          className="no-bar relative -ml-5 flex min-w-0 gap-2 overflow-x-auto py-0.5 pr-5 pl-5 pocket:fades-right sideways:-ml-0.5 sideways:pl-0.5 desk:ml-0 desk:grid desk:min-h-0 desk:flex-1 desk:content-start desk:overflow-y-auto desk:p-0.5 desk:fades-down"
         >
           {list.map((entry) => (
             <Tile
@@ -99,7 +99,7 @@ function Tile({ entry, name, isNow, isDone }: TileProps) {
         onFocus={({ currentTarget }) =>
           currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' })
         }
-        className="relative block overflow-hidden rounded-small outline-2 outline-line -outline-offset-2 aria-[current=step]:outline-green desk:flex desk:items-center desk:gap-4 desk:bg-card desk:pr-4"
+        className="relative block overflow-hidden rounded-small after:pointer-events-none after:absolute after:inset-0 after:rounded-small after:outline-2 after:outline-line after:-outline-offset-2 aria-[current=step]:after:outline-green desk:flex desk:items-center desk:gap-4 desk:bg-card desk:pr-4"
       >
         <PlanPicture entry={entry} className="w-18 desk:w-22" />
         <span className="sr-only min-w-0 flex-1 leading-tight desk:not-sr-only">

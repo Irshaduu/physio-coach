@@ -41,7 +41,7 @@ beforeEach(async () => {
 
 describe('who sees what', () => {
   const ALL = [
-    'Save my progress',
+    'Make an account',
     'I have an account',
     'Delete everything',
     'Sign out',

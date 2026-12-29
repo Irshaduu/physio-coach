@@ -161,24 +161,25 @@ describe('the numbers', () => {
 });
 
 describe('in my plan', () => {
-  it('says so, and leads there', async () => {
+  it('says so, and leads back to where somebody came from', async () => {
     await addReady([chin.id]);
-    openOne(chin);
-    await tap('In your plan', 'link');
-    expect(address()).toBe('/');
+    open('/plan');
+    await tap(new RegExp(`^${chin.name}`), 'link');
+    await tap('In your plan');
+    await waitFor(() => expect(address()).toBe('/plan'));
   });
 
   it('is taken off, brought back, and added again', async () => {
     await addReady([chin.id], new Map([[chin.id, { ...chin.suggested, reps: 9 }]]));
     openOne(chin);
-    await tap('Take off my plan');
-    expect(await screen.findByText(`Off your plan: "${chin.name}"`)).toBeDefined();
+    await tap('Take out of my plan');
+    expect(await screen.findByText(`Taken out: "${chin.name}"`)).toBeDefined();
     expect(await screen.findByRole('button', { name: 'Add to my plan' })).toBeDefined();
     await tap('Undo');
-    expect(await screen.findByRole('link', { name: 'In your plan' })).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'In your plan' })).toBeDefined();
     expect(await value('Times')).toBe('9');
 
-    await tap('Take off my plan');
+    await tap('Take out of my plan');
     const add = await screen.findByRole('button', { name: 'Add to my plan' });
     expect(await value('Times')).toBe('9'); // still my own number, not the suggested one
     fireEvent.click(add);
@@ -191,12 +192,12 @@ describe('in my plan', () => {
   it('shows what is saved after Undo, not what was tried in between', async () => {
     await addReady([chin.id]);
     openOne(chin);
-    await tap('Take off my plan');
+    await tap('Take out of my plan');
     await screen.findByRole('button', { name: 'Add to my plan' });
     await tap('Times: more');
     expect(await value('Times')).toBe(String(chin.suggested.reps + 1));
     await tap('Undo');
-    await screen.findByRole('link', { name: 'In your plan' });
+    await screen.findByRole('button', { name: 'In your plan' });
     expect(await value('Times')).toBe(String(chin.suggested.reps));
     expect(await kept()).toMatchObject({ reps: chin.suggested.reps });
   });
@@ -204,7 +205,7 @@ describe('in my plan', () => {
   it('gives the focus to the name when the button that had it is gone', async () => {
     await addReady([chin.id]);
     openOne(chin);
-    const bin = await screen.findByRole('button', { name: 'Take off my plan' });
+    const bin = await screen.findByRole('button', { name: 'Take out of my plan' });
     bin.focus();
     fireEvent.click(bin);
     const undo = await screen.findByRole('button', { name: 'Undo' });
@@ -212,7 +213,7 @@ describe('in my plan', () => {
     await waitFor(() => expect(document.activeElement).toBe(name));
     undo.focus();
     fireEvent.click(undo);
-    await screen.findByRole('link', { name: 'In your plan' });
+    await screen.findByRole('button', { name: 'In your plan' });
     await waitFor(() => expect(document.activeElement).toBe(name));
   });
 
@@ -220,7 +221,7 @@ describe('in my plan', () => {
     const twist = ready('towel-twist');
     await addReady([twist.id]);
     openOne(twist);
-    await tap('Take off my plan');
+    await tap('Take out of my plan');
     await screen.findByRole('button', { name: 'Add to my plan' });
     await type('Times', '6');
     await tap('Add to my plan');

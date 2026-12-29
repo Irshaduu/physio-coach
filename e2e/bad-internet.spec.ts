@@ -78,9 +78,9 @@ test('the answers to saving, signing in and signing out get lost: trying again w
   await create(page, 'From the first phone');
   await allSent(page);
   await page.goto(`${line.address}/save`);
-  await account(page, 'Save my progress', username);
+  await account(page, 'Make an account', username);
   await expect(failed).toBeVisible();
-  await page.getByRole('button', { name: 'Save my progress' }).click();
+  await page.getByRole('button', { name: 'Make an account' }).click();
   await expect(page.getByText('Your account is ready')).toBeVisible();
 
   const second = await (await browser.newContext()).newPage();
@@ -267,7 +267,7 @@ test('every address opens without internet, and every picture', async ({ page, l
     ['/done', 'Good work'],
     ['/progress', 'My progress'],
     ['/me', 'Me'],
-    ['/save', 'Save my progress'],
+    ['/save', 'Make an account'],
     ['/sign-in', 'Sign in'],
     ['/demo', 'Demo'],
     ['/nothing-here', /^1 exercise, about/],

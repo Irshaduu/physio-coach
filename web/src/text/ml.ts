@@ -12,7 +12,6 @@ export const ml: Texts = {
   title_change: 'എന്റെ വ്യായാമം തിരുത്താം',
   title_progress: 'എന്റെ പുരോഗതി',
   title_me: 'ഞാൻ',
-  title_save: 'പുരോഗതി സൂക്ഷിക്കാം',
   title_sign_in: 'സൈൻ ഇൻ',
   title_demo: 'ഡെമോ',
 
@@ -30,7 +29,8 @@ export const ml: Texts = {
   language: 'ഭാഷ',
   optional: 'നിർബന്ധമില്ല',
   undo: 'തിരിച്ചു വെക്കാം',
-  deleted: (name) => `പ്ലാനിൽ നിന്ന് ഒഴിവാക്കി: "${name}"`,
+  taken_out: (name) => `പ്ലാനിൽ നിന്ന് ഒഴിവാക്കി: "${name}"`,
+  deleted: (name) => `ഇല്ലാതാക്കി: "${name}"`,
   less: (what) => `${what}: കുറയ്ക്കാം`,
   more: (what) => `${what}: കൂട്ടാം`,
   to_home: 'ഹോമിലേക്ക് പോകാം',
@@ -45,8 +45,7 @@ export const ml: Texts = {
   google: 'ഗൂഗിൾ വഴി തുടരാം',
   google_more: 'പുരോഗതി സുരക്ഷിതം. പുതിയ ഫോണിലും കിട്ടും.',
   no_account: 'അക്കൗണ്ട് ഇല്ലാതെ തുടങ്ങാം',
-  no_account_more: 'പുരോഗതി പിന്നീടും സൂക്ഷിക്കാം. ഒന്നും നഷ്ടപ്പെടില്ല.',
-  use_username: 'യൂസർനെയിം വഴി',
+  no_account_more: 'പിന്നീടും അക്കൗണ്ട് ഉണ്ടാക്കാം. ഒന്നും നഷ്ടപ്പെടില്ല.',
   privacy: 'സ്വകാര്യത',
 
   // Home without a plan
@@ -64,6 +63,7 @@ export const ml: Texts = {
   add: 'ചേർക്കാം',
   add_exercise: 'വ്യായാമം ചേർക്കാം',
   is_done: 'കഴിഞ്ഞു',
+  nothing_left: 'ഇനി ഒന്നും ബാക്കിയില്ല.',
 
   // My plan
   my_plan: 'എന്റെ പ്ലാൻ',
@@ -71,6 +71,8 @@ export const ml: Texts = {
   down: 'താഴോട്ട്',
   take_out: 'ഒഴിവാക്കാം',
   delete: 'കളയാം',
+  delete_title: (name) => `"${name}" ഇല്ലാതാക്കണോ?`,
+  delete_more: 'ഇതിന്റെ വിവരണവും ഫോട്ടോയും എന്നേക്കുമായി ഇല്ലാതാകും.',
 
   // The days, on Home and in Progress
   days_in_a_row: (days) => (days === 1 ? 'ദിവസം' : 'ദിവസം തുടർച്ചയായി'),
@@ -83,7 +85,7 @@ export const ml: Texts = {
   search_example: 'മുട്ട്, സ്ട്രെച്ച്, തോർത്ത് …',
   search_none: 'ഒന്നും കണ്ടില്ല. മറ്റൊരു വാക്ക് നോക്കൂ, അല്ലെങ്കിൽ സ്വന്തം വ്യായാമം ഉണ്ടാക്കൂ.',
   where: 'ശരീരത്തിന്റെ ഏത് ഭാഗത്തിന്?',
-  where_more: 'ആ ഭാഗത്ത് തൊട്ടാൽ മതി.',
+  where_more: 'ചിത്രത്തിലോ പേരിലോ തൊട്ടാൽ മതി.',
   all_parts: 'എല്ലാം',
   see_all: (count) => `${count} എണ്ണവും കാണാം`,
   ready_sets: 'തയ്യാറാക്കി വെച്ച സെറ്റുകൾ',
@@ -180,7 +182,6 @@ export const ml: Texts = {
   // Finished
   finished_all: 'എല്ലാം ചെയ്തു തീർത്തു. വളരെ നന്നായി!',
   finished_some: 'നന്നായി ചെയ്തു',
-  finished_none: 'നിർത്തി',
   finished_part: (percent) => `പ്ലാനിന്റെ ${percent}% നിങ്ങൾ ചെയ്തു.`,
   finished_nothing: 'ഒരു തവണയും പൂർത്തിയായില്ല. സൂക്ഷിക്കാൻ ഒന്നുമില്ല.',
   finished_times: () => 'തവണ ചെയ്തു',
@@ -208,7 +209,7 @@ export const ml: Texts = {
     count === 1
       ? `${from}: ${first}%`
       : `${count} ദിവസത്തെ സ്കോർ. ${from}: ${first}%. ${to}: ${last}%`,
-  active_days: 'ചെയ്ത ദിവസങ്ങൾ',
+  active_days: (days) => (days === 1 ? 'ചെയ്ത ദിവസം' : 'ചെയ്ത ദിവസങ്ങൾ'),
   average: 'ശരാശരി',
   good_days: 'നല്ല ദിവസങ്ങൾ',
   good_day: '70 ശതമാനമോ അതിൽ കൂടുതലോ ആയാൽ നല്ല ദിവസം.',
@@ -236,9 +237,6 @@ export const ml: Texts = {
   look_auto: 'ഫോൺ പോലെ',
   about: 'ആപ്പിനെയും സ്വകാര്യതയെയും കുറിച്ച്',
   about_safety: lines.safety.ml, // the coach says the same
-  about_private:
-    'ഇമെയിലോ ഫോൺ നമ്പറോ യഥാർത്ഥ പേരോ ഞങ്ങൾ ചോദിക്കില്ല. നിങ്ങളുടെ ഫോട്ടോകളും പുരോഗതിയും നിങ്ങൾക്ക് മാത്രമേ കാണാൻ കഴിയൂ. ഒന്നും വിൽക്കുന്നില്ല, പരസ്യവും ഇല്ല.',
-  about_delete: 'ഈ പേജിന്റെ താഴെ നിന്ന് എപ്പോൾ വേണമെങ്കിലും എല്ലാം ഇല്ലാതാക്കാം.',
   about_more: 'സ്വകാര്യതയെക്കുറിച്ച് എല്ലാം',
   account: 'അക്കൗണ്ട്',
   signed_in_as: (name) => `അക്കൗണ്ട്: ${name}`,
@@ -260,7 +258,7 @@ export const ml: Texts = {
   is_demo: 'ഇത് ഡെമോ ആണ്. ഇതിലെ പുരോഗതി ഉദാഹരണം മാത്രം.',
   leave_demo: 'ഡെമോ അടയ്ക്കാം',
 
-  // Save my progress, Sign in
+  // Make an account, Sign in
   save_intro: 'പ്ലാനും പുരോഗതിയും ഏത് ഫോണിലും.',
   title_account: 'അക്കൗണ്ട് ഉണ്ടാക്കാം',
   have_account: 'എനിക്ക് അക്കൗണ്ട് ഉണ്ട്',
@@ -272,6 +270,7 @@ export const ml: Texts = {
   show_password: 'പാസ്‌വേഡ് കാണിക്കുക',
   saved_title: 'നിങ്ങളുടെ അക്കൗണ്ട് തയ്യാറായി',
   saved_more: 'പ്ലാനും പുരോഗതിയും സുരക്ഷിതമാണ്. ഇനി ഏത് ഫോണിലും സൈൻ ഇൻ ചെയ്യാം.',
+  your_username: (name) => `നിങ്ങളുടെ യൂസർനെയിം: ${name}`,
   please_wait: 'ഒരു നിമിഷം',
   others_title: 'മറ്റൊരാളുടെ മാറ്റങ്ങൾ',
   others_more: 'മറ്റൊരു അക്കൗണ്ടിന്റെ ചില മാറ്റങ്ങൾ ഈ ഫോണിൽ മാത്രമേ ഉള്ളൂ. നിങ്ങൾ തുടർന്നാൽ അവ നഷ്ടപ്പെടും.',
@@ -283,7 +282,7 @@ export const ml: Texts = {
   error_username_taken: 'ഈ യൂസർനെയിം മറ്റൊരാൾ എടുത്തു. വേറൊന്ന് നൽകൂ.',
   error_username: 'യൂസർനെയിമിൽ 3 മുതൽ 30 വരെ അക്ഷരങ്ങളോ അക്കങ്ങളോ വേണം.',
   password_short: 'ആർക്കും ഊഹിക്കാൻ കഴിയാത്ത, കുറഞ്ഞത് 8 അക്ഷരമുള്ള പാസ്‌വേഡ് നൽകൂ. അക്കങ്ങൾ മാത്രം പോരാ.',
-  error_google_refused: 'ഗൂഗിൾ ഇത് സ്ഥിരീകരിച്ചില്ല. വീണ്ടും ശ്രമിക്കൂ.',
+  error_google_refused: 'ഗൂഗിൾ വഴി സൈൻ ഇൻ നടന്നില്ല. വീണ്ടും ശ്രമിക്കൂ.',
   error_other_google:
     'ഈ ഗൂഗിൾ അക്കൗണ്ട് ചേർക്കാൻ കഴിയില്ല. ഇത് മറ്റൊരു അക്കൗണ്ടിന്റേതാണ്, അല്ലെങ്കിൽ നിങ്ങളുടേതിൽ ഒന്ന് ഇതിനകം ഉണ്ട്.',
   error_too_many: 'പല തവണ ശ്രമിച്ചു. കുറച്ച് മിനിറ്റ് കഴിഞ്ഞ് ശ്രമിക്കൂ.',

@@ -16,7 +16,7 @@ type AccountFormProps = {
   onDone: () => void;
 };
 
-/** Google first, then username and password: for Save my progress and for Sign in. */
+/** Google first, then username and password: for Make an account and for Sign in. */
 export function AccountForm({ isNew, submit, send, onDone, ...props }: AccountFormProps) {
   const text = useText();
   const server = useServer(onDone);

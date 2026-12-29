@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { continueSession, goBack, pause, type RunView, skip, useRun } from '../coach';
-import { type Cue, type Phase, repsOf } from '../engine';
+import type { Cue, Phase } from '../engine';
 import type { Act } from '../figure/living';
 import { exerciseOf } from '../library';
 import { type Language, useLanguage, useText } from '../text';
@@ -9,7 +9,7 @@ import { NotSaved } from '../ui/not-saved';
 import { Title } from '../ui/screen';
 import { lines } from '../voice/lines';
 import { ExerciseStage } from './exercise-stage';
-import type { Finish } from './finished';
+import { finishOf } from './finished';
 import { useGoHome } from './go-home';
 import { type Light, PhaseLight } from './phase-light';
 import { SessionNow, Times } from './session-now';
@@ -86,8 +86,6 @@ function kindWordOf({ say }: Cue, language: Language): string | undefined {
   for (const line of say) if (line.say === 'phrase' && line.shown) return line.phrase[language];
 }
 
-const sum = (numbers: number[]) => numbers.reduce((total, each) => total + each, 0);
-
 function Coach({ run }: { run: RunView }) {
   const text = useText();
   const language = useLanguage();
@@ -98,13 +96,13 @@ function Coach({ run }: { run: RunView }) {
   const onceSkip = useFirstTap();
   const { state, cue, items, seconds_left } = run;
   const item = items[cue.item];
-  const finish: Finish = { ...from, done: sum(state.done), target: sum(items.map(repsOf)) };
+  const finish = { ...from, ...finishOf(items, state.done) };
   // Also when nobody pressed Stop: after more than an hour the app has ended and saved it by itself.
   const isOver = state.status === 'finished' || state.status === 'stopped';
   const isPaused = state.status === 'paused';
 
   const leave = useEffectEvent(() => {
-    if (isOver) navigate('/done', { replace: true, state: finish });
+    if (isOver && finish.done) navigate('/done', { replace: true, state: finish });
     else goHome();
   });
   useEffect(() => {

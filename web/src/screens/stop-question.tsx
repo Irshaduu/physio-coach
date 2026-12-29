@@ -3,6 +3,7 @@ import { stop } from '../coach';
 import { useText } from '../text';
 import { Confirm } from '../ui/confirm';
 import type { Finish } from './finished';
+import { useGoHome } from './go-home';
 
 type StopQuestionProps = {
   finish: Finish;
@@ -15,6 +16,7 @@ type StopQuestionProps = {
 export function StopQuestion({ finish, onContinue, onClose }: StopQuestionProps) {
   const text = useText();
   const navigate = useNavigate();
+  const goHome = useGoHome();
   const { pathname } = useLocation();
   return (
     <Confirm
@@ -25,7 +27,8 @@ export function StopQuestion({ finish, onContinue, onClose }: StopQuestionProps)
       onCancel={onClose}
       onYes={() => {
         stop();
-        navigate('/done', { replace: pathname === '/go', state: finish });
+        if (finish.done) navigate('/done', { replace: pathname === '/go', state: finish });
+        else goHome();
       }}
     >
       {finish.done ? text.stop_more : text.finished_nothing}

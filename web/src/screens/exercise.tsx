@@ -210,12 +210,12 @@ function PlanButtons({ exercise, entry }: { exercise: Exercise; entry: ListEntry
       <UndoMessage />
       {entry ? (
         <div className="flex items-center gap-2.5">
-          <ButtonLink look="second" to="/">
+          <Button look="second" onClick={goBack}>
             <span className="text-green">
               <Icon name="done" />
             </span>
             {text.in_plan}
-          </ButtonLink>
+          </Button>
           <RoundButton
             icon="trash"
             name={text.take_off}

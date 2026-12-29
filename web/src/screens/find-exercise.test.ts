@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EXERCISES } from '../library';
-import { find } from './find-exercise';
+import { find, partsFor } from './find-exercise';
 
 const found = (words: string) => find(words).map(({ slug }) => slug);
 
@@ -88,4 +88,15 @@ describe('finding an exercise', () => {
     expect(found('swimming')).toEqual([]);
     expect(found('  ')).toEqual([]);
   });
+});
+
+it.each([
+  ['knee pain', ['knee']],
+  ['മുട്ടുവേദന', ['knee']],
+  ['back', ['upper-back', 'lower-back']],
+  ['sciatica', ['lower-back']],
+  ['towel', []],
+  ['  ', []],
+])('"%s" is about %j', (typed, parts) => {
+  expect(partsFor(typed)).toEqual(parts);
 });

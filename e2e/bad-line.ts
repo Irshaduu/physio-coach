@@ -81,7 +81,7 @@ export async function account(page: Page, button: string, username: string): Pro
 
 export async function saveAs(page: Page, address: string, username: string): Promise<void> {
   await page.goto(`${address}/save`);
-  await account(page, 'Save my progress', username);
+  await account(page, 'Make an account', username);
   await expect(page.getByText('Your account is ready')).toBeVisible();
 }
 

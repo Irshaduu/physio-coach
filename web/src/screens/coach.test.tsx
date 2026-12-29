@@ -193,22 +193,21 @@ describe('stopping', () => {
     expect(screen.getByText('You did 1% of your plan.')).toBeDefined();
   });
 
-  it('does not say "Stopped" while it still asks', async () => {
+  it('says so when nothing was done, and leads straight to Home', async () => {
     run({}, { done: [0, 0] });
     open('/go');
     await tap('Stop');
-    expect(screen.getByRole('dialog').textContent).not.toContain('Stopped');
-  });
-
-  it('says so when nothing was done', async () => {
-    run({}, { done: [0, 0] });
-    open('/go');
-    await tap('Stop');
-    expect(screen.getByText(/There is nothing to save/)).toBeDefined();
+    expect(screen.getByText(/there is nothing to save/)).toBeDefined();
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Stop' }));
-    expect(screen.getByRole('heading', { name: 'Stopped' })).toBeDefined();
-    expect(screen.queryByRole('link', { name: 'Save my progress' })).toBeNull();
+    expect(coach.stop).toHaveBeenCalledOnce();
+    expect(address()).toBe('/');
   });
+});
+
+it('leads to Home when the app has closed a session in which nothing was done', async () => {
+  run({}, { status: 'stopped', done: [0, 0] });
+  open('/go');
+  await waitFor(() => expect(address()).toBe('/'));
 });
 
 it('leads to the end when the app has closed the session itself, after more than an hour', async () => {
@@ -231,7 +230,7 @@ it('opens Finished by itself at the end, then Home', async () => {
   open('/go');
   await waitFor(() => expect(address()).toBe('/done'));
   expect(screen.getByRole('heading', { name: 'All done. Well done!' })).toBeDefined();
-  expect(await screen.findByRole('link', { name: 'Save my progress' })).toBeDefined();
+  expect(await screen.findByRole('link', { name: 'Make an account' })).toBeDefined();
   await tap('Done');
   expect(address()).toBe('/');
 });

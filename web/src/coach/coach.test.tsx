@@ -337,7 +337,7 @@ describe('kind words', () => {
     const screen = await press(coach.startSession);
     await countTo(screen, 2);
     act(end);
-    expect((await said()).at(-1)).toBe('That is enough for today.');
+    expect((await said()).at(-1)).toBe('The rest can wait until next time.');
     await pass(100);
     await press(coach.startSession);
     speaker.say.mockClear();

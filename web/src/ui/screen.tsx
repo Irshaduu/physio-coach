@@ -117,7 +117,7 @@ export function Title({ children, className = '' }: { children: ReactNode; class
   );
 }
 
-/** Goes to the screen before, or to Today if this one was opened by its address. */
+/** Goes to the screen before, or to Home if this one was opened by its address. */
 export function useBack(): () => void {
   const navigate = useNavigate();
   const { key } = useLocation();

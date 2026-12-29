@@ -60,7 +60,7 @@ export function Shell() {
       )}
       <Outlet />
       {waits && (
-        <div className="pointer-events-none z-20 mx-auto w-full max-w-xl roomy:sticky roomy:bottom-(--nav) bg-linear-to-t from-ground from-55% to-transparent px-3 pt-1 pb-2 *:pointer-events-auto desk:mr-10 desk:max-w-md desk:bg-none desk:px-0">
+        <div className="pointer-events-none z-20 mx-auto w-full max-w-xl roomy:sticky roomy:bottom-(--nav) bg-linear-to-t from-ground from-55% to-transparent px-5 pt-1 pb-2 *:pointer-events-auto desk:mr-10 desk:max-w-md desk:bg-none desk:px-0">
           <ContinueBar open={waits} />
         </div>
       )}

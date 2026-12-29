@@ -225,6 +225,18 @@ describe('changing an exercise', () => {
     expect(await screen.findByRole('link', { name: /Arm curl/ })).toBeDefined();
   });
 
+  it('takes new numbers over at once, but not a name that is still being typed', async () => {
+    await saveWorkout(mine);
+    open(`/workouts/${mine.id}`);
+    await type('Name', 'Arm');
+    await type('Times', '15');
+    await tap(/^Both sides/, 'switch');
+    const now = { workout: { name: 'Wrist curl' }, reps: 15, both_sides: true };
+    await waitFor(async () => expect(await readList()).toMatchObject([now]));
+    await tap('Back');
+    expect(await screen.findAllByText(/^15 times each side/)).not.toEqual([]);
+  });
+
   it('keeps what was changed and not saved, also when going back', async () => {
     await saveWorkout(mine);
     open(`/workouts/${mine.id}`);
@@ -243,7 +255,12 @@ describe('changing an exercise', () => {
     await saveWorkout(mine);
     open(`/workouts/${mine.id}`);
     await tap('Delete this exercise');
-    expect(await screen.findByText('Off your plan: "Wrist curl"')).toBeDefined();
+    expect(screen.getByRole('dialog', { name: 'Delete "Wrist curl"?' })).toBeDefined();
+    await tap('Keep it');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await tap('Delete this exercise');
+    await tap('Yes, delete');
+    expect(await screen.findByText('Deleted: "Wrist curl"')).toBeDefined();
     // It was the only one, so Home is empty, with a message of its own.
     await screen.findByRole('heading', { name: 'Choose your first exercises' });
     await tap('Undo');

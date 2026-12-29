@@ -15,7 +15,18 @@ import { en } from '../text/en';
 import { ml } from '../text/ml';
 import { shown } from './test-figure';
 import { waits } from './test-run';
-import { address, open, planned, ready, session, tap, type, under } from './test-tools';
+import {
+  address,
+  backKey,
+  open,
+  planned,
+  ready,
+  session,
+  tap,
+  type,
+  under,
+  where,
+} from './test-tools';
 
 vi.mock('../coach', { spy: true });
 vi.mock('../figure/living', () => import('./test-figure'));
@@ -29,7 +40,7 @@ const ofPart = (part: string) => EXERCISES.filter(({ body_part }) => body_part =
 const cards = () =>
   [...document.querySelectorAll('a[href^="/exercises/"] strong')].map((name) => name.textContent);
 const inPlan = async () => (await readList()).map(({ workout }) => workout.name);
-const map = () => under('Where do you need it?');
+const map = () => under('Which part of the body?');
 /** The row of parts above the exercises of one of them. */
 const row = async () =>
   within((await screen.findByRole('button', { name: 'All' })).parentElement as HTMLElement);
@@ -52,6 +63,46 @@ describe('a part of the body', () => {
     fireEvent.click(knee);
     await waitFor(() => expect(screen.getAllByText(/^See all/)).toHaveLength(BODY_PARTS.length));
     expect(isOn(knee)).toBe(false);
+  });
+
+  it('is also chosen by a tap on the coach itself: the nearest one counts', async () => {
+    open('/exercises');
+    await map();
+    const coach = document.querySelector('canvas')?.parentElement as HTMLElement;
+    // The coach is 1.7 m high, and the stage 2.4 m wide. Here a metre has 100 px.
+    vi.spyOn(coach, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 240, 180));
+    const on = (metres: number, aside = 0) => {
+      fireEvent.click(coach, { clientX: 120 + aside * 100, clientY: 90 - (metres - 0.85) * 100 });
+      return new URLSearchParams(where()).get('part');
+    };
+    expect([on(1.6), on(1.35, 0.2), on(1.05), on(0.45, -0.1), on(0.05, 0.15)]).toEqual([
+      ...['neck', 'shoulder', 'lower-back', 'knee', 'foot'],
+    ]);
+    expect(on(0.05, 0.15)).toBeNull(); // the same one again lets it go
+  });
+
+  it('is a step of its own: the back key brings the map back, and then leads on', async () => {
+    await addReady([chin.id]);
+    open();
+    await tap('Add an exercise', 'link');
+    fireEvent.click((await map()).getByText('Knee'));
+    fireEvent.click((await row()).getByText('Hip'));
+    await waitFor(() => expect(where()).toBe('?part=hip'));
+    backKey();
+    expect([address(), where()]).toEqual(['/exercises', '']);
+    backKey();
+    expect(address()).toBe('/');
+  });
+
+  it('leads to Home from there in one go', async () => {
+    await addReady([chin.id]);
+    open();
+    await tap('Add an exercise', 'link');
+    fireEvent.click((await map()).getByText('Neck'));
+    await tap(`Add to my plan: ${turn.name}`);
+    await tap('OK, 2 exercises');
+    await waitFor(() => expect(address()).toBe('/'));
+    expect(await planned()).toHaveLength(2);
   });
 
   it('is changed in the row of parts, or let go there', async () => {
@@ -116,6 +167,19 @@ describe('searching', () => {
     await waitFor(() => expect(cards()).toEqual(expect.arrayContaining(names(wanted))));
     expect(cards().length).toBeLessThan(EXERCISES.length / 2);
     expect(screen.getByText(new RegExp(`^${cards().length} exercises?$`))).toBeDefined();
+  });
+
+  it('shows the ready sets first when somebody looks for a part of the body', async () => {
+    open('/exercises');
+    await type('Search', 'neck pain');
+    const sets = await under('Ready sets');
+    const wanted = SETS.filter(({ body_part }) => body_part === 'neck').map(({ name }) => name);
+    expect(sets.getAllByRole('heading', { level: 3 }).map((each) => each.textContent)).toEqual(
+      wanted,
+    );
+    await type('Search', 'towel');
+    await waitFor(() => expect(screen.queryByText('Ready sets')).toBeNull());
+    expect(cards()).not.toEqual([]);
   });
 
   it('leads to an own exercise when nothing fits', async () => {
@@ -187,7 +251,7 @@ describe('the round button of a card', () => {
     fireEvent.click(button);
     await waitFor(() => expect(button.getAttribute('aria-label')).toMatch(/^Add to my plan: /));
     expect(isOn(button)).toBe(false);
-    expect(await screen.findByText(`Off your plan: "${chin.name}"`)).toBeDefined();
+    expect(await screen.findByText(`Taken out: "${chin.name}"`)).toBeDefined();
     await tap('Undo');
     await waitFor(() => expect(isOn(button)).toBe(true));
     expect(await inPlan()).toEqual([chin.name]);

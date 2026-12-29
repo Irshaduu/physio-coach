@@ -83,7 +83,7 @@ export const packs = {
   ],
   /** When somebody stops before the end. */
   early: [
-    { en: 'That is enough for today.', ml: 'ഇന്നത്തേക്ക് ഇത്ര മതി.' },
+    { en: 'The rest can wait until next time.', ml: 'ബാക്കി അടുത്ത തവണ ചെയ്യാം.' },
     { en: 'What you did counts.', ml: 'ചെയ്തതെല്ലാം കണക്കിലുണ്ട്.' },
   ],
 } satisfies Record<string, Phrase[]>;

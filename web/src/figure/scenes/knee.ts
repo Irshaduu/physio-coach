@@ -16,7 +16,8 @@ const roll = (x: number, r: number, long = 0.2): Thing => ({
   r,
   near: -0.08,
 });
-const NEAR_LEG: Scene['frame'] = { at: [0.37, 0.24], wide: 1.42 };
+/** From the head to the feet, and no more: a body without a head is no nice picture. */
+const STRETCHED_OUT: Scene['frame'] = { at: [0.1, 0.28], wide: 1.96 };
 const KNEE_DOWN: Arrow = {
   way: [
     { joint: 'kneeR', plus: [0, 0.34, 0] },
@@ -131,7 +132,7 @@ export const scenes: Record<string, Scene> = {
     ],
     feel: [{ joint: 'hipR', to: 'kneeR', part: 0.62, plus: [0, 0.03, 0.05], r: 0.12 }],
     arrows: [KNEE_DOWN],
-    frame: NEAR_LEG,
+    frame: STRETCHED_OUT,
   },
   'heel-prop': {
     who: 'him',
@@ -143,7 +144,7 @@ export const scenes: Record<string, Scene> = {
     ],
     feel: [{ joint: 'kneeR', plus: [0, -0.04, 0.05], r: 0.1 }],
     arrows: [KNEE_DOWN],
-    frame: NEAR_LEG,
+    frame: STRETCHED_OUT,
   },
   'heel-slide': {
     things: [MAT],

@@ -31,7 +31,7 @@ describe('today', () => {
     open('/progress');
     expect((await under('1 of 1 session today')).getByText('90%')).toBeDefined();
     expect(chart()).toMatch(/^Score on .+: 90%$/);
-    expect(facts('day in a row', 'Active days', 'Average', 'Good days')).toEqual([
+    expect(facts('day in a row', 'active day', 'Average', 'Good days')).toEqual([
       ...['1', '1'],
       ...['90%', '100%'],
     ]);
@@ -73,7 +73,7 @@ it('counts the days in a row, and starts again after a missed day', async () => 
   for (const ago of [0, 1, 2, 4, 5, 6, 7]) await session(ago, 20);
   open('/progress');
   await under('1 of 1 session today');
-  expect(facts('days in a row', 'Active days')).toEqual(['3', '7']);
+  expect(facts('days in a row', 'active days')).toEqual(['3', '7']);
 });
 
 it('shows 400 days: the last month first, older ones on request', async () => {
@@ -85,7 +85,7 @@ it('shows 400 days: the last month first, older ones on request', async () => {
   await waitFor(() => expect(history.getAllByRole('listitem')).toHaveLength(30));
   await tap('All days', 'radio');
   expect(chart()).toMatch(/^Scores of 400 days, from 50% on .+ to 100% on/);
-  expect(facts('Active days', 'days in a row')).toEqual(['400', '400']);
+  expect(facts('active days', 'days in a row')).toEqual(['400', '400']);
   await tap('Show older days');
   expect(history.getAllByRole('listitem')).toHaveLength(60);
   fireEvent.pointerMove(screen.getByRole('img'), { clientX: 9999 }); // the mouse stays there

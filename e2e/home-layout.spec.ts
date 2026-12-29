@@ -15,7 +15,7 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
     const text = texts[language];
     await page.clock.install();
     await phone({ page, text, language }, '/', { isNew: true });
-    const main = [text.google, text.no_account, text.use_username, text.privacy];
+    const main = [text.google, text.no_account, text.title_sign_in, text.privacy];
     const problems: string[] = [];
     for (const [width, height] of SIZES) {
       await resize(page, width, height);

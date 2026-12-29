@@ -31,7 +31,6 @@ describe('the end of a session', () => {
     [20, 20, 'All done. Well done!', 'You did 100% of your plan.'],
     [10, 20, 'Good work', 'You did 50% of your plan.'],
     [1, 400, 'Good work', 'You did 1% of your plan.'],
-    [0, 20, 'Stopped', 'No time was finished. There is nothing to save.'],
   ])('after %i of %i times says "%s"', async (done, target, title, words) => {
     finish(done, target);
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeDefined();
@@ -55,14 +54,6 @@ describe('the end of a session', () => {
     expect(fact('day in a row')).toBe('1');
   });
 
-  it('counts nothing when nothing was done', async () => {
-    await session(0, 20); // earlier today
-    finish(0);
-    await screen.findByRole('heading', { name: 'Stopped' });
-    expect(screen.queryByRole('definition')).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Save my progress' })).toBeNull();
-  });
-
   it('claims nothing when the screen is opened by its address', async () => {
     open('/done');
     expect(await screen.findByRole('heading', { name: 'Good work' })).toBeDefined();
@@ -71,15 +62,15 @@ describe('the end of a session', () => {
   });
 });
 
-it('offers a guest to save the progress, and nobody else', async () => {
+it('offers a guest an account, and nobody else', async () => {
   const guest = finish(20);
-  await tap('Save my progress', 'link');
+  await tap('Make an account', 'link');
   expect(address()).toBe('/save');
   guest.unmount();
   changed.me = { is_guest: false, username: 'asha' };
   finish(20);
   await screen.findByRole('heading', { name: 'All done. Well done!' });
-  expect(screen.queryByRole('link', { name: 'Save my progress' })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Make an account' })).toBeNull();
 });
 
 it('offers the home screen on Android after a finished session', async () => {

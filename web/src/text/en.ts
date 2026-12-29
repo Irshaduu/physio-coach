@@ -13,7 +13,6 @@ export const en = {
   title_change: 'Change my exercise',
   title_progress: 'My progress',
   title_me: 'Me',
-  title_save: 'Save my progress',
   title_sign_in: 'Sign in',
   title_demo: 'Demo',
 
@@ -31,7 +30,8 @@ export const en = {
   language: 'Language',
   optional: 'optional',
   undo: 'Undo',
-  deleted: (name: string) => `Off your plan: "${name}"`,
+  taken_out: (name: string) => `Taken out: "${name}"`,
+  deleted: (name: string) => `Deleted: "${name}"`,
   less: (what: string) => `${what}: less`,
   more: (what: string) => `${what}: more`,
   to_home: 'Go to Home',
@@ -48,8 +48,7 @@ export const en = {
   google: 'Continue with Google',
   google_more: 'Your progress is safe, also on a new phone.',
   no_account: 'Start without an account',
-  no_account_more: 'You can save your progress later. Nothing is lost.',
-  use_username: 'Use a username',
+  no_account_more: 'You can make an account later. Nothing is lost.',
   privacy: 'Privacy',
 
   // Home without a plan
@@ -67,6 +66,7 @@ export const en = {
   add: 'Add',
   add_exercise: 'Add an exercise',
   is_done: 'Done',
+  nothing_left: 'Nothing is left to do.',
 
   // My plan
   my_plan: 'My plan',
@@ -74,6 +74,8 @@ export const en = {
   down: 'Down',
   take_out: 'Take out',
   delete: 'Delete',
+  delete_title: (name: string) => `Delete "${name}"?`,
+  delete_more: 'Its text and its photo are deleted for ever.',
 
   // The days, on Home and in Progress
   days_in_a_row: (days: number): string => (days === 1 ? 'day in a row' : 'days in a row'),
@@ -86,8 +88,8 @@ export const en = {
   search: 'Search',
   search_example: 'Knee, stretch, towel …',
   search_none: 'Nothing found. Try another word, or make your own exercise.',
-  where: 'Where do you need it?',
-  where_more: 'Tap a part of the body.',
+  where: 'Which part of the body?',
+  where_more: 'Tap the figure, or a name.',
   all_parts: 'All',
   see_all: (count: number) => `See all ${count}`,
   ready_sets: 'Ready sets',
@@ -126,7 +128,7 @@ export const en = {
   how_much: 'How much',
   add_to_plan: 'Add to my plan',
   in_plan: 'In your plan',
-  take_off: 'Take off my plan',
+  take_off: 'Take out of my plan',
   turn_picture: 'Turn the coach',
   not_found: 'This exercise is not here any more.',
   ask_first:
@@ -184,9 +186,8 @@ export const en = {
   // Finished
   finished_all: 'All done. Well done!',
   finished_some: 'Good work',
-  finished_none: 'Stopped',
   finished_part: (percent: number) => `You did ${percent}% of your plan.`,
-  finished_nothing: 'No time was finished. There is nothing to save.',
+  finished_nothing: 'Nothing is finished yet, so there is nothing to save.',
   finished_times: (count: number): string => (count === 1 ? 'time done' : 'times done'),
   done: 'Done',
 
@@ -203,7 +204,7 @@ export const en = {
   goal_1: 'Your goal is one session a day.',
   goal_2: 'Your goal is two sessions a day, at two of these times: morning, afternoon, evening.',
   goal_3: 'Your goal is three sessions a day: morning, afternoon and evening.',
-  no_history: 'After your first session you see here how it goes, day by day.',
+  no_history: 'After your first session you can see your progress here, day by day.',
   chart_title: 'Day by day',
   chart_range: 'Show',
   last_30: 'Last 30 days',
@@ -212,7 +213,7 @@ export const en = {
     count === 1
       ? `Score on ${from}: ${first}%`
       : `Scores of ${count} days, from ${first}% on ${from} to ${last}% on ${to}`,
-  active_days: 'Active days',
+  active_days: (days: number): string => (days === 1 ? 'active day' : 'active days'),
   average: 'Average',
   good_days: 'Good days',
   good_day: 'A good day is 70% or more.',
@@ -242,9 +243,6 @@ export const en = {
   look_auto: 'Auto',
   about: 'About and privacy',
   about_safety: lines.safety.en, // the coach says the same
-  about_private:
-    'We ask for no email, no phone number and no real name. Only you can see your photos and your progress. Nothing is sold and there are no ads.',
-  about_delete: 'You can delete everything at any time, at the bottom of this screen.',
   about_more: 'All about privacy',
   account: 'Account',
   signed_in_as: (name: string) => `Signed in as ${name}`,
@@ -268,7 +266,7 @@ export const en = {
   is_demo: 'This is the demo, with sample progress.',
   leave_demo: 'Leave the demo',
 
-  // Save my progress, Sign in
+  // Make an account, Sign in
   save_intro: 'Your plan and progress, on any phone.',
   title_account: 'Make an account',
   have_account: 'I have an account',
@@ -280,11 +278,12 @@ export const en = {
   show_password: 'Show password',
   saved_title: 'Your account is ready',
   saved_more: 'Your plan and your progress are safe. You can sign in on any phone now.',
+  your_username: (name: string) => `Your username: ${name}`,
   please_wait: 'One moment',
   others_title: 'Changes of another person',
   others_more:
     'This phone still has changes of another account that are not online yet. If you continue, they are lost.',
-  drop_and_go_on: 'Continue, drop them',
+  drop_and_go_on: 'Continue and lose them',
   error_no_internet: 'There is no internet, or our server does not answer. Please try again.',
   error_not_sent:
     'Some of your changes are not online yet. Please try again when the internet is better.',
@@ -293,7 +292,7 @@ export const en = {
   error_username: 'The username needs 3 to 30 letters or numbers.',
   password_short:
     'This password is too easy to guess. Use at least 8 characters, not only numbers, and nothing that many people use.',
-  error_google_refused: 'Google did not confirm it. Please try again.',
+  error_google_refused: 'Signing in with Google did not work. Please try again.',
   error_other_google:
     'This Google account cannot be added. It belongs to another account, or yours has one already.',
   error_too_many: 'Too many tries. Please wait a few minutes.',
