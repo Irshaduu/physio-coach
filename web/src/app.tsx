@@ -24,7 +24,7 @@ import { PrivacyScreen } from './screens/privacy';
 import { ProgressScreen } from './screens/progress';
 import { SaveScreen } from './screens/save';
 import { SignInScreen } from './screens/sign-in';
-import { keepLanguage, useLanguage } from './text';
+import { useLanguage } from './text';
 import { review } from './text/review';
 import { Mishap } from './ui/mishap';
 import { NotSaved } from './ui/not-saved';
@@ -38,7 +38,6 @@ export function App() {
   const language = useLanguage();
   useEffect(() => {
     document.documentElement.lang = language;
-    keepLanguage(language);
   }, [language]);
 
   return (
@@ -78,36 +77,32 @@ function OpenSignIn() {
   return null;
 }
 
+/** On a button that may be tapped as quickly as somebody likes: more, and more, and more. */
+const QUICK = '[data-quick]';
+
 /**
- * Shaky hands tap twice. The second tap is thrown away if it would do something else than the first
- * one: when another screen or another button is at the same place by then, or when the button would
- * take back what it has just done. Other places work at once, and so does the same button again.
+ * Shaky hands tap twice. The second tap at the same place is thrown away. Another screen or another
+ * button may be there by then; the same button would take back what it has just done; or, on a slow
+ * phone, open the next page twice. Other places work at once.
  */
 function useNoSecondTap() {
   const { pathname, search } = useLocation();
   const place = pathname + search;
-  const last = useRef({ place, does: '', x: 0, y: 0, at: Number.NEGATIVE_INFINITY });
+  const start = { place, quick: null as Element | null, x: 0, y: 0, at: Number.NEGATIVE_INFINITY };
+  const last = useRef(start);
   return (event: MouseEvent) => {
     // A key or a screen reader has no detail. A label passes its tap on to its own switch.
     if (!event.detail || event.target instanceof HTMLInputElement) return;
     const { clientX: x, clientY: y } = event;
     const before = last.current;
-    last.current = { place, does: whatItDoes(event.target), x, y, at: performance.now() };
-    const { does, at } = last.current;
-    const wait = place !== before.place ? 1000 : does !== before.does ? 500 : 0;
+    const quick = event.target instanceof Element ? event.target.closest(QUICK) : null;
+    const at = performance.now();
+    last.current = { place, quick, x, y, at };
+    const wait = place !== before.place ? 1000 : quick && quick === before.quick ? 0 : 500;
     if (Math.hypot(x - before.x, y - before.y) >= 48 || at - before.at >= wait) return;
     event.preventDefault();
     event.stopPropagation();
   };
-}
-
-/** The name of what was tapped, and whether it is on: a tap would then turn it off. */
-function whatItDoes(target: EventTarget): string {
-  const button = target instanceof Element && target.closest('a, button, label');
-  if (!button) return '';
-  const on = button instanceof HTMLLabelElement && (button.control as HTMLInputElement)?.checked;
-  const name = button.getAttribute('aria-label') ?? button.textContent;
-  return `${name} ${on || button.getAttribute('aria-pressed')}`;
 }
 
 /** These fill the screen exactly, and have a place of their own for messages. */

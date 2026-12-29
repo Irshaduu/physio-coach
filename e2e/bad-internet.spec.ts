@@ -80,6 +80,7 @@ test('the answers to saving, signing in and signing out get lost: trying again w
   await page.goto(`${line.address}/save`);
   await account(page, 'Make an account', username);
   await expect(failed).toBeVisible();
+  await page.clock.runFor(1000); // to read it; twice at once would be shaky hands
   await page.getByRole('button', { name: 'Make an account' }).click();
   await expect(page.getByText('Your account is ready')).toBeVisible();
 
@@ -90,6 +91,7 @@ test('the answers to saving, signing in and signing out get lost: trying again w
   await second.goto(`${line.address}/sign-in`);
   await account(second, 'Sign in', username);
   await expect(second.getByRole('alert')).toContainText('There is no internet');
+  await second.clock.runFor(1000);
   await second.getByRole('button', { name: 'Sign in' }).click();
   await expect(second.getByRole('link', { name: 'From the first phone' })).toBeVisible();
   await expect.poll(() => waiting(second)).toEqual([0, 0]);
@@ -99,6 +101,7 @@ test('the answers to saving, signing in and signing out get lost: trying again w
   await page.goto(`${line.address}/me`);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(failed).toBeVisible();
+  await page.clock.runFor(1000);
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expectFirstPage(page);
 });
@@ -277,6 +280,7 @@ test('every address opens without internet, and every picture', async ({ page, l
   }
 
   await page.goto(`${line.address}/exercises?part=knee`);
+  await expect(page.getByRole('link', { name })).toBeVisible();
   const missing = () =>
     page.evaluate(async () => {
       const pictures = [...document.querySelectorAll<HTMLImageElement>('main img')];

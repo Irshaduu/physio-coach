@@ -47,11 +47,11 @@ function Home({ list, open: now }: HomeProps) {
   const text = useText();
   const language = useLanguage();
   const navigate = useNavigate();
-  const [left, setLeft] = useState<HomeProps['open']>(); // what was here when the session began
+  const [left, setLeft] = useState<HomeProps['open']>(); // what was here at Start, or at the end
   const [asks, setAsks] = useState(false); // whether to stop
   const first = useMemo(() => itemsOf(list.slice(0, 1), language)[0], [list, language]);
 
-  // Until the session is on the screen, everything stays as it was.
+  // Until the session or its result is on the screen, everything stays as it was.
   const open = left === undefined ? now : left;
   const item = open ? open.items[open.cue.item] : first;
   const isOver = open?.cue.phase === 'done'; // what was left has been taken out of the plan
@@ -112,6 +112,7 @@ function Home({ list, open: now }: HomeProps) {
           finish={{ ...FROM_HOME, ...finishOf(open.items, open.done) }}
           onContinue={press}
           onClose={() => setAsks(false)}
+          onEnd={() => setLeft(open)}
         />
       )}
     </main>

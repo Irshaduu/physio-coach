@@ -23,8 +23,12 @@ async function withoutMp3(context: BrowserContext): Promise<void> {
   }, head);
 }
 
-/** What a browser writes by itself when an answer is missing, as it is in many tests. */
-const NO_ANSWER = /^(Failed to load resource|Fetch API cannot load)/;
+/**
+ * What a browser writes by itself when an answer is missing, as it is in many tests, or when a page
+ * is left while a sound is still being put away.
+ */
+const NO_ANSWER =
+  /^(Failed to load resource|Fetch API cannot load|Cache API operation failed: Context is stopped)/;
 
 /**
  * Every test of the whole app. It fails when a screen breaks or the app runs into a mistake, even

@@ -1,4 +1,5 @@
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation } from 'react-router';
+import { useLeave } from '../ui/use-leave';
 
 /** Home hands this to the next screen: from there the way back is one step. */
 export const FROM_HOME = { home: 1 };
@@ -8,7 +9,7 @@ export const FROM_HOME = { home: 1 };
  * `stays`: the screen itself is worth coming back to.
  */
 export function useGoHome({ stays = false } = {}): () => void {
-  const navigate = useNavigate();
+  const leave = useLeave();
   const { state } = useLocation();
-  return () => (state?.home ? navigate(-state.home) : navigate('/', { replace: !stays }));
+  return () => (state?.home ? leave(-state.home) : leave('/', { replace: !stays }));
 }

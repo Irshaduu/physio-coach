@@ -40,6 +40,7 @@ export function NumberStepper(props: NumberStepperProps) {
       <div className="flex flex-none items-center">
         <button
           type="button"
+          data-quick
           aria-label={text.less(label)}
           aria-disabled={value <= min}
           onClick={() => step(-1)}
@@ -71,6 +72,7 @@ export function NumberStepper(props: NumberStepperProps) {
         </span>
         <button
           type="button"
+          data-quick
           aria-label={text.more(label)}
           aria-disabled={value >= max}
           onClick={() => step(1)}

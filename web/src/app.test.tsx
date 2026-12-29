@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 import { addReady, goOnAsGuest, openPhone, readList, saveMe } from './db';
 import { putSetting } from './db/schema';
-import { address, open, own, ready, tap, type } from './screens/test-tools';
+import { address, backKey, open, own, ready, tap, type } from './screens/test-tools';
 import { ml } from './text/ml';
 
 const chin = ready('chin-tuck');
@@ -161,6 +161,31 @@ describe('shaky hands', () => {
     vi.advanceTimersByTime(501);
     tapAt(add);
     await waitFor(async () => expect(await readList()).toHaveLength(1));
+  });
+
+  it('open a page once and leave it once, also when the next one takes a moment', async () => {
+    /** Both taps come before the app has shown anything. */
+    const twiceAt = (element: Element) =>
+      act(() => {
+        for (const detail of [1, 2]) {
+          const at = { clientX: 100, clientY: 300, detail, bubbles: true, cancelable: true };
+          element.dispatchEvent(new MouseEvent('click', at));
+        }
+      });
+    const plan = () => screen.findByRole('link', { name: 'My plan' });
+    await openPhone();
+    await addReady([chin.id]);
+    open('/me');
+    await tap('Home', 'link');
+    twiceAt(await plan());
+    expect(address()).toBe('/plan');
+    backKey();
+    expect(address()).toBe('/');
+    vi.advanceTimersByTime(1001);
+    twiceAt(await plan());
+    vi.advanceTimersByTime(1001);
+    twiceAt(await screen.findByRole('button', { name: 'OK' }));
+    expect(address()).toBe('/');
   });
 
   it('may still be quick on a button that goes on doing the same', async () => {

@@ -155,7 +155,7 @@ test('a whole session with the keyboard: start, pause with the space bar, stop',
   await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
   await page.clock.runFor(1000); // two presses at once are one
   await page.keyboard.press('Space');
-  await expect(page).toHaveURL('/go');
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible(); // the pause has a Stop, too
   await page.getByRole('button', { name: 'Stop', exact: true }).focus();
   await page.keyboard.press('Enter');
   const question = page.getByRole('dialog');

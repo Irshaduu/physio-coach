@@ -1,5 +1,5 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useNavigationType, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
 import { useOpenSession } from '../coach';
 import { type ListEntry, useHasSessions, useList, useUndo } from '../db';
 import { BODY_PARTS, type BodyPart, EXERCISES, type Exercise, SETS } from '../library';
@@ -9,6 +9,7 @@ import { FIELD } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Screen } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
+import { useLeave } from '../ui/use-leave';
 import { BodyMap } from './body-map';
 import { ExerciseCard } from './exercise-card';
 import { ExerciseSets } from './exercise-sets';
@@ -57,11 +58,11 @@ export function ExercisesScreen() {
   }, [typed]);
   const words = useDeferredValue(typed.trim());
   const { state } = useLocation();
-  const navigate = useNavigate();
+  const leave = useLeave();
   /** The first part is a step of its own, so that the phone's back key brings the map back. */
   const choose = (part: string | null) => {
     setTyped('');
-    if (!part && state?.map) navigate(-1);
+    if (!part && state?.map) leave(-1);
     else if (part && !chosen) {
       setParams({ part }, { state: { map: true, home: state?.home && state.home + 1 } });
     } else setParams(part ? { part } : {}, { replace: true, state });

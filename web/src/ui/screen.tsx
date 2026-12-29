@@ -1,7 +1,8 @@
 import { type ReactNode, useEffect, useLayoutEffect, useRef } from 'react';
-import { useLocation, useNavigate, useNavigationType } from 'react-router';
+import { useLocation, useNavigationType } from 'react-router';
 import { useText } from '../text';
 import { Icon } from './icon';
+import { useLeave } from './use-leave';
 
 type ScreenProps = {
   title: ReactNode;
@@ -119,9 +120,9 @@ export function Title({ children, className = '' }: { children: ReactNode; class
 
 /** Goes to the screen before, or to Home if this one was opened by its address. */
 export function useBack(): () => void {
-  const navigate = useNavigate();
+  const leave = useLeave();
   const { key } = useLocation();
-  return () => (key === 'default' ? navigate('/', { replace: true }) : navigate(-1));
+  return () => (key === 'default' ? leave('/', { replace: true }) : leave(-1));
 }
 
 export function Back({ className = '' }: { className?: string }) {

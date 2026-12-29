@@ -1,7 +1,8 @@
-import { useLocation, useNavigate } from 'react-router';
+import { useLocation } from 'react-router';
 import { stop } from '../coach';
 import { useText } from '../text';
 import { Confirm } from '../ui/confirm';
+import { useLeave } from '../ui/use-leave';
 import type { Finish } from './finished';
 import { useGoHome } from './go-home';
 
@@ -10,12 +11,14 @@ type StopQuestionProps = {
   onContinue: () => void;
   /** Without an answer: the session waits. */
   onClose: () => void;
+  /** It has ended, and the result comes. */
+  onEnd?: () => void;
 };
 
 /** The session waits while this is open. */
-export function StopQuestion({ finish, onContinue, onClose }: StopQuestionProps) {
+export function StopQuestion({ finish, onContinue, onClose, onEnd }: StopQuestionProps) {
   const text = useText();
-  const navigate = useNavigate();
+  const leave = useLeave();
   const goHome = useGoHome();
   const { pathname } = useLocation();
   return (
@@ -27,8 +30,9 @@ export function StopQuestion({ finish, onContinue, onClose }: StopQuestionProps)
       onCancel={onClose}
       onYes={() => {
         stop();
-        if (finish.done) navigate('/done', { replace: pathname === '/go', state: finish });
-        else goHome();
+        if (!finish.done) return goHome();
+        onEnd?.();
+        leave('/done', { replace: pathname === '/go', state: finish });
       }}
     >
       {finish.done ? text.stop_more : text.finished_nothing}

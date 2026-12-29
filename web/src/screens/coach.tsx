@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router';
+import { Navigate, useLocation } from 'react-router';
 import { continueSession, goBack, pause, type RunView, skip, useRun } from '../coach';
 import type { Cue, Phase } from '../engine';
 import type { Act } from '../figure/living';
@@ -7,6 +7,7 @@ import { exerciseOf } from '../library';
 import { type Language, useLanguage, useText } from '../text';
 import { NotSaved } from '../ui/not-saved';
 import { Title } from '../ui/screen';
+import { useLeave } from '../ui/use-leave';
 import { lines } from '../voice/lines';
 import { ExerciseStage } from './exercise-stage';
 import { finishOf } from './finished';
@@ -20,24 +21,13 @@ import { useSpaceKey } from './use-space-key';
 /** The running session. In a pause there is Home: everything else is there, with its name. */
 export function CoachScreen() {
   const run = useRun();
-  const [isRunning] = useState(!!run); // not after a reload: then the session waits on Home
-  if (!isRunning) return <Navigate to="/" replace />;
-  return run ? <Coach run={run} /> : <Gone />;
+  const [last, setLast] = useState(run); // it stays on the screen until the next page is there
+  if (run && run !== last) setLast(run);
+  if (!last) return <Navigate to="/" replace />; // after a reload: the session waits on Home
+  return <Coach run={run ?? last} isGone={!run} />;
 }
 
-const TO_DONE = 300;
-
-/** The session is over: Stop is on its way to /done, or another tab has ended it, and there is Home. */
-function Gone() {
-  const goHome = useEffectEvent(useGoHome());
-  useEffect(() => {
-    const timer = setTimeout(() => goHome(), TO_DONE);
-    return () => clearTimeout(timer);
-  }, []);
-  return null;
-}
-
-/** Shaky hands tap twice. The second tap within half a second does nothing. */
+/** A key that is held down presses again and again: one skip in half a second is enough. */
 function useFirstTap() {
   const last = useRef(Number.NEGATIVE_INFINITY);
   return (act: () => void) => () => {
@@ -86,10 +76,16 @@ function kindWordOf({ say }: Cue, language: Language): string | undefined {
   for (const line of say) if (line.say === 'phrase' && line.shown) return line.phrase[language];
 }
 
-function Coach({ run }: { run: RunView }) {
+type CoachProps = {
+  run: RunView;
+  /** After Stop, or when another tab has ended it. */
+  isGone: boolean;
+};
+
+function Coach({ run, isGone }: CoachProps) {
   const text = useText();
   const language = useLanguage();
-  const navigate = useNavigate();
+  const leave = useLeave();
   const goHome = useGoHome();
   const { state: from } = useLocation();
   const [asks, setAsks] = useState(false); // whether to stop
@@ -101,13 +97,13 @@ function Coach({ run }: { run: RunView }) {
   const isOver = state.status === 'finished' || state.status === 'stopped';
   const isPaused = state.status === 'paused';
 
-  const leave = useEffectEvent(() => {
-    if (isOver && finish.done) navigate('/done', { replace: true, state: finish });
+  const goOn = useEffectEvent(() => {
+    if (isOver && finish.done && !isGone) leave('/done', { replace: true, state: finish });
     else goHome();
   });
   useEffect(() => {
-    if (isOver || (isPaused && !asks)) leave();
-  }, [isOver, isPaused, asks]);
+    if (isGone || isOver || (isPaused && !asks)) goOn();
+  }, [isGone, isOver, isPaused, asks]);
   useSpaceKey(!asks, pause);
 
   if (!item) return null;

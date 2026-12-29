@@ -25,8 +25,9 @@ function kept(): Language | undefined {
   }
 }
 
-/** For the next time the app opens. */
-export function keepLanguage(language: Language): void {
+/** For the next time the app opens: in the same moment as the first text is shown in it. */
+function keep(language: Language): void {
+  last = language;
   try {
     localStorage.setItem(KEY, language);
   } catch {
@@ -36,7 +37,7 @@ export function keepLanguage(language: Language): void {
 
 export function useLanguage(): Language {
   const language = useMe()?.language;
-  if (language) last = language;
+  if (language && language !== last) keep(language);
   return language ?? last ?? phoneLanguage();
 }
 

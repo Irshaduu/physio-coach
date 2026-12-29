@@ -29,7 +29,7 @@ export const ml: Texts = {
   language: 'ഭാഷ',
   optional: 'നിർബന്ധമില്ല',
   undo: 'തിരിച്ചു വെക്കാം',
-  taken_out: (name) => `പ്ലാനിൽ നിന്ന് ഒഴിവാക്കി: "${name}"`,
+  taken_out: (name) => `ഒഴിവാക്കി: "${name}"`,
   deleted: (name) => `ഇല്ലാതാക്കി: "${name}"`,
   less: (what) => `${what}: കുറയ്ക്കാം`,
   more: (what) => `${what}: കൂട്ടാം`,
