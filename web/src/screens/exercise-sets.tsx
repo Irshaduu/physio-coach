@@ -83,7 +83,7 @@ function SetCard({ set, mine, text, language }: Omit<SetsProps, 'sets'> & { set:
           type="button"
           aria-disabled={!missing.length}
           onClick={take}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-raised px-4 font-medium text-green outline outline-line -outline-offset-1 transition-transform duration-200 ease-out active:scale-[.97] aria-disabled:text-soft"
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-raised px-4 py-1.5 leading-snug font-medium text-green outline outline-line -outline-offset-1 transition-transform duration-200 ease-out active:scale-[.97] aria-disabled:text-soft"
         >
           <Icon name={missing.length ? 'plus' : 'done'} size={18} />
           {!missing.length

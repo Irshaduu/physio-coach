@@ -106,3 +106,7 @@ export async function session(daysAgo: number, done: number, { hour = 8, goal = 
     items: [{ workout_id: null, name: 'Curl', target_reps: 20, hold_seconds: 10, done_reps: done }],
   });
 }
+
+/** The names on the cards, from the top. */
+export const cards = () =>
+  [...document.querySelectorAll('a[href^="/exercises/"] strong')].map((name) => name.textContent);
