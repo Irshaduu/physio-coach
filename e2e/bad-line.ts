@@ -1,5 +1,6 @@
-import { createServer, request, type ServerResponse } from 'node:http';
+import { createServer, type IncomingMessage, request, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
+import { buffer } from 'node:stream/consumers';
 import { expect, type Page } from '@playwright/test';
 import { test as base, PASSWORD } from './helpers';
 
@@ -16,6 +17,9 @@ export const somebodyElses =
   (status: number, html: string): Trouble =>
   (answer) =>
     answer.writeHead(status, { 'Content-Type': 'text/html' }).end(html);
+
+/** All of it, or null when the other side hangs up in the middle, as a browser does that moves on. */
+const allOf = (message: IncomingMessage) => buffer(message).catch(() => null);
 
 /** A line between the phone and the server that can be as bad as a real one. */
 async function badLine(baseURL: string) {
@@ -40,24 +44,22 @@ async function badLine(baseURL: string) {
   const server = createServer(async (question, answer) => {
     const name = `${question.method} ${question.url}`;
     if (question.url?.startsWith('/api')) line.asked.push(name);
-    const parts: Buffer[] = [];
-    for await (const part of question) parts.push(part as Buffer);
+    const sent = await allOf(question);
     const trouble = await line.rule(name);
-    if (trouble === 'refused') return void question.socket.destroy();
+    if (!sent || trouble === 'refused') return void question.socket.destroy();
     if (typeof trouble === 'function') return trouble(answer);
     const { method, url: path, headers } = question;
     const real = request(new URL(path ?? '/', baseURL), { method, headers }, async (from) => {
-      const body: Buffer[] = [];
-      for await (const part of from) body.push(part as Buffer);
-      if (trouble === 'lost') return void question.socket.destroy();
+      const body = await allOf(from);
+      if (!body || trouble === 'lost') return void question.socket.destroy();
       // One connection for each question, or the browser would send a lost one again by itself.
       const { 'transfer-encoding': _, ...rest } = from.headers;
       answer.writeHead(from.statusCode ?? 502, { ...rest, connection: 'close' });
-      if (trouble !== 'cut') return void answer.end(Buffer.concat(body));
+      if (trouble !== 'cut') return void answer.end(body);
       answer.write(' ', () => setTimeout(() => question.socket.destroy(), 50));
     });
     real.on('error', () => question.socket.destroy());
-    real.end(Buffer.concat(parts));
+    real.end(sent);
   });
   await new Promise<void>((done) => server.listen(0, 'localhost', done));
   line.address = `http://localhost:${(server.address() as AddressInfo).port}`;
