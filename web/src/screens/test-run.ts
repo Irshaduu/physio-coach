@@ -42,10 +42,22 @@ const RUNNING: RunState = {
 
 /** What the coach does now: second 7 of the third time of the second exercise, if nothing else is said. */
 export function run(cue: Partial<Cue> = {}, state: Partial<RunState> = {}, { items = two() } = {}) {
+  vi.mocked(coach.continueSession).mockResolvedValue();
   vi.mocked(coach.useRun).mockReturnValue({
     state: { ...RUNNING, ...state },
     cue: { ...HOLD, ...cue },
     items,
     seconds_left: 610,
   });
+}
+
+/** A session that waits on Home before that same time, or none. */
+export function waits(cue: Partial<Cue> | null = {}, more: Partial<coach.OpenSession> = {}) {
+  const at: Cue = { ...HOLD, phase: 'ready', second: 0, say: [], wait: 'voice', ...cue };
+  vi.mocked(coach.useOpenSession).mockReturnValue(
+    cue && {
+      ...{ items: two(), done: [20, 2], cue: at, seconds_left: 610, away: false },
+      ...more,
+    },
+  );
 }

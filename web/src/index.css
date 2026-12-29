@@ -164,13 +164,14 @@
 @custom-variant broad (@media (min-width: 84rem) and (min-height: 30rem));
 
 :root {
-  --tabs: calc(66px + env(safe-area-inset-bottom)); /* height of the tab bar */
+  --nav: calc(66px + env(safe-area-inset-bottom)); /* height of the four places */
+  --tabs: var(--nav); /* all that stays at the bottom, see `waits` */
   --side: 0px; /* width of the side bar */
 }
 
 @media (min-width: 62rem) and (min-height: 30rem) {
   :root {
-    --tabs: 0px;
+    --nav: 0px;
     --side: 104px;
   }
 }
@@ -215,37 +216,35 @@
   }
 }
 
+/* A session waits: the bar that leads back to it lies above the four places. */
+@utility waits {
+  @variant roomy {
+    --tabs: calc(var(--nav) + 76px);
+  }
+}
+
 /*
- * A session fills the screen exactly, and no button of it has to be scrolled to. The words take what
- * they need, and the coach gets all the rest: above them on a phone, beside them where it is wide.
+ * The frame of a session and of Home. Both fill the screen exactly, and no button has to be scrolled
+ * to. The round buttons have the same size and, on an upright screen, the same place in both, so the
+ * large one never moves: Start, Pause, Continue.
  */
-@utility session {
+@utility player {
   display: grid;
-  height: 100dvh;
   width: 100%;
   max-width: 36rem;
   margin-inline: auto;
-  padding: max(12px, env(safe-area-inset-top)) 20px max(12px, env(safe-area-inset-bottom));
+  padding: var(--above) var(--beside) var(--below);
+  --above: max(12px, env(safe-area-inset-top));
+  --beside: 20px;
+  --below: 8px;
   --gap: 12px;
   --least: 104px; /* of the coach, while there is much to read */
-  --now: 96px; /* of the word and the number: always the same, or the coach would jump */
   --key: 80px; /* of the button in the middle, and of the two beside it */
   --key-beside: 60px;
   row-gap: var(--gap);
-  /* Only the coach and the words give way. */
-  grid-template:
-    "head" max-content
-    "stage" minmax(var(--least), 1fr)
-    "now" max-content
-    "words" minmax(0, auto)
-    "keys" max-content / minmax(0, 1fr);
-  @variant tall {
-    --now: 112px;
-  }
   @variant short {
     --gap: 8px;
     --least: 92px;
-    --now: 84px;
     --key: 64px;
     --key-beside: 52px;
   }
@@ -253,25 +252,65 @@
     --least: 76px;
   }
   @variant sideways {
+    --beside: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    max-width: 64rem;
+    column-gap: 20px;
+  }
+  @variant low {
+    --above: 8px;
+    --gap: 6px;
+    --key: 56px;
+    --key-beside: 48px;
+  }
+  @variant desk {
+    --above: clamp(16px, 4dvh, 40px);
+    --below: clamp(16px, 4dvh, 40px);
+    --beside: 40px;
+    max-width: 82rem;
+    column-gap: 56px;
+  }
+  @variant tablet {
+    --above: 24px;
+    --below: 24px;
+    --beside: 24px;
+    --gap: 20px;
+    max-width: 52rem;
+  }
+}
+
+/* The words take what they need, and the coach gets all the rest: above them on a phone, beside them
+   where it is wide. The foot is as high as the four places on Home. */
+@utility session {
+  height: 100dvh;
+  --now: 96px; /* of the word and the number: always the same, or the coach would jump */
+  /* Only the coach and the words give way. */
+  grid-template:
+    "head" max-content
+    "stage" minmax(var(--least), 1fr)
+    "now" max-content
+    "words" minmax(0, auto)
+    "keys" max-content
+    "foot" max(34px, var(--nav) - var(--gap)) / minmax(0, 1fr);
+  @variant tall {
+    --now: 112px;
+  }
+  @variant short {
+    --now: 84px;
+  }
+  @variant sideways {
     --now: 84px;
     --text-word: min(2rem, 4.4vw);
     --text-word-long: min(1.5rem, 3vw);
-    max-width: 64rem;
-    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
-    column-gap: 20px;
     grid-template:
+      "stage foot" max-content
       "stage head" max-content
       "stage now" max-content
       "stage words" minmax(0, 1fr)
       "stage keys" max-content / minmax(0, 1fr) minmax(0, 1fr);
   }
   @variant low {
-    --gap: 6px;
     --now: 72px;
-    --key: 56px;
-    --key-beside: 48px;
     --text-count: 76px;
-    padding-block: 8px;
   }
   @variant desk {
     --now: 20dvh;
@@ -279,29 +318,55 @@
     --text-word-long: min(29px, 2.2vw);
     --text-count: min(12.5vw, 24dvh, 176px);
     --text-4xl: min(2.75rem, 5.5dvh); /* the name: a laptop's window is often low */
-    max-width: 82rem;
-    padding: clamp(16px, 4dvh, 40px) 40px;
-    column-gap: 56px;
     grid-template:
+      "stage foot" max-content
       "stage head" max-content
       "stage now" max-content
       "stage words" minmax(0, 1fr)
       "stage keys" max-content / minmax(0, 1.4fr) minmax(0, 1fr);
   }
   @variant tablet {
-    --gap: 20px;
     --now: 160px;
     --text-word: 52px;
     --text-word-long: 34px;
     --text-count: 190px;
-    max-width: 52rem;
-    padding: 24px;
     grid-template:
       "head" max-content
       "stage" minmax(var(--least), 1fr)
       "now" max-content
       "words" minmax(0, auto)
-      "keys" max-content / minmax(0, 1fr);
+      "keys" max-content
+      "foot" max(34px, var(--nav) - var(--gap)) / minmax(0, 1fr);
+  }
+}
+
+/* On a phone the plan is a row of small pictures, on a computer a list that scrolls on its own. */
+@utility home {
+  height: calc(100dvh - var(--nav));
+  --least: 84px; /* on the folded phones there is a lot in little width */
+  /* The coach gives way first, then what there is to read. */
+  grid-template:
+    "head" max-content
+    "stage" minmax(var(--least), 1fr)
+    "now" minmax(0, auto)
+    "plan" max-content
+    "keys" max-content / minmax(0, 1fr);
+  @variant short {
+    --least: 76px;
+  }
+  @variant sideways {
+    grid-template:
+      "stage head" max-content
+      "stage now" minmax(0, 1fr)
+      "stage plan" max-content
+      "stage keys" max-content / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  @variant desk {
+    grid-template:
+      "stage head" max-content
+      "stage now" max-content
+      "stage plan" minmax(0, 1fr)
+      "stage keys" max-content / minmax(0, 1.4fr) minmax(0, 1fr);
   }
 }
 
@@ -317,6 +382,11 @@
 /* Hidden, but still there for scrolling with a finger or a wheel. */
 @utility no-bar {
   scrollbar-width: none;
+}
+
+/* A row that goes on to the right fades away there. */
+@utility fades-right {
+  mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
 }
 
 @layer base {

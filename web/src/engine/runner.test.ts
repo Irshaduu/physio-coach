@@ -50,7 +50,7 @@ const item = (reps: number, hold_seconds: number, rest_seconds: number): Item =>
 });
 
 const LIST = [item(20, 10, 5), item(2, 2, 1)];
-const cues = buildCues(LIST, { breakSeconds: 60, firstSession: false, session: 0 });
+const cues = buildCues(LIST, { breakSeconds: 60, session: 144 });
 
 let clock: ReturnType<typeof fakeClock>;
 let speech: number; // how long every spoken step takes
@@ -119,7 +119,7 @@ describe('counting', () => {
     runner.pause();
     await clock.pass(30_000);
     expect(last()).toMatchObject({ status: 'paused', away: false, done: [0, 0] });
-    runner.resume();
+    from(last().index);
     await clock.pass(5999);
     expect(cue()?.second).toBe(10);
     await clock.pass(1);
@@ -152,7 +152,7 @@ describe('counting', () => {
   });
 });
 
-describe('pause and resume', () => {
+describe('a pause', () => {
   it.each([
     ['intro', find('intro', 0)],
     ['ready', find('ready', 3)],
@@ -162,7 +162,7 @@ describe('pause and resume', () => {
     ['relax, counting', find('relax', 3, 2)],
     ['break, spoken', find('break', 0, 0, 1)],
     ['break, counting', find('break', 0, 30, 1)],
-  ])('repeats the step it was in: %s', async (_, index) => {
+  ])('stops at once, and the same step can begin again: %s', async (_, index) => {
     from(index, [2, 0]);
     await clock.pass(500);
     const before = said.length;
@@ -172,7 +172,7 @@ describe('pause and resume', () => {
     expect(last()).toMatchObject({ status: 'paused', index, done: [2, 0] });
     expect(clock.waiting()).toBe(0);
 
-    runner.resume();
+    from(index, [2, 0]);
     expect(last()).toMatchObject({ status: 'running', index });
     expect(said.length - before).toBe(cues[index]?.say.length ? 1 : 0);
     await clock.pass(cues[index]?.wait === 'voice' ? speech : 1000);
@@ -198,6 +198,16 @@ describe('skip and go back', () => {
     runner.skip();
     expect(last().index).toBe(find('intro', 0, 0, 1));
     expect(said.at(-1)).toEqual(cue()?.say);
+  });
+
+  it('says something first when it is asked to, and then the step', () => {
+    runner.start({ index: find('ready', 6), done: [5, 0] }, [
+      { say: 'phrase', phrase: lines.again },
+    ]);
+    expect(said.at(-1)).toEqual([
+      { say: 'phrase', phrase: lines.again },
+      { say: 'time', n: 6 },
+    ]);
   });
 
   it('has a kind word for a workout that was left out', () => {
@@ -261,8 +271,8 @@ describe('stop', () => {
     expect(last()).toMatchObject({ status: 'stopped', done: [3, 0] });
     await clock.pass(60_000);
     runner.pause();
-    runner.resume();
     runner.skip();
+    runner.goBack();
     expect(seen).toHaveLength(changes);
     expect(clock.waiting()).toBe(0);
   });
@@ -278,7 +288,7 @@ describe('a phone that stopped the app', () => {
     clock.sleep(5000);
     await clock.pass(0);
     expect(last()).toMatchObject({ status: 'paused', away: true, index });
-    runner.resume();
+    from(index);
     expect(last()).toMatchObject({ status: 'running', away: false, index });
   });
 

@@ -17,8 +17,15 @@ async function open(page: Page, name: string, language: Language = 'en') {
   await openState(page, language, state);
 }
 
-test('after a question the focus is back where it was', async ({ page }) => {
+test('a question that is closed without an answer: the session waits, the focus is back', async ({
+  page,
+}) => {
   await open(page, 'session hold');
+  await page.getByRole('button', { name: 'Stop', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
   const stop = page.getByRole('button', { name: 'Stop', exact: true });
   await stop.focus();
   await page.keyboard.press('Enter');
@@ -28,7 +35,7 @@ test('after a question the focus is back where it was', async ({ page }) => {
   await expect(stop).toBeFocused();
 });
 
-for (const name of ['today', 'exercises of the knee', 'exercise', 'own, new', 'me']) {
+for (const name of ['pause', 'plan', 'exercises of the knee', 'exercise', 'own, new', 'me']) {
   test(`with the keyboard, nothing hides behind the buttons at the bottom: ${name}`, async ({
     page,
     browserName,
@@ -144,7 +151,7 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
 test('a taken off exercise with a long name: the message still says what happened', async ({
   page,
 }) => {
-  await open(page, 'today undo');
+  await open(page, 'plan undo');
   const before = texts.en.deleted('').slice(0, -2); // the words before the name
   const below = await page
     .getByRole('status')

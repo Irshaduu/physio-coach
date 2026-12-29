@@ -1,23 +1,23 @@
 /** Everything the Coach screen uses. It adds the phone to the engine: screen lock, voice, saving. */
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { type ListEntry, useList, useSettings } from '../db';
-import { type Cue, type Item, type RunState, repsOf, secondsLeft } from '../engine';
-import { useLanguage } from '../text';
+import { type Cue, type Item, type RunState, secondsLeft } from '../engine';
+import { type Language, useLanguage } from '../text';
 import { loadSounds, textOf } from '../voice';
-import { getOpen, getView, look, pause, speakIn, subscribe } from './session';
-import { itemsOf, stepsOf } from './steps';
+import { followPlan } from './follow';
+import { getView, getWaiting, look, pause, speakIn, subscribe } from './session';
+import { itemsOf as itemsOfList, stepsOf } from './steps';
 
 export { endedSession } from './ended';
-// Call startSession, continueSession and resume directly in the tap, with nothing awaited before
-// them: they unlock the voice, and iPhones allow that only inside a tap.
+// Call startSession and continueSession directly in the tap, with nothing awaited before them: they
+// unlock the voice, and iPhones allow that only inside a tap.
 export {
   continueSession,
   goBack, // for six seconds after a skip
   pause,
-  resume,
-  skip, // goes to the next workout
+  skip, // goes to the next exercise
   startSession, // ends a session that was left open
-  stop, // ends the session and saves it
+  stop, // ends the session that waits, and saves it
 } from './session';
 
 export type RunView = {
@@ -31,23 +31,30 @@ const AFTER_THE_SCREEN = 1500; // the sounds are fetched a little later than the
 
 let watching = 0; // how many places show the session
 
+/** Names and descriptions in the language of the screens. */
+function named(items: Item[], language: Language): Item[] {
+  const words = { language, items };
+  return items.map((item) => ({
+    ...item,
+    name: textOf({ say: 'name', workout_id: item.workout_id }, words),
+    description: textOf({ say: 'description', workout_id: item.workout_id }, words),
+  }));
+}
+
+/** The plan as the coach goes through it. */
+export const itemsOf = (list: ListEntry[], language: Language): Item[] =>
+  named(itemsOfList(list), language);
+
 /**
- * The session on the Coach screen, also after its end. Null when there is none, and for a moment
- * after startSession and continueSession. Leaving the screen pauses, so the screen need not.
+ * The session on the Coach screen, also after its end, or null when there is none. Leaving the
+ * screen pauses, so the screen need not.
  */
 export function useRun(): RunView | null {
   const view = useSyncExternalStore(subscribe, getView);
   useEffect(watch, []);
   const language = useLanguage();
   const stored = view?.items;
-  const items = useMemo(() => {
-    const words = { language, items: stored ?? [] };
-    return stored?.map((item) => ({
-      ...item,
-      name: textOf({ say: 'name', workout_id: item.workout_id }, words),
-      description: textOf({ say: 'description', workout_id: item.workout_id }, words),
-    }));
-  }, [stored, language]);
+  const items = useMemo(() => stored && named(stored, language), [stored, language]);
   return useMemo(() => (view && items ? { ...view, items } : null), [view, items]);
 }
 
@@ -58,7 +65,7 @@ export function useVoice(): void {
   useEffect(() => speakIn(language), [language]);
   useEffect(() => {
     if (!list) return;
-    const timer = setTimeout(() => void loadSounds(language, itemsOf(list)), AFTER_THE_SCREEN);
+    const timer = setTimeout(() => void loadSounds(language, itemsOfList(list)), AFTER_THE_SCREEN);
     return () => clearTimeout(timer);
   }, [language, list]);
 }
@@ -74,25 +81,39 @@ function watch(): () => void {
   };
 }
 
-/** A session that was left open, for Continue: "Quad sets, 7 of 20". */
-export function useOpenSession(): {
-  workout_id: string;
-  name: string;
-  done: number;
-  target: number;
-} | null {
-  const open = useSyncExternalStore(subscribe, getOpen);
+/** A session that waits, as it will go on. */
+export type OpenSession = {
+  items: Item[];
+  done: number[];
+  /** Where it goes on. */
+  cue: Cue;
+  seconds_left: number;
+  /** The phone had stopped the app, nobody pressed Pause. */
+  away: boolean;
+};
+
+/**
+ * The session that waits for Continue, with the plan as it is now. Null when there is none, and
+ * undefined while the phone is still asked.
+ */
+export function useOpenSession(): OpenSession | null | undefined {
+  const waiting = useSyncExternalStore(subscribe, getWaiting);
+  const list = useList();
+  const { break_seconds } = useSettings();
   const language = useLanguage();
   useEffect(() => void look(), []);
-  if (!open) return null;
-  const { item, done } = open;
-  const line = { say: 'name', workout_id: item.workout_id } as const;
-  return {
-    workout_id: item.workout_id,
-    name: textOf(line, { language, items: [item] }),
-    done,
-    target: repsOf(item),
-  };
+  return useMemo(() => {
+    if (!waiting) return waiting;
+    if (!list) return;
+    const { items, done, index, ...run } = followPlan(waiting.run, list, break_seconds);
+    const cues = stepsOf({ ...run, items });
+    const cue = cues[index];
+    if (!items.length || !cue) return null; // nothing was done, and nothing is left to do
+    return {
+      ...{ items: named(items, language), done, cue },
+      ...{ seconds_left: secondsLeft(cues, index), away: waiting.away },
+    };
+  }, [waiting, list, break_seconds, language]);
 }
 
 /** How long the whole list takes, for "about 62 min". */
@@ -100,6 +121,9 @@ export function useListMinutes(list: ListEntry[] | undefined): number {
   const { break_seconds } = useSettings();
   return useMemo(() => {
     if (!list?.length) return 0;
-    return Math.max(1, Math.round(secondsLeft(stepsOf(itemsOf(list), { break_seconds }), 0) / 60));
+    return Math.max(
+      1,
+      Math.round(secondsLeft(stepsOf({ items: itemsOfList(list), break_seconds, nth: 1 }), 0) / 60),
+    );
   }, [list, break_seconds]);
 }

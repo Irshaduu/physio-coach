@@ -3,14 +3,13 @@ import type { Texts } from './texts';
 
 /** Every text on the screen, in Malayalam. */
 export const ml: Texts = {
-  tab_today: 'ഇന്ന്',
+  tab_home: 'ഹോം',
   tab_exercises: 'വ്യായാമം',
   tab_progress: 'പുരോഗതി',
   tab_me: 'ഞാൻ',
 
   title_new: 'എന്റെ സ്വന്തം വ്യായാമം',
   title_change: 'എന്റെ വ്യായാമം തിരുത്താം',
-  title_coach: 'സെഷൻ',
   title_progress: 'എന്റെ പുരോഗതി',
   title_me: 'ഞാൻ',
   title_save: 'പുരോഗതി സൂക്ഷിക്കാം',
@@ -29,16 +28,15 @@ export const ml: Texts = {
   close: 'ശരി',
   change: 'മാറ്റാം',
   language: 'ഭാഷ',
-  settings: 'ക്രമീകരണങ്ങൾ',
   optional: 'നിർബന്ധമില്ല',
   undo: 'തിരിച്ചു വെക്കാം',
-  deleted: (name) => `പ്ലാനിൽ നിന്ന് മാറ്റി: "${name}"`,
+  deleted: (name) => `പ്ലാനിൽ നിന്ന് ഒഴിവാക്കി: "${name}"`,
   less: (what) => `${what}: കുറയ്ക്കാം`,
   more: (what) => `${what}: കൂട്ടാം`,
-  to_plan: 'എന്റെ പ്ലാനിലേക്ക്',
+  to_home: 'ഹോമിലേക്ക് പോകാം',
   seconds_short: 'സെ',
   exercises_count: (count) => `${count} വ്യായാമം`,
-  minutes: (minutes) => `ഏകദേശം ${minutes} മിനിറ്റ്`,
+  minutes: (minutes) => `${minutes} മിനിറ്റോളം`,
   numbers: ({ reps, hold_seconds, both_sides }) =>
     `${both_sides ? 'ഓരോ വശവും ' : ''}${reps}\u00a0തവണ, ${hold_seconds}\u00a0സെക്കൻഡ് വീതം`,
 
@@ -59,37 +57,28 @@ export const ml: Texts = {
   welcome_step_3: 'പുരോഗതി കാണാം',
   welcome_step_3_more: 'ഓരോ സെഷനും കണക്കിൽ വരും. ഇതുവരെയുള്ള പുരോഗതി എപ്പോഴും കാണാം.',
 
-  // Today
+  // Home
   good_morning: (name) => (name ? `സുപ്രഭാതം, ${name}` : 'സുപ്രഭാതം'),
   good_afternoon: (name) => (name ? `നമസ്കാരം, ${name}` : 'നമസ്കാരം'),
   good_evening: (name) => (name ? `ശുഭസായാഹ്നം, ${name}` : 'ശുഭസായാഹ്നം'),
-  todays_session: 'നിങ്ങളുടെ സെഷൻ',
   start: 'തുടങ്ങാം',
-  start_again: 'ആദ്യം മുതൽ തുടങ്ങാം',
   continue: 'തുടരാം',
-  go_on: 'നിർത്തിയിടത്തു നിന്ന് തുടരാം',
-  done_of: (done, target) => `${target}-ൽ ${done}`,
-  my_plan: 'എന്റെ പ്ലാൻ',
+  add: 'ചേർക്കാം',
   add_exercise: 'വ്യായാമം ചേർക്കാം',
-  change_order: 'ക്രമം മാറ്റാം',
-  order_done: 'കഴിഞ്ഞു',
-  move_up: (name) => `${name}: മുകളിലേക്ക്`,
-  move_down: (name) => `${name}: താഴേക്ക്`,
+  is_done: 'കഴിഞ്ഞു',
+
+  // My plan
+  my_plan: 'എന്റെ പ്ലാൻ',
+  up: 'മേലോട്ട്',
+  down: 'താഴോട്ട്',
+  take_out: 'ഒഴിവാക്കാം',
+  delete: 'കളയാം',
+
+  // The days, on Home and in Progress
   days_in_a_row: (days) => (days === 1 ? 'ദിവസം' : 'ദിവസം തുടർച്ചയായി'),
   day_score: (day, score) => `${day}: ${score}%`,
   day_empty: (day) => `${day}: സെഷൻ ഇല്ല`,
   sessions_today: (done, goal) => `ഇന്ന് ${goal} സെഷനിൽ ${done} കഴിഞ്ഞു`,
-
-  tip_title: 'കോച്ചിന്റെ വാക്ക്',
-  tips: [
-    'പിടിക്കുമ്പോൾ സാധാരണ പോലെ ശ്വസിക്കുക. ശ്വാസം പിടിച്ചു വെക്കരുത്.',
-    'ചെറിയൊരു വലിച്ചിൽ സാരമില്ല. കുത്തുന്ന വേദനയോ കഠിനമായ വേദനയോ വന്നാൽ നിർത്തുക.',
-    'ആഴ്ചയിൽ ഒരിക്കൽ കുറേ ചെയ്യുന്നതിനെക്കാൾ നല്ലത് എല്ലാ ദിവസവും കുറച്ചു ചെയ്യുന്നതാണ്.',
-    'വേഗം വേണ്ട, പതുക്കെ മതി. സമയമുണ്ട്.',
-    'എല്ലാ ദിവസവും ഒരേ സമയത്ത് ചെയ്യൂ. അപ്പോൾ മറക്കില്ല.',
-    'വേദന സഹിച്ച് കൂടുതൽ ചെയ്യേണ്ട. കുറച്ചായാലും ശരിയായി ചെയ്താൽ മതി.',
-    'ഒരു ദിവസം അത്ര നന്നായില്ലെങ്കിലും സാരമില്ല. അന്ന് കുറച്ചു ചെയ്താൽ മതി, പിറ്റേന്ന് തുടരാം.',
-  ],
 
   // Exercises
   search: 'തിരയാം',
@@ -134,7 +123,7 @@ export const ml: Texts = {
   how_much: 'എത്ര ചെയ്യണം',
   add_to_plan: 'പ്ലാനിൽ ചേർക്കാം',
   in_plan: 'പ്ലാനിൽ ഉണ്ട്',
-  take_off: 'പ്ലാനിൽ നിന്ന് മാറ്റാം',
+  take_off: 'പ്ലാനിൽ നിന്ന് ഒഴിവാക്കാം',
   turn_picture: 'കോച്ചിനെ തിരിക്കാം',
   not_found: 'ഈ വ്യായാമം ഇപ്പോൾ ഇവിടെ ഇല്ല.',
   ask_first:
@@ -188,7 +177,6 @@ export const ml: Texts = {
   stop_title: 'ഈ സെഷൻ നിർത്തണോ?',
   stop_more: 'ഇതുവരെ ചെയ്തത് സൂക്ഷിക്കും.',
   end_and_save: 'നിർത്തി സൂക്ഷിക്കാം',
-  no_run: 'ഇപ്പോൾ സെഷൻ ഒന്നും നടക്കുന്നില്ല.',
 
   // Finished
   finished_all: 'എല്ലാം ചെയ്തു തീർത്തു. വളരെ നന്നായി!',

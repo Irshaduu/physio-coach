@@ -21,7 +21,9 @@ const item = (name: string, more: Partial<Item> = {}): Item => ({
   rest_seconds: 0,
   ...more,
 });
-const options: CueOptions = { breakSeconds: 60, firstSession: false, session: 0 };
+/** Every pack of kind words begins with its first line in this session, and it is not the first one. */
+const PLAIN = 144;
+const options: CueOptions = { breakSeconds: 60, session: PLAIN };
 
 const NAMES = new Map<Phrase, string>([
   ...Object.entries<Phrase>(lines).map(([id, line]) => [line, id] as const),
@@ -86,7 +88,7 @@ describe('the steps of a session', () => {
   });
 
   it('begin with the safety line only in the very first session', () => {
-    const first = buildCues(example, { ...options, firstSession: true });
+    const first = buildCues(example, { ...options, session: 0 });
     expect(words(first[0]?.say ?? [])).toBe('start 0, safety');
     expect(words(first[1]?.say ?? [])).toMatch(/^exercise 1, name/);
     expect(first).toHaveLength(buildCues(example, options).length + 1);
@@ -207,7 +209,7 @@ describe('kind words', () => {
   it('never come twice in one session, with every ready set', () => {
     for (const set of SETS) {
       const items = exercisesOf(set).map(({ id, suggested }) => item(id, suggested));
-      for (let session = 0; session < 20; session++) {
+      for (let session = 1; session <= 20; session++) {
         const all = heard(items, session);
         expect(new Set(all).size, `${set.id}, session ${session}`).toBe(all.length);
       }
@@ -216,7 +218,7 @@ describe('kind words', () => {
 
   it('are others in the next session, and each has its turn', () => {
     const plan = [item('a', { reps: 10 }), item('b', { reps: 10 }), item('c', { reps: 3 })];
-    const all = Array.from({ length: 40 }, (_, session) => heard(plan, session));
+    const all = Array.from({ length: 40 }, (_, session) => heard(plan, session + 1));
     for (const [index, now] of all.entries()) {
       expect(now[0]).not.toBe(all[index + 1]?.[0]); // the first words
       expect(now.at(-1)).not.toBe(all[index + 1]?.at(-1)); // the last ones
@@ -229,7 +231,7 @@ describe('kind words', () => {
 
   it('never change the number of steps', () => {
     const list = [item('curl', { reps: 20 })];
-    const all = [0, 3, 9].map((session) => buildCues(list, { ...options, session }));
+    const all = [1, 3, 9].map((session) => buildCues(list, { ...options, session }));
     expect(new Set(all.map((cues) => cues.length)).size).toBe(1);
   });
 });

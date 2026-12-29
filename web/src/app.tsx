@@ -16,11 +16,12 @@ import { EditScreen } from './screens/edit';
 import { ExerciseScreen } from './screens/exercise';
 import { ExercisesScreen } from './screens/exercises';
 import { FinishedScreen } from './screens/finished';
+import { HomeScreen } from './screens/home';
 import { MeScreen } from './screens/me';
+import { PlanScreen } from './screens/plan';
 import { ProgressScreen } from './screens/progress';
 import { SaveScreen } from './screens/save';
 import { SignInScreen } from './screens/sign-in';
-import { TodayScreen } from './screens/today';
 import { keepLanguage, useLanguage } from './text';
 import { review } from './text/review';
 import { Mishap } from './ui/mishap';
@@ -107,13 +108,17 @@ function whatItDoes(target: EventTarget): string {
   return `${name} ${on || button.getAttribute('aria-pressed')}`;
 }
 
+/** These fill the screen exactly, and have a place of their own for messages. */
+const FULL = ['/', '/go'];
+
 export function Screens() {
   return (
     <div className="contents" onClickCapture={useNoSecondTap()}>
-      {useLocation().pathname !== '/go' && <NotSaved className="sticky top-0 z-30" />}
+      {!FULL.includes(useLocation().pathname) && <NotSaved className="sticky top-0 z-30" />}
       <Routes>
         <Route element={<Shell />}>
-          <Route index element={<TodayScreen />} />
+          <Route index element={<HomeScreen />} />
+          <Route path="plan" element={<PlanScreen />} />
           <Route path="exercises" element={<ExercisesScreen />} />
           <Route path="exercises/:id" element={<ExerciseScreen />} />
           <Route path="progress" element={<ProgressScreen />} />
@@ -134,6 +139,6 @@ export function Screens() {
 
 function ReviewNote() {
   const text = review[useLanguage()];
-  if (useLocation().pathname === '/go') return null; // a session fills the whole screen
+  if (FULL.includes(useLocation().pathname)) return null;
   return <p className="bg-raised px-4 py-2 text-center text-sm">{text.note}</p>;
 }

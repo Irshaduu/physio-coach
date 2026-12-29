@@ -6,6 +6,7 @@ import {
   coach,
   countTo,
   db,
+  end,
   front,
   MINUTE,
   pass,
@@ -29,11 +30,11 @@ describe('starting', () => {
   it('makes one session of a double tap', async () => {
     const screen = show();
     act(() => {
-      coach.startSession();
-      coach.startSession();
+      void coach.startSession();
+      void coach.startSession();
     });
     await waitFor(() => expect(screen.current.run).not.toBeNull());
-    act(() => coach.startSession());
+    act(() => void coach.startSession());
     await pass(50);
     expect((await said()).filter((text) => text.includes(lines.safety.en))).toHaveLength(1);
     expect(speaker.unlock).toHaveBeenCalledTimes(1);
@@ -52,7 +53,7 @@ describe('starting', () => {
     await db.deleteWorkout('id-Curl');
     await db.deleteWorkout('id-Stretch');
     const screen = show();
-    act(() => coach.startSession());
+    act(() => void coach.startSession());
     await pass(500);
     expect(screen.current.run).toBeNull();
   });
@@ -61,14 +62,14 @@ describe('starting', () => {
 describe('leaving the screen', () => {
   it('pauses', async () => {
     const { unmount } = renderHook(() => coach.useRun());
-    act(coach.startSession);
+    act(() => void coach.startSession());
     await waitFor(() => expect(speaker.say).toHaveBeenCalled());
     unmount();
-    const workouts = renderHook(() => coach.useOpenSession()).result;
+    const home = renderHook(() => coach.useOpenSession()).result;
     await waitFor(() =>
-      expect(workouts.current).toEqual({
-        ...{ workout_id: 'id-Curl', name: 'Curl' },
-        ...{ done: 0, target: 10 },
+      expect(home.current).toMatchObject({
+        items: [{ name: 'Curl' }, { name: 'Stretch' }],
+        ...{ done: [0, 0], cue: { phase: 'intro', item: 0 }, away: false },
       }),
     );
     const said = speaker.say.mock.calls.length;
@@ -79,14 +80,14 @@ describe('leaving the screen', () => {
   it('also while it was starting', async () => {
     const screen = show();
     act(() => {
-      coach.startSession();
+      void coach.startSession();
       coach.pause(); // back, before the list was read
     });
     await waitFor(() => expect(screen.current.run?.state.status).toBe('paused'));
   });
 
   it('is not what React does when it checks a new screen twice', async () => {
-    act(coach.startSession);
+    act(() => void coach.startSession());
     const { result } = renderHook(() => coach.useRun(), { wrapper: StrictMode });
     await waitFor(() => expect(result.current?.state.status).toBe('running'));
     await pass(300);
@@ -107,17 +108,26 @@ describe('to the end', () => {
     expect(await db.countSessions()).toBe(1);
   }, 20_000);
 
-  it('saves a stopped one with what was done, and keeps it for the last screen', async () => {
+  it('saves a stopped one with what was done', async () => {
     const screen = await press(coach.startSession);
     await countTo(screen, 3);
-    act(() => coach.stop());
-    expect(screen.current.run?.state).toMatchObject({ status: 'stopped', done: [2, 0] });
+    act(end);
     expect(await sessions()).toMatchObject([{ status: 'stopped', done: 2, target: 12 }]);
+    await waitFor(() => expect(screen.current.open).toBeNull());
+  });
+
+  it('measures a stopped one by the plan as it is now', async () => {
+    const screen = await press(coach.startSession);
+    await countTo(screen, 3);
+    act(coach.pause);
+    await db.deleteWorkout('id-Stretch');
+    act(coach.stop);
+    expect(await sessions()).toMatchObject([{ status: 'stopped', done: 2, target: 10 }]);
   });
 
   it('saves nothing when not one rep was finished', async () => {
     await press(coach.startSession);
-    act(() => coach.stop());
+    act(end);
     await pass(100);
     expect(await sessions()).toEqual([]);
     expect(await db.loadRun()).toBeNull();
@@ -147,15 +157,15 @@ describe('the phone', () => {
     const release = vi.fn(async () => {});
     const request = vi.fn(async () => ({ released: false, release }));
     vi.stubGlobal('navigator', Object.assign(navigator, { wakeLock: { request } }));
-    await press(coach.startSession);
+    const screen = await press(coach.startSession);
     await pass(2000);
     expect(request).toHaveBeenCalledTimes(1);
     request.mockImplementation(async () => ({ released: true, release }));
     act(() => coach.pause());
     await pass(10);
     expect(release).toHaveBeenCalledTimes(1);
-    act(() => coach.resume());
-    await pass(10);
+    act(() => void coach.continueSession());
+    await waitFor(() => expect(screen.current.run?.state.status).toBe('running'));
     front(); // the phone had let go of it
     expect(request).toHaveBeenCalledTimes(3);
     Reflect.deleteProperty(navigator, 'wakeLock');
@@ -193,8 +203,10 @@ describe('what somebody has chosen', () => {
     expect(await until(screen, 'switch')).toMatchObject({ item: 0, side: 2, done: 2 });
     expect((await said()).at(-1)).toBe(lines.other_side.en);
     act(() => coach.pause());
-    await waitFor(() => expect(screen.current.open).toMatchObject({ done: 2, target: 4 }));
-    act(() => coach.resume());
+    await waitFor(() =>
+      expect(screen.current.open).toMatchObject({ done: [2, 0], cue: { side: 2 } }),
+    );
+    act(() => void coach.continueSession());
     await until(screen, 'done');
     expect(await sessions()).toMatchObject([{ status: 'finished', done: 6, target: 6 }]);
   });
@@ -214,14 +226,13 @@ describe('what somebody has chosen', () => {
     expect((await said()).at(-1)).toBe(lines.relax.ml);
   });
 
-  it('the rest between two exercises, which a session keeps until its end', async () => {
-    await db.saveSettings({ break_seconds: 15 });
+  it('the rest between two exercises, also when it is changed in a pause', async () => {
     await db.saveWorkout(curl);
     const screen = await press(coach.startSession);
     await countTo(screen, 2);
-    act(() => coach.pause());
-    await db.saveSettings({ break_seconds: 60 }); // for the next session
-    act(() => coach.continueSession());
+    act(coach.pause);
+    await db.saveSettings({ break_seconds: 15 });
+    act(() => void coach.continueSession());
     expect(await until(screen, 'break')).toMatchObject({ item: 1, of: 15 });
   });
 
@@ -271,7 +282,7 @@ describe('kind words', () => {
   it('begin every session, and the next one has others', async () => {
     const screen = await press(coach.startSession);
     await countTo(screen, 2);
-    act(() => coach.stop());
+    act(end);
     await pass(100);
     await press(coach.startSession);
     const starts = (await said()).filter((text) => /Exercise 1|Stop if/.test(text));
@@ -287,7 +298,7 @@ describe('kind words', () => {
     await countTo(screen, 3);
     act(() => coach.pause());
     expect((await said()).filter((text) => text.includes(lines.again.en))).toEqual([]);
-    act(() => coach.continueSession());
+    act(() => void coach.continueSession());
     await waitFor(() => expect(screen.current.run?.cue).toMatchObject({ phase: 'ready', rep: 3 }));
     expect(speaker.say.mock.lastCall?.[0]).toMatchObject([
       { say: 'phrase', phrase: { en: lines.again.en } },
@@ -299,12 +310,12 @@ describe('kind words', () => {
   it('are there for somebody who ends early, but not when nothing was done', async () => {
     const screen = await press(coach.startSession);
     await countTo(screen, 2);
-    act(() => coach.stop());
+    act(end);
     expect((await said()).at(-1)).toBe('That is enough for today.');
     await pass(100);
     await press(coach.startSession);
     speaker.say.mockClear();
-    act(() => coach.stop());
+    act(end);
     await pass(100);
     expect(speaker.say).not.toHaveBeenCalled();
   });

@@ -15,7 +15,7 @@ it('there is a way on when a screen breaks, and no empty page', () => {
   );
   expect(screen.getByRole('heading', { name: 'Something went wrong' })).toBeDefined();
   expect(screen.getByText('Your exercises and your progress are safe.')).toBeDefined();
-  expect(screen.getByRole('button', { name: 'Go to my plan' })).toBeDefined();
+  expect(screen.getByRole('button', { name: 'Go to Home' })).toBeDefined();
 });
 
 it('is not in the way otherwise', () => {

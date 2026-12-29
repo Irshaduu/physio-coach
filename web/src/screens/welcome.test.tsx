@@ -37,7 +37,7 @@ it('is not shown while the plan is still being read', async () => {
   await own('Wrist curl');
   open();
   expect(screen.queryByRole('heading')).toBeNull();
-  expect(await screen.findByRole('heading', { name: 'My plan' })).toBeDefined();
+  expect(await screen.findByRole('heading', { name: 'Wrist curl' })).toBeDefined();
   expect(screen.queryByRole('heading', { name: TITLE })).toBeNull();
 });
 

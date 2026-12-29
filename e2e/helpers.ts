@@ -4,16 +4,23 @@ import { tone } from '../web/src/voice/sound';
 
 /**
  * WebKit on Linux plays sounds with GStreamer, which now and then locks up for ever when an MP3 is
- * stopped while it starts. No iPhone has that. So there the Malayalam voice is silence, as a WAV.
+ * stopped while it starts. No iPhone has that. So there the voice is silence, as a WAV, that lasts as
+ * long as the real sound.
  */
 async function withoutMp3(context: BrowserContext): Promise<void> {
-  const silence = [...new Uint8Array(await tone(0).arrayBuffer())];
-  await context.addInitScript((bytes) => {
-    const silence = new Blob([new Uint8Array(bytes)], { type: 'audio/wav' });
+  const head = [...new Uint8Array(await tone(0).slice(0, 44).arrayBuffer())];
+  await context.addInitScript((head) => {
+    const silenceFor = ({ size }: Blob) => {
+      const samples = new Uint8Array((size / 5000) * 8000).fill(128); // our MP3s have 5000 bytes a second
+      const start = new DataView(new Uint8Array(head).buffer);
+      start.setUint32(4, 36 + samples.length, true);
+      start.setUint32(40, samples.length, true);
+      return new Blob([start, samples], { type: 'audio/wav' });
+    };
     const addressOf = URL.createObjectURL.bind(URL);
     URL.createObjectURL = (what) =>
-      addressOf(what instanceof Blob && what.type === 'audio/mpeg' ? silence : what);
-  }, silence);
+      addressOf(what instanceof Blob && what.type === 'audio/mpeg' ? silenceFor(what) : what);
+  }, head);
 }
 
 /** What a browser writes by itself when an answer is missing, as it is in many tests. */
@@ -102,7 +109,7 @@ export async function createShort(
   await expect(page.getByRole('link', { name })).toBeVisible();
 }
 
-/** Makes an own exercise from Today: out of the welcome, or out of a plan by way of the exercises. */
+/** Makes an own exercise from Home: out of the welcome, or out of a plan by way of the exercises. */
 export async function create(page: Page, name: string, picture?: Buffer): Promise<void> {
   const own = page.getByRole('link', { name: 'Make my own exercise' });
   const add = page.getByRole('link', { name: 'Add an exercise' });

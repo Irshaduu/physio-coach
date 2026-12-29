@@ -26,6 +26,7 @@ import { createVoice } from '../voice';
 import { lineFor, lines } from '../voice/lines';
 import { keepAwake } from './awake';
 import { endedSession } from './ended';
+import { followPlan } from './follow';
 import { comeBackTo, itemsOf, stepsOf } from './steps';
 
 const TOO_OLD = 60 * 60 * 1000;
@@ -33,18 +34,19 @@ const GET_READY = 3; // seconds
 
 type Live = { run: Run; cues: Cue[]; state: RunState; runner: Runner };
 export type View = { state: RunState; cue: Cue; items: Item[]; seconds_left: number };
-export type Open = { item: Item; done: number };
+/** A session that waits for Continue. `away`: the phone had stopped the app. */
+export type Waiting = { run: Run; away: boolean };
 
 let live: Live | null = null; // in this app, also when it is over
-let left: { run: Run; open: Open } | null = null; // found on the phone
+let left: Run | null = null; // found on the phone
 let starting = false;
-let wish: 'pause' | 'stop' | null = null; // pressed while it was starting
+let isPaused = false; // pressed while it was starting
 let onPhone: string | null = null; // the session that the phone is known to have
 let saving: Promise<void> = Promise.resolve(); // one after the other
 const unsaved: (() => Promise<void>)[] = []; // ended while the phone was full
 
 let view: View | null = null;
-let open: Open | null = null;
+let waiting: Waiting | null | undefined; // undefined: nobody has looked yet
 const listeners = new Set<() => void>();
 
 const clock: Clock = {
@@ -64,7 +66,7 @@ export function speakIn(now: Language): void {
 }
 
 export const getView = () => view;
-export const getOpen = () => open;
+export const getWaiting = () => waiting;
 
 export function subscribe(listener: () => void): () => void {
   if (!listeners.size) document.addEventListener('visibilitychange', onFront);
@@ -75,59 +77,50 @@ export function subscribe(listener: () => void): () => void {
   };
 }
 
-export function startSession(): void {
-  begin(async () => {
+/** Ready as soon as the coach begins. */
+export function startSession(): Promise<void> {
+  return begin(async () => {
     await look();
-    const old = openLive()?.run ?? left?.run;
+    const old = runThatWaits();
     forget();
     if (old) end(old, 'stopped');
     await startNew();
   });
 }
 
-/** After an hour this is a new session. */
-export function continueSession(): void {
-  begin(async () => {
+/** Goes on with the plan as it is now, or with its next exercise. After an hour this is a new session. */
+export function continueSession(skips = false): Promise<void> {
+  return begin(async () => {
     await look();
-    const run = openLive()?.run ?? left?.run;
-    if (run) play(run, true);
-    else await startNew();
+    const run = runThatWaits();
+    if (!run) return startNew();
+    const next = await following(run);
+    if (next.items.length) play(next, skips ? 'skip' : 'again');
   });
 }
 
-export function resume(): void {
-  const mine = openLive();
-  if (mine?.state.status !== 'paused') return;
-  if (tooOld(mine.run)) {
-    startSession();
-    return;
-  }
-  voice.unlock();
-  mine.runner.resume();
-}
-
 export function pause(): void {
-  if (starting) wish = 'pause';
+  if (starting) isPaused = true;
   else live?.runner.pause();
 }
 
 export function skip(): void {
-  const mine = openLive();
-  if (mine && tooOld(mine.run)) mine.runner.stop();
-  else mine?.runner.skip();
+  live?.runner.skip();
 }
 
 export function goBack(): void {
   live?.runner.goBack();
 }
 
+/** Ends the session that waits. What was done is measured by the plan as it is now. */
 export function stop(): void {
-  if (starting) wish = 'stop';
-  const mine = starting ? null : openLive();
-  if (!mine) return;
-  mine.runner.stop();
-  if (!mine.state.done.some((reps) => reps > 0)) return;
-  void voice.say([{ say: 'phrase', phrase: lineFor('early', mine.run.nth ?? 0, 0) }]);
+  const run = runThatWaits();
+  if (!run || starting) return;
+  forget();
+  end(run, 'stopped', following);
+  publish();
+  if (!run.done.some((reps) => reps > 0)) return;
+  void voice.say([{ say: 'phrase', phrase: lineFor('early', run.nth, 0) }]);
 }
 
 /** Finds a session that was left open, and closes one that is too old to go on. */
@@ -147,26 +140,25 @@ export async function look(): Promise<void> {
   onPhone = run?.session_id ?? null;
   if (run && tooOld(run)) end(run, 'stopped');
   else if (run) {
-    const cues = stepsOf(run.items, run);
-    const cue = cues[comeBackTo(cues, run.index)] as Cue;
-    const item = run.items[cue.item];
-    if (cue.phase === 'done') end(run, 'finished');
-    else if (item) left = { run, open: { item, done: run.done[cue.item] ?? 0 } };
+    const cues = stepsOf(run);
+    if (cues[comeBackTo(cues, run.index)]?.phase === 'done') end(run, 'finished');
+    else left = run;
   }
   publish();
 }
 
 /** Only one at a time, so a double tap starts one session. */
-function begin(work: () => Promise<void>) {
-  wish = null;
+async function begin(work: () => Promise<void>): Promise<void> {
+  isPaused = false;
   if (starting || live?.state.status === 'running') return;
   voice.unlock();
   starting = true;
-  publish();
-  void work().finally(() => {
+  try {
+    await work();
+  } finally {
     starting = false;
     publish();
-  });
+  }
 }
 
 async function startNew() {
@@ -182,18 +174,17 @@ async function startNew() {
     started_at: now.toISOString(),
     utc_offset_minutes: -now.getTimezoneOffset(),
     items,
-    first_session: !nth,
     nth,
     break_seconds: (await readSettings()).break_seconds,
     index: 0,
     done: items.map(() => 0),
     last_active_at: now.toISOString(),
   };
-  play(run);
+  play(run, 'new');
 }
 
-function play(run: Run, isAgain = false) {
-  const cues = stepsOf(run.items, run);
+function play(run: Run, how: 'new' | 'again' | 'skip') {
+  const cues = stepsOf(run);
   const index = comeBackTo(cues, run.index);
   const runner = createRunner({
     cues,
@@ -207,8 +198,9 @@ function play(run: Run, isAgain = false) {
   live = mine;
   left = null;
   starting = false;
-  runner.start({ index, done }, isAgain ? againAt(cues[index]) : []);
-  if (wish) runner[wish]();
+  runner.start({ index, done }, how === 'again' ? againAt(cues[index]) : []);
+  if (how === 'skip') runner.skip();
+  if (isPaused) runner.pause();
 }
 
 /** Said first after a break, with a moment to get back into the position. */
@@ -247,11 +239,17 @@ function changed(mine: Live, state: RunState) {
 }
 
 /** Keeps the session for good, and forgets the run unless another one took its place. */
-function end(run: Run, status: 'finished' | 'stopped') {
+function end(run: Run, status: 'finished' | 'stopped', last?: (run: Run) => Promise<Run>) {
   left = null;
   keep(async () => {
-    await endRun(run, endedSession(run, status, (await readMe())?.daily_goal ?? 1));
+    const over = last ? await last(run) : run;
+    await endRun(over, endedSession(over, status, (await readMe())?.daily_goal ?? 1));
   });
+}
+
+async function following(run: Run): Promise<Run> {
+  const [list, { break_seconds }] = await Promise.all([readList(), readSettings()]);
+  return followPlan(run, list, break_seconds);
 }
 
 /** What does not fit on the phone now is tried again whenever the app comes to the front. */
@@ -279,6 +277,8 @@ function openLive(): Live | null {
   return live && (live.state.status === 'running' || live.state.status === 'paused') ? live : null;
 }
 
+const runThatWaits = () => (live?.state.status === 'paused' ? live.run : left);
+
 function tooOld(run: Run): boolean {
   return Date.now() - Date.parse(run.last_active_at) > TOO_OLD;
 }
@@ -290,23 +290,17 @@ function onFront() {
 }
 
 function publish() {
-  const mine = starting ? null : live;
-  const cue = mine?.cues[mine.state.index];
+  const cue = live?.cues[live.state.index];
   view =
-    mine && cue
+    live && cue
       ? {
-          state: mine.state,
+          state: live.state,
           cue,
-          items: mine.run.items,
-          seconds_left: secondsLeft(mine.cues, mine.state.index),
+          items: live.run.items,
+          seconds_left: secondsLeft(live.cues, live.state.index),
         }
       : null;
-  open = openOf(openLive()) ?? left?.open ?? null;
+  const run = runThatWaits();
+  waiting = run && { run, away: !!live?.state.away };
   for (const tell of listeners) tell();
-}
-
-function openOf(mine: Live | null): Open | null {
-  const cue = mine?.cues[comeBackTo(mine.cues, mine.state.index)];
-  const item = cue && mine?.run.items[cue.item];
-  return item ? { item, done: mine?.state.done[cue.item] ?? 0 } : null;
 }

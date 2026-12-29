@@ -36,8 +36,8 @@ describe('the end of a session', () => {
     finish(done, target);
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeDefined();
     expect(screen.getByText(words)).toBeDefined();
-    await tap('Done', 'link');
-    expect(address()).toBe('/progress');
+    await tap('Done');
+    expect(address()).toBe('/');
   });
 
   it('counts the times, and the days in a row', async () => {

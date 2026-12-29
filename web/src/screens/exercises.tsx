@@ -54,7 +54,7 @@ export function ExercisesScreen() {
           {ready && (
             <div className="animate-in desk:ml-auto desk:w-80">
               <ButtonLink to="/">
-                {text.to_plan}
+                {text.to_home}
                 <span className="rounded-full bg-on-go/15 px-3 py-0.5 tabular-nums">
                   {list.length}
                 </span>

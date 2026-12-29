@@ -19,7 +19,7 @@ import { FIELD } from '../ui/field';
 import { InnerFoot, Screen, useBack } from '../ui/screen';
 import { Numbers } from './numbers';
 import { blobOf, PhotoField, usePhoto } from './photo-field';
-import { openPlanAt } from './plan';
+import { newest } from './plan-picture';
 
 function firstDraft(entry: ListEntry | undefined): WorkoutDraft {
   if (!entry) return { id: newId(), name: '', description: '', ...STARTING_NUMBERS };
@@ -78,7 +78,7 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
       if (picture === 'failed' || nameMissing()) return; // the photo field says so
       await saveWorkout(latest.current.draft, picture && blobOf(picture));
       await forgetDraft(of);
-      openPlanAt(latest.current.draft.id);
+      newest.id = latest.current.draft.id;
       if (entry) goBack();
       else navigate('/', { replace: true }); // there the new one is in sight
     } catch {

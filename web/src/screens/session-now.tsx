@@ -1,5 +1,5 @@
 import type { Cue, Item } from '../engine';
-import { useText } from '../text';
+import { type Texts, useText } from '../text';
 
 type SessionNowProps = {
   item: Item;
@@ -55,6 +55,16 @@ export function SessionNow({ item, cue, word, cheer, end }: SessionNowProps) {
   );
 }
 
+/** While nothing of the exercise is done yet, there is only how much there is to do. */
+const isBefore = ({ phase, rep }: Cue) => phase !== 'switch' && (phase === 'break' || !rep);
+
+/** "3 of 10, first side", in one line. */
+export function howFar(item: Item, cue: Cue, text: Texts): string {
+  if (isBefore(cue)) return text.numbers(item);
+  const side = item.both_sides ? `, ${text.side_of(cue.side)}` : '';
+  return text.times_of(cue.rep, item.reps) + side;
+}
+
 const MOST = 12; // dots; more are only a number
 
 type TimesProps = {
@@ -67,7 +77,7 @@ type TimesProps = {
 /** How many times are done, as a number and as dots. Each side counts from one again. */
 export function Times({ item, cue, side = true }: TimesProps) {
   const text = useText();
-  if (cue.phase !== 'switch' && (cue.phase === 'break' || !cue.rep)) {
+  if (isBefore(cue)) {
     return <p className="leading-snug font-medium text-soft low:text-sm">{text.numbers(item)}</p>;
   }
   const { reps } = item;

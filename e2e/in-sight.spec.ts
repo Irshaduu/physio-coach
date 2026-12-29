@@ -38,16 +38,16 @@ for (const [width, height] of [
         if (open) {
           await coach({ page, text, language }, phase(page, text.relax, 4), { ready: 9 });
           await page.goto('/');
-          await expect(page.getByRole('button', { name: text.start_again })).toBeVisible();
+          await expect(page.getByRole('button', { name: text.continue })).toBeVisible();
         } else {
           await phone({ page, text, language }, '/', { ready: 9 });
           await expectOneLine(page.getByRole('button', { name: text.start, exact: true }));
         }
 
-        const exercises = page.getByRole('link', { name: text.tab_exercises, exact: true });
-        await expectInSight(exercises);
-        await expectOneLine(exercises);
-        await exercises.click();
+        const add = page.getByRole('link', { name: text.add_exercise });
+        await expectInSight(add);
+        await expectOneLine(add);
+        await add.click();
         const own = page.getByRole('link', { name: text.welcome_own, exact: true });
         await expectInSight(own);
         await expectOneLine(own);
@@ -55,7 +55,7 @@ for (const [width, height] of [
         await page.getByRole('textbox', { name: text.name, exact: true }).fill('Number ten');
         await page.getByRole('button', { name: text.create, exact: true }).click();
         await expectInSight(page.getByRole('link', { name: 'Number ten' }));
-        await expectInSight(exercises);
+        await expectInSight(add);
       });
     }
   }

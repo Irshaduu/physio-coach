@@ -54,9 +54,10 @@ export async function under(heading: string | RegExp) {
 export const fact = (name: string) =>
   within(screen.getByText(name).parentElement as HTMLElement).getByRole('definition').textContent;
 
-/** The names in my plan on Today, in their order. */
+/** The names in my plan on Home, in their order. */
 export async function planned(): Promise<(string | null)[]> {
-  const cards = (await under('My plan')).getAllByRole('listitem');
+  const plan = within(await screen.findByRole('region', { name: 'My plan' }));
+  const cards = plan.getAllByRole('listitem');
   return cards.map((card) => within(card).getByRole('strong').textContent);
 }
 

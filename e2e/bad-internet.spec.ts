@@ -257,19 +257,20 @@ test('every address opens without internet, and every picture', async ({ page, l
   line.rule = () => 'refused';
   const { id, name } = exercise('quad-set');
   for (const [address, title] of [
-    ['/', /^Good (morning|afternoon|evening)$/],
+    ['/', /^1 exercise, about/],
+    ['/plan', 'My plan'],
     ['/exercises', 'Exercises'],
     [`/exercises/${id}`, name],
     ['/new', 'My own exercise'],
     [change, 'Change my exercise'],
-    ['/go', 'Session'],
+    ['/go', /^1 exercise, about/], // no session is running
     ['/done', 'Good work'],
     ['/progress', 'My progress'],
     ['/me', 'Me'],
     ['/save', 'Save my progress'],
     ['/sign-in', 'Sign in'],
     ['/demo', 'Demo'],
-    ['/nothing-here', /^Good (morning|afternoon|evening)$/],
+    ['/nothing-here', /^1 exercise, about/],
   ] as const) {
     await page.goto(line.address + address);
     await expect(page.getByRole('heading', { level: 1, name: title })).toBeVisible();

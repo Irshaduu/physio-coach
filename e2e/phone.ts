@@ -164,6 +164,14 @@ export async function coach(tools: Tools, until: () => Promise<boolean>, has: Ph
   await run(page, until);
 }
 
+/** Home, with a session that waits in its first hold. */
+export async function paused(tools: Tools, has?: Phone): Promise<void> {
+  const { page, text } = tools;
+  await coach(tools, phase(page, has?.ready ? text.relax : text.hold, 3), has);
+  await page.getByRole('button', { name: text.pause, exact: true }).click();
+  await expect(page.getByRole('heading', { name: text.paused })).toBeVisible();
+}
+
 /** Every second of a session is seen, and no more: the tests wait for a hundred of them. */
 export async function run(page: Page, until: () => Promise<boolean>, step = 800) {
   for (let done = 0; done < 200_000; done += step) {

@@ -22,7 +22,7 @@ describe('today', () => {
     expect(screen.getByText('Your goal is one session a day.')).toBeDefined();
     expect(screen.getByText(/^After your first session/)).toBeDefined();
     expect(screen.queryByRole('img')).toBeNull();
-    await tap('Go to my plan', 'link');
+    await tap('Go to Home', 'link');
     expect(address()).toBe('/');
   });
 

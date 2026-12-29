@@ -2,7 +2,6 @@ import { expect, type Page } from '@playwright/test';
 import { photo } from './helpers';
 import {
   ACCOUNT,
-  coach,
   exercise,
   hour,
   id,
@@ -10,6 +9,7 @@ import {
   ME,
   many,
   NAMES,
+  paused,
   phase,
   phone,
   put,
@@ -38,56 +38,66 @@ export const STATES: State[] = [
     },
   },
   {
-    name: 'today',
-    main: ['start'],
+    name: 'home',
+    main: ['start', 'change', 'add_exercise'],
     open: (at) => phone(at, '/', { mine: 2, ready: 7, days: TEN }),
   },
-  { name: 'today with one exercise', main: ['start'], open: (at) => phone(at, '/', { mine: 1 }) },
   {
-    name: 'today sorting',
-    open: async (at) => {
-      await phone(at, '/', { mine: 2, ready: 2 });
-      await at.page.getByRole('button', { name: at.text.change_order }).click();
-    },
+    name: 'home with one exercise',
+    main: ['start', 'change', 'add_exercise'],
+    open: (at) => phone(at, '/', { mine: 1 }),
   },
   {
-    name: 'today undo',
-    main: ['undo'],
+    name: 'home undo',
+    main: ['undo', 'start'],
     open: async (at) => {
       await phone(at, '/', { mine: 2, ready: 2 });
-      await at.page.locator(`a[href="/workouts/${id(2)}"]`).click();
+      await at.page.locator(`main a[href="/workouts/${id(2)}"]`).click();
       await at.page.getByRole('button', { name: at.text.delete_workout }).click();
       await expect(at.page.getByRole('button', { name: at.text.undo })).toBeVisible();
     },
   },
   {
-    name: 'today with an open session',
-    main: ['continue'],
+    name: 'plan',
+    main: ['close', 'add_exercise'],
+    open: (at) => phone(at, '/plan', { mine: 2, ready: 7 }),
+  },
+  {
+    name: 'plan undo',
+    main: ['undo', 'close'],
     open: async (at) => {
-      await coach(at, phase(at.page, at.text.relax, 4));
-      await at.page.goto('/');
-      await expect(at.page.getByRole('button', { name: at.text.start_again })).toBeVisible();
+      await phone(at, '/plan', { mine: 2, ready: 2 });
+      await at.page.getByRole('button', { name: at.text.delete }).last().click();
+      await expect(at.page.getByRole('button', { name: at.text.undo })).toBeVisible();
     },
   },
   {
-    name: 'today, scrolled past Start',
+    name: 'plan in a pause',
+    main: ['continue', 'add_exercise'],
     open: async (at) => {
-      await phone(at, '/', { mine: 2, ready: 7 });
-      await at.page.locator('ol li').last().scrollIntoViewIfNeeded();
-      const start = at.page.getByRole('button', { name: at.text.start, exact: true });
-      await expect(start).toHaveCount(2);
-      await expect(start.last()).toBeInViewport({ ratio: 1 });
+      await paused(at);
+      await at.page.getByRole('link', { name: at.text.change, exact: true }).click();
+      await expect(at.page.getByRole('heading', { name: at.text.my_plan })).toBeVisible();
     },
   },
-  { name: 'exercises', main: ['to_plan'], open: (at) => phone(at, '/exercises', { ready: 2 }) },
+  { name: 'exercises', main: ['to_home'], open: (at) => phone(at, '/exercises', { ready: 2 }) },
   {
     name: 'exercises of the knee',
-    main: ['to_plan'],
+    main: ['to_home'],
     open: (at) => phone(at, '/exercises?part=knee', { ready: ['quad-set', 'heel-slide'] }),
   },
   {
+    name: 'exercises in a pause',
+    main: ['continue'],
+    open: async (at) => {
+      await paused(at);
+      await at.page.getByRole('link', { name: at.text.add_exercise }).click();
+      await expect(at.page.getByRole('searchbox')).toBeVisible();
+    },
+  },
+  {
     name: 'exercises, a set is added',
-    main: ['to_plan'],
+    main: ['to_home'],
     open: async (at) => {
       await phone(at, '/exercises?part=knee');
       const all = at.page.getByRole('button', { name: at.text.add_set(5) }).first();
@@ -154,7 +164,7 @@ export const STATES: State[] = [
   },
   {
     name: 'own that is gone',
-    main: ['to_plan'],
+    main: ['to_home'],
     open: (at) => phone(at, `/workouts/${id(2)}`, { mine: 1 }),
   },
   ...SESSION_STATES,
@@ -237,7 +247,7 @@ export const STATES: State[] = [
       await refused(at, 422, 'weak_password', 'password');
     },
   },
-  { name: 'saved', main: ['to_plan'], open: (at) => phone(at, '/save', { me: ACCOUNT }) },
+  { name: 'saved', main: ['to_home'], open: (at) => phone(at, '/save', { me: ACCOUNT }) },
   { name: 'sign in', main: ['title_sign_in'], open: (at) => phone(at, '/sign-in') },
   {
     name: 'sign in wrong',
@@ -249,7 +259,7 @@ export const STATES: State[] = [
   },
   {
     name: 'demo in use',
-    main: ['to_plan'],
+    main: ['to_home'],
     open: async (at) => {
       await phone(at, '/demo', { mine: 1, me: ACCOUNT });
       await expect(at.page.getByText(at.text.demo_not_empty)).toBeVisible();

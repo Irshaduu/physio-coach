@@ -18,7 +18,7 @@ export class Mishap extends Component<{ children: ReactNode }, { broken: boolean
       <main className="mx-auto grid min-h-dvh w-full max-w-xl content-center gap-4 p-5 text-center">
         <h1>{text.broken}</h1>
         <p className="mb-2 text-soft">{text.broken_more}</p>
-        <Button onClick={beginAgain}>{text.to_plan}</Button>
+        <Button onClick={beginAgain}>{text.to_home}</Button>
       </main>
     );
   }

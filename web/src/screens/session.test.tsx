@@ -1,7 +1,6 @@
 /** What the session screen shows for each kind of exercise. */
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as coach from '../coach';
 import { openPhone, saveMe } from '../db';
 import type { Cue, Item } from '../engine';
 import { ml } from '../text/ml';
@@ -17,10 +16,7 @@ const isReady = item(raise.name, { workout_id: raise.id });
 const photo = new Blob(['photo'], { type: 'image/jpeg' });
 const withOne = (one: Item) => ({ items: [item('Quad sets'), one] });
 
-beforeEach(async () => {
-  await openPhone();
-  vi.mocked(coach.useOpenSession).mockReturnValue(null);
-});
+beforeEach(openPhone);
 
 describe('the words', () => {
   it.each([
@@ -110,30 +106,6 @@ describe('what to be careful about', () => {
     expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('comes back whenever somebody pauses, with how to do it', () => {
-    const { description } = raise;
-    run({}, { status: 'paused' }, withOne({ ...isReady, description }));
-    open('/go');
-    expect(screen.getByText('Paused')).toBeDefined();
-    expect(screen.getByText('3 of 20')).toBeDefined();
-    expect(screen.getByText(description)).toBeDefined();
-    expect(careful()).not.toBeNull();
-  });
-
-  it('stays there while somebody pauses to read it, with the description', () => {
-    const { description } = raise;
-    const paused = { status: 'paused' } as const;
-    run({ phase: 'intro', rep: 0, second: 0 }, paused, withOne({ ...isReady, description }));
-    const intro = open('/go');
-    expect(screen.getByText('Paused')).toBeDefined();
-    expect(screen.getByText(description)).toBeDefined();
-    expect(careful()).not.toBeNull();
-    intro.unmount();
-    run(rest, paused, withOne(isReady));
-    open('/go');
-    expect(careful()).not.toBeNull();
-  });
-
   it('is not there while somebody does it, nor for an own exercise', () => {
     run({}, {}, withOne(isReady));
     const hold = open('/go');
@@ -213,15 +185,11 @@ describe('the picture', () => {
     expect(mirrored()).toBe(false);
   });
 
-  it('rests during a pause, and is in a mirror for the second side', () => {
+  it('is in a mirror for the second side', () => {
     run({ side: 2 }, {}, withOne(isReady));
-    const second = open('/go');
+    open('/go');
     expect(shown()).toBe('straight-leg-raise: hold');
     expect(mirrored()).toBe(true);
-    second.unmount();
-    run({}, { status: 'paused' }, withOne(isReady));
-    open('/go');
-    expect(shown()).toBe('straight-leg-raise: rest');
   });
 
   it('of an own exercise is its photo', async () => {

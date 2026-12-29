@@ -2,8 +2,6 @@ import type { ListEntry } from '../db';
 import { buildCues, type Cue, type Item, type Run } from '../engine';
 import { exerciseOf } from '../library';
 
-const OLD_BREAK = 60; // in sessions that were started before people could choose it
-
 /** The list as the engine wants it. */
 export function itemsOf(list: ListEntry[]): Item[] {
   return list.map(({ workout, reps, hold_seconds, rest_seconds, both_sides }) => ({
@@ -20,16 +18,13 @@ export function itemsOf(list: ListEntry[]): Item[] {
   }));
 }
 
-export function stepsOf(
-  items: Item[],
-  {
-    first_session: firstSession = false,
-    break_seconds: breakSeconds = OLD_BREAK,
-    nth = 0,
-  }: Partial<Run>,
-): Cue[] {
-  return buildCues(items, { breakSeconds, firstSession, session: nth });
-}
+/** The steps of a session. The same ones again, however often it is taken up. */
+export const stepsOf = ({
+  items,
+  break_seconds,
+  nth,
+}: Pick<Run, 'items' | 'break_seconds' | 'nth'>): Cue[] =>
+  buildCues(items, { breakSeconds: break_seconds, session: nth });
 
 /**
  * Where to go on after the app was closed or left. A rep that was cut off starts again, the coach

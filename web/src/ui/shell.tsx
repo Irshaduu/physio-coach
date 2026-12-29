@@ -1,4 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
+import { useOpenSession } from '../coach';
+import { ContinueBar } from '../screens/continue-bar';
 import { useText } from '../text';
 import { Icon } from './icon';
 import { LanguageButton } from './language-button';
@@ -15,16 +17,18 @@ export function Shell() {
   const text = useText();
   const { pathname } = useLocation();
   const main = TABS.includes(pathname);
+  const open = useOpenSession();
+  const waits = main && pathname !== '/' && open; // Home has its own large button
   const places = [
-    { to: '/', name: text.tab_today, icon: 'today' },
+    { to: '/', name: text.tab_home, icon: 'home' },
     { to: '/exercises', name: text.tab_exercises, icon: 'exercises' },
     { to: '/progress', name: text.tab_progress, icon: 'progress' },
     { to: '/me', name: text.tab_me, icon: 'me' },
   ] as const;
   return (
-    <div className="flex min-h-dvh flex-col desk:pl-(--side)">
+    <div className={`flex min-h-dvh flex-col desk:pl-(--side) ${waits ? 'waits' : ''}`}>
       <nav
-        className={`sticky bottom-0 z-20 order-last h-(--tabs) border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] desk:fixed desk:inset-y-0 desk:left-0 desk:flex desk:h-auto desk:flex-col desk:w-(--side) desk:border-t-0 desk:border-r desk:bg-transparent desk:px-2.5 desk:py-7 broad:px-4 ${main ? '' : 'hidden'}`}
+        className={`sticky bottom-0 z-20 order-last h-(--nav) border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] desk:fixed desk:inset-y-0 desk:left-0 desk:flex desk:h-auto desk:flex-col desk:w-(--side) desk:border-t-0 desk:border-r desk:bg-transparent desk:px-2.5 desk:py-7 broad:px-4 ${main ? '' : 'hidden'}`}
       >
         <div className="hidden justify-center pb-7 desk:flex broad:justify-start broad:px-3 broad:pb-9">
           <Brand />
@@ -47,6 +51,11 @@ export function Shell() {
         <LanguageButton className="mt-auto justify-center rounded-field text-tab text-soft hover:bg-track pocket:hidden desk:min-h-17 desk:flex-col desk:gap-1 broad:min-h-13 broad:flex-row broad:justify-start broad:gap-3.5 broad:px-4 broad:text-base" />
       </nav>
       <Outlet />
+      {waits && (
+        <div className="pointer-events-none z-20 mx-auto w-full max-w-xl roomy:sticky roomy:bottom-(--nav) bg-linear-to-t from-ground from-55% to-transparent px-3 pt-1 pb-2 *:pointer-events-auto desk:mr-10 desk:max-w-md desk:bg-none desk:px-0">
+          <ContinueBar open={waits} />
+        </div>
+      )}
     </div>
   );
 }

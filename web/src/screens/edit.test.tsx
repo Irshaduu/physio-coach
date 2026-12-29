@@ -62,7 +62,7 @@ describe('a new exercise', () => {
     const create = screen.getByRole('button', { name: 'Create' });
     fireEvent.click(create);
     fireEvent.click(create);
-    expect(await planned()).toEqual(['Wrist curl']);
+    await waitFor(async () => expect(await planned()).toEqual(['Wrist curl']));
   });
 
   it('is not made by the Enter key of the name', async () => {
@@ -81,7 +81,7 @@ describe('a new exercise', () => {
     await tap('Rest in between: more');
     await tap(/^Both sides/, 'switch');
     await tap('Create');
-    expect(await screen.findByText('8 times each side, hold 4 s')).toBeDefined();
+    expect(await screen.findAllByText('8 times each side, hold 4 s')).toHaveLength(2);
     expect(await readList()).toMatchObject([{ rest_seconds: STARTING_NUMBERS.rest_seconds + 1 }]);
   });
 
@@ -105,20 +105,21 @@ describe('a new exercise', () => {
   });
 
   it('is in sight in my plan, wherever somebody came from', async () => {
-    const page = document.documentElement;
-    const seen = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {
-      page.scrollTop = 500; // jsdom has no layout
+    // jsdom has no layout: the new one is far to the right.
+    vi.spyOn(HTMLElement.prototype, 'offsetLeft', 'get').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.textContent?.includes('Wrist curl') ? 500 : 20;
     });
     await addReady(['neck-turn', 'chin-tuck'].map((slug) => ready(slug).id));
     open('/exercises?part=hip');
     await tap('Make my own exercise', 'link');
     await type('Name', 'Wrist curl');
     await tap('Create');
-    expect(await planned()).toHaveLength(3);
+    await waitFor(async () => expect(await planned()).toHaveLength(3));
     expect(address()).toBe('/');
-    const [card] = seen.mock.contexts as HTMLElement[];
-    expect(card?.textContent).toContain('Wrist curl');
-    expect(page.scrollTop).toBe(500); // nothing moved it away again
+    const row = screen.getByRole('region', { name: 'My plan' }).querySelector('ol');
+    await waitFor(() => expect(row?.scrollLeft).toBe(480));
   });
 
   it('keeps what was typed when the app is closed, or on the way back', async () => {
@@ -261,7 +262,7 @@ describe('changing an exercise', () => {
   it('says so when it is not in the plan', async () => {
     open('/workouts/unknown');
     expect(await screen.findByText('This exercise is not in your plan any more.')).toBeDefined();
-    await tap('Go to my plan', 'link');
+    await tap('Go to Home', 'link');
     expect(address()).toBe('/');
   });
 });

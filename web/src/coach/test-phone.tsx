@@ -64,6 +64,11 @@ export function show() {
   const tab = coach;
   return renderHook(() => ({ run: tab.useRun(), open: tab.useOpenSession() })).result;
 }
+/** Pause, Stop, "End and save". */
+export function end() {
+  coach.pause();
+  coach.stop();
+}
 export const front = () => act(() => void document.dispatchEvent(new Event('visibilitychange')));
 export const sessions = async () => {
   const { result } = renderHook(() => db.useSessions());
@@ -72,9 +77,9 @@ export const sessions = async () => {
 };
 
 /** Presses Start or Continue, and waits for the first step. */
-export async function press(start: () => void) {
+export async function press(start: () => unknown) {
   const screen = show();
-  act(start);
+  act(() => void start());
   await waitFor(() => expect(screen.current.run?.state.status).toBe('running'));
   return screen;
 }
@@ -106,7 +111,7 @@ beforeEach(async () => {
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  act(() => coach.stop());
+  act(end);
   await waitFor(async () => expect(await db.loadRun()).toBeNull());
   vi.useRealTimers();
   vi.clearAllMocks();

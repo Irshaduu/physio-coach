@@ -195,7 +195,7 @@ describe('signing out', () => {
           body_part: null,
         },
       ],
-      ...{ first_session: false, index: 9, done: [7] },
+      ...{ nth: 3, break_seconds: 30, index: 9, done: [7] },
     });
     expect(await signOut()).toEqual({ ok: true });
     expect([...(server.people[0]?.sessions.values() ?? [])]).toMatchObject([

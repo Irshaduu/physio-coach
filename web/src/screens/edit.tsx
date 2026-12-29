@@ -43,7 +43,7 @@ function ChangeWorkout({ id }: { id: string }) {
       foot={
         entry === null && (
           <ButtonLink to="/" replace>
-            {text.to_plan}
+            {text.to_home}
           </ButtonLink>
         )
       }

@@ -89,7 +89,7 @@ describe('a part of the body', () => {
     fireEvent.click((await map()).getByText('Neck'), near);
     const add = await screen.findByRole('button', { name: `Add all 5: ${set.name}` });
     fireEvent.click(add, { ...near, clientX: 104, detail: 2 }); // here was the map a moment ago
-    await tap('Today', 'link');
+    await tap('Home', 'link');
     expect(await screen.findByRole('link', { name: 'Choose my exercises' })).toBeDefined();
     expect(await inPlan()).toEqual([]);
   });
@@ -211,7 +211,7 @@ describe('a ready set', () => {
     open('/exercises?part=neck');
     await tap(`Add all ${all.length}: ${set.name}`);
     await screen.findByRole('button', { name: `In your plan: ${set.name}` });
-    await tap('Today', 'link');
+    await tap('Home', 'link');
     await waitFor(async () => expect(await planned()).toEqual(names(all)));
     expect(screen.getByRole('button', { name: 'Start' })).toBeDefined();
     expect(screen.getByText(/^5 exercises, about \d+ min$/)).toBeDefined();
@@ -254,16 +254,16 @@ describe('a ready set', () => {
 });
 
 describe('the way to Start', () => {
-  const way = () => screen.queryByRole('link', { name: /^Go to my plan/ });
+  const way = () => screen.queryByRole('link', { name: /^Go to Home/ });
 
   it('is shown to somebody new as long as something is chosen', async () => {
     open('/exercises?part=neck');
     await tap(`Add to my plan: ${chin.name}`);
-    expect(await screen.findByRole('link', { name: /^Go to my plan\s*1$/ })).toBeDefined();
+    expect(await screen.findByRole('link', { name: /^Go to Home\s*1$/ })).toBeDefined();
     await tap(`In your plan: ${chin.name}`);
     await waitFor(() => expect(way()).toBeNull());
     await tap(`Add all ${set.workouts.length}: ${set.name}`);
-    await tap(/^Go to my plan\s*5$/, 'link');
+    await tap(/^Go to Home\s*5$/, 'link');
     expect(address()).toBe('/');
     expect(await screen.findByRole('button', { name: 'Start' })).toBeDefined();
   });

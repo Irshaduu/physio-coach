@@ -3,14 +3,27 @@ import type { Me, SessionTotal, Workout } from '../api/types';
 import { nameOf, phoneLanguage, texts } from '../text/texts';
 import { READY, staticAddress } from './library';
 import { photoAddresses } from './photos';
-import { db, getSetting, type ProblemRow } from './schema';
+import { answers, db, getSetting, type ProblemRow } from './schema';
 import type { ListEntry } from './types';
 
 // Screens update by themselves when a table changes. undefined always means: still reading.
 
+/**
+ * A screen that opens again shows at once what the tables answered last, and is not empty for a
+ * moment: Pause leads from one screen to the other, and nothing may flicker.
+ */
+function useAnswer<T>(name: string, read: () => Promise<T>): T | undefined {
+  const ask = async () => {
+    const answer = await read();
+    answers.set(name, answer);
+    return answer;
+  };
+  return useLiveQuery(ask, [], answers.get(name) as T | undefined);
+}
+
 /** My list, in order. */
 export function useList(): ListEntry[] | undefined {
-  return useLiveQuery(readList);
+  return useAnswer('list', readList);
 }
 
 /** One workout of my list. null: it is not in my list. */
@@ -23,7 +36,7 @@ export function useWorkout(id: string): ListEntry | null | undefined {
 
 /** Every session, oldest first. */
 export function useSessions(): SessionTotal[] | undefined {
-  return useLiveQuery(() => db.sessions.orderBy('started_at').toArray());
+  return useAnswer('sessions', () => db.sessions.orderBy('started_at').toArray());
 }
 
 /** Whether there was a session on this phone before. undefined: still reading. */
@@ -37,7 +50,7 @@ export function useFinishedOnce(): boolean {
 }
 
 export function useMe(): Me | undefined {
-  return useLiveQuery(readMe);
+  return useAnswer('me', readMe);
 }
 
 /** What the server does not have yet, and what it refused. */
@@ -75,7 +88,7 @@ export type PhoneSettings = { break_seconds: number };
 const USUAL: PhoneSettings = { break_seconds: 30 };
 
 export function useSettings(): PhoneSettings {
-  return useLiveQuery(readSettings) ?? USUAL;
+  return useAnswer('settings', readSettings) ?? USUAL;
 }
 
 // The same for the coach, which is not a screen.

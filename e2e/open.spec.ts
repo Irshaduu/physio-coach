@@ -14,7 +14,7 @@ test('opens again without internet', async ({ page, context, browserName }) => {
   await page.goto('/progress');
   await expect(page.getByRole('heading', { level: 1, name: 'My progress' })).toBeVisible();
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Today' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Home' })).toBeVisible();
 });
 
 test('the app can read from its server and write to it', async ({ page }) => {
@@ -45,7 +45,7 @@ test('the tabs lead to the four main screens', async ({ page }) => {
     ['Exercises', '/exercises', 'Exercises'],
     ['Progress', '/progress', 'My progress'],
     ['Me', '/me', 'Me'],
-    ['Today', '/', 'Your physio exercises, counted out loud'],
+    ['Home', '/', 'Your physio exercises, counted out loud'],
   ] as const) {
     await page.getByRole('link', { name: tab, exact: true }).click();
     await expect(page).toHaveURL(address);
@@ -74,7 +74,7 @@ test('opens in the language of last time at once, without a flash of the other o
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(ml.title_progress);
   const seen = await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
-  expect(seen).toContain(ml.tab_today);
-  expect(seen).not.toContain(en.tab_today);
+  expect(seen).toContain(ml.tab_home);
+  expect(seen).not.toContain(en.tab_home);
   expect(seen).not.toContain(en.title_progress);
 });

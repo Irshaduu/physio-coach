@@ -112,9 +112,6 @@ export function createRunner({ cues, clock, speaker, onChange }: RunnerOptions):
       halt();
       change({ status: 'paused' });
     },
-    resume() {
-      if (state.status === 'paused') enter(state.index);
-    },
     skip() {
       if (!open()) return;
       halt();

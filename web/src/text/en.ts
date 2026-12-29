@@ -4,14 +4,13 @@ type Numbers = { reps: number; hold_seconds: number; both_sides?: boolean; moves
 
 /** Every text on the screen, in English. ml.ts has the same keys, or the build fails. */
 export const en = {
-  tab_today: 'Today',
+  tab_home: 'Home',
   tab_exercises: 'Exercises',
   tab_progress: 'Progress',
   tab_me: 'Me',
 
   title_new: 'My own exercise',
   title_change: 'Change my exercise',
-  title_coach: 'Session',
   title_progress: 'My progress',
   title_me: 'Me',
   title_save: 'Save my progress',
@@ -30,13 +29,12 @@ export const en = {
   close: 'OK',
   change: 'Change',
   language: 'Language',
-  settings: 'Settings',
   optional: 'optional',
   undo: 'Undo',
   deleted: (name: string) => `Off your plan: "${name}"`,
   less: (what: string) => `${what}: less`,
   more: (what: string) => `${what}: more`,
-  to_plan: 'Go to my plan',
+  to_home: 'Go to Home',
   seconds_short: 's',
   exercises_count: (count: number) => `${count} ${count === 1 ? 'exercise' : 'exercises'}`,
   minutes: (minutes: number) => `about ${minutes}\u00a0min`,
@@ -62,38 +60,29 @@ export const en = {
   welcome_step_3: 'See how far you are',
   welcome_step_3_more: 'Every session counts. Your progress stays with you.',
 
-  // Today
+  // Home
   good_morning: (name: string) => (name ? `Good morning, ${name}` : 'Good morning'),
   good_afternoon: (name: string) => (name ? `Good afternoon, ${name}` : 'Good afternoon'),
   good_evening: (name: string) => (name ? `Good evening, ${name}` : 'Good evening'),
-  todays_session: 'Your session',
   start: 'Start',
-  start_again: 'Start from the beginning',
   continue: 'Continue',
-  go_on: 'Go on where you stopped',
-  done_of: (done: number, target: number) => `${done} of ${target}`,
-  my_plan: 'My plan',
+  add: 'Add',
   add_exercise: 'Add an exercise',
-  change_order: 'Change the order',
-  order_done: 'Done',
-  move_up: (name: string) => `${name}: up`,
-  move_down: (name: string) => `${name}: down`,
+  is_done: 'Done',
+
+  // My plan
+  my_plan: 'My plan',
+  up: 'Up',
+  down: 'Down',
+  take_out: 'Take out',
+  delete: 'Delete',
+
+  // The days, on Home and in Progress
   days_in_a_row: (days: number): string => (days === 1 ? 'day in a row' : 'days in a row'),
   day_score: (day: string, score: number) => `${day}: ${score}%`,
   day_empty: (day: string) => `${day}: no session`,
   sessions_today: (done: number, goal: number) =>
     `${done} of ${goal} ${goal === 1 ? 'session' : 'sessions'} today`,
-
-  tip_title: 'From your coach',
-  tips: [
-    'Breathe normally while you hold. Never hold your breath.',
-    'A light pull is fine. Sharp pain is not: then stop.',
-    'A little every day helps more than a lot once a week.',
-    'Slow is better than fast. You have time.',
-    'Do your exercises at the same time every day. Then you do not forget them.',
-    'Better a small movement that is right than a large one that hurts.',
-    'A bad day is no problem. Do a little less, and go on tomorrow.',
-  ],
 
   // Exercises
   search: 'Search',
@@ -192,7 +181,6 @@ export const en = {
   stop_title: 'Stop this session?',
   stop_more: 'What you did so far is saved.',
   end_and_save: 'End and save',
-  no_run: 'No session is running.',
 
   // Finished
   finished_all: 'All done. Well done!',

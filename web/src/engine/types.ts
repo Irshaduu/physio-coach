@@ -60,9 +60,8 @@ export type Run = {
   started_at: string;
   utc_offset_minutes: number;
   items: Item[];
-  first_session: boolean; // it began with the safety line, one step more
-  break_seconds?: number; // as it was when it started; 60 in older ones
-  nth?: number; // how many sessions there were before
+  nth: number; // how many sessions there were before; the first one, 0, begins with the safety line
+  break_seconds: number; // the rest between two exercises
   index: number;
   done: number[];
   last_active_at: string;
@@ -70,8 +69,8 @@ export type Run = {
 
 export type CueOptions = {
   breakSeconds: number;
-  firstSession: boolean; // begins with the safety line
-  session: number; // how many there were before: every session has other kind words
+  /** How many there were before. The first one begins with the safety line, each has other kind words. */
+  session: number;
 };
 
 export type RunnerOptions = {
@@ -84,7 +83,6 @@ export type RunnerOptions = {
 export type Runner = {
   start(from?: { index: number; done: number[] }, before?: Line[]): void; // `before` is said first
   pause(): void;
-  resume(): void;
   skip(): void;
   goBack(): void;
   stop(): void;

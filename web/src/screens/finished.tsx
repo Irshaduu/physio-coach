@@ -5,19 +5,21 @@ import { CHEER } from '../figure/scenes/cheer';
 import { days, sessionScore, streak } from '../progress';
 import { useText } from '../text';
 import { today } from '../text/dates';
-import { ButtonLink } from '../ui/button';
+import { Button, ButtonLink } from '../ui/button';
 import { HomeScreenOffer } from '../ui/home-screen';
 import { Icon } from '../ui/icon';
 import { Ring } from '../ui/ring';
 import { Title } from '../ui/screen';
+import { useGoHome } from './go-home';
 import { PhaseLight } from './phase-light';
 
-/** What the session screen hands over. */
-export type Finish = { done: number; target: number };
+/** What the session hands over. `home`: one step back is Home. */
+export type Finish = { done: number; target: number; home?: boolean };
 
 export function FinishedScreen() {
   const text = useText();
   const me = useMe();
+  const goHome = useGoHome();
   const finish = useLocation().state as Finish | null;
   // One of 200 is not nothing.
   const percent = finish && Math.max(finish.done ? 1 : 0, sessionScore(finish));
@@ -60,9 +62,7 @@ export function FinishedScreen() {
         {finish && !nothing && <Facts done={finish.done} />}
       </div>
       <div className="grid grid-cols-1 gap-2.5">
-        <ButtonLink to="/progress" replace>
-          {text.done}
-        </ButtonLink>
+        <Button onClick={goHome}>{text.done}</Button>
         {me?.is_guest && !nothing && (
           <ButtonLink look="second" to="/save">
             {text.title_save}

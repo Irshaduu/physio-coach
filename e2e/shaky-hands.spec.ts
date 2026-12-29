@@ -35,7 +35,7 @@ async function touchAgain(page: Page, place: Place, pause: number): Promise<void
   await page.touchscreen.tap(...place);
 }
 
-test('a double tap on Create opens Today, and one tap later the tabs work', async ({ page }) => {
+test('a double tap on Create opens Home, and one tap later the tabs work', async ({ page }) => {
   await openApp(page);
   await page.getByRole('link', { name: 'Make my own exercise' }).click();
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Wrist curl');
@@ -79,6 +79,28 @@ test('a double tap on a part of the body and on + does it once', async ({ page }
   await expect(add).toBeVisible();
 });
 
+test('a double tap on Start or on Pause is one tap: the other button is at the same place', async ({
+  page,
+}) => {
+  await openApp(page);
+  await create(page, 'Wrist curl');
+  const place = await placeOf(page.getByRole('button', { name: 'Start' }));
+  const isPaused = page.getByRole('heading', { name: 'Paused' });
+  const pause = page.getByRole('button', { name: 'Pause' });
+  await holdClock(page);
+  await page.touchscreen.tap(...place);
+  await expectSoon(page, pause);
+  expect(await wordsAt(page, place)).toMatch(/^$|Pause/);
+  await touchAgain(page, place, 300);
+  await page.clock.runFor(MEANT);
+  await expect(pause).toBeVisible();
+  await page.touchscreen.tap(...place);
+  await expectSoon(page, isPaused);
+  await touchAgain(page, place, 300);
+  await page.clock.runFor(MEANT);
+  await expect(isPaused).toBeVisible();
+});
+
 test('touching Stop two or three times does not end the session', async ({ page }) => {
   await openApp(page);
   await create(page, 'Wrist curl');
@@ -89,7 +111,7 @@ test('touching Stop two or three times does not end the session', async ({ page 
   const question = page.getByRole('dialog', { name: 'Stop this session?' });
   await page.touchscreen.tap(...place);
   await expectSoon(page, question);
-  expect(await wordsAt(page, place)).toBe('End and save');
+  expect(await wordsAt(page, place)).toBe('Continue');
   await touchAgain(page, place, 300);
   await touchAgain(page, place, 400);
   await page.clock.runFor(MEANT);

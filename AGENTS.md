@@ -106,7 +106,7 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - The first address in `X-Forwarded-For` is made up by the visitor. Never count by it.
 - The English voice leaves out what it does not know, without a word: digits, or "elbows". `make-voice.py` spells numbers, teaches it plurals and stops at any other new word.
 - iPhones play sound only if a tap starts it directly, with nothing awaited before.
-- Shaky hands tap twice. `app.tsx` throws the second tap away if it would do something else than the first one, and a question takes no "yes" for a second.
+- Shaky hands tap twice. `app.tsx` throws the second tap away if it would do something else than the first one, and a question takes no answer for a second.
 - An app stays open for days. In a component ask `useToday()`, not `today()`.
 - A narrow window is not a phone. Something hidden that sticks out makes the page wider only with `isMobile: true`.
 - A phone that opens the app on the home network has no https. There `navigator.locks`, `wakeLock`, the service worker and `crypto.randomUUID` are missing (`src/id.ts` helps).

@@ -1,10 +1,11 @@
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import * as coach from '../coach';
 import { addReady, openPhone } from '../db';
-import { run } from './test-run';
+import { run, waits } from './test-run';
 import { open, ready, tap, type } from './test-tools';
 
-vi.mock('../coach');
+vi.mock('../coach', { spy: true });
 
 /** From now on the phone has no room for anything new. */
 function fill() {
@@ -52,19 +53,24 @@ describe('a phone without room', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/may be full/);
   });
 
-  it('says so during a session: on top of the settings, and later in the screen itself', async () => {
+  it('says so on Home and in a session, which fill the screen, and only once', async () => {
+    await addReady([ready('chin-tuck').id]);
+    waits(null);
+    vi.mocked(coach.useListMinutes).mockReturnValue(5);
+    const home = open();
+    const buttons = await screen.findAllByRole('button', { name: 'മലയാളം' });
+    fill();
+    fireEvent.click(buttons.at(-1) as Element);
+    const once = async () => {
+      const [message, ...more] = await screen.findAllByRole('alert');
+      expect(message?.textContent).toMatch(/may be full/);
+      expect(message?.closest('main')).not.toBeNull();
+      expect(more).toEqual([]);
+    };
+    await once();
+    home.unmount();
     run();
     open('/go');
-    await tap('Settings');
-    fill();
-    await tap('മലയാളം', 'radio');
-    const [message, ...more] = await screen.findAllByRole('alert');
-    expect(message?.textContent).toMatch(/may be full/);
-    expect(message?.closest('dialog')).not.toBeNull();
-    expect(more).toEqual([]);
-    await tap('Continue');
-    const [after, ...others] = await screen.findAllByRole('alert');
-    expect(after?.closest('main')).not.toBeNull();
-    expect(others).toEqual([]);
+    await once();
   });
 });

@@ -97,17 +97,22 @@ it('a question takes Escape as "no"', () => {
   expect(yes).not.toHaveBeenCalled();
 });
 
-it('a question does not take the second tap of shaky hands as "yes"', () => {
+it('a question takes no answer from shaky hands, neither yes nor no', () => {
   vi.useFakeTimers();
   const [no, yes] = [vi.fn(), vi.fn()];
   render(<Confirm title="Stop this session?" no="Continue" yes="Stop" onNo={no} onYes={yes} />);
-  const button = screen.getByRole('button', { name: 'Stop' });
-  act(() => void vi.advanceTimersByTime(900));
-  fireEvent.click(button, { detail: 2 });
-  expect(yes).not.toHaveBeenCalled();
-  act(() => void vi.advanceTimersByTime(100));
-  fireEvent.click(button, { detail: 1 });
-  expect(yes).toHaveBeenCalledOnce();
+  const answers = ['Continue', 'Stop'].map((name) => screen.getByRole('button', { name }));
+  const tap = () => {
+    for (const answer of answers) fireEvent.click(answer, { detail: 2 });
+  };
+  tap();
+  act(() => vi.advanceTimersByTime(900));
+  tap();
+  expect([no, yes].map(({ mock }) => mock.calls.length)).toEqual([0, 0]);
+  act(() => vi.advanceTimersByTime(100));
+  tap();
+  expect([no, yes].map(({ mock }) => mock.calls.length)).toEqual([1, 1]);
+  vi.useRealTimers();
 });
 
 it('a tile shows one whole letter, also in Malayalam', () => {

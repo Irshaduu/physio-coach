@@ -20,7 +20,7 @@ test('an update waits for a tap, also when the tap comes in another tab', async 
       : undefined;
   await page.goto(`${line.address}/me`);
   await expect(page.getByText('A new version is ready.')).toBeVisible();
-  await page.getByRole('link', { name: 'Today' }).click();
+  await page.getByRole('link', { name: 'Home' }).click();
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
 

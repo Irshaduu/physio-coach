@@ -16,7 +16,8 @@ describe('every address', () => {
     ['/exercises/some-id', 'Exercises'],
     ['/new', 'My own exercise'],
     ['/workouts/some-id', 'Change my exercise'],
-    ['/go', 'Session'],
+    ['/plan', 'My plan'],
+    ['/go', 'Your physio exercises, counted out loud'], // no session is running
     ['/done', 'Good work'],
     ['/progress', 'My progress'],
     ['/me', 'Me'],
@@ -39,10 +40,10 @@ describe('the four places', () => {
     const places = within(screen.getByRole('navigation'));
     const here = () => places.getByRole('link', { current: 'page' }).textContent;
     expect(places.getAllByRole('link').map((place) => place.textContent)).toEqual([
-      ...['Today', 'Exercises'],
+      ...['Home', 'Exercises'],
       ...['Progress', 'Me'],
     ]);
-    expect(here()).toBe('Today');
+    expect(here()).toBe('Home');
     for (const [place, title] of [
       ['Exercises', 'Exercises'],
       ['Progress', 'My progress'],
@@ -52,12 +53,6 @@ describe('the four places', () => {
       expect(await screen.findByRole('heading', { level: 1, name: title })).toBeDefined();
       expect(here()).toBe(place);
     }
-  });
-
-  it('are not there during a session, where a slip would leave it', async () => {
-    open('/go');
-    expect(await screen.findByRole('heading', { name: 'Session' })).toBeDefined();
-    expect(screen.queryByRole('navigation')).toBeNull();
   });
 
   it('speak the user’s language', async () => {
@@ -103,7 +98,7 @@ describe('shaky hands', () => {
     open('/progress');
     const click = async (name: string, clientX: number, detail = 1) =>
       fireEvent.click(await screen.findByRole('link', { name }), { clientX, clientY: 700, detail });
-    await click('Go to my plan', 100);
+    await click('Go to Home', 100);
     expect(address()).toBe('/');
     await click('I have an account', 120, 2);
     expect(address()).toBe('/');

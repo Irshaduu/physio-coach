@@ -8,7 +8,7 @@ const item = (both_sides: boolean): Item => ({
   ...{ workout_id: 'leg-raise', name: 'Leg raise', description: '', body_part: null },
   ...{ reps: 2, hold_seconds: 3, rest_seconds: 2, both_sides },
 });
-const cues = stepsOf([item(false), item(true)], { break_seconds: 10 });
+const cues = stepsOf({ items: [item(false), item(true)], break_seconds: 10, nth: 1 });
 
 /** The first step of this phase in the second exercise, and what comes back for each second of it. */
 function from(phase: Phase, side: 1 | 2 = 1) {

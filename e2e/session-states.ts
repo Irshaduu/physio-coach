@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { coach, exercise, phase, phone, run, type State, type Tools } from './phone';
+import { coach, exercise, paused, phase, phone, run, type State, type Tools } from './phone';
 
 const ONCE = { reps: 1 }; // of each side, so that the second one comes soon
 
@@ -7,17 +7,17 @@ const ONCE = { reps: 1 }; // of each side, so that the second one comes soon
 export const SESSION_STATES: State[] = [
   {
     name: 'session safety',
-    main: ['settings', 'stop', 'pause', 'skip'],
+    main: ['stop', 'pause', 'skip'],
     open: (at) => coach(at, phase(at.page, at.text.about_safety)),
   },
   {
     name: 'session explains',
-    main: ['settings', 'stop', 'pause', 'skip'],
+    main: ['stop', 'pause', 'skip'],
     open: (at) => coach(at, phase(at.page, at.text.how_example)),
   },
   {
     name: 'session explains, ready-made',
-    main: ['settings', 'stop', 'pause'],
+    main: ['stop', 'pause'],
     open: async (at) => {
       const { description, description_ml } = exercise('assisted-knee-extension');
       const words = at.language === 'ml' ? description_ml : description;
@@ -26,12 +26,12 @@ export const SESSION_STATES: State[] = [
   },
   {
     name: 'session hold',
-    main: ['settings', 'stop', 'pause', 'skip'],
+    main: ['stop', 'pause', 'skip'],
     open: (at) => coach(at, phase(at.page, at.text.hold, 7)),
   },
   {
     name: 'session first side',
-    main: ['settings', 'stop', 'pause'],
+    main: ['stop', 'pause'],
     open: async (at) => {
       await coach(at, phase(at.page, at.text.hold, 7), { ready: ['quad-set'] });
       await expect(at.page.getByText(at.text.side_of(1))).toBeVisible();
@@ -39,13 +39,13 @@ export const SESSION_STATES: State[] = [
   },
   {
     name: 'session other side',
-    main: ['settings', 'stop', 'pause'],
+    main: ['stop', 'pause'],
     open: (at) =>
       coach(at, phase(at.page, at.text.other_side, 3), { ready: ['quad-set'], numbers: ONCE }),
   },
   {
     name: 'session second side',
-    main: ['settings', 'stop', 'pause'],
+    main: ['stop', 'pause'],
     open: async (at) => {
       const second = at.page.getByText(at.text.side_of(2));
       await coach(at, async () => (await second.count()) > 0, {
@@ -57,22 +57,22 @@ export const SESSION_STATES: State[] = [
   },
   {
     name: 'session moving',
-    main: ['settings', 'stop', 'pause'],
+    main: ['stop', 'pause'],
     open: (at) => coach(at, phase(at.page, at.text.keep_moving, 7), { ready: ['ankle-circles'] }),
   },
   {
     name: 'session slowly',
-    main: ['settings', 'stop', 'pause'],
+    main: ['stop', 'pause'],
     open: (at) => coach(at, phase(at.page, at.text.slowly, 7), { ready: ['heel-drop'] }),
   },
   {
     name: 'session relax',
-    main: ['settings', 'stop', 'pause', 'skip'],
+    main: ['stop', 'pause', 'skip'],
     open: (at) => coach(at, phase(at.page, at.text.relax, 4)),
   },
   {
     name: 'session rest',
-    main: ['settings', 'stop', 'pause', 'skip'],
+    main: ['stop', 'pause', 'skip'],
     open: (at) =>
       coach(at, phase(at.page, at.text.rest, 28), {
         ready: ['quad-set', 'heel-drop'],
@@ -80,38 +80,31 @@ export const SESSION_STATES: State[] = [
       }),
   },
   {
-    name: 'session paused',
-    main: ['settings', 'stop', 'continue', 'skip'],
-    open: async (at) => {
-      await coach(at, phase(at.page, at.text.hold, 7));
-      await at.page.getByRole('button', { name: at.text.pause }).click();
-    },
+    name: 'pause',
+    main: ['stop', 'continue', 'skip', 'change', 'add_exercise'],
+    open: (at) => paused(at, { mine: 1, ready: 5 }),
   },
   {
-    name: 'session away',
-    main: ['settings', 'stop', 'continue', 'skip'],
+    name: 'pause of an own exercise',
+    main: ['stop', 'continue', 'skip', 'change', 'add_exercise'],
+    open: (at) => paused(at),
+  },
+  {
+    name: 'pause, away',
+    main: ['stop', 'continue', 'change', 'add_exercise'],
     open: async (at) => {
-      await coach(at, phase(at.page, at.text.hold, 7));
+      await coach(at, phase(at.page, at.text.hold, 7), { ready: ['quad-set'] });
       await at.page.clock.fastForward(120_000);
-      await run(at.page, phase(at.page, at.text.paused_away));
+      await run(at.page, phase(at.page, at.text.paused));
     },
   },
   {
     name: 'session after skip',
-    main: ['go_back', 'settings', 'stop', 'pause', 'skip'],
+    main: ['go_back', 'stop', 'pause', 'skip'],
     open: async (at) => {
       await coach(at, phase(at.page, at.text.hold, 7), { mine: 1, ready: 2 });
       await at.page.getByRole('button', { name: at.text.skip }).click();
       await expect(at.page.getByRole('button', { name: at.text.go_back })).toBeVisible();
-    },
-  },
-  {
-    name: 'session settings',
-    main: ['continue'],
-    open: async (at) => {
-      await coach(at, phase(at.page, at.text.hold, 7));
-      await at.page.getByRole('button', { name: at.text.settings }).click();
-      await expect(at.page.getByRole('dialog', { name: at.text.settings })).toBeVisible();
     },
   },
   {
@@ -131,20 +124,11 @@ export const SESSION_STATES: State[] = [
     },
   },
   {
-    name: 'session after a reload',
-    main: ['continue'],
+    name: 'pause, stop',
+    main: ['continue', 'stop'],
     open: async (at) => {
-      await coach(at, phase(at.page, at.text.relax, 4));
-      await at.page.reload();
-      await run(at.page, phase(at.page, at.text.to_plan));
-    },
-  },
-  {
-    name: 'session, none is running',
-    main: ['to_plan'],
-    open: async (at) => {
-      await phone(at, '/go');
-      await run(at.page, phase(at.page, at.text.no_run));
+      await paused(at);
+      await at.page.getByRole('button', { name: at.text.stop, exact: true }).click();
     },
   },
   ...[

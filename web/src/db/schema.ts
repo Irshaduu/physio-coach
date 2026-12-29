@@ -106,6 +106,9 @@ db.version(2)
   .stores({ clips: null })
   .upgrade((phone) => phone.table('settings').bulkDelete(['voice', 'speed']));
 
+/** What the tables answered last, for `useAnswer`. */
+export const answers = new Map<string, unknown>();
+
 let failed = false;
 const listeners = new Set<() => void>();
 

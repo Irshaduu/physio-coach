@@ -19,12 +19,14 @@ const PLACES = [
   ['tab_exercises', '/exercises'],
   ['tab_progress', '/progress'],
   ['tab_me', '/me'],
-  ['tab_today', '/'],
+  ['tab_home', '/'],
 ] as const;
 /** One of each kind of layout. access.spec.ts looks at all of them at 1366 x 768. */
 const SCREENS = [
   'welcome',
-  'today',
+  'home',
+  'pause',
+  'plan',
   'exercises of the knee',
   'exercise',
   'own, new',
@@ -81,7 +83,7 @@ for (const [width, height, bar] of [
       page,
       browserName,
     }) => {
-      await open(page, 'today');
+      await open(page, 'home');
       const text = texts.en;
       const bar = page.getByRole('navigation');
       const beside = await boxOf(bar);
@@ -127,37 +129,32 @@ for (const [width, height, bar] of [
   });
 }
 
-test('settings with the mouse: afterwards the space bar pauses, and does not open them again', async ({
-  page,
-}) => {
-  await open(page, 'session hold', 'ml');
-  const { ml } = texts;
-  const sheet = page.getByRole('dialog', { name: ml.settings });
-  await page.getByRole('button', { name: ml.settings }).click();
-  // Where the focus is, there the arrow keys begin: with the language that is chosen.
-  await expect(sheet.getByRole('radio', { name: 'മലയാളം' })).toBeFocused();
-  await sheet.getByRole('button', { name: ml.continue }).click();
-  await expect(sheet).toHaveCount(0);
-  await page.clock.runFor(1000);
-  await page.keyboard.press('Space');
-  await expect(page.getByText(ml.paused, { exact: true }).first()).toBeVisible();
-  await expect(sheet).toHaveCount(0);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ml');
+test('after a click with the mouse the space bar still pauses and goes on', async ({ page }) => {
+  await open(page, 'home');
+  const isPaused = page.getByRole('heading', { name: 'Paused' });
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page).toHaveURL('/go');
+  for (const paused of [true, false, true]) {
+    await page.clock.runFor(1000); // two presses at once are one
+    await page.keyboard.press('Space');
+    await expect(page).toHaveURL(paused ? '/' : '/go');
+    await expect(isPaused).toHaveCount(paused ? 1 : 0);
+  }
 });
 
 test('a whole session with the keyboard: start, pause with the space bar, stop', async ({
   page,
 }) => {
-  await open(page, 'today');
+  await open(page, 'home');
   await page.getByRole('button', { name: 'Start', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL('/go');
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   await page.keyboard.press('Space');
-  await expect(page.getByText('Paused', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
   await page.clock.runFor(1000); // two presses at once are one
   await page.keyboard.press('Space');
-  await expect(page.getByText('Paused', { exact: true })).toHaveCount(0);
+  await expect(page).toHaveURL('/go');
   await page.getByRole('button', { name: 'Stop', exact: true }).focus();
   await page.keyboard.press('Enter');
   const question = page.getByRole('dialog');

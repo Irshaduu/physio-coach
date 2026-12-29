@@ -1,6 +1,6 @@
 import { act, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
-import { coach, countTo, front, pass, press, sessions } from './test-phone';
+import { coach, countTo, end, front, pass, press, sessions } from './test-phone';
 
 it('saves a session that did not fit as soon as there is room again', async () => {
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -12,7 +12,7 @@ it('saves a session that did not fit as soon as there is room again', async () =
   const screen = await press(coach.startSession);
   await countTo(screen, 3);
   await waitFor(() => expect(log).toHaveBeenCalledTimes(2)); // two reps that did not fit
-  act(() => coach.stop());
+  act(end);
   await waitFor(() => expect(add).toHaveBeenCalled()); // nor the session
   await pass(300);
 

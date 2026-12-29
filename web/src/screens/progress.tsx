@@ -44,7 +44,7 @@ function NoHistory() {
       <p className="max-w-sm text-soft">{text.no_history}</p>
       <div className="w-full max-w-xs">
         <ButtonLink look="second" to="/">
-          {text.to_plan}
+          {text.to_home}
         </ButtonLink>
       </div>
     </div>

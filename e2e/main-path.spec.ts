@@ -23,7 +23,8 @@ test('somebody new: a part of the body, a ready set, Start, both sides, All done
   await page.getByRole('link', { name: 'Choose my exercises' }).click();
   await page.getByRole('button', { name: 'Balance and breathing' }).click();
   await page.getByRole('button', { name: 'Add all 5' }).click();
-  await page.getByRole('link', { name: 'Go to my plan 5' }).click();
+  await page.getByRole('link', { name: 'Go to Home 5' }).click();
+  await page.clock.runFor(1000); // Start lies where the last tap was
   const plan = ['sit-to-stand', 'heel-raise', 'march-on-the-spot', 'tandem-stand'].map(exercise);
   const last = exercise('stand-on-one-leg'); // these last two: one side, then the other
   await expect(page.locator('ol li').getByRole('strong')).toHaveText(
@@ -42,13 +43,15 @@ test('somebody new: a part of the body, a ready set, Start, both sides, All done
   await runUntil(page, '/done', 2000);
   await expect(page.getByRole('heading', { name: 'All done. Well done!' })).toBeVisible();
   await expect(page.getByText('You did 100% of your plan.')).toBeVisible();
-  await page.getByRole('link', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByText('1 of 1 session today')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
 
   const times = [...plan, last].map(({ suggested: { reps, both_sides } }) =>
     both_sides ? 2 * reps : reps,
   );
   const done = times.reduce((all, each) => all + each, 0);
+  await page.getByRole('link', { name: 'Progress' }).click();
   await expect(page.getByText(`${done} of ${done} times`)).toBeVisible();
   await allSent(page);
   const saved = await onServer(page);
@@ -64,14 +67,14 @@ test('two own exercises: create, start, finish, see the score', async ({ page })
   await create(page, 'Wrist curl', await photo(page));
   await create(page, 'Finger stretch');
   await page.goto('/'); // closed and opened again
-  await expect(page.locator('main img')).toHaveCount(2); // the photo: above, and in the plan
+  await expect(page.locator('main img')).toHaveCount(2); // the photo: large, and in the plan
   await expectPictures(page);
 
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.getByRole('heading', { name: 'Wrist curl' })).toBeVisible();
   await runUntil(page, '/done');
   await expect(page.getByText('You did 100% of your plan.')).toBeVisible();
-  await page.getByRole('link', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByText('1 of 1 session today')).toBeVisible();
 
   await allSent(page);
@@ -95,7 +98,8 @@ test('the same in Malayalam', async ({ browser, baseURL }) => {
   await createShort(page, name, { language: 'ml', picture: await photo(page) });
   await page.getByRole('button', { name: text.start }).click();
   await runUntil(page, '/done');
-  await page.getByRole('link', { name: text.done, exact: true }).click();
+  await page.getByRole('button', { name: text.done, exact: true }).click();
+  await page.getByRole('link', { name: text.tab_progress }).click();
   await expect(page.getByText('100%').first()).toBeVisible();
   await allSent(page);
   const saved = await onServer(page);
@@ -196,13 +200,64 @@ test('the demo shows ten days of progress, and leaves nothing behind', async ({ 
   await expectWelcome(page);
 });
 
+test('in a pause: one exercise is added and one taken out, and the session goes on with both', async ({
+  page,
+}) => {
+  await openApp(page);
+  await create(page, 'Wrist curl');
+  await create(page, 'Not today');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await runUntil(page, '2 of 2');
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('link', { name: 'Change' }).click();
+  await page.getByRole('button', { name: 'Delete: Not today' }).click();
+  await page.getByRole('link', { name: 'Add an exercise' }).click();
+  await page.getByRole('searchbox').fill('chest stretch');
+  const { name, suggested } = exercise('doorway-stretch');
+  await page.getByRole('button', { name: `Add to my plan: ${name}` }).click();
+  await page.clock.runFor(1000);
+  await page.getByRole('button', { name: 'Continue 2 of 2 Wrist curl' }).click();
+  await expect(page).toHaveURL('/go');
+  await expect(page.getByText('Exercise 1 of 2')).toBeVisible();
+  await runUntil(page, `Next: ${name}`);
+  await runUntil(page, '/done', 1000);
+  await expect(page.getByText('You did 100% of your plan.')).toBeVisible();
+  await allSent(page);
+  const done = 2 + suggested.reps;
+  expect((await onServer(page)).sessions).toMatchObject([{ done, target: done }]);
+});
+
+test('the phone’s back key pauses, and never leads to the same page twice', async ({ page }) => {
+  await openApp(page, '/progress');
+  await page.goto('/');
+  await create(page, 'Wrist curl');
+  const steps = () => page.evaluate(() => history.length);
+  const before = await steps();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await runUntil(page, '1 of 2');
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.clock.runFor(1000); // the large button is at the same place
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+  await page.clock.runFor(1000);
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await runUntil(page, '/done');
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
+  expect(await steps()).toBeLessThanOrEqual(before + 1); // only the step forward to the session
+});
+
 test('closed in the middle of a session: Continue goes on where it was', async ({ page }) => {
   await openApp(page);
   await create(page, 'Wrist curl');
   await page.getByRole('button', { name: 'Start' }).click();
   await runUntil(page, '2 of 2');
-  await page.goto('/');
-  await page.getByRole('button', { name: /Continue.*Wrist curl.*1 of 2/ }).click();
+  await page.reload(); // still the address of the session
+  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+  await expect(page.getByText('2 of 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
   await runUntil(page, '/done');
   await expect(page.getByText('You did 100% of your plan.')).toBeVisible();
 });
@@ -219,7 +274,8 @@ test.describe('with moving pictures', () => {
     await openApp(page, '/exercises?part=knee');
     const { name } = exercise('straight-leg-raise');
     await page.getByRole('button', { name: `Add to my plan: ${name}` }).click();
-    await page.getByRole('link', { name: 'Go to my plan' }).click();
+    await page.getByRole('link', { name: 'Go to Home' }).click();
+    await page.clock.runFor(1000);
     await page.getByRole('button', { name: 'Start' }).click();
     const coachAt = async (word: string, second: number) => {
       await run(page, phase(page, word, second), 200);

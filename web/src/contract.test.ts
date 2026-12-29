@@ -66,13 +66,15 @@ describe('texts', () => {
   });
 
   it('never use one Malayalam word for two different things', () => {
-    const change = ml.change_order.split(' ').at(-1) as string;
-    expect(ml.remove_photo).not.toContain(change);
+    for (const away of [ml.remove_photo, ml.take_off, ml.take_out, ml.delete]) {
+      expect(away).not.toContain(ml.change);
+    }
     for (const together of [
       [ml.stop, ml.pause, ml.continue, ml.skip, ml.go_back, ml.back],
       [ml.hold, ml.keep_moving, ml.slowly, ml.relax, ml.rest, ml.other_side, ml.get_ready],
       [ml.reps, ml.hold_seconds, ml.move_seconds, ml.rest_seconds],
-      [ml.start, ml.start_again, ml.continue],
+      [ml.start, ml.continue],
+      [ml.up, ml.down, ml.take_out, ml.delete, ml.change, ml.add],
       [ml.take_photo, ml.choose_photo, ml.remove_photo],
       [ml.add_to_plan, ml.in_plan, ml.take_off],
     ]) {
