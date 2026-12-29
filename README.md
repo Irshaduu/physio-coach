@@ -22,10 +22,11 @@ The first version knew only my nine exercises. This one is for everybody: 100 ex
 
 - **A coach who shows it.** She or he moves with the voice: into the position at "Hold", and back at "Relax". Turn the picture with a finger to see it from the side.
 - **Hands-free.** One tap, then no touch until the end. The screen stays on, and the colour of the light says from across the room what to do.
+- **One button.** Start, Pause and Continue are the same button at the same place. In a pause you can add an exercise, take one out or change its numbers, and the session goes on with the new plan.
 - **One side, then the other.** The coach says when to change, and mirrors the picture.
-- **Simple words.** Short steps, where you should feel it, and what to be careful about, in English that people of any country understand, and in Malayalam. One tap changes the language, also in the middle of a session.
+- **Simple words.** Short steps, where you should feel it, and what to be careful about, in English that people of any country understand, and in Malayalam. One tap changes the language, also in a pause.
 - **Without internet.** Everything is on the phone first. What you did is sent when the phone is online again, exactly once.
-- **Without an account.** Later you can save your progress and have it on all your phones.
+- **Without an account.** Nobody has to sign up. With Google or a username your plan and your progress are on all your phones, and you can do that later, too.
 - **Private.** No email, no tracking, no ads. Photos are seen by their owner only, and the place and time are taken out of them.
 
 It is not medical advice. Stop if you feel sharp pain. The texts follow public pages of the NHS, OrthoInfo (AAOS), MedlinePlus, the CSP, the CDC and Arthritis UK, and each one was compared with them. A physiotherapist has not checked them yet.

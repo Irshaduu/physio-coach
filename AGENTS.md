@@ -18,16 +18,20 @@ This repository is public: no private notes, names, keys or patient data, also n
 - **Exercise**: one movement, with a name, a description and a picture. Ready-made, or somebody's own. The code still says `workout`, on the phone and on the server.
 - **Plan**: my exercises in order, each with its reps, hold, rest and sides. In the code: the list.
 - **Set**: ready-made exercises that go well together. One tap puts them into the plan.
-- **Session**: one run through the plan. It keeps its own copy of everything and never changes.
+- **Session**: one run through the plan. While it counts, nothing about it changes. While it waits, it follows the plan: exercises can be added, changed and taken out, and what is done stays done.
+- **Home**: the session at rest, before Start and in every pause. Everything can be reached from here, and Start, Pause and Continue are the same button at the same place.
 - **Both sides**: all reps with one side, then all with the other. `reps` counts for each side, `target_reps` and `done_reps` of a session count both.
 - **Moves**: some exercises are not held, they go on while the seconds count: `back` and forth, `round` and round, or once, `slow`.
-- **Guest**: everybody at first. Becomes a real account later, and nothing is lost.
+- **First page**: asks once how somebody wants to go on: with Google, without an account, or with a username. After that, and for everybody who has a plan, `/` is Home.
+- **Guest**: everybody without an account. Becomes a real account later, and nothing is lost.
 
 A field has the same name everywhere: `hold_seconds` in Python, JSON, on the phone and in TypeScript.
 
 ## How it works
 
 The phone comes first. Screens read the phone's tables. A save goes there and, in the same step, into the `outbox`; the server gets it later. The phone makes the IDs, so sending twice changes nothing.
+
+For Google the browser goes to Google's page and comes back, the same way on every phone (`server/accounts/google.py`). No script of Google's runs in the app, and none of anybody else.
 
 | Folder | What | Track |
 |---|---|---|
@@ -95,7 +99,8 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - Files stay below about 300 lines.
 - Colours, text sizes and corners only from `web/src/index.css`, for the dark and the light look. Text at least 16 px, small labels 14, touch areas 48.
 - Look at every screen you change on 354 x 498 (a small phone with the bars of its browser), 360 x 640, 390 x 844 and 1366 x 768, in both languages. Malayalam is longer.
-- A session fills the screen exactly: no button has to be scrolled to, nothing lies on the coach, and nothing changes its size while the coach counts. `e2e/session-layout.spec.ts` measures it on many screens, from a folded phone to a large monitor.
+- The first page, Home and a session fill the screen exactly (`player` in `index.css`): no button has to be scrolled to, nothing lies on the coach, and nothing changes its size while the coach counts. `e2e/session-layout.spec.ts` and `home-layout.spec.ts` measure it on many screens, from a folded phone to a large monitor.
+- What `web/src/text/privacy.ts` says has to be true. When something new is kept or sent, change it in the same commit.
 - The warning of an exercise (`careful`) is on the screen before its first hold, on every size. The coach reads only the description aloud.
 - Screen texts live in `src/text/`, spoken lines in `src/voice/lines.ts`. Simple English, for people of any country.
 - Every address answers 404 for a row that is not the user's. Test it with a second user.
@@ -107,6 +112,7 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - The English voice leaves out what it does not know, without a word: digits, or "elbows". `make-voice.py` spells numbers, teaches it plurals and stops at any other new word.
 - iPhones play sound only if a tap starts it directly, with nothing awaited before.
 - Shaky hands tap twice. `app.tsx` throws the second tap away if it would do something else than the first one, and a question takes no answer for a second.
+- A screen opens with what the tables answered last (`useAnswer`). So leave a screen only when a change has arrived there, or the next one shows the old things for a moment.
 - An app stays open for days. In a component ask `useToday()`, not `today()`.
 - A narrow window is not a phone. Something hidden that sticks out makes the page wider only with `isMobile: true`.
 - A phone that opens the app on the home network has no https. There `navigator.locks`, `wakeLock`, the service worker and `crypto.randomUUID` are missing (`src/id.ts` helps).
@@ -115,4 +121,5 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - Never run Vercel's build tool here, only `scripts/with-postgres.sh scripts/check-vercel.sh`, which uses a copy.
 - WebKit, the iPhone's engine, is not on the cloud computer. Get it with `scripts/get-webkit.sh` and look at every changed screen in it too: once it hid the coach, and in Chromium all was well.
 - In a box with a shape (`aspect-ratio`) and a limit (`max-height`), WebKit gives `height: 100%` the height without the limit. Use `absolute inset-0`.
+- Playwright does not see where a server's redirect leads: a test of the way to Google would really be there. `e2e/google.spec.ts` stays here.
 - WebKit on Linux plays sounds with GStreamer, which can lock up for ever. No iPhone has that: `e2e/helpers.ts` keeps MP3s away from it.
