@@ -79,3 +79,28 @@ test('opens in the language of last time at once, without a flash of the other o
   expect(seen).not.toContain(en.tab_home);
   expect(seen).not.toContain(en.title_progress);
 });
+
+test('Home is drawn once when the app opens, and not again when the tabs come', async ({
+  page,
+}) => {
+  await phone({ page, text: texts.en, language: 'en' }, '/', { mine: 2 });
+  await page.addInitScript(() => {
+    const titles: string[] = [];
+    Object.assign(window, { titles });
+    new MutationObserver((changes) => {
+      for (const each of changes.flatMap(({ addedNodes }) => [...addedNodes])) {
+        if (!(each instanceof Element)) continue;
+        const title = each.matches('h1') ? each : each.querySelector('h1');
+        if (title) titles.push(title.textContent);
+      }
+    }).observe(document, { childList: true, subtree: true });
+  });
+  // Which of the phone's tables answers first is different every time.
+  for (let time = 0; time < 8; time++) {
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
+    await expect(page.getByRole('navigation')).toBeVisible();
+    const titles = () => (window as unknown as { titles: string[] }).titles;
+    expect(await page.evaluate(titles)).toHaveLength(1);
+  }
+});

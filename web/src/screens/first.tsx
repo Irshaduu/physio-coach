@@ -63,7 +63,7 @@ export function FirstScreen() {
             <Link
               key={to}
               to={to}
-              className="grid min-h-12 content-center px-4 font-medium text-green max-[22rem]:px-2 low:px-2"
+              className="grid min-h-12 content-center px-4 font-medium text-green max-[22rem]:px-2 low:px-2 low:text-sm"
             >
               {name}
             </Link>

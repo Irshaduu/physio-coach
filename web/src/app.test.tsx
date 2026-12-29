@@ -65,6 +65,15 @@ describe('the four places', () => {
     expect(await screen.findByRole('link', { name: ml.tab_progress })).toBeDefined();
   });
 
+  it('come without drawing the screen a second time', async () => {
+    await openPhone();
+    await own('Wrist curl');
+    open();
+    const start = await screen.findByRole('button', { name: 'Start' });
+    await screen.findByRole('navigation');
+    expect(start.isConnected).toBe(true);
+  });
+
   it('are not there on the first page of all: there is nothing in them yet', async () => {
     await openPhone();
     open();

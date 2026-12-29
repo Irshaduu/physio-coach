@@ -17,6 +17,7 @@ import {
 import { exercise, phase, run, texts } from './phone';
 
 test('somebody new: four taps to Start, a ready set, both sides, All done', async ({ page }) => {
+  test.slow(); // a whole session with five exercises, second by second
   await openApp(page);
   await page.getByRole('button', { name: 'Start without an account' }).click();
   await page.getByRole('button', { name: 'Balance and breathing' }).click();

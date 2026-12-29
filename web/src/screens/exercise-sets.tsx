@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { staticAddress } from '../db';
 import { type ExerciseSet, exercisesOf, picturePath } from '../library';
 import { type Language, nameOf, type Texts } from '../text';
@@ -49,10 +49,12 @@ function SetCard({ set, mine, text, language }: Omit<SetsProps, 'sets'> & { set:
     // On a full phone it stays here, and the app says why.
     addToPlan(missing.map(({ id }) => id)).catch(() => setTaken(false));
   };
+  // Not a moment earlier, or Home would still be empty when it opens. And only once.
+  const isThere = taken && !missing.length;
+  const leave = useEffectEvent(goHome);
   useEffect(() => {
-    // Not a moment earlier, or Home would still be empty when it opens.
-    if (taken && !missing.length) goHome();
-  });
+    if (isThere) leave();
+  }, [isThere]);
   return (
     <div className="surface flex h-full flex-col overflow-hidden">
       <div className="grid grid-cols-3 gap-0.5">
