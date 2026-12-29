@@ -31,12 +31,14 @@ export function MonthCalendar({ all }: { all: Day[] }) {
         <h2>{monthOf(month, language)}</h2>
         <div className="-mr-1.5 flex gap-1.5">
           <RoundButton
+            data-quick
             icon="back"
             name={text.month_before}
             aria-disabled={month <= oldest}
             onClick={() => month > oldest && setMonth(monthAfter(month, -1))}
           />
           <RoundButton
+            data-quick
             icon="next"
             name={text.month_after}
             aria-disabled={next > now}

@@ -19,7 +19,7 @@ export function BodyMap({ chosen, onChoose }: BodyMapProps) {
         <h2>{text.where}</h2>
         <p className="text-soft">{text.where_more}</p>
       </div>
-      <div className="relative grid grid-cols-[minmax(0,1fr)_minmax(0,0.86fr)_minmax(0,1fr)] p-2.5 max-[22rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.55fr)_minmax(0,1fr)]">
+      <div className="relative grid grid-cols-[minmax(0,1fr)_minmax(0,0.86fr)_minmax(0,1fr)] p-2.5 max-[22rem]:[&:lang(ml)]:grid-cols-[minmax(0,1fr)_minmax(0,0.55fr)_minmax(0,1fr)]">
         <BodyFigure
           part={chosen}
           onPoint={(part) => onChoose(part === chosen ? null : part)}

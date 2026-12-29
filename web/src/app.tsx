@@ -83,7 +83,8 @@ const QUICK = '[data-quick]';
 /**
  * Shaky hands tap twice. The second tap at the same place is thrown away. Another screen or another
  * button may be there by then; the same button would take back what it has just done; or, on a slow
- * phone, open the next page twice. Other places work at once.
+ * phone, open the next page twice. Other places work at once, and this one half a second after the
+ * last tap that did something: who goes on tapping is heard.
  */
 function useNoSecondTap() {
   const { pathname, search } = useLocation();
@@ -97,9 +98,11 @@ function useNoSecondTap() {
     const before = last.current;
     const quick = event.target instanceof Element ? event.target.closest(QUICK) : null;
     const at = performance.now();
-    last.current = { place, quick, x, y, at };
     const wait = place !== before.place ? 1000 : quick && quick === before.quick ? 0 : 500;
-    if (Math.hypot(x - before.x, y - before.y) >= 48 || at - before.at >= wait) return;
+    if (Math.hypot(x - before.x, y - before.y) >= 48 || at - before.at >= wait) {
+      last.current = { place, quick, x, y, at };
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
   };

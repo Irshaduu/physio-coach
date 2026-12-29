@@ -87,6 +87,17 @@ describe('a part of the body', () => {
     expect(address()).toBe('/');
   });
 
+  it('takes the words along that were typed there: the back key shows the map at once', async () => {
+    open('/exercises');
+    fireEvent.click((await map()).getByText('Knee'));
+    await type('Search', 'towel');
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'All' })).toBeNull());
+    backKey();
+    expect(where()).toBe('');
+    expect(screen.getByLabelText<HTMLInputElement>('Search').value).toBe('');
+    await waitFor(() => expect(screen.getAllByText(/^See all/)).toHaveLength(BODY_PARTS.length));
+  });
+
   it('leads to Home from there in one go', async () => {
     await addReady([chin.id]);
     open();

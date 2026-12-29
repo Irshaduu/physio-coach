@@ -139,8 +139,8 @@ function PlanCard({ entry, name, text, isFirst, isLast, onMove }: PlanCardProps)
         </span>
       </Link>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(5rem,1fr))] gap-2 desk:w-[26rem] desk:flex-none">
-        <CardButton icon="up" word={text.up} of={name} isOff={isFirst} onClick={move(-1)} />
-        <CardButton icon="down" word={text.down} of={name} isOff={isLast} onClick={move(1)} />
+        <CardButton icon="up" word={text.up} of={name} isOff={isFirst} quick onClick={move(-1)} />
+        <CardButton icon="down" word={text.down} of={name} isOff={isLast} quick onClick={move(1)} />
         <CardButton
           icon="trash"
           word={workout.mine ? text.delete : text.take_out}
@@ -169,14 +169,18 @@ type CardButtonProps = {
   /** The exercise, for screen readers. */
   of: string;
   isOff?: boolean;
+  /** It may be tapped as quickly as somebody likes. */
+  quick?: boolean;
   onClick: () => void;
   className?: string;
 };
 
-function CardButton({ icon, word, of, isOff, onClick, className = '' }: CardButtonProps) {
+function CardButton(props: CardButtonProps) {
+  const { icon, word, of, isOff, quick, onClick, className = '' } = props;
   return (
     <button
       type="button"
+      data-quick={quick}
       aria-label={`${word}: ${of}`}
       aria-disabled={isOff}
       onClick={() => isOff || onClick()}

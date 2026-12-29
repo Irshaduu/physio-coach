@@ -3,7 +3,18 @@ import { EXERCISES } from '../web/src/library';
 import { nameOf } from '../web/src/text/texts';
 import { holdClock, resize, SIZES, whatIsWrong } from './checks';
 import { test } from './helpers';
-import { coach, exercise, type Language, phase, phone, run, texts } from './phone';
+import {
+  coach,
+  exercise,
+  type Language,
+  NAMES,
+  phase,
+  phone,
+  run,
+  type State,
+  texts,
+} from './phone';
+import { openState, STATES } from './states';
 
 test.use({ viewport: { width: 360, height: 640 }, timezoneId: 'UTC', serviceWorkers: 'block' });
 
@@ -93,6 +104,8 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
             problems.push(`${where}: "${name}" is on the coach`);
         }
         if (stage.height < 70) problems.push(`${where}: the coach is only ${stage.height} high`);
+        const wrong = await page.evaluate(whatIsWrong, { short: [], main: [large] });
+        problems.push(...wrong.map((each) => `${where}: ${each}`));
         const box = boxes.find(({ name }) => name === large);
         if (!box) throw new Error(`${where}: no "${large}"`);
         const now = [box.left + box.width / 2, box.top];
@@ -125,4 +138,23 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
     await check('in a pause', text.continue);
     expect(problems).toEqual([]);
   });
+}
+
+/** The message is there for six seconds only, so nobody may have to look for it. */
+for (const name of ['home undo', 'home empty undo', 'plan undo', 'exercise undo']) {
+  for (const language of ['en', 'ml'] satisfies Language[]) {
+    test(`Undo is in sight on every screen: ${name}, ${language}`, async ({ page }) => {
+      const { undo } = texts[language];
+      await openState(page, language, STATES.find((each) => each.name === name) as State);
+      await holdClock(page);
+      const problems: string[] = [];
+      for (const [width, height] of SIZES) {
+        await resize(page, width, height);
+        const wrong = await page.evaluate(whatIsWrong, { short: NAMES[language], main: [undo] });
+        const isHidden = wrong.includes(`"${undo}" is not in sight`);
+        if (isHidden) problems.push(`${width} x ${height}`);
+      }
+      expect(problems).toEqual([]);
+    });
+  }
 }

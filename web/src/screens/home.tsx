@@ -64,6 +64,7 @@ function Home({ list, open: now }: HomeProps) {
     setLeft(open);
   };
   const press = go(open ? () => continueSession() : startSession);
+  const finish = open && { ...FROM_HOME, ...finishOf(open.items, open.done) };
   useSpaceKey(!asks, press);
 
   if (!item) return null;
@@ -85,6 +86,7 @@ function Home({ list, open: now }: HomeProps) {
         isOwn={!!item.own}
         more={isOver ? '' : open ? howFar(item, open.cue, text) : text.numbers(item)}
         isListed={!open}
+        hasPlan={!!list.length}
       >
         {open?.away && <p>{text.paused_away}</p>}
         {open && !isOver && <Careful id={item.workout_id} />}
@@ -107,12 +109,12 @@ function Home({ list, open: now }: HomeProps) {
           />
         )}
       </Keys>
-      {open && asks && (
+      {finish && asks && (
         <StopQuestion
-          finish={{ ...FROM_HOME, ...finishOf(open.items, open.done) }}
+          finish={finish}
           onContinue={press}
           onClose={() => setAsks(false)}
-          onEnd={() => setLeft(open)}
+          onEnd={() => (finish.done ? setLeft(open) : setAsks(false))}
         />
       )}
     </main>
@@ -133,18 +135,20 @@ function Head({ list }: { list: ListEntry[] }) {
       {/* With very large text the rest goes below the greeting. */}
       <div className="flex min-h-12 flex-wrap items-center justify-end gap-x-2">
         {isDone ? (
-          <p className="flex min-w-0 flex-[1_1_5.5rem] items-center gap-1.5 leading-tight font-medium text-green">
+          <p className="flex min-w-0 flex-[1_1_5.5rem] items-center gap-1.5 leading-tight font-medium text-green low:text-sm">
             <Icon name="done" size={20} />
             {text.sessions_today(goal, goal)}
           </p>
         ) : day ? (
-          <p className="min-w-0 flex-[1_1_5.5rem] leading-tight text-soft">
+          <p className="min-w-0 flex-[1_1_5.5rem] leading-tight text-soft low:text-sm">
             {day.parts < goal && day.sessions.length === day.parts
               ? text.sessions_today(day.parts, goal)
               : text.day_score(text.today, day.score)}
           </p>
         ) : (
-          <p className="min-w-0 flex-[1_1_5.5rem] leading-tight text-soft">{greeting}</p>
+          <p className="min-w-0 flex-[1_1_5.5rem] leading-tight text-soft low:text-sm">
+            {greeting}
+          </p>
         )}
         {inARow > 1 && (
           <Link
@@ -176,8 +180,8 @@ function PausedHead({ open, isOver }: { open: OpenSession; isOver: boolean }) {
           <Title className={TITLE}>{text.paused}</Title>
           {!isOver && (
             <p className="leading-snug text-soft">
-              {text.workout_of(cue.item + 1, items.length)},{' '}
-              {text.minutes_left(toMinutes(seconds_left))}
+              {text.workout_of(cue.item + 1, items.length)}
+              <span className="low:hidden">, {text.minutes_left(toMinutes(seconds_left))}</span>
             </p>
           )}
         </div>
@@ -202,30 +206,40 @@ type NowProps = {
   more: string;
   /** On a computer it stands in the list right below. */
   isListed: boolean;
+  /** There is something in it. */
+  hasPlan: boolean;
   children: ReactNode;
 };
 
 /** The exercise that comes now, and where there is room in a pause, what to be careful about. */
-function Now({ name, isOwn, more, isListed, children }: NowProps) {
+function Now({ name, isOwn, more, isListed, hasPlan, children }: NowProps) {
   const text = useText();
   return (
     <div className="flex min-h-0 flex-col gap-2 [grid-area:now]">
-      <div className="flex min-h-12 flex-none items-center gap-3">
-        <div className={`min-w-0 flex-1 ${isListed ? 'desk:invisible' : ''}`}>
+      <div className="flex min-h-12 flex-none items-center gap-3 max-[18rem]:flex-wrap max-[18rem]:gap-y-1">
+        <div
+          className={`min-w-0 flex-1 max-[18rem]:basis-full ${isListed ? 'desk:invisible' : ''}`}
+        >
           <h2
             className={`text-lg leading-tight short:text-base desk:text-xl ${isOwn ? 'line-clamp-2' : ''}`}
           >
             {name}
           </h2>
-          <p className="text-sm leading-snug text-soft low:hidden desk:text-base">{more}</p>
+          <p
+            className={`text-sm leading-snug text-soft short:leading-tight desk:text-base ${isListed ? 'tiny:landscape:hidden' : 'low:hidden'}`}
+          >
+            {more}
+          </p>
         </div>
-        <Link
-          to="/plan"
-          className="flex min-h-12 flex-none items-center gap-2 rounded-full bg-raised px-4 font-medium outline outline-line -outline-offset-1 max-[23rem]:px-3"
-        >
-          <Icon name="edit" size={18} />
-          {text.my_plan}
-        </Link>
+        {hasPlan && (
+          <Link
+            to="/plan"
+            className="flex min-h-12 flex-none items-center gap-2 rounded-full bg-raised px-4 font-medium outline outline-line -outline-offset-1 max-[23rem]:px-3"
+          >
+            <Icon name="edit" size={18} />
+            {text.my_plan}
+          </Link>
+        )}
       </div>
       <div className="fades grid max-h-32 min-h-0 content-start gap-1.5 overflow-y-auto leading-snug text-soft empty:hidden short:hidden sideways:hidden desk:not-tall:hidden">
         {children}

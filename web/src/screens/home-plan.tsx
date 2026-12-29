@@ -41,12 +41,13 @@ export function HomePlan({ list, open, now }: HomePlanProps) {
   return (
     <section
       aria-label={text.my_plan}
-      className="min-w-0 [grid-area:plan] low:hidden desk:flex desk:min-h-0 desk:flex-col"
+      className="min-w-0 [grid-area:plan] bare:z-10 bare:self-end bare:p-2 bare:[grid-area:stage] desk:flex desk:min-h-0 desk:flex-col"
     >
-      {/* On a phone the message takes the place of the pictures, so nothing moves. */}
+      {/* On a phone the message takes the place of the pictures, so nothing moves. Where there are none
+          it lies on the coach, who rests. */}
       <UndoMessage />
       <div
-        className={`flex items-center gap-1 desk:min-h-0 desk:flex-1 desk:flex-col desk:items-stretch desk:gap-2.5 ${gone ? 'pocket:hidden' : ''}`}
+        className={`flex items-center gap-1 bare:hidden desk:min-h-0 desk:flex-1 desk:flex-col desk:items-stretch desk:gap-2.5 ${gone ? 'pocket:hidden' : ''}`}
       >
         <ol
           ref={row}

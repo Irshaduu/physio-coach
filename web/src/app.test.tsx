@@ -188,6 +188,20 @@ describe('shaky hands', () => {
     expect(address()).toBe('/');
   });
 
+  it('press again half a second after the last tap that did something, however fast they go on', async () => {
+    await openPhone();
+    open('/exercises?part=neck');
+    const [button] = await screen.findAllByRole('button', { name: /^Add to my plan: / });
+    const isOn = () => button?.getAttribute('aria-pressed');
+    tapAt(button as Element);
+    await waitFor(() => expect(isOn()).toBe('true'));
+    vi.advanceTimersByTime(300);
+    tapAt(button as Element, 2); // thrown away, and it does not count from here
+    vi.advanceTimersByTime(300);
+    tapAt(button as Element, 3);
+    await waitFor(() => expect(isOn()).toBe('false'));
+  });
+
   it('may still be quick on a button that goes on doing the same', async () => {
     await openPhone();
     open(`/exercises/${chin.id}`);

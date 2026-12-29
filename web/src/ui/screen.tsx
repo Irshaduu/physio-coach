@@ -49,12 +49,15 @@ export function Screen(props: ScreenProps) {
   );
 }
 
-/** Stays at the bottom while the rest scrolls below it and fades away. */
+/**
+ * Stays at the bottom while the rest scrolls below it and fades away. Where it is low, only as long as
+ * there is a message with Undo in it.
+ */
 function Foot(props: { tabbed?: boolean; clear?: boolean; children: ReactNode }) {
   const { tabbed, clear, children } = props;
   return (
     <div
-      className={`pointer-events-none z-10 mx-auto grid w-full max-w-xl grid-cols-1 gap-2 px-5 *:pointer-events-auto roomy:sticky desk:max-w-6xl desk:px-10 ${clear ? '' : 'bg-linear-to-t from-ground from-65% to-transparent pt-8 desk:bg-none'} ${tabbed ? 'bottom-(--tabs) pb-3 desk:pb-8' : 'bottom-0 pb-[max(1rem,env(safe-area-inset-bottom))] desk:pb-8'}`}
+      className={`pointer-events-none z-10 mx-auto grid w-full max-w-xl grid-cols-1 gap-2 px-5 *:pointer-events-auto roomy:sticky has-[[role=status]>*]:sticky desk:max-w-6xl desk:px-10 ${clear ? '' : 'bg-linear-to-t from-ground from-65% to-transparent pt-8 desk:bg-none'} ${tabbed ? 'bottom-(--tabs) pb-3 desk:pb-8' : 'bottom-0 pb-[max(1rem,env(safe-area-inset-bottom))] desk:pb-8'}`}
     >
       {children}
     </div>
@@ -67,7 +70,7 @@ function Foot(props: { tabbed?: boolean; clear?: boolean; children: ReactNode })
  */
 export function InnerFoot({ children }: { children: ReactNode }) {
   return (
-    <div className="pointer-events-none z-10 -mx-5 mt-auto grid grid-cols-1 gap-2 bg-linear-to-t from-ground from-65% to-transparent px-5 pt-8 pb-[max(1rem,env(safe-area-inset-bottom))] *:pointer-events-auto roomy:sticky roomy:bottom-0 desk:tall:bg-none desk:mx-0 desk:-mt-6 desk:px-0 desk:pt-6 desk:pb-8">
+    <div className="pointer-events-none z-10 -mx-5 mt-auto grid grid-cols-1 gap-2 bg-linear-to-t from-ground from-65% to-transparent px-5 pt-8 pb-[max(1rem,env(safe-area-inset-bottom))] *:pointer-events-auto roomy:sticky roomy:bottom-0 has-[[role=status]>*]:sticky has-[[role=status]>*]:bottom-0 desk:tall:bg-none desk:mx-0 desk:-mt-6 desk:px-0 desk:pt-6 desk:pb-8">
       {children}
     </div>
   );

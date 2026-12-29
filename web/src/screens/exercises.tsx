@@ -20,7 +20,10 @@ const GRID =
   'grid grid-cols-2 gap-3 max-[18rem]:grid-cols-1 desk:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desk:gap-4';
 const SAMPLE = 6; // of every part, while none is chosen; on a phone four
 
-let lastTyped = '';
+/** What somebody has typed, and where: on the map, or on the page of one part of the body. */
+type Typed = { words: string; part: string | null };
+const NOTHING: Typed = { words: '', part: null };
+let lastTyped = NOTHING;
 let lastPlan: string | undefined;
 
 /**
@@ -50,18 +53,20 @@ export function ExercisesScreen() {
   const count = !waits && (isNew || isChanged) ? (list?.length ?? 0) : 0;
   const mine = useMemo(() => new Set(list?.map(({ workout }) => workout.id)), [list]);
   const [params, setParams] = useSearchParams();
-  const chosen = BODY_PARTS.find(({ id }) => id === params.get('part')) ?? null;
-  // On the way back from an exercise the words are still there.
-  const [typed, setTyped] = useState(isBack ? lastTyped : '');
+  const part = params.get('part');
+  const chosen = BODY_PARTS.find(({ id }) => id === part) ?? null;
+  // On the way back from an exercise the words are still there, and from a part to the map not.
+  const [all, setAll] = useState(isBack ? lastTyped : NOTHING);
   useEffect(() => {
-    lastTyped = typed;
-  }, [typed]);
+    lastTyped = all;
+  }, [all]);
+  const typed = all.part === part ? all.words : '';
   const words = useDeferredValue(typed.trim());
   const { state } = useLocation();
   const leave = useLeave();
   /** The first part is a step of its own, so that the phone's back key brings the map back. */
   const choose = (part: string | null) => {
-    setTyped('');
+    setAll(NOTHING);
     if (!part && state?.map) leave(-1);
     else if (part && !chosen) {
       setParams({ part }, { state: { map: true, home: state?.home && state.home + 1 } });
@@ -100,7 +105,7 @@ export function ExercisesScreen() {
     >
       <div className="grid grid-cols-1 gap-6 desk:grid-cols-[21rem_minmax(0,1fr)] desk:items-start desk:gap-8">
         <div className="grid min-w-0 grid-cols-1 gap-4 desk:sticky desk:top-10">
-          <SearchField typed={typed} onType={setTyped} />
+          <SearchField typed={typed} onType={(words) => setAll({ words, part })} />
           <div className={words || chosen ? 'hidden desk:block' : ''}>
             <BodyMap chosen={chosen?.id ?? null} onChoose={choose} />
           </div>

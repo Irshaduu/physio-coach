@@ -35,6 +35,14 @@ describe('a session', () => {
     expect(sessionScore({ done: 0, target: 0 })).toBe(0);
   });
 
+  it('is never nothing when something was done, for the session and for its day', () => {
+    expect(sessionScore({ done: 1, target: 250 })).toBe(1);
+    expect(sessionScore({ done: 0, target: 250 })).toBe(0);
+    for (const daily_goal of [1, 3] as const) {
+      expect(scores([session('2026-12-26', '09:00', 1, { target: 250, daily_goal })])).toEqual([1]);
+    }
+  });
+
   it('rounds an exact half to the even number, as the old app did', () => {
     expect(sessionScore({ done: 1, target: 8 })).toBe(12); // 12.5
     expect(sessionScore({ done: 3, target: 8 })).toBe(38); // 37.5

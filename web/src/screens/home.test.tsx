@@ -191,7 +191,7 @@ describe('a pause', () => {
     waits();
     open();
     expect(await screen.findByRole('heading', { level: 1, name: 'Paused' })).toBeDefined();
-    expect(screen.getByText('Exercise 2 of 2, 11 min left')).toBeDefined();
+    expect(screen.getByText('Exercise 2 of 2').textContent).toBe('Exercise 2 of 2, 11 min left');
     const now = screen.getByRole('heading', { name: 'Wrist curl' }).parentElement;
     expect(now?.textContent).toContain('3 of 20');
     expect(screen.queryByText('Paused while you were away')).toBeNull();
@@ -270,6 +270,21 @@ describe('a pause', () => {
     await waitFor(() => expect(address()).toBe('/'));
   });
 
+  it('that is stopped with nothing done leaves Home ready for the next Start', async () => {
+    await own('Wrist curl');
+    waits({ rep: 1 }, { done: [0, 0] });
+    vi.mocked(coach.stop).mockImplementationOnce(() => void waits(null));
+    open();
+    await tap('Stop');
+    const question = within(screen.getByRole('dialog'));
+    fireEvent.click(question.getByRole('button', { name: 'Stop' }));
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeDefined();
+    expect(address()).toBe('/');
+    vi.advanceTimersByTime(1000);
+    fireEvent.keyDown(document.body, { key: ' ' });
+    expect(coach.startSession).toHaveBeenCalledOnce();
+  });
+
   it('is over with one tap when what was left has been taken out of the plan', async () => {
     waits({ phase: 'done', rep: 0 });
     open();
@@ -282,11 +297,13 @@ describe('a pause', () => {
     await waitFor(() => expect(address()).toBe('/go'));
   });
 
-  it('can go on when the plan is empty by now', async () => {
+  it('can go on when the plan is empty by now, and leads to nothing that is empty', async () => {
     waits();
     open();
     expect(await screen.findByRole('button', { name: 'Continue' })).toBeDefined();
     expect(screen.queryByText(/^0 exercises/)).toBeNull();
+    expect(screen.queryByRole('link', { name: 'My plan' })).toBeNull();
+    expect(screen.getByRole('link', { name: 'Add an exercise' })).toBeDefined();
   });
 });
 

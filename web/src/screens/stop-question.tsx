@@ -11,7 +11,7 @@ type StopQuestionProps = {
   onContinue: () => void;
   /** Without an answer: the session waits. */
   onClose: () => void;
-  /** It has ended, and the result comes. */
+  /** It has ended. */
   onEnd?: () => void;
 };
 
@@ -30,9 +30,9 @@ export function StopQuestion({ finish, onContinue, onClose, onEnd }: StopQuestio
       onCancel={onClose}
       onYes={() => {
         stop();
-        if (!finish.done) return goHome();
         onEnd?.();
-        leave('/done', { replace: pathname === '/go', state: finish });
+        if (finish.done) leave('/done', { replace: pathname === '/go', state: finish });
+        else goHome();
       }}
     >
       {finish.done ? text.stop_more : text.finished_nothing}

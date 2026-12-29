@@ -28,7 +28,7 @@ export function FinishedScreen() {
   const me = useMe();
   const goHome = useGoHome();
   const finish = useLocation().state as Finish | null;
-  const percent = finish && Math.max(1, sessionScore(finish)); // one of 200 is not nothing
+  const percent = finish && sessionScore(finish);
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-xl flex-col px-5 pb-[max(1rem,env(safe-area-inset-bottom))] text-center">

@@ -128,6 +128,15 @@ describe('the calendar', () => {
     expect(december[0]?.style.gridColumnStart).toBe('2');
   });
 
+  it('goes back with every tap, also with quick ones', async () => {
+    await session(100, 20); // in September
+    open('/progress');
+    await month('2026-12-01');
+    const back = screen.getByRole('button', { name: 'The month before' });
+    for (const detail of [1, 2, 3]) fireEvent.click(back, { detail, clientX: 100, clientY: 300 });
+    await month('2026-09-01');
+  });
+
   it('goes back to the month of the first session, and no further', async () => {
     await session(0, 20);
     await session(40, 10); // 16 November

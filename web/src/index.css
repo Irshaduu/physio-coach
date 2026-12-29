@@ -147,6 +147,13 @@
 /* A phone held sideways with the bars of its browser: only 280 to 360 are left. After `sideways`, or
    that would win. */
 @custom-variant low (@media (max-height: 23rem) and (orientation: landscape));
+/* Low in either way, as a small phone with the bars of its browser. No room for the row of pictures. */
+@custom-variant bare {
+  @media (max-height: 23rem) and (orientation: landscape),
+    (max-height: 29.99rem) and (orientation: portrait) {
+    @slot;
+  }
+}
 /* A computer or a tablet held sideways: the tabs become a bar at the side, wide only from `broad` on. */
 @custom-variant desk (@media (min-width: 62rem) and (min-height: 30rem));
 /* Everything smaller: desk turned around. */

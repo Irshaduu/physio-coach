@@ -20,8 +20,11 @@ function round(value: number): number {
   return value - down === 0.5 && down % 2 === 0 ? down : Math.round(value);
 }
 
+/** One of 200 times is not nothing. */
+const percent = (value: number) => (value > 0 ? Math.max(1, round(value)) : 0);
+
 export function sessionScore({ done, target }: { done: number; target: number }): number {
-  return target > 0 ? Math.min(100, round((done / target) * 100)) : 0;
+  return target > 0 ? Math.min(100, percent((done / target) * 100)) : 0;
 }
 
 /** One entry for each day with a session, oldest first. */
@@ -68,7 +71,7 @@ export function streak(dates: string[], today: string): number {
 /** `best`: of each part of the day. As many as the goal count, and a missing one is 0. */
 function dayScore(best: number[], goal: number): number {
   const counted = best.sort((a, b) => b - a).slice(0, goal);
-  return round(counted.reduce((sum, score) => sum + score, 0) / goal);
+  return percent(counted.reduce((sum, score) => sum + score, 0) / goal);
 }
 
 /** Morning, afternoon, evening. Before 4 at night a session is listed but not scored. */

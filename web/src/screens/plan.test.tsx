@@ -46,6 +46,12 @@ describe('the order', () => {
     expect((await readList()).map(({ workout }) => workout.name)).toEqual(['One', 'Three', 'Two']);
   });
 
+  it('changes with every tap, also with quick ones', async () => {
+    const down = screen.getByRole('button', { name: 'Down: One' });
+    for (const detail of [1, 2]) fireEvent.click(down, { detail, clientX: 100, clientY: 300 });
+    await inOrder(['Two', 'Three', 'One']);
+  });
+
   it('ends at the first and the last place', async () => {
     const off = (name: string) =>
       screen.getByRole('button', { name }).getAttribute('aria-disabled') === 'true';
