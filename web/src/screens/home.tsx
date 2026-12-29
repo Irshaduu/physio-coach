@@ -146,9 +146,7 @@ function Head({ list }: { list: ListEntry[] }) {
               : text.day_score(text.today, day.score)}
           </p>
         ) : (
-          <p className="min-w-0 flex-[1_1_5.5rem] leading-tight text-soft low:text-sm">
-            {greeting}
-          </p>
+          <p className="min-w-0 flex-[1_1_5.5rem] leading-tight text-soft low:hidden">{greeting}</p>
         )}
         {inARow > 1 && (
           <Link
@@ -236,7 +234,10 @@ function Now({ name, isOwn, more, isListed, hasPlan, children }: NowProps) {
             to="/plan"
             className="flex min-h-12 flex-none items-center gap-2 rounded-full bg-raised px-4 font-medium outline outline-line -outline-offset-1 max-[23rem]:px-3"
           >
-            <Icon name="edit" size={18} />
+            {/* Where it is tight, the name needs the room more. */}
+            <span className="low:hidden short:max-[23rem]:hidden">
+              <Icon name="edit" size={18} />
+            </span>
             {text.my_plan}
           </Link>
         )}

@@ -128,6 +128,10 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
       days: [1, 2, 3],
       me: { name: 'Wilhelmina' },
     });
+    // Every phone draws the letters a little wider or narrower than this one.
+    await page.evaluate(() => {
+      document.body.style.letterSpacing = '0.25px';
+    });
     await check('before Start', text.start);
     await page.getByRole('button', { name: text.start, exact: true }).click();
     await run(page, async () => (await page.getByText(text.side_of(1)).count()) > 0);
