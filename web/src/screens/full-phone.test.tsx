@@ -57,7 +57,7 @@ describe('a phone without room', () => {
     open('/go');
     await tap('Settings');
     fill();
-    await tap('Slow', 'radio');
+    await tap('മലയാളം', 'radio');
     const [message, ...more] = await screen.findAllByRole('alert');
     expect(message?.textContent).toMatch(/may be full/);
     expect(message?.closest('dialog')).not.toBeNull();

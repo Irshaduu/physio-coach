@@ -7,8 +7,8 @@ const LONGEST = 40_000; // for a sound that does not know its own length
 let element: HTMLAudioElement | undefined;
 let address = '';
 
-/** Plays bytes that are on the phone. Never an address on the internet: Safari asks for those in parts. */
-export function playSound(sound: Blob, speed = 1): Playing {
+/** Plays what is on the phone. Never an address on the internet: Safari asks for those in parts. */
+export function playSound(sound: Blob): Playing {
   return playing((end, limit) => {
     element ??= new Audio();
     const audio = element;
@@ -17,14 +17,12 @@ export function playSound(sound: Blob, speed = 1): Playing {
 
     limit(TO_LOAD, () => false);
     audio.onloadedmetadata = () => {
-      const length = Number.isFinite(audio.duration) ? (audio.duration / speed) * 1000 : LONGEST;
+      const length = Number.isFinite(audio.duration) ? audio.duration * 1000 : LONGEST;
       limit(length + 1000, () => true);
     };
     audio.onended = () => end(true);
     audio.onerror = () => end(false);
     audio.src = address;
-    audio.defaultPlaybackRate = speed;
-    audio.playbackRate = speed;
     audio.play().catch(() => end(false));
     return () => {
       audio.onloadedmetadata = null;

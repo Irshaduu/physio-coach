@@ -1,6 +1,7 @@
 /** Where somebody goes on after the app was closed. */
 import { describe, expect, it } from 'vitest';
 import type { Item, Phase } from '../engine';
+import { lines } from '../voice/lines';
 import { comeBackTo, stepsOf } from './steps';
 
 const item = (both_sides: boolean): Item => ({
@@ -35,6 +36,6 @@ describe('coming back to a session', () => {
   it('says again that it is the other side, from any second of the change', () => {
     const { first, back } = from('switch', 2);
     expect([...back]).toEqual([first]);
-    expect(cues[first as number]?.say).toEqual([{ say: 'phrase', id: 'other_side' }]);
+    expect(cues[first as number]?.say).toEqual([{ say: 'phrase', phrase: lines.other_side }]);
   });
 });

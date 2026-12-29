@@ -28,7 +28,7 @@ export function useSessions(): SessionTotal[] | undefined {
 
 /** Whether there was a session on this phone before. undefined: still reading. */
 export function useHasSessions(): boolean | undefined {
-  return useLiveQuery(hasSessions);
+  return useLiveQuery(async () => (await countSessions()) > 0);
 }
 
 /** Whether any session was ever finished. */
@@ -71,8 +71,8 @@ export function useNeedsSignIn(): boolean {
 }
 
 /** What belongs to this phone and not to the person. */
-export type PhoneSettings = { voice: string | null; speed: number; break_seconds: number };
-const USUAL: PhoneSettings = { voice: null, speed: 1, break_seconds: 30 };
+export type PhoneSettings = { break_seconds: number };
+const USUAL: PhoneSettings = { break_seconds: 30 };
 
 export function useSettings(): PhoneSettings {
   return useLiveQuery(readSettings) ?? USUAL;
@@ -85,15 +85,11 @@ export function readMe(): Promise<Me | undefined> {
 }
 
 export async function readSettings(): Promise<PhoneSettings> {
-  return {
-    voice: (await getSetting('voice')) ?? USUAL.voice,
-    speed: (await getSetting('speed')) ?? USUAL.speed,
-    break_seconds: (await getSetting('break_seconds')) ?? USUAL.break_seconds,
-  };
+  return { break_seconds: (await getSetting('break_seconds')) ?? USUAL.break_seconds };
 }
 
-export async function hasSessions(): Promise<boolean> {
-  return (await db.sessions.count()) > 0;
+export function countSessions(): Promise<number> {
+  return db.sessions.count();
 }
 
 const inApp = new Map(READY.map((workout) => [workout.id, workout]));

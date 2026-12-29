@@ -27,7 +27,7 @@ const HOLD: Cue = {
   rep: 3,
   second: 7,
   of: 10,
-  say: [{ say: 'number', n: 7 }],
+  say: [{ say: 'count', n: 7 }],
   wait: 'clock',
   counts: false,
   done: 2,
@@ -41,16 +41,11 @@ const RUNNING: RunState = {
 };
 
 /** What the coach does now: second 7 of the third time of the second exercise, if nothing else is said. */
-export function run(
-  cue: Partial<Cue> = {},
-  state: Partial<RunState> = {},
-  { spoken = '7', items = two() } = {},
-) {
+export function run(cue: Partial<Cue> = {}, state: Partial<RunState> = {}, { items = two() } = {}) {
   vi.mocked(coach.useRun).mockReturnValue({
     state: { ...RUNNING, ...state },
     cue: { ...HOLD, ...cue },
     items,
-    spoken,
     seconds_left: 610,
   });
 }

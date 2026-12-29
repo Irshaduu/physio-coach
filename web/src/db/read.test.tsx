@@ -39,9 +39,9 @@ it('updates by itself', async () => {
 
   const same = { id: newId(), name: 'Wrist curl', description: '', ...STARTING_NUMBERS };
   await act(() => saveWorkout(same));
-  await act(() => saveSettings({ speed: 1.2 }));
+  await act(() => saveSettings({ break_seconds: 15 }));
   await waitFor(() => expect(result.current.list).toHaveLength(1));
-  await waitFor(() => expect(result.current.settings).toMatchObject({ voice: null, speed: 1.2 }));
+  await waitFor(() => expect(result.current.settings).toEqual({ break_seconds: 15 }));
   expect(result.current.sending.waiting).toBe(2);
 
   await act(() => deleteWorkout(same.id));

@@ -8,6 +8,7 @@ import {
   useLocation,
   useNavigate,
 } from 'react-router';
+import { useVoice } from './coach';
 import { useNeedsSignIn } from './db';
 import { CoachScreen } from './screens/coach';
 import { DemoScreen } from './screens/demo';
@@ -40,12 +41,19 @@ export function App() {
   return (
     <Router>
       {REVIEW && <ReviewNote />}
+      <Voice />
       <OpenSignIn />
       <Mishap>
         <Screens />
       </Mishap>
     </Router>
   );
+}
+
+/** The coach's voice is on the phone before anybody presses Start. */
+function Voice() {
+  useVoice();
+  return null;
 }
 
 /**

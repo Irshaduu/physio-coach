@@ -93,7 +93,7 @@ describe('a session that was left', () => {
     vi.setSystemTime(Date.now() + 61 * MINUTE);
     await openTab();
     const screen = show();
-    await waitFor(async () => expect(await db.hasSessions()).toBe(true));
+    await waitFor(async () => expect(await db.countSessions()).toBe(1));
     expect(screen.current.open).toBeNull();
     const [old] = await sessions();
     expect(old).toMatchObject({ status: 'stopped', done: 2 });

@@ -1,6 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { lines } from '../voice/lines';
 import {
   coach,
   countTo,
@@ -9,6 +10,7 @@ import {
   MINUTE,
   pass,
   press,
+  said,
   sessions,
   show,
   speaker,
@@ -33,42 +35,17 @@ describe('starting', () => {
     await waitFor(() => expect(screen.current.run).not.toBeNull());
     act(() => coach.startSession());
     await pass(50);
-    const intros = speaker.say.mock.calls.filter(([lines]) => lines[0]?.say === 'person');
-    expect(intros).toHaveLength(1);
+    expect((await said()).filter((text) => text.includes(lines.safety.en))).toHaveLength(1);
     expect(speaker.unlock).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the step, the words and the time left', async () => {
-    let said = () => {};
-    speaker.say.mockReturnValueOnce(new Promise((resolve) => (said = resolve)));
-    speaker.say.mockReturnValueOnce(new Promise(() => {})); // still speaking
+  it('shows the step and the time left', async () => {
     const screen = await press(coach.startSession);
     expect(screen.current.run).toMatchObject({
       cue: { phase: 'intro', item: 0 },
       items: [{ name: 'Curl' }, { name: 'Stretch' }],
-      spoken: expect.stringMatching(/^Asha\. Stop if .* physiotherapist\.$/),
     });
-    said();
-    await waitFor(() => expect(screen.current.run?.spoken).toBe('Exercise 1. Curl'));
     expect(screen.current.run?.seconds_left).toBeGreaterThan(90);
-  });
-
-  it('lets people hear the voice before, inside the tap', () => {
-    coach.tryVoice();
-    expect(speaker.unlock).toHaveBeenCalledTimes(1);
-    expect(speaker.say).toHaveBeenCalledWith([{ say: 'phrase', id: 'last_relax' }]);
-  });
-
-  it('does not let people hear the voice into a session that goes on already', async () => {
-    await press(coach.startSession);
-    speaker.say.mockClear();
-    speaker.unlock.mockClear();
-    coach.tryVoice(); // the new speed was saved a moment too late
-    expect(speaker.say).not.toHaveBeenCalled();
-    expect(speaker.unlock).not.toHaveBeenCalled();
-    act(() => coach.pause());
-    coach.tryVoice();
-    expect(speaker.say).toHaveBeenCalledOnce();
   });
 
   it('does nothing with an empty list', async () => {
@@ -127,7 +104,7 @@ describe('to the end', () => {
       { status: 'finished', done: 12, target: 12, daily_goal: 1 },
     ]);
     expect(await db.loadRun()).toBeNull();
-    expect(await db.hasSessions()).toBe(true);
+    expect(await db.countSessions()).toBe(1);
   }, 20_000);
 
   it('saves a stopped one with what was done, and keeps it for the last screen', async () => {
@@ -214,7 +191,7 @@ describe('what somebody has chosen', () => {
     await db.saveWorkout({ ...curl, both_sides: true });
     const screen = await press(coach.startSession);
     expect(await until(screen, 'switch')).toMatchObject({ item: 0, side: 2, done: 2 });
-    expect(speaker.say).toHaveBeenLastCalledWith([{ say: 'phrase', id: 'other_side' }]);
+    expect((await said()).at(-1)).toBe(lines.other_side.en);
     act(() => coach.pause());
     await waitFor(() => expect(screen.current.open).toMatchObject({ done: 2, target: 4 }));
     act(() => coach.resume());
@@ -222,13 +199,19 @@ describe('what somebody has chosen', () => {
     expect(await sessions()).toMatchObject([{ status: 'finished', done: 6, target: 6 }]);
   });
 
-  it('Malayalam in the middle of a session: its sounds are fetched at once', async () => {
-    const { loadFixedClips } = await import('../voice');
+  it('Malayalam in the middle of a session: the coach goes on in it, and its sounds are fetched', async () => {
+    const { loadSounds } = await import('../voice');
+    renderHook(() => coach.useVoice());
     const screen = await press(coach.startSession);
-    vi.mocked(loadFixedClips).mockClear();
+    await pass(2000);
+    expect(vi.mocked(loadSounds).mock.lastCall).toMatchObject(['en', [{ name: 'Curl' }, {}]]);
     await act(() => db.saveMe({ language: 'ml' }));
-    await waitFor(() => expect(loadFixedClips).toHaveBeenCalledWith(['id-Curl', 'id-Stretch']));
+    await waitFor(() => expect(speaker.words().language).toBe('ml'));
+    await pass(2000);
+    expect(vi.mocked(loadSounds).mock.lastCall).toMatchObject(['ml', [{ name: 'Curl' }, {}]]);
     expect(screen.current.run?.state.status).toBe('running');
+    await until(screen, 'relax');
+    expect((await said()).at(-1)).toBe(lines.relax.ml);
   });
 
   it('the rest between two exercises, which a session keeps until its end', async () => {
@@ -249,7 +232,9 @@ describe('what somebody has chosen', () => {
     await db.moveWorkout(pump?.id as string, -1);
     await db.moveWorkout(pump?.id as string, -1);
     const screen = await press(coach.startSession);
-    expect(await until(screen, 'hold')).toMatchObject({ say: [{ say: 'phrase', id: 'go' }] });
+    expect(await until(screen, 'hold')).toMatchObject({
+      say: [{ say: 'phrase', phrase: { en: lines.go.en } }],
+    });
     expect(screen.current.run?.items[0]).toMatchObject({ name: pump?.name, moves: 'back' });
   });
 });
@@ -268,17 +253,59 @@ it('knows how long the list takes, with its rests', async () => {
   await waitFor(() => expect(result.current).toBeGreaterThan(9));
 });
 
-it('says and shows ready-made workouts in the user’s language', async () => {
+it('says and shows ready-made exercises in the user’s language', async () => {
   await db.saveMe({ language: 'ml' });
   await db.deleteWorkout('id-Curl');
   await db.deleteWorkout('id-Stretch');
   const ready = db.READY[0] as (typeof db.READY)[number];
   await db.addReady([ready.id]);
-  speaker.say.mockResolvedValueOnce(); // the safety line
-  speaker.say.mockReturnValueOnce(new Promise(() => {})); // still speaking
+  renderHook(() => coach.useVoice());
   const screen = await press(coach.startSession);
   await waitFor(() => expect(screen.current.run?.items[0]?.name).toBe(ready.name_ml));
-  await waitFor(() => expect(screen.current.run?.spoken).toContain(ready.description_ml));
-  await db.saveMe({ language: 'en' });
+  await waitFor(async () => expect((await said())[1]).toContain(ready.description_ml));
+  await act(() => db.saveMe({ language: 'en' }));
   await waitFor(() => expect(screen.current.run?.items[0]?.name).toBe(ready.name));
+});
+
+describe('kind words', () => {
+  it('begin every session, and the next one has others', async () => {
+    const screen = await press(coach.startSession);
+    await countTo(screen, 2);
+    act(() => coach.stop());
+    await pass(100);
+    await press(coach.startSession);
+    const starts = (await said()).filter((text) => /Exercise 1|Stop if/.test(text));
+    expect(starts).toEqual([
+      `Good to see you. Let's begin. ${lines.safety.en}`,
+      `Exercise 1. ${lines.own.en}`,
+      `Take your time. I am with you. Exercise 1. ${lines.own.en}`,
+    ]);
+  });
+
+  it('come after a pause, with time to get ready, but not at the start', async () => {
+    const screen = await press(coach.startSession);
+    await countTo(screen, 3);
+    act(() => coach.pause());
+    expect((await said()).filter((text) => text.includes(lines.again.en))).toEqual([]);
+    act(() => coach.continueSession());
+    await waitFor(() => expect(screen.current.run?.cue).toMatchObject({ phase: 'ready', rep: 3 }));
+    expect(speaker.say.mock.lastCall?.[0]).toMatchObject([
+      { say: 'phrase', phrase: { en: lines.again.en } },
+      { say: 'nothing', seconds: 3 },
+      { say: 'time', n: 3 },
+    ]);
+  });
+
+  it('are there for somebody who ends early, but not when nothing was done', async () => {
+    const screen = await press(coach.startSession);
+    await countTo(screen, 2);
+    act(() => coach.stop());
+    expect((await said()).at(-1)).toBe('That is enough for today.');
+    await pass(100);
+    await press(coach.startSession);
+    speaker.say.mockClear();
+    act(() => coach.stop());
+    await pass(100);
+    expect(speaker.say).not.toHaveBeenCalled();
+  });
 });

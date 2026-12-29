@@ -50,8 +50,14 @@ A new exercise, or a change of one:
 
 1. Texts in `shared/library/<part>.json`. Every medical statement needs a public source (NHS, OrthoInfo, MedlinePlus, CSP). Never drop a warning to make a text shorter, also not in the other language.
 2. Poses with the same slug in `web/src/figure/scenes/<part>.ts`. Look at them, also half-way: `MIDDLE=1 node scripts/sheet.mjs knee /tmp/knee.png`, in `web/`.
-3. `npm run draw` in `web/`, then `uv run scripts/make-voice.py` for the Malayalam sounds.
+3. `npm run draw` in `web/`, then `uv run scripts/make-voice.py` for the sounds in both languages. It makes only those that are missing.
 4. The tests compare texts, poses, pictures and sounds, and say what is missing.
+
+### The voice
+
+Everything the coach says is a recorded sound that comes with the app, one voice for each language, never the phone's own. `src/voice/lines.ts` has the texts, `scripts/make-voice.py` makes `web/public/voice/<language>/`, and a file is named after its voice and its text. A second of a hold must fit into its second: at most 0.8 s, a test measures every file. The sounds of the plan are fetched before anybody presses Start. When one is missing there is a soft tone and the text on the screen, and the count goes on.
+
+One more language needs its texts in `src/text/` and `lines.ts`, its columns in `shared/library/`, a voice in `make-voice.py`, and somebody who speaks it.
 
 ## Commands
 
@@ -98,7 +104,7 @@ Several worktrees can run side by side. Each needs its own install, its own port
 ## Traps
 
 - The first address in `X-Forwarded-For` is made up by the visitor. Never count by it.
-- gTTS can wait forever. Give it one time limit for everything.
+- The English voice leaves out what it does not know, without a word: digits, or "elbows". `make-voice.py` spells numbers, teaches it plurals and stops at any other new word.
 - iPhones play sound only if a tap starts it directly, with nothing awaited before.
 - Shaky hands tap twice. `app.tsx` throws the second tap away if it would do something else than the first one, and a question takes no "yes" for a second.
 - An app stays open for days. In a component ask `useToday()`, not `today()`.

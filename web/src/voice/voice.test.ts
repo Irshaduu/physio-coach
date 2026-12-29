@@ -1,118 +1,71 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import * as db from '../db';
-import type { Line } from '../engine';
+import { describe, expect, it, vi } from 'vitest';
+import { READY } from '../db';
 import * as clips from './clips';
-import { type Manner, wholeText } from './index';
+import { textOf } from './index';
 import { lines } from './lines';
-import {
-  FakeAudio,
-  HOLD,
-  hasVoices,
-  manner,
-  NAME,
-  player,
-  REP,
-  speech,
-  time,
-  voice,
-} from './test-phone';
+import { FakeAudio, HOLD, mp3, player, TWO, time, voice, words } from './test-phone';
 
 vi.mock('./clips', { spy: true });
-vi.mock('../db', { spy: true });
 
-describe('Malayalam', () => {
-  beforeEach(() => {
-    Object.assign(manner, { language: 'ml' });
+const asked = () => vi.mocked(clips.soundOf).mock.calls;
+
+describe('the voice', () => {
+  it.each(['en', 'ml'] as const)(
+    'plays one sound after the other through one element: %s',
+    async (language) => {
+      Object.assign(words, { language });
+      expect(await time(voice().say(TWO))).toBe(1600);
+      expect(asked()).toEqual(TWO.map((line) => [textOf(line, words), language]));
+      expect(FakeAudio.made).toHaveLength(1);
+      expect(player().played).toEqual(['audio/mpeg', 'audio/mpeg']);
+    },
+  );
+
+  it('says nothing for a while when it is asked to', async () => {
+    expect(await time(voice().say([...HOLD, { say: 'nothing', seconds: 3 }, ...HOLD]))).toBe(4600);
+    expect(asked()).toHaveLength(2);
   });
 
-  it('plays one clip after the other through one element, faster when asked', async () => {
-    const coach = voice();
-    expect(await time(coach.say(REP))).toBe(1600);
-    Object.assign(manner, { speed: 2 });
-    expect(await time(coach.say(REP))).toBe(800);
-    expect(vi.mocked(clips.fixedClip).mock.calls.map(([text]) => text)).toEqual([
-      lines.rep.ml,
-      '3',
-      lines.rep.ml,
-      '3',
-    ]);
-    expect(FakeAudio.made).toHaveLength(1);
-    expect(speech.said).toEqual([]);
-  });
-
-  it('reads the clip of an own workout from the phone', async () => {
-    await time(voice().say([{ say: 'person' }, ...NAME]));
-    expect(vi.mocked(db.readClip).mock.calls).toEqual([
-      ['me', 'person'],
-      ['mine', 'name'],
-    ]);
-    expect(player().played).toHaveLength(2);
-  });
-
-  it('falls back to the phone’s Malayalam voice, then to one tone', async () => {
-    vi.mocked(db.readClip).mockResolvedValue(null);
-    await time(voice().say(NAME));
-    expect(speech.said.map((words) => words.text)).toEqual(['Curl']);
-    hasVoices('en-GB');
-    await time(voice().say([{ say: 'person' }, ...NAME]));
-    expect(speech.said).toHaveLength(1);
+  it('gives one soft tone for a missing sound, and time to read the text', async () => {
+    vi.mocked(clips.soundOf).mockRejectedValue(new Error('no internet'));
+    // The tone, then "Exercise 3." and "Number 1.", two words each.
+    expect(await time(voice().say(TWO))).toBe(800 + 800 + 800);
     expect(player().played).toEqual(['audio/wav']);
   });
 
-  it('ends when a clip never loads, never plays, or is refused', async () => {
-    hasVoices();
-    vi.mocked(clips.fixedClip).mockReturnValueOnce(new Promise(() => {}));
-    expect(await time(voice().say(HOLD))).toBe(1500 + 1200);
-    vi.mocked(clips.fixedClip).mockRejectedValueOnce(new Error('no internet'));
-    expect(await time(voice().say(HOLD))).toBe(1200);
+  it('ends when a sound never loads, never plays, or is refused', async () => {
+    vi.mocked(clips.soundOf).mockReturnValueOnce(new Promise(() => {}));
+    expect(await time(voice().say(HOLD))).toBe(1500 + 800 + 400);
     FakeAudio.works = 'hangs';
-    expect(await time(voice().say(HOLD))).toBe(3400); // the clip and the tone, 1.5 s each, and time to read
-  });
-
-  it('leaves time to read the line when nothing can be heard at all', async () => {
-    hasVoices();
+    expect(await time(voice().say(HOLD))).toBe(3400); // the sound and the tone, 1.5 s each, and time to read
     FakeAudio.works = 'refuses';
     expect(await time(voice().say(HOLD))).toBe(400); // one word
-    const coach = voice();
-    const said = coach.say([{ say: 'phrase', id: 'safety' }]);
-    await vi.advanceTimersByTimeAsync(1000);
-    coach.silence();
-    expect(await time(said)).toBe(0);
   });
 
-  it('tells the browser that a clip is an mp3', async () => {
-    await time(voice().say(HOLD));
-    expect(player().played).toEqual(['audio/mpeg']);
-  });
-
-  it('ends a clip one second after its length at the latest', async () => {
+  it('ends a sound one second after its length at the latest', async () => {
     vi.spyOn(FakeAudio.prototype, 'play').mockImplementation(async function (this: FakeAudio) {
       clearTimeout(this.timer);
-      this.duration = 3;
+      this.duration = 2;
       this.onloadedmetadata?.();
     });
-    Object.assign(manner, { speed: 1.5 });
     expect(await time(voice().say(HOLD))).toBe(3000);
   });
 });
 
 describe('silence', () => {
   it('ends the sound at once, and nothing takes its place', async () => {
-    Object.assign(manner, { language: 'ml' });
     const coach = voice();
-    const said = coach.say([...HOLD, ...REP]);
+    const said = coach.say([...HOLD, ...TWO]);
     await vi.advanceTimersByTimeAsync(100);
     expect(player().played).toHaveLength(1);
     coach.silence();
     expect(await time(said)).toBe(0);
     expect(player().played).toHaveLength(1);
-    expect(speech.said).toEqual([]);
   });
 
   it('also reaches a line that is still loading', async () => {
-    Object.assign(manner, { language: 'ml' });
-    let arrive = (_: ArrayBuffer) => {};
-    vi.mocked(clips.fixedClip).mockReturnValueOnce(
+    let arrive = (_: Blob) => {};
+    vi.mocked(clips.soundOf).mockReturnValueOnce(
       new Promise((resolve) => {
         arrive = resolve;
       }),
@@ -120,40 +73,38 @@ describe('silence', () => {
     const coach = voice();
     void coach.say(HOLD);
     await vi.advanceTimersByTimeAsync(100);
-    const next = coach.say([{ say: 'number', n: 1 }]);
-    arrive(new ArrayBuffer(8)); // too late
+    const next = coach.say([{ say: 'count', n: 1 }]);
+    arrive(mp3()); // too late
     await time(next);
     expect(player().played).toHaveLength(1);
   });
 
-  it('stops the phone’s voice, which then answers to nobody', async () => {
+  it('ends the time to read as well', async () => {
+    vi.mocked(clips.soundOf).mockRejectedValue(new Error('no internet'));
     const coach = voice();
-    void coach.say(HOLD);
-    await vi.advanceTimersByTimeAsync(100);
-    speech.speaking = true;
-    const next = coach.say(REP);
-    speech.speaking = false;
-    expect(speech.cancel).toHaveBeenCalled();
-    expect(await time(next)).toBe(500);
-    expect(player().played).toEqual([]);
+    const said = coach.say([{ say: 'phrase', phrase: lines.safety }]);
+    await vi.advanceTimersByTimeAsync(2000);
+    coach.silence();
+    expect(await time(said)).toBe(0);
   });
 });
 
-it('says and shows whole lines', () => {
-  const whole = (say: Line[], change: Partial<Manner> = {}) =>
-    wholeText(say, { ...manner, ...change });
-  const intro: Line[] = [
-    { say: 'person' },
-    { say: 'phrase', id: 'workout' },
-    { say: 'number', n: 2 },
-    ...NAME,
-  ];
-  expect(whole(intro)).toBe('Asha. Exercise 2. Curl');
-  expect(whole(intro, { person: '' })).toBe('Exercise 2. Curl');
-  expect(whole([{ say: 'phrase', id: 'rest' }, { say: 'phrase', id: 'next_up' }, ...NAME])).toBe(
-    'Take a short rest. Next up: Curl',
-  );
-  const ready = db.READY[0] as (typeof db.READY)[number];
-  const quad: Line[] = [{ say: 'name', workout_id: ready.id }];
-  expect(whole(quad, { language: 'ml' })).toBe(ready.name_ml);
+it('knows what each line says, in both languages', () => {
+  const quad = READY[0] as (typeof READY)[number];
+  const mine = { workout_id: 'mine', name: 'Curl', description: 'Slowly', body_part: null };
+  const items = [{ ...mine, reps: 1, hold_seconds: 1, rest_seconds: 0 }];
+  const says = (line: Parameters<typeof textOf>[0]) =>
+    (['en', 'ml'] as const).map((language) => textOf(line, { language, items }));
+  expect(says({ say: 'phrase', phrase: lines.hold })).toEqual(['Hold.', 'പിടിക്കൂ.']);
+  expect(says({ say: 'exercise', n: 2 })).toEqual(['Exercise 2.', 'വ്യായാമം 2.']);
+  expect(says({ say: 'exercise', n: 21 })).toEqual([lines.next.en, lines.next.ml]);
+  expect(says({ say: 'time', n: 7 })).toEqual(['Number 7.', 'തവണ 7.']);
+  expect(says({ say: 'count', n: 7 })).toEqual(['Seven', 'ഏഴ്']);
+  expect(says({ say: 'count', n: 120 })).toEqual(['One twenty', 'നൂറ്റിയിരുപത്']);
+  expect(says({ say: 'name', workout_id: quad.id })).toEqual([quad.name, quad.name_ml]);
+  expect(says({ say: 'description', workout_id: quad.id })).toEqual([
+    quad.description,
+    quad.description_ml,
+  ]);
+  expect(says({ say: 'name', workout_id: 'mine' })).toEqual(['Curl', 'Curl']); // for the screen
 });

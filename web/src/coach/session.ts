@@ -1,7 +1,7 @@
 /** The one session of this app: starting it, saving it, and finding it again. */
 import {
+  countSessions,
   endRun,
-  hasSessions,
   loadRun,
   readList,
   readMe,
@@ -14,19 +14,22 @@ import {
   type Cue,
   createRunner,
   type Item,
+  type Line,
   type Run,
   type Runner,
   type RunState,
   secondsLeft,
 } from '../engine';
 import { newId } from '../id';
-import { phoneLanguage } from '../text/texts';
+import { type Language, phoneLanguage } from '../text/texts';
 import { createVoice } from '../voice';
+import { lineFor, lines } from '../voice/lines';
 import { keepAwake } from './awake';
 import { endedSession } from './ended';
 import { comeBackTo, itemsOf, stepsOf } from './steps';
 
 const TOO_OLD = 60 * 60 * 1000;
+const GET_READY = 3; // seconds
 
 type Live = { run: Run; cues: Cue[]; state: RunState; runner: Runner };
 export type View = { state: RunState; cue: Cue; items: Item[]; seconds_left: number };
@@ -52,15 +55,13 @@ const clock: Clock = {
   },
 };
 
-const voice = createVoice(async () => {
-  const [me, settings] = await Promise.all([readMe(), readSettings()]);
-  return {
-    ...settings,
-    language: me?.language ?? phoneLanguage(),
-    person: me?.name ?? '',
-    items: live?.run.items ?? [],
-  };
-});
+let language: Language = phoneLanguage();
+const voice = createVoice(() => ({ language, items: live?.run.items ?? [] }));
+
+/** The coach speaks the language that the screens show. */
+export function speakIn(now: Language): void {
+  language = now;
+}
 
 export const getView = () => view;
 export const getOpen = () => open;
@@ -89,7 +90,7 @@ export function continueSession(): void {
   begin(async () => {
     await look();
     const run = openLive()?.run ?? left?.run;
-    if (run) play(run);
+    if (run) play(run, true);
     else await startNew();
   });
 }
@@ -122,14 +123,11 @@ export function goBack(): void {
 
 export function stop(): void {
   if (starting) wish = 'stop';
-  else live?.runner.stop();
-}
-
-/** Lets people hear the voice and speed they have chosen. Never into a session that goes on already. */
-export function tryVoice(): void {
-  if (live?.state.status === 'running') return;
-  voice.unlock();
-  void voice.say([{ say: 'phrase', id: 'last_relax' }]);
+  const mine = starting ? null : openLive();
+  if (!mine) return;
+  mine.runner.stop();
+  if (!mine.state.done.some((reps) => reps > 0)) return;
+  void voice.say([{ say: 'phrase', phrase: lineFor('early', mine.run.nth ?? 0, 0) }]);
 }
 
 /** Finds a session that was left open, and closes one that is too old to go on. */
@@ -177,13 +175,15 @@ async function startNew() {
   if (!list.length) return;
   const now = new Date();
   const items = itemsOf(list);
+  const nth = await countSessions();
   const run: Run = {
     phone_id: await readPhoneId(),
     session_id: newId(),
     started_at: now.toISOString(),
     utc_offset_minutes: -now.getTimezoneOffset(),
     items,
-    first_session: !(await hasSessions()),
+    first_session: !nth,
+    nth,
     break_seconds: (await readSettings()).break_seconds,
     index: 0,
     done: items.map(() => 0),
@@ -192,7 +192,7 @@ async function startNew() {
   play(run);
 }
 
-function play(run: Run) {
+function play(run: Run, isAgain = false) {
   const cues = stepsOf(run.items, run);
   const index = comeBackTo(cues, run.index);
   const runner = createRunner({
@@ -207,8 +207,14 @@ function play(run: Run) {
   live = mine;
   left = null;
   starting = false;
-  runner.start({ index, done });
+  runner.start({ index, done }, isAgain ? againAt(cues[index]) : []);
   if (wish) runner[wish]();
+}
+
+/** Said first after a break, with a moment to get back into the position. */
+function againAt(cue: Cue | undefined): Line[] {
+  const again: Line = { say: 'phrase', phrase: lines.again };
+  return cue?.phase === 'ready' ? [again, { say: 'nothing', seconds: GET_READY }] : [again];
 }
 
 function changed(mine: Live, state: RunState) {

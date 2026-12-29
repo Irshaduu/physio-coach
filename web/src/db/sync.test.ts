@@ -1,13 +1,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { newId } from '../id';
 import {
-  addReady,
   deleteWorkout,
   dismissProblem,
   openPhone,
-  READY,
   STARTING_NUMBERS,
-  saveMe,
   saveSession,
   saveWorkout,
   undoDelete,
@@ -308,23 +305,5 @@ describe('who am I', () => {
     expect(await getSetting('signed_out')).toBe(true);
     expect(await names()).toEqual(['One', 'Two']);
     expect(await kinds()).toEqual(['workout', 'list']);
-  });
-});
-
-describe('Malayalam clips', () => {
-  it('are fetched for my own workouts and my name, and again after a change', async () => {
-    const id = await add('ഒന്ന്');
-    await addReady([READY[0]?.id ?? '']);
-    await sync();
-    expect(await db.clips.count()).toBe(0); // English is the phone's own voice
-    await saveMe({ language: 'ml', name: 'ആശ' });
-    await sync();
-    expect((await db.clips.toArray()).map(({ part, text }) => [part, text]).sort()).toEqual([
-      ['name', 'ഒന്ന്'],
-      ['person', 'ആശ'],
-    ]);
-    await saveWorkout({ id, name: 'രണ്ട്', description: '', ...STARTING_NUMBERS });
-    await sync();
-    expect((await db.clips.get([id, 'name']))?.text).toBe('രണ്ട്');
   });
 });

@@ -166,7 +166,7 @@ describe('signing out', () => {
   beforeEach(async () => {
     await add('Mine');
     await saveProgress('ravi', 'right');
-    await saveSettings({ speed: 1.2, break_seconds: 60 });
+    await saveSettings({ break_seconds: 60 });
   });
 
   it('sends what waits, then empties the phone', async () => {
@@ -177,8 +177,7 @@ describe('signing out', () => {
     expect(await names()).toEqual([]);
     expect(await me()).toMatchObject(nobody);
     expect((await getSetting('guest'))?.id).not.toBe(guest?.id);
-    expect(await getSetting('speed')).toBe(1.2); // belongs to the phone
-    expect(await getSetting('break_seconds')).toBe(60);
+    expect(await getSetting('break_seconds')).toBe(60); // belongs to the phone
   });
 
   it('keeps the reps of a session that was left open', async () => {

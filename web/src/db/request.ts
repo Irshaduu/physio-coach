@@ -31,16 +31,13 @@ export async function ask<T>(method: string, path: string, body?: unknown): Prom
 
 type Bytes = { type: string; bytes: ArrayBuffer };
 
-/** A picture or a clip. `none`: the server does not have it. `no_answer`: ask again later. */
-export async function askBytes(
-  address: string,
-  kind: 'image/' | 'audio/',
-): Promise<Bytes | 'none' | 'no_answer'> {
+/** `none`: the server does not have it. `no_answer`: ask again later. */
+export async function askPicture(address: string): Promise<Bytes | 'none' | 'no_answer'> {
   try {
     const response = await fetch(address, { signal: AbortSignal.timeout(WAIT_MS) });
     const type = response.headers.get('Content-Type') ?? '';
     if (response.status === 429) return 'no_answer'; // enough for now
-    if (!response.ok || !type.startsWith(kind)) return 'none';
+    if (!response.ok || !type.startsWith('image/')) return 'none';
     return { type, bytes: await response.arrayBuffer() };
   } catch {
     return 'no_answer';

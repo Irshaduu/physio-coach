@@ -47,7 +47,7 @@ it('a list of the first version is for one side', async () => {
 
 it('the rest between two exercises belongs to the phone', async () => {
   await openPhone();
-  expect(await readSettings()).toEqual({ voice: null, speed: 1, break_seconds: 30 });
+  expect(await readSettings()).toEqual({ break_seconds: 30 });
   await saveSettings({ break_seconds: 15 });
   await openAgain();
   expect(await readSettings()).toMatchObject({ break_seconds: 15 });

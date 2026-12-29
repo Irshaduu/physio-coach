@@ -29,7 +29,6 @@ export async function store(data: Bootstrap): Promise<'stored' | 'waiting' | 'ot
     const gone = old.map(idOf).filter((id) => !known.has(id));
     await db.workouts.bulkDelete(gone);
     await db.photos.bulkDelete(gone);
-    await db.clips.where('of').anyOf(gone).delete();
     await db.workouts.bulkPut(theirs);
     const withoutPhoto = theirs.filter((workout) => !workout.photo_url).map(idOf);
     await db.photos.bulkDelete(withoutPhoto);
@@ -63,16 +62,12 @@ export async function becomeMe(me: Me): Promise<void> {
   });
 }
 
-/** Forgets the person. The voice, its speed and the rests stay: they belong to the phone. */
+/** Forgets the person. The rests stay: they belong to the phone. */
 export async function clearPhone(): Promise<void> {
   await write(async () => {
-    const voice = await getSetting('voice');
-    const speed = await getSetting('speed');
     const break_seconds = await getSetting('break_seconds');
     await Promise.all(db.tables.map((table) => table.clear()));
     await putSetting('phone_id', newId());
-    if (voice !== undefined) await putSetting('voice', voice);
-    if (speed !== undefined) await putSetting('speed', speed);
     if (break_seconds !== undefined) await putSetting('break_seconds', break_seconds);
   });
 }

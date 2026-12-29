@@ -84,11 +84,9 @@ const COLOURS = {
   violet: 'text-violet',
 };
 
-/** The encouraging line of this step, if it has one. */
-function cheerOf({ say }: Cue, language: Language): string | undefined {
-  for (const line of say) {
-    if (line.say === 'phrase' && 'when' in lines[line.id]) return lines[line.id][language];
-  }
+/** The kind word of this step, if it has one: before a time, or after an exercise. */
+function kindWordOf({ say }: Cue, language: Language): string | undefined {
+  for (const line of say) if (line.say === 'phrase' && line.shown) return line.phrase[language];
 }
 
 function Coach({ run }: { run: RunView }) {
@@ -98,7 +96,7 @@ function Coach({ run }: { run: RunView }) {
   const [over, setOver] = useState<'stop' | 'settings' | null>(null); // what lies over the screen
   const onceSkip = useFirstTap();
   const oncePause = useFirstTap();
-  const { state, cue, items, spoken } = run;
+  const { state, cue, items } = run;
   const item = items[cue.item];
   const done = sum(state.done);
   const target = sum(items.map(repsOf));
@@ -125,14 +123,11 @@ function Coach({ run }: { run: RunView }) {
     done: text.finished_all,
   };
   const word = paused ? text.paused : words[cue.phase];
-  const cheer = paused ? undefined : cheerOf(cue, language);
+  const kindWord = paused ? undefined : kindWordOf(cue, language);
   const light = paused ? null : LIGHTS[cue.phase];
   // How it goes can be read while the coach explains it, and whenever somebody pauses.
   const explains = cue.phase === 'intro' || paused;
-  const isSafety = cue.say.some((each) => each.say === 'phrase' && each.id === 'safety');
-  // The last word of an exercise, or of a time without a rest. Only what is not there already.
-  const isEnd = cue.phase === 'relax' && !cue.of && !paused && spoken !== word;
-
+  const isSafety = cue.say.some((each) => each.say === 'phrase' && each.phrase === lines.safety);
   const isOwn = !exerciseOf(item.workout_id); // a name that somebody typed can be very long
   const openOver = (what: 'stop' | 'settings') => () => {
     if (!paused) pause();
@@ -201,8 +196,8 @@ function Coach({ run }: { run: RunView }) {
           item={item}
           cue={cue}
           word={word}
-          cheer={cheer}
-          end={isEnd ? spoken : undefined}
+          cheer={cue.phase === 'ready' ? kindWord : undefined}
+          end={cue.phase === 'relax' ? kindWord : undefined}
         />
       )}
       {(explains || cue.phase === 'break') && (

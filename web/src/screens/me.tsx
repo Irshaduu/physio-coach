@@ -11,7 +11,6 @@ import { Screen } from '../ui/screen';
 import { LanguageChoice, LookChoice } from './choices';
 import { AccountPart } from './me-account';
 import { MeNews } from './me-news';
-import { VoiceChoices } from './me-voice';
 
 export function MeScreen() {
   const text = useText();
@@ -36,18 +35,14 @@ export function MeScreen() {
                 options={([1, 2, 3] as const).map((value) => ({ value, name: String(value) }))}
                 onChange={(daily_goal) => void saveMe({ daily_goal })}
               />
+              <BreakChoice />
             </Group>
           </div>
           <div className="grid grid-cols-1 gap-5 desk:gap-7">
-            <Group icon="voice" name={text.the_coach}>
-              <VoiceChoices />
-              <BreakChoice />
-            </Group>
             <Group icon="safe" name={text.about}>
               <div className="grid grid-cols-1 gap-3 text-soft">
                 <p className="text-ink">{text.about_safety}</p>
                 <p>{text.about_private}</p>
-                <p>{text.about_voice}</p>
                 <p>{text.about_delete}</p>
               </div>
             </Group>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { lines, type Phrase, type PhraseId } from '../voice/lines';
+import { exercisesOf, SETS } from '../library';
+import { lines, type Phrase, packs } from '../voice/lines';
 import {
   buildCues,
   type Cue,
@@ -20,14 +21,21 @@ const item = (name: string, more: Partial<Item> = {}): Item => ({
   rest_seconds: 0,
   ...more,
 });
-const options: CueOptions = { breakSeconds: 60, firstSession: false, pick: () => 0 };
+const options: CueOptions = { breakSeconds: 60, firstSession: false, session: 0 };
 
+const NAMES = new Map<Phrase, string>([
+  ...Object.entries<Phrase>(lines).map(([id, line]) => [line, id] as const),
+  ...Object.entries<Phrase[]>(packs).flatMap(([moment, pack]) =>
+    pack.map((line, index) => [line, `${moment} ${index}`] as const),
+  ),
+]);
 const words = (say: Line[]) =>
   say
     .map((line) => {
-      if (line.say === 'phrase') return line.id;
-      if (line.say === 'number') return line.n;
-      return line.say === 'person' ? 'person' : `${line.say} of ${line.workout_id}`;
+      if (line.say === 'phrase') return NAMES.get(line.phrase) + (line.shown ? '!' : '');
+      if (line.say === 'nothing') return `${line.seconds} s of nothing`;
+      if ('workout_id' in line) return `${line.say} of ${line.workout_id}`;
+      return line.say === 'count' ? line.n : `${line.say} ${line.n}`;
     })
     .join(', ');
 
@@ -41,10 +49,8 @@ const short = (cue: Cue) =>
     .filter(Boolean)
     .join(' | ');
 
-const encouragements = (items: Item[], pick: CueOptions['pick'] = () => 0) =>
-  buildCues(items, { ...options, pick })
-    .filter((cue) => cue.phase === 'ready' && cue.say.length === 3)
-    .map((cue) => ({ rep: cue.rep, id: (cue.say[0] as { id: PhraseId }).id }));
+const spoken = (cues: Cue[]) =>
+  cues.filter((cue) => cue.wait === 'voice').map((cue) => words(cue.say));
 
 describe('the steps of a session', () => {
   const example = [
@@ -54,43 +60,49 @@ describe('the steps of a session', () => {
 
   it('are these 79 for two short workouts', () => {
     const cues = buildCues(example, options);
-    const spoken = cues.filter((cue) => cue.wait === 'voice');
-    expect([cues.length, spoken.length]).toEqual([79, 13]);
+    expect([cues.length, spoken(cues).length]).toEqual([79, 13]);
     expect(cues.map(short)).toEqual([
-      'intro 0 0 0/0 voice | person, workout, 1, name of curl, description of curl',
-      'ready 0 1 0/0 voice | rep, 1',
+      'intro 0 0 0/0 voice | start 0, exercise 1, name of curl, description of curl',
+      'ready 0 1 0/0 voice | time 1',
       'hold 0 1 0/2 voice | hold',
       'hold 0 1 1/2 clock | 1',
       'hold 0 1 2/2 clock | 2 | counts',
       'relax 0 1 0/1 voice | relax',
       'relax 0 1 1/1 clock',
-      'ready 0 2 0/0 voice | rep, 2',
+      'ready 0 2 0/0 voice | time 2',
       'hold 0 2 0/2 voice | hold',
       'hold 0 2 1/2 clock | 1',
       'hold 0 2 2/2 clock | 2 | counts',
-      'relax 0 2 0/0 voice | last_relax',
-      'break 1 0 0/60 voice | rest, next_up, name of stretch',
+      'relax 0 2 0/0 voice | relax, over 0!',
+      'break 1 0 0/60 voice | next, name of stretch',
       ...Array.from({ length: 60 }, (_, index) => `break 1 0 ${60 - index}/60 clock`),
-      'intro 1 0 0/0 voice | workout, 2, name of stretch, description of stretch',
-      'ready 1 1 0/0 voice | rep, 1',
+      'intro 1 0 0/0 voice | exercise 2, name of stretch, description of stretch',
+      'ready 1 1 0/0 voice | time 1',
       'hold 1 1 0/1 voice | hold',
       'hold 1 1 1/1 clock | 1 | counts',
-      'relax 1 1 0/0 voice | last_relax',
-      'done 1 0 0/0 voice | person, done',
+      'relax 1 1 0/0 voice | relax',
+      'done 1 0 0/0 voice | end 0',
     ]);
   });
 
   it('begin with the safety line only in the very first session', () => {
     const first = buildCues(example, { ...options, firstSession: true });
-    expect(words(first[0]?.say ?? [])).toBe('person, safety');
-    expect(words(first[1]?.say ?? [])).toMatch(/^workout, 1/);
+    expect(words(first[0]?.say ?? [])).toBe('start 0, safety');
+    expect(words(first[1]?.say ?? [])).toMatch(/^exercise 1, name/);
     expect(first).toHaveLength(buildCues(example, options).length + 1);
     expect(first[skipFrom(first, 0)]).toMatchObject({ phase: 'intro', item: 1 });
   });
 
   it('say nothing about a workout without a description', () => {
     const [first] = buildCues([item('curl', { description: '' })], options);
-    expect(words(first?.say ?? [])).toBe('person, workout, 1, name of curl');
+    expect(words(first?.say ?? [])).toBe('start 0, exercise 1, name of curl');
+  });
+
+  it('never say what somebody typed: there is no sound of it', () => {
+    const said = spoken(buildCues([item('curl'), item('mine', { own: true })], options));
+    expect(said.filter((each) => each.includes('of mine'))).toEqual([]);
+    expect(said).toContain('next, own');
+    expect(said).toContain('exercise 2, own');
   });
 
   it('name only the tens after 20 in a long hold', () => {
@@ -106,22 +118,21 @@ describe('a workout for both sides', () => {
 
   it('does all times with one side, gives time to turn around, then the other side', () => {
     const cues = buildCues([both], options);
-    const said = cues.filter((cue) => cue.wait === 'voice').map((cue) => words(cue.say));
-    expect(said.slice(1)).toEqual([
-      'rep, 1',
+    expect(spoken(cues).slice(1)).toEqual([
+      'time 1',
       'hold',
       'relax',
-      'rep, 2',
+      'time 2',
       'hold',
       'relax',
       'other_side',
-      'rep, 1',
+      'time 1',
       'hold',
       'relax',
-      'late_with_you, rep, 2', // the fourth time in all
+      'time 2',
       'hold',
-      'last_relax',
-      'person, done',
+      'relax',
+      'end 0',
     ]);
     expect(cues.filter((cue) => cue.phase === 'switch' && cue.wait === 'clock')).toHaveLength(5);
   });
@@ -145,11 +156,6 @@ describe('a workout for both sides', () => {
     const middle = cues.findIndex((cue) => cue.phase === 'hold');
     expect(cues[skipFrom(cues, middle)]).toMatchObject({ phase: 'intro', item: 1 });
   });
-
-  it('gets its encouraging lines by the share of both sides', () => {
-    const found = encouragements([{ ...both, reps: 10 }]).map(({ id }) => id.split('_')[0]);
-    expect(found).toEqual(['early', 'early', 'middle', 'late', 'late']);
-  });
 });
 
 describe('a workout that moves', () => {
@@ -164,32 +170,66 @@ describe('a workout that moves', () => {
   });
 });
 
-describe('encouraging lines', () => {
-  it('come before every fourth rep and fit the share that is done', () => {
-    const at = (reps: number) =>
-      encouragements([item('curl', { reps })]).map(({ rep, id }) => `${rep} ${id.split('_')[0]}`);
-    expect(at(20)).toEqual(['4 early', '8 early', '12 middle', '16 late', '20 late']);
-    expect(at(40).slice(0, 5)).toEqual(['4 early', '8 early', '12 early', '16 early', '20 middle']);
-    expect(at(3)).toEqual([]);
+describe('kind words', () => {
+  const ready = (reps: number, more: Partial<Item> = {}) =>
+    buildCues([item('curl', { reps, ...more })], options)
+      .filter((cue) => cue.phase === 'ready' && cue.say.some((line) => 'shown' in line))
+      .map((cue) => `${cue.side}.${cue.rep}: ${words(cue.say)}`);
+
+  it('come when half is done, and before the last time', () => {
+    expect(ready(10)).toEqual(['1.6: half 0!, time 6', '1.10: last_one!']);
+    expect(ready(7)).toEqual(['1.4: half 0!, time 4', '1.7: last_one!']);
+    expect(ready(6)).toEqual(['1.4: half 0!, time 4', '1.6: last_one!']);
   });
 
-  it('name the knee only for a knee workout', () => {
-    const naming = (body_part: string | null) => {
-      const heard = new Set<PhraseId>();
-      for (let n = 0; n < 50; n++) {
-        const list = [item('curl', { reps: 20, body_part })];
-        for (const { id } of encouragements(list, (count) => n % count)) heard.add(id);
+  it('are fewer for a short one, but never missing', () => {
+    expect(ready(5)).toEqual(['1.5: last_one!']);
+    expect(ready(3)).toEqual(['1.3: last_one!']);
+    expect(ready(2)).toEqual([]); // "Number 2." says it all
+  });
+
+  it('are true on both sides', () => {
+    expect(ready(10, { both_sides: true })).toEqual([
+      '1.6: half 0!, time 6',
+      '1.10: last_on_side!',
+      '2.6: half 1!, time 6',
+      '2.10: last_one!',
+    ]);
+  });
+
+  /** The kind words of a whole session, without those that are the same every time. */
+  const heard = (items: Item[], session: number) =>
+    buildCues(items, { ...options, session })
+      .flatMap(({ say }) => say)
+      .flatMap((line) => (line.say === 'phrase' ? (NAMES.get(line.phrase) ?? '') : []))
+      .filter((name) => / \d/.test(name));
+
+  it('never come twice in one session, with every ready set', () => {
+    for (const set of SETS) {
+      const items = exercisesOf(set).map(({ id, suggested }) => item(id, suggested));
+      for (let session = 0; session < 20; session++) {
+        const all = heard(items, session);
+        expect(new Set(all).size, `${set.id}, session ${session}`).toBe(all.length);
       }
-      return [...heard].filter((id) => (lines[id] as Phrase).body_part).length;
-    };
-    expect(naming(null)).toBe(0);
-    expect(naming('hand')).toBe(0);
-    expect(naming('knee')).toBeGreaterThan(3);
+    }
   });
 
-  it('never change the number of steps, whichever is chosen', () => {
-    const list = [item('curl', { reps: 20, body_part: 'knee' })];
-    const all = [0, 3, 9].map((n) => buildCues(list, { ...options, pick: () => n }));
+  it('are others in the next session, and each has its turn', () => {
+    const plan = [item('a', { reps: 10 }), item('b', { reps: 10 }), item('c', { reps: 3 })];
+    const all = Array.from({ length: 40 }, (_, session) => heard(plan, session));
+    for (const [index, now] of all.entries()) {
+      expect(now[0]).not.toBe(all[index + 1]?.[0]); // the first words
+      expect(now.at(-1)).not.toBe(all[index + 1]?.at(-1)); // the last ones
+    }
+    const every = Object.entries(packs).flatMap(([moment, pack]) =>
+      moment === 'early' ? [] : pack.map((_, index) => `${moment} ${index}`),
+    );
+    expect(new Set(all.flat())).toEqual(new Set(every));
+  });
+
+  it('never change the number of steps', () => {
+    const list = [item('curl', { reps: 20 })];
+    const all = [0, 3, 9].map((session) => buildCues(list, { ...options, session }));
     expect(new Set(all.map((cues) => cues.length)).size).toBe(1);
   });
 });
@@ -207,7 +247,7 @@ describe('finding the way', () => {
   });
 
   it('knows the time that is left', () => {
-    expect(secondsLeft(cues, cues.length - 1)).toBe(3); // the closing line, 7 words
+    expect(secondsLeft(cues, cues.length - 1)).toBe(2); // the closing line, 5 words
     expect(secondsLeft(cues, second - 1) - secondsLeft(cues, second)).toBe(1);
     const plan = Array.from({ length: 9 }, (_, index) =>
       item(`${index}`, { reps: 20, hold_seconds: 10, rest_seconds: 5 }),

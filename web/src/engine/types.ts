@@ -1,6 +1,6 @@
 /** The coach's contract: a session is one flat list of steps ("cues"), made before it starts. */
 import type { Moves } from '../library';
-import type { PhraseId } from '../voice/lines';
+import type { Phrase } from '../voice/lines';
 
 export type Item = {
   workout_id: string;
@@ -12,14 +12,17 @@ export type Item = {
   rest_seconds: number;
   both_sides?: boolean; // all reps with one side, then all with the other
   moves?: Moves; // it goes on while the seconds count, instead of being held
+  own?: boolean; // somebody made it, so there is no sound of its name
 };
 
-/** One spoken piece. The voice knows how to say it in each language. */
+/** One spoken sentence. The voice knows how to say it in each language. */
 export type Line =
-  | { say: 'phrase'; id: PhraseId }
-  | { say: 'number'; n: number }
+  | { say: 'phrase'; phrase: Phrase; shown?: true } // shown: also on the screen
+  | { say: 'exercise'; n: number } // "Exercise 2."
+  | { say: 'time'; n: number } // "Number 3."
+  | { say: 'count'; n: number } // a second of a hold
   | { say: 'name' | 'description'; workout_id: string }
-  | { say: 'person' }; // the user's own name
+  | { say: 'nothing'; seconds: number };
 
 export type Phase = 'intro' | 'ready' | 'hold' | 'relax' | 'switch' | 'break' | 'done';
 
@@ -59,6 +62,7 @@ export type Run = {
   items: Item[];
   first_session: boolean; // it began with the safety line, one step more
   break_seconds?: number; // as it was when it started; 60 in older ones
+  nth?: number; // how many sessions there were before
   index: number;
   done: number[];
   last_active_at: string;
@@ -67,7 +71,7 @@ export type Run = {
 export type CueOptions = {
   breakSeconds: number;
   firstSession: boolean; // begins with the safety line
-  pick(count: number): number; // chooses the encouraging line: random in the app, fixed in tests
+  session: number; // how many there were before: every session has other kind words
 };
 
 export type RunnerOptions = {
@@ -78,7 +82,7 @@ export type RunnerOptions = {
 };
 
 export type Runner = {
-  start(from?: { index: number; done: number[] }): void;
+  start(from?: { index: number; done: number[] }, before?: Line[]): void; // `before` is said first
   pause(): void;
   resume(): void;
   skip(): void;

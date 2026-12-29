@@ -36,11 +36,6 @@ export type StoredPhoto = {
 /** `items` and `ended_at` only for sessions made on this phone. */
 export type StoredSession = SessionTotal & { items?: SessionItem[]; ended_at?: string };
 
-export type ClipPart = 'name' | 'description' | 'person';
-
-/** `of` is a workout's ID, or 'me'. `text` is what the clip says. */
-export type StoredClip = { of: string; part: ClipPart; text: string; bytes: ArrayBuffer };
-
 /** Something the server has to be told. A photo's bytes are read from `photos` when it is sent. */
 export type Change =
   | { kind: 'workout'; id: string; body: WorkoutIn }
@@ -74,8 +69,6 @@ export type ProblemRow = {
 export type Settings = {
   me: Me;
   guest: { id: string; secret: string };
-  voice: string | null; // the phone's own voice, by name; null = the best one
-  speed: number;
   break_seconds: number; // the rest between two exercises
   run: Run; // the running session
   draft: { of: string; draft: WorkoutDraft; photo: DraftPhoto }; // the form typed in last
@@ -92,7 +85,6 @@ export const db = new Dexie('physiocoach') as Dexie & {
   list: EntityTable<StoredRow, 'workout_id'>;
   photos: EntityTable<StoredPhoto, 'workout_id'>;
   sessions: EntityTable<StoredSession, 'id'>;
-  clips: Table<StoredClip, [string, ClipPart]>;
   outbox: EntityTable<OutboxRow, 'seq'>;
   problems: EntityTable<ProblemRow, 'seq'>;
   settings: Table<SettingRow, keyof Settings>;
@@ -108,6 +100,11 @@ db.version(1).stores({
   problems: '++seq',
   settings: 'key',
 });
+
+// The voice comes with the app now, at one speed for everybody.
+db.version(2)
+  .stores({ clips: null })
+  .upgrade((phone) => phone.table('settings').bulkDelete(['voice', 'speed']));
 
 let failed = false;
 const listeners = new Set<() => void>();

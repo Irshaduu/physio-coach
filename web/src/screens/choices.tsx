@@ -1,5 +1,5 @@
 /** What can be chosen in more than one place: in Me, on the first screen and during a session. */
-import { saveMe, saveSettings, useSettings } from '../db';
+import { saveMe } from '../db';
 import { useLanguage, useText } from '../text';
 import { chooseTheme, type Theme, useTheme } from '../theme';
 import { Choice } from '../ui/choice';
@@ -17,24 +17,6 @@ export function LanguageChoice({ quiet }: { quiet?: boolean }) {
         lang: value,
       }))}
       onChange={(language) => void saveMe({ language })}
-    />
-  );
-}
-
-const SPEEDS = { slow: 0.8, normal: 1, fast: 1.2 };
-
-/** `onHear`: called when the new speed is kept, to let people hear it. */
-export function SpeedChoice({ onHear }: { onHear?: () => void }) {
-  const text = useText();
-  return (
-    <Choice
-      label={text.speed}
-      value={useSettings().speed}
-      options={(['slow', 'normal', 'fast'] as const).map((key) => ({
-        value: SPEEDS[key],
-        name: text[key],
-      }))}
-      onChange={(speed) => void saveSettings({ speed }).then(onHear)}
     />
   );
 }

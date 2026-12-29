@@ -169,8 +169,7 @@ export class FakeServer {
   private workout(person: Person, question: string, id: string, part = '', body: Body = {}) {
     const old = person.workouts.get(id);
     if (question.startsWith('GET')) {
-      const type = part === 'photo' ? 'image/webp' : 'audio/mpeg';
-      return new Response('bytes', { headers: { 'Content-Type': type } });
+      return new Response('bytes', { headers: { 'Content-Type': 'image/webp' } });
     }
     if (part === 'photo') {
       if (!old) return problem(404, 'not_found');

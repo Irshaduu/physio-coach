@@ -16,15 +16,19 @@ export function itemsOf(list: ListEntry[]): Item[] {
     rest_seconds,
     both_sides,
     moves: exerciseOf(workout.id)?.moves,
+    own: workout.mine,
   }));
 }
 
 export function stepsOf(
   items: Item[],
-  { first_session: firstSession = false, break_seconds: breakSeconds = OLD_BREAK }: Partial<Run>,
+  {
+    first_session: firstSession = false,
+    break_seconds: breakSeconds = OLD_BREAK,
+    nth = 0,
+  }: Partial<Run>,
 ): Cue[] {
-  const pick = (count: number) => Math.floor(Math.random() * count);
-  return buildCues(items, { breakSeconds, firstSession, pick });
+  return buildCues(items, { breakSeconds, firstSession, session: nth });
 }
 
 /**

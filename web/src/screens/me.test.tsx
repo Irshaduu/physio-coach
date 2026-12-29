@@ -80,20 +80,17 @@ describe('my choices', () => {
   it('save themselves', async () => {
     open('/me');
     await tap('3', 'radio');
-    await tap('Slow', 'radio');
     await tap('60 s', 'radio');
     await waitFor(async () => expect(await phone.readMe()).toMatchObject({ daily_goal: 3 }));
-    await waitFor(async () =>
-      expect(await phone.readSettings()).toMatchObject({ speed: 0.8, break_seconds: 60 }),
-    );
+    await waitFor(async () => expect(await phone.readSettings()).toEqual({ break_seconds: 60 }));
     await waitFor(() => expect(chosen('Rest between two exercises')).toBe('60 s'));
   });
 
   it('begin with what suits most people', async () => {
     open('/me');
     await screen.findByLabelText('My name');
-    const labels = ['Sessions a day', 'Speed of the voice', 'Rest between two exercises', 'Look'];
-    expect(labels.map(chosen)).toEqual(['1', 'Normal', '30 s', 'Dark']);
+    const labels = ['Sessions a day', 'Rest between two exercises', 'Look'];
+    expect(labels.map(chosen)).toEqual(['1', '30 s', 'Dark']);
   });
 
   it('the look changes at once', async () => {

@@ -10,7 +10,7 @@ export { READY, staticAddress } from './library';
 export { LIMITS } from './limits';
 export { dismissProblem, openPhone, saveMe, saveSettings } from './me';
 export {
-  hasSessions,
+  countSessions,
   readList,
   readMe,
   readSettings,
@@ -25,7 +25,7 @@ export {
   useUndo,
   useWorkout,
 } from './read';
-export { type ClipPart, useNotSaved } from './schema';
+export { useNotSaved } from './schema';
 export {
   deleteAccount,
   leaveDemo,
@@ -35,7 +35,7 @@ export {
   startDemo,
   withGoogle,
 } from './server';
-export { endRun, loadRun, readClip, readPhoneId, saveRun, saveSession } from './sessions';
+export { endRun, loadRun, readPhoneId, saveRun, saveSession } from './sessions';
 export { startSync } from './sync';
 export type { DraftPhoto, ListEntry, Outcome, WorkoutDraft } from './types';
 export { addReady, deleteWorkout, moveWorkout, saveWorkout, undoDelete } from './workouts';

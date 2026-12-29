@@ -7,7 +7,6 @@ import {
   loadRun,
   moveWorkout,
   openPhone,
-  readClip,
   readPhoneId,
   STARTING_NUMBERS,
   saveMe,
@@ -285,17 +284,5 @@ describe('name, choices, sessions', () => {
     await clearPhone();
     expect(await saveRun(run)).toBe(false);
     expect(await loadRun()).toBeNull();
-  });
-
-  it('gives a clip only while it says the right thing', async () => {
-    await openPhone();
-    const same = draft();
-    await saveWorkout(same);
-    const bytes = new ArrayBuffer(3);
-    await db.clips.put({ of: same.id, part: 'name', text: 'Wrist curl', bytes });
-    await db.clips.put({ of: 'me', part: 'person', text: 'Old name', bytes });
-    expect((await readClip(same.id, 'name'))?.byteLength).toBe(3);
-    expect(await readClip('me', 'person')).toBeNull();
-    expect(await readClip(same.id, 'description')).toBeNull();
   });
 });

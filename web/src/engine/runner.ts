@@ -1,5 +1,6 @@
+import { lines } from '../voice/lines';
 import { skipFrom } from './cues';
-import type { Cue, Runner, RunnerOptions, RunState } from './types';
+import type { Cue, Line, Runner, RunnerOptions, RunState } from './types';
 
 const SECOND = 1000;
 const GO_BACK_FOR = 6 * SECOND;
@@ -38,7 +39,8 @@ export function createRunner({ cues, clock, speaker, onChange }: RunnerOptions):
     deadline = null;
   }
 
-  function enter(index: number, part: Partial<RunState> = {}) {
+  /** `before`: what the coach says first, only this time. */
+  function enter(index: number, part: Partial<RunState> = {}, before: Line[] = []) {
     const cue = cues[index] as Cue;
     const mine = ++turn;
     if (cue.phase === 'done') {
@@ -52,7 +54,7 @@ export function createRunner({ cues, clock, speaker, onChange }: RunnerOptions):
     else {
       deadline = null;
       const late = watch();
-      void speaker.say(cue.say).then(() => {
+      void speaker.say([...before, ...cue.say]).then(() => {
         if (mine !== turn) return;
         cancelTimer();
         if (late()) goAway();
@@ -98,12 +100,12 @@ export function createRunner({ cues, clock, speaker, onChange }: RunnerOptions):
   }
 
   return {
-    start(from) {
+    start(from, before) {
       halt();
       cancelGoBack();
       const items = (cues.at(-1)?.item ?? 0) + 1;
       const done = from?.done ?? Array<number>(items).fill(0);
-      enter(from?.index ?? 0, { done, can_go_back: false });
+      enter(from?.index ?? 0, { done, can_go_back: false }, before);
     },
     pause() {
       if (state.status !== 'running') return;
@@ -119,7 +121,9 @@ export function createRunner({ cues, clock, speaker, onChange }: RunnerOptions):
       cancelGoBack();
       goBackTo = state.index;
       cancelGoBack = clock.after(GO_BACK_FOR, () => change({ can_go_back: false }));
-      enter(skipFrom(cues, state.index), { can_go_back: true });
+      const isRest = cues[state.index]?.phase === 'break'; // the exercise before it is done
+      const before: Line[] = isRest ? [] : [{ say: 'phrase', phrase: lines.skipped }];
+      enter(skipFrom(cues, state.index), { can_go_back: true }, before);
     },
     goBack() {
       if (!open() || !state.can_go_back) return;

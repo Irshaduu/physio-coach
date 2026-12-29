@@ -245,15 +245,7 @@ export const en = {
   keep_safe_more: 'Then it is there on any phone.',
   you: 'You',
   my_name: 'My name',
-  my_name_more: 'The voice says it at the start and at the end.',
-  the_coach: 'The coach',
-  voice: 'Voice',
-  voice_best: 'The best one',
-  speed: 'Speed of the voice',
-  slow: 'Slow',
-  normal: 'Normal',
-  fast: 'Fast',
-  hear_voice: 'Hear the voice',
+  my_name_more: 'Only to greet you.',
   sessions_a_day: 'Sessions a day',
   break_seconds: 'Rest between two exercises',
   the_app: 'The app',
@@ -265,8 +257,6 @@ export const en = {
   about_safety: lines.safety.en, // the coach says the same
   about_private:
     'We ask for no email, no phone number and no real name. Only you can see your photos and your progress. Nothing is sold and there are no ads.',
-  about_voice:
-    'If you use Malayalam, your name and the texts of your own exercises are sent to Google’s voice service, which makes the sound.',
   about_delete: 'You can delete everything at any time, at the bottom of this screen.',
   account: 'Account',
   signed_in_as: (name: string) => `Signed in as ${name}`,

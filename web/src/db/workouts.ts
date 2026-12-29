@@ -110,7 +110,6 @@ export async function finishDeletes(only?: string): Promise<void> {
       await db.list.delete(id);
       if (mine) {
         await db.photos.delete(id);
-        await db.clips.where('[of+part]').between([id, ''], [id, '\uffff']).delete();
         await forgetPhotoChanges(id);
         await queue({ kind: 'workout_gone', id });
       } else await queueList(); // a ready-made one only leaves my list

@@ -1,7 +1,7 @@
-import { expect, type Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
 import { EXERCISES } from '../web/src/library';
 import { nameOf } from '../web/src/text/texts';
-import { lines } from '../web/src/voice/lines';
+import { lines, type Phrase, packs } from '../web/src/voice/lines';
 import { resize } from './checks';
 import { test } from './helpers';
 import { coach, exercise, type Language, phase, run, texts } from './phone';
@@ -103,11 +103,10 @@ async function holdClock(page: Page): Promise<void> {
   await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200);
 }
 
-/** The longest line with which the coach cheers. */
-const cheers = Object.values(lines).filter((line) => 'when' in line);
-const longest = (language: Language) =>
-  cheers.reduce((most, { [language]: line }) => (line.length > most.length ? line : most), '');
-const LONGEST = { en: longest('en'), ml: longest('ml') };
+/** The longest kind words that can stand on the screen before a time, and after an exercise. */
+const longest = (all: Phrase[], language: Language) =>
+  all.reduce((most, { [language]: line }) => (line.length > most.length ? line : most), '');
+const BEFORE = [...packs.half, lines.last_one, lines.last_on_side];
 
 const meet = (one: Box, other: Box) =>
   Math.min(one.right, other.right) > Math.max(one.left, other.left) &&
@@ -138,7 +137,7 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
         const { stage, coach, name, count, word, lines, buttons, high } = await look(page);
         const where = `${width} x ${height}, ${moment}`;
         if (high > height) problems.push(`${where}: the page is ${high} high`);
-        if (lines > 1 && moment !== 'a cheer')
+        if (lines > 1 && moment !== 'a kind word')
           problems.push(`${where}: the word is broken into ${lines} lines`);
         for (const { left, right, top, bottom } of buttons) {
           const isInside = left >= 0 && top >= 0 && right <= width && bottom <= height;
@@ -187,14 +186,23 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
     await check('the last time');
     await run(page, phase(page, text.other_side, 3));
     await check('other side');
-    const cheer = page.locator('main span.text-violet');
-    await run(page, async () => !!(await cheer.count()), 250);
-    await cheer.evaluate((words, longest) => {
-      words.textContent = longest;
-    }, LONGEST[language]);
-    await check('a cheer');
-    await time(5);
-    await run(page, async () => !!(await page.getByText(lines.last_relax[language]).count()), 400);
+    /** Shows the longest kind words of this moment instead of those that came. */
+    const kind = async (words: Locator, all: Phrase[]) => {
+      await run(page, async () => !!(await words.count()), 250);
+      await words.evaluate(
+        (words, longest) => {
+          words.textContent = longest;
+        },
+        longest(all, language),
+      );
+    };
+    await kind(page.locator('main span.text-violet'), BEFORE);
+    await check('a kind word');
+    await time(10);
+    await kind(
+      page.getByText(new RegExp(`^(${packs.over.map((each) => each[language]).join('|')})$`)),
+      packs.over,
+    );
     await check('the end');
     await run(page, phase(page, text.rest, 28));
     await check('rest');

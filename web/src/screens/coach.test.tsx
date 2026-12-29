@@ -1,9 +1,9 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
-import { openPhone, readSettings } from '../db';
+import { openPhone } from '../db';
 import { ml } from '../text/ml';
-import { lines } from '../voice/lines';
+import { lines, type Phrase, packs } from '../voice/lines';
 import { run, two } from './test-run';
 import { address, open, tap } from './test-tools';
 
@@ -25,13 +25,12 @@ describe('during a session', () => {
   });
 
   it('names the next exercise in the rest between two', () => {
-    run({ phase: 'break', rep: 0, second: 42, of: 60, say: [] }, {}, { spoken: 'Take a rest.' });
+    run({ phase: 'break', rep: 0, second: 42, of: 60, say: [] });
     open('/go');
     expect(screen.getByRole('heading', { name: 'Next: Wrist curl' })).toBeDefined();
     for (const text of ['Rest', '42', '20 times, hold 10 s']) {
       expect(screen.getByText(text)).toBeDefined();
     }
-    expect(screen.queryByText('Take a rest.')).toBeNull(); // the word is there already, and large
   });
 
   it('says how to do it first, and then "Get ready"', () => {
@@ -48,7 +47,7 @@ describe('during a session', () => {
   });
 
   it('shows the safety line while it is said', () => {
-    const say = [{ say: 'phrase', id: 'safety' } as const];
+    const say = [{ say: 'phrase', phrase: lines.safety } as const];
     const items = two({ description: 'Slowly up.' });
     run({ phase: 'intro', rep: 0, second: 0, say }, {}, { items });
     open('/go');
@@ -56,27 +55,31 @@ describe('during a session', () => {
     expect(screen.queryByText('Slowly up.')).toBeNull();
   });
 
-  it('shows the encouraging line, and the last word of an exercise', () => {
-    run({ phase: 'ready', second: 0, say: [{ say: 'phrase', id: 'early_smooth' }] });
+  const say = (phrase: Phrase) => [{ say: 'phrase', phrase, shown: true } as const];
+  const half = packs.half[0] as Phrase;
+  const over = packs.over[0] as Phrase;
+
+  it('shows the kind word before a time, and after an exercise', () => {
+    run({ phase: 'ready', second: 0, say: say(half) });
     const ready = open('/go');
-    expect(screen.getByText(lines.early_smooth.en)).toBeDefined();
+    expect(screen.getByText(half.en)).toBeDefined();
     ready.unmount();
-    run({ phase: 'relax', second: 0, of: 0 }, {}, { spoken: lines.last_relax.en });
+    run({ phase: 'relax', second: 0, of: 0, say: say(over) });
     open('/go');
     expect(screen.getByText('Relax')).toBeDefined();
-    expect(screen.getByText(lines.last_relax.en)).toBeDefined();
+    expect(screen.getByText(over.en)).toBeDefined();
   });
 
   it('leaves out the side at the end, where the last word needs the room', () => {
     const items = two({ both_sides: true });
-    run({ phase: 'relax', second: 0, of: 0 }, {}, { items, spoken: lines.last_relax.en });
+    run({ phase: 'relax', second: 0, of: 0, say: say(over) }, {}, { items });
     open('/go');
-    expect(screen.getByText(lines.last_relax.en)).toBeDefined();
+    expect(screen.getByText(over.en)).toBeDefined();
     expect(screen.getByText(/first side/).className).toContain('hidden');
   });
 
   it('does not say a word twice where there is no rest', () => {
-    run({ phase: 'relax', second: 0, of: 0 }, {}, { spoken: 'Relax' });
+    run({ phase: 'relax', second: 0, of: 0, say: [{ say: 'phrase', phrase: lines.relax }] });
     open('/go');
     expect(screen.getAllByText('Relax')).toHaveLength(1);
   });
@@ -191,19 +194,6 @@ describe('settings', () => {
     expect(screen.getByText(ml.hold)).toBeDefined();
     await tap('English', 'radio');
     expect(await screen.findByText('Hold')).toBeDefined();
-  });
-
-  it('let people hear a new speed, once it is kept', async () => {
-    let speed = 0;
-    vi.mocked(coach.tryVoice).mockImplementation(async () => {
-      speed = (await readSettings()).speed;
-    });
-    run();
-    open('/go');
-    await tap('Settings');
-    await tap('Slow', 'radio');
-    await waitFor(() => expect(speed).toBe(0.8));
-    expect(coach.tryVoice).toHaveBeenCalledOnce();
   });
 
   it('change the look at once', async () => {

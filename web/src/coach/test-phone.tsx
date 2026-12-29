@@ -2,8 +2,10 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, vi } from 'vitest';
 import type { Line } from '../engine';
+import type { Words } from '../voice/text';
 
 const speaker = vi.hoisted(() => ({
+  words: (): Words => ({ language: 'en', items: [] }),
   say: vi.fn(
     (_lines: Line[]) => new Promise<void>((resolve) => setTimeout(resolve, 100)), // on the fake clock
   ),
@@ -15,9 +17,17 @@ export { speaker };
 
 vi.mock('../voice', async (original) => ({
   ...(await original<typeof import('../voice')>()),
-  createVoice: () => speaker,
-  loadFixedClips: vi.fn(),
+  createVoice: (words: () => Words) => Object.assign(speaker, { words }),
+  loadSounds: vi.fn(),
 }));
+
+/** Everything the coach was asked to say so far, a text for each time. */
+export async function said(): Promise<string[]> {
+  const { textOf } = await import('../voice/text');
+  return speaker.say.mock.calls.map(([lines]) =>
+    lines.map((line) => textOf(line, speaker.words())).join(' '),
+  );
+}
 
 export const MINUTE = 60_000;
 export let db: typeof import('../db');

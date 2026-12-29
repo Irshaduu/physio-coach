@@ -7,7 +7,6 @@ import { newId } from '../id';
 import {
   deleteAccount,
   openPhone,
-  readClip,
   STARTING_NUMBERS,
   saveMe,
   saveProgress,
@@ -123,13 +122,15 @@ describe('saved while the server answers', () => {
     expect(await db.problems.count()).toBe(0);
   });
 
-  it('is sent without waiting for pictures and clips', async () => {
-    await saveMe({ language: 'ml' });
-    const id = await add('One');
+  it('is sent without waiting for pictures', async () => {
+    const id = await add('One', new Blob(['x']));
+    await sync();
+    await db.photos.clear(); // the phone has lost it, so it asks for it again
+    await hourLater();
     let answer = () => {};
-    during(`GET /workouts/${id}/voice/name`, () => new Promise<void>((done) => (answer = done)));
+    during(`GET /workouts/${id}/photo`, () => new Promise<void>((done) => (answer = done)));
     const first = sync();
-    await waitFor(() => expect(server.asked).toContain(`GET /workouts/${id}/voice/name`));
+    await waitFor(() => expect(server.asked).toContain(`GET /workouts/${id}/photo`));
     await add('Two');
     void sync();
     await wait(200);
@@ -224,42 +225,16 @@ describe('who am I', () => {
   });
 });
 
-describe('Malayalam clips', () => {
-  it('never keep the old name’s sound for a name the server refused', async () => {
-    const id = await add('Old');
-    await saveMe({ language: 'ml' });
-    server.instead = (question) =>
-      question === `PUT /workouts/${id}` ? refuse(422, 'invalid') : null;
-    await db.outbox.clear();
-    server.signedIn = server.add(null); // the server has 'Old'
-    await putSetting('bootstrap_at', new Date().toISOString());
-    await save(id, 'New');
-    await sync();
-    expect(await db.problems.count()).toBe(1);
-    expect(await readClip(id, 'name')).toBeNull();
-  });
-
-  it('are fetched although three other names cannot be spoken', async () => {
-    const ids = [];
-    for (const name of ['One', 'Two', 'Three', 'Four']) ids.push(await add(name));
-    await saveMe({ language: 'ml' });
-    const last = ids.sort().at(-1);
-    server.instead = (question) =>
-      question.includes('/voice/') && !question.includes(String(last))
-        ? refuse(503, 'voice_unavailable')
-        : null;
-    await sync();
-    await sync();
-    expect(await db.clips.count()).toBe(1);
-  });
-
-  it('are not kept for somebody who has signed out meanwhile', async () => {
-    const id = await add('One');
+describe('a picture', () => {
+  it('is not kept for somebody who has signed out meanwhile', async () => {
+    const id = await add('One', new Blob(['x']));
     await saveProgress('ravi', 'right');
-    await saveMe({ language: 'ml' });
-    during(`GET /workouts/${id}/voice/name`, signOut);
     await sync();
-    expect(await db.clips.count()).toBe(0);
+    await db.photos.clear();
+    await hourLater();
+    during(`GET /workouts/${id}/photo`, signOut);
+    await sync();
+    expect(await db.photos.count()).toBe(0);
   });
 });
 
