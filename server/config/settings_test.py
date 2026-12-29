@@ -4,7 +4,6 @@ import os
 import tempfile
 
 os.environ.setdefault("LOCAL_DEVELOPMENT", "1")
-os.environ["VOICE_MAKER"] = "fake"
 
 from config.settings import *  # noqa: F403
 

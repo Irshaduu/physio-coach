@@ -11,7 +11,6 @@ from accounts.api import router as accounts
 from config.bootstrap import router as bootstrap
 from config.problems import add_problem_handlers
 from history.api import router as history
-from voice.api import router as voice
 from workouts.api import router as workouts
 
 
@@ -45,4 +44,3 @@ api.add_router("", accounts, tags=["accounts"])
 api.add_router("", bootstrap, tags=["bootstrap"])
 api.add_router("", workouts, tags=["workouts"])
 api.add_router("", history, tags=["history"])
-api.add_router("", voice, tags=["voice"])

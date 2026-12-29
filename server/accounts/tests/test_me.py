@@ -10,7 +10,6 @@ from django.db.models import Model
 from accounts.models import User
 from conftest import Phone, phone_of, problem
 from history.models import SessionItem, WorkoutSession
-from voice.models import VoiceClip
 from workouts.models import ListItem, Workout, WorkoutPhoto
 
 pytestmark = pytest.mark.django_db
@@ -38,8 +37,6 @@ def fill(user: User) -> None:
     now = datetime(2026, 12, 26, 7, 30, tzinfo=UTC)
     workout = Workout.objects.create(id=uuid.uuid4(), owner=user, name="Wrist curl")
     WorkoutPhoto.objects.create(workout=workout, image=b"x")
-    VoiceClip.objects.create(workout=workout, part="name", text="Wrist curl", audio=b"x")
-    VoiceClip.objects.create(user=user, part="person", text="Asha", audio=b"x")
     ListItem.objects.create(
         user=user, workout=workout, position=1, reps=1, hold_seconds=1, rest_seconds=1
     )

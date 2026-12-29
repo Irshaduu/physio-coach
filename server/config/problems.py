@@ -28,9 +28,8 @@ Code = Literal[
     "username_taken",
     "weak_password",
     "wrong_sign_in",
-    # Photos and voice
+    # Photos
     "not_a_photo",
-    "voice_unavailable",
 ]
 
 

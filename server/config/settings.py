@@ -31,7 +31,6 @@ INSTALLED_APPS = [
     "accounts",
     "workouts",
     "history",
-    "voice",
 ]
 
 MIDDLEWARE = [
@@ -115,8 +114,6 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = TOP / "web" / "dist" / "static"
 
-# Which voice maker speaks Malayalam: "gtts", or "fake" in tests.
-VOICE_MAKER = os.environ.get("VOICE_MAKER", "gtts")
 # Google's client ID. Empty: the app hides the Google button.
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 
