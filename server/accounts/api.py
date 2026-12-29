@@ -7,7 +7,7 @@ from ninja.decorators import decorate_view
 
 from accounts.cleaning import DEMO_DAYS, clean_up
 from accounts.demo import make_demo
-from accounts.google import come_back, go, person_of
+from accounts.google import come_back, forget, go, person_of
 from accounts.guests import count_new_guest, enter_as_guest
 from accounts.models import User
 from accounts.people import SignedIn, enter, lock, me
@@ -63,8 +63,11 @@ def sign_in(request: HttpRequest, data: SignInIn) -> Me:
 
 
 @router.post("/auth/sign-out", response=answers(None, status=204))
-def sign_out(request: HttpRequest) -> Status[None]:
+def sign_out(request: HttpRequest, response: HttpResponse, again: bool = False) -> Status[None]:
+    """`again`: the app asks a question first, and then the same person comes in again."""
     logout(request)
+    if not again:
+        forget(response)
     return Status(204, None)
 
 
@@ -83,11 +86,12 @@ def change_me(request: SignedIn, data: MeChange) -> Me:
 
 
 @router.delete("/me", response=answers(None, status=204))
-def delete_me(request: SignedIn) -> Status[None]:
+def delete_me(request: SignedIn, response: HttpResponse) -> Status[None]:
     """Deletes the account and everything that belongs to it."""
     with transaction.atomic():
         lock(request.user).delete()
     logout(request)
+    forget(response)
     return Status(204, None)
 
 

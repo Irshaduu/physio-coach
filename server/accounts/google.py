@@ -10,10 +10,12 @@ No script of Google's runs in the app, and Google hears nothing before somebody 
 """
 
 import json
+import logging
 import secrets
 import time
 from base64 import urlsafe_b64decode, urlsafe_b64encode
 from hashlib import sha256
+from http.client import HTTPException
 from typing import Any, Literal, NamedTuple
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -25,6 +27,8 @@ from django.utils.crypto import constant_time_compare
 
 from accounts.limits import QUARTER, WRONG_PER_ADDRESS, address, count, uncount
 from config.problems import Refused
+
+log = logging.getLogger(__name__)
 
 ASK = "https://accounts.google.com/o/oauth2/v2/auth"
 TOKENS = "https://oauth2.googleapis.com/token"
@@ -65,19 +69,19 @@ def go(request: HttpRequest) -> HttpResponse:
 
 
 def come_back(request: HttpRequest) -> HttpResponse:
-    """Whatever happened at Google, the app goes on from here."""
+    """Whatever happened at Google or here, the app goes on: only there is a way out for people."""
     if request.GET.get("error") == "access_denied":
         answer = _back_to_the_app("cancelled")
     else:
         try:
-            place = address(request)
-            count("wrong address", place, WRONG_PER_ADDRESS, QUARTER)
             person = _who(request)
-            uncount("wrong address", place)
             answer = _back_to_the_app()
             _keep(answer, PROOF, person._asdict(), "Strict")
         except Refused as refused:
             answer = _back_to_the_app(refused.problem.code)
+        except Exception:
+            log.exception("The way back from Google failed")
+            answer = _back_to_the_app("server_error")
     answer.delete_cookie(TRIP, path=PLACE, samesite="Lax")
     return answer
 
@@ -90,11 +94,19 @@ def person_of(request: HttpRequest) -> Person:
     return Person(**said)
 
 
+def forget(answer: HttpResponse) -> None:
+    """Nobody comes in with it any more, for instance the next person at this computer."""
+    answer.delete_cookie(PROOF, path=PLACE, samesite="Strict")
+
+
 def _who(request: HttpRequest) -> Person:
     """Asks Google whose code this is."""
     trip = read(request.COOKIES.get(TRIP, ""), TRIP)
     if not trip or not constant_time_compare(request.GET.get("state", ""), trip["state"]):
         raise _refused()  # somebody else began this trip
+    # Not before that. Any website can send its visitors here, and would use up their tries.
+    place = address(request)
+    count("wrong address", place, WRONG_PER_ADDRESS, QUARTER)
     form = {
         "client_id": settings.GOOGLE_CLIENT_ID,
         "client_secret": settings.GOOGLE_CLIENT_SECRET,
@@ -112,10 +124,11 @@ def _who(request: HttpRequest) -> Person:
         is_new = said["exp"] > time.time() - 30 and constant_time_compare(
             str(said["nonce"]), trip["nonce"]
         )
-    except (OSError, ValueError, LookupError, TypeError) as error:
+    except (OSError, HTTPException, ValueError, LookupError, TypeError) as error:
         raise _refused() from error
     if not (is_ours and is_new and said["sub"]):
         raise _refused()
+    uncount("wrong address", place)
     name = said.get("given_name")
     return Person(str(said["sub"]), name if isinstance(name, str) else "")
 

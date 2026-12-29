@@ -22,7 +22,19 @@ export function CoachScreen() {
   const run = useRun();
   const [isRunning] = useState(!!run); // not after a reload: then the session waits on Home
   if (!isRunning) return <Navigate to="/" replace />;
-  return run && <Coach run={run} />;
+  return run ? <Coach run={run} /> : <Gone />;
+}
+
+const TO_DONE = 300;
+
+/** The session is over: Stop is on its way to /done, or another tab has ended it, and there is Home. */
+function Gone() {
+  const goHome = useEffectEvent(useGoHome());
+  useEffect(() => {
+    const timer = setTimeout(() => goHome(), TO_DONE);
+    return () => clearTimeout(timer);
+  }, []);
+  return null;
 }
 
 /** Shaky hands tap twice. The second tap within half a second does nothing. */

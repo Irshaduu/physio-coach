@@ -28,6 +28,7 @@ export type RunView = {
 };
 
 const AFTER_THE_SCREEN = 1500; // the sounds are fetched a little later than the screen
+const AGAIN = 10_000; // when one of them did not come
 
 let watching = 0; // how many places show the session
 
@@ -65,8 +66,21 @@ export function useVoice(): void {
   useEffect(() => speakIn(language), [language]);
   useEffect(() => {
     if (!list) return;
-    const timer = setTimeout(() => void loadSounds(language, itemsOfList(list)), AFTER_THE_SCREEN);
-    return () => clearTimeout(timer);
+    let isOver = false;
+    let timer = 0;
+    const load = async () => {
+      clearTimeout(timer);
+      const isThere = await loadSounds(language, itemsOfList(list));
+      clearTimeout(timer);
+      if (!isThere && !isOver && navigator.onLine) timer = window.setTimeout(load, AGAIN);
+    };
+    timer = window.setTimeout(load, AFTER_THE_SCREEN);
+    window.addEventListener('online', load);
+    return () => {
+      isOver = true;
+      clearTimeout(timer);
+      window.removeEventListener('online', load);
+    };
   }, [language, list]);
 }
 

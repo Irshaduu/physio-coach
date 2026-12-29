@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { continueSession, type OpenSession } from '../coach';
 import { useText } from '../text';
@@ -8,12 +9,18 @@ import { howFar } from './session-now';
 export function ContinueBar({ open }: { open: OpenSession }) {
   const text = useText();
   const navigate = useNavigate();
+  const isGoing = useRef(false); // shaky hands tap twice
   const item = open.items[open.cue.item];
   if (!item) return null;
+  const goOn = () => {
+    if (isGoing.current) return;
+    isGoing.current = true;
+    void continueSession().then(() => navigate('/go'));
+  };
   return (
     <button
       type="button"
-      onClick={() => void continueSession().then(() => navigate('/go'))}
+      onClick={goOn}
       className="flex min-h-16 w-full items-center gap-3 rounded-full bg-raised py-1.5 pr-5 pl-2 text-left shadow-card outline-2 outline-go -outline-offset-2 transition-transform duration-200 ease-out active:scale-[.985]"
     >
       <span className="grid size-12 flex-none place-items-center rounded-full bg-linear-to-b from-go-top to-go text-on-go">

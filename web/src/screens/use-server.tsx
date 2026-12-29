@@ -10,6 +10,7 @@ export const NoServer = () => review[useLanguage()].no_server;
 
 export type Refusal = Extract<Outcome, { ok: false }>;
 type Action = (options: { drop?: boolean }) => Promise<Outcome>;
+const BROKEN: Refusal = { ok: false, code: 'server_error' };
 
 export function problemText({ code, field }: Refusal, text: Texts): string {
   if (code === 'invalid') {
@@ -45,7 +46,8 @@ export function useServer(onDone: () => void, before: Refusal | null = null) {
     running.current = true;
     setBusy(true);
     setRefusal(null);
-    const outcome = await action(drop ? { drop } : {});
+    // It never throws because of the server, but it can when the phone is full.
+    const outcome = await action(drop ? { drop } : {}).catch(() => BROKEN);
     running.current = false;
     setBusy(false);
     if (outcome.ok) onDone();

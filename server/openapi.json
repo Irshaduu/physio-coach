@@ -436,7 +436,18 @@
    "post": {
     "operationId": "sign_out",
     "summary": "Sign Out",
-    "parameters": [],
+    "parameters": [
+     {
+      "in": "query",
+      "name": "again",
+      "schema": {
+       "default": false,
+       "title": "Again",
+       "type": "boolean"
+      },
+      "required": false
+     }
+    ],
     "responses": {
      "204": {
       "description": "No Content"
@@ -492,6 +503,7 @@
       }
      }
     },
+    "description": "`again`: the app asks a question first, and then the same person comes in again.",
     "tags": [
      "accounts"
     ],

@@ -136,6 +136,16 @@ describe('both sides', () => {
     expect(following(run, [both({ reps: 3 }), b]).goes_on).toBe('a ready 2, side 2');
   });
 
+  it('gives the second side as many times as the first one had', () => {
+    for (const reps of [3, 6]) {
+      expect(following(run, [both({ reps }), b])).toEqual({
+        items: ['a 5/2x4', 'b 0/4'],
+        goes_on: 'a ready 2, side 2',
+      });
+    }
+    expect(followPlan(run, [both({ hold_seconds: 9 }), b], BREAK).items[0]?.hold_seconds).toBe(9);
+  });
+
   it('says again that it is the other side when it was cut off there', () => {
     const change = waiting([both(), b], { of: 'a', phase: 'switch', side: 2, done: [4, 0] });
     expect(following(change, [both(), b]).goes_on).toBe('a switch 0, side 2');

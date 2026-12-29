@@ -34,7 +34,9 @@ export function followPlan(run: Run, list: ListEntry[], break_seconds: number): 
     } else if (index < reached) {
       keep(old); // also when somebody had skipped it
     } else if (index === reached) {
-      if (reps < repsOf(planned)) middle = planned;
+      // The second side gets as many times as the first one had.
+      const now = at.side === 2 && planned.both_sides ? { ...planned, reps: old.reps } : planned;
+      if (reps < repsOf(now)) middle = now;
       else keep(onlyDone(old, reps));
     }
   }

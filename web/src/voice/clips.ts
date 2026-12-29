@@ -28,7 +28,7 @@ const USUAL = { exercises: 5, times: 10 };
 /** What was read once stays in memory: a session needs the same few sounds again and again. */
 const known = new Map<string, Promise<Blob | null>>();
 let wanted: string[] = [];
-let isLoading = false;
+let loading: Promise<boolean> | null = null;
 let tidied: Promise<void> | undefined;
 
 /**
@@ -89,24 +89,32 @@ export function neededFor(language: Language, items: Item[]): string[] {
 }
 
 /**
- * Gets all of that onto the phone. Call it whenever the language or the plan changes. Without
- * internet it stops, and the next call goes on from there.
+ * Gets all of that onto the phone. Call it whenever the language or the plan changes. False: an
+ * answer was lost, or there is no internet. The next call goes on from there.
  */
-export async function loadSounds(language: Language, items: Item[]): Promise<void> {
+export function loadSounds(language: Language, items: Item[]): Promise<boolean> {
   wanted = neededFor(language, items).map((text) => clipFile(text, language));
-  if (isLoading) return; // it goes on with what is wanted now
-  isLoading = true;
-  tidied ??= tidyUp();
-  await tidied;
-  await Promise.all(Array.from({ length: AT_ONCE }, loadNext));
-  isLoading = false;
+  // One that is going on goes on with what is wanted now.
+  loading ??= loadAll().finally(() => {
+    loading = null;
+  });
+  return loading;
 }
 
-async function loadNext(): Promise<void> {
+async function loadAll(): Promise<boolean> {
+  tidied ??= within(TO_READ, tidyUp(), undefined);
+  await tidied;
+  const all = await Promise.all(Array.from({ length: AT_ONCE }, loadNext));
+  return all.every(Boolean);
+}
+
+async function loadNext(): Promise<boolean> {
   try {
     for (let file = wanted.shift(); file; file = wanted.shift()) await fileOf(file);
+    return true;
   } catch {
-    wanted = []; // no internet, or no room
+    wanted = []; // the others would only wait for the same
+    return false;
   }
 }
 
@@ -128,7 +136,7 @@ async function tidyUp(): Promise<void> {
 
 async function load(file: string): Promise<Blob | null> {
   const address = FOLDER + file;
-  const cache = await openKept();
+  const cache = await within(TO_READ, openKept(), null);
   const kept = await within(TO_READ, Promise.resolve(cache?.match(address)).then(bytesOf), null);
   if (kept) return soundFrom(kept);
   const answer = await fetch(address, { signal: AbortSignal.timeout(TO_LOAD) });

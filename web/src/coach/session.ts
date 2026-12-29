@@ -39,7 +39,7 @@ export type Waiting = { run: Run; away: boolean };
 
 let live: Live | null = null; // in this app, also when it is over
 let left: Run | null = null; // found on the phone
-let starting = false;
+let starting: Promise<void> | null = null;
 let isPaused = false; // pressed while it was starting
 let onPhone: string | null = null; // the session that the phone is known to have
 let saving: Promise<void> = Promise.resolve(); // one after the other
@@ -100,8 +100,8 @@ export function continueSession(skips = false): Promise<void> {
 }
 
 export function pause(): void {
-  if (starting) isPaused = true;
-  else live?.runner.pause();
+  if (live?.state.status === 'running') live.runner.pause();
+  else if (starting) isPaused = true;
 }
 
 export function skip(): void {
@@ -130,8 +130,9 @@ export async function look(): Promise<void> {
   const run = await loadRun();
   const mine = openLive();
   const known = mine?.state.status === 'paused' && onPhone === mine.run.session_id;
-  if (known && run?.session_id !== onPhone) {
-    forget(); // somebody else uses this phone now, or another tab ended it
+  const isNewer = !!run && !!mine && run.last_active_at > mine.run.last_active_at;
+  if (known && (run?.session_id !== onPhone || isNewer)) {
+    forget(); // somebody else uses this phone now, or another tab has ended it or gone on with it
   } else if (mine) {
     if (tooOld(mine.run)) mine.runner.stop();
     return;
@@ -147,18 +148,17 @@ export async function look(): Promise<void> {
   publish();
 }
 
-/** Only one at a time, so a double tap starts one session. */
-async function begin(work: () => Promise<void>): Promise<void> {
+/** Only one at a time: a double tap starts one session, and both taps are answered when it is there. */
+function begin(work: () => Promise<void>): Promise<void> {
   isPaused = false;
-  if (starting || live?.state.status === 'running') return;
+  if (starting) return starting;
+  if (live?.state.status === 'running') return Promise.resolve();
   voice.unlock();
-  starting = true;
-  try {
-    await work();
-  } finally {
-    starting = false;
+  starting = work().finally(() => {
+    starting = null;
     publish();
-  }
+  });
+  return starting;
 }
 
 async function startNew() {
@@ -197,7 +197,6 @@ function play(run: Run, how: 'new' | 'again' | 'skip') {
   const mine: Live = { run, cues, state, runner };
   live = mine;
   left = null;
-  starting = false;
   runner.start({ index, done }, how === 'again' ? againAt(cues[index]) : []);
   if (how === 'skip') runner.skip();
   if (isPaused) runner.pause();

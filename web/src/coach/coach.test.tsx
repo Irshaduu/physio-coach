@@ -27,13 +27,15 @@ describe('starting', () => {
     expect(unlocked).toEqual([1]);
   });
 
-  it('makes one session of a double tap', async () => {
+  it('makes one session of a double tap, and answers both when it is there', async () => {
     const screen = show();
+    const running: unknown[] = [];
     act(() => {
-      void coach.startSession();
-      void coach.startSession();
+      for (const _ of [1, 2]) {
+        void coach.startSession().then(() => running.push(screen.current.run?.state.status));
+      }
     });
-    await waitFor(() => expect(screen.current.run).not.toBeNull());
+    await waitFor(() => expect(running).toEqual(['running', 'running']));
     act(() => void coach.startSession());
     await pass(50);
     expect((await said()).filter((text) => text.includes(lines.safety.en))).toHaveLength(1);
@@ -224,6 +226,30 @@ describe('what somebody has chosen', () => {
     expect(screen.current.run?.state.status).toBe('running');
     await until(screen, 'relax');
     expect((await said()).at(-1)).toBe(lines.relax.ml);
+  });
+
+  it('its sounds are fetched again until all of them are there, and at once with internet', async () => {
+    const { loadSounds } = await import('../voice');
+    const load = vi.mocked(loadSounds).mockResolvedValue(false);
+    const { result, unmount } = renderHook(() => {
+      coach.useVoice();
+      return db.useList();
+    });
+    await waitFor(() => expect(result.current).toHaveLength(2));
+    await pass(2000);
+    expect(load).toHaveBeenCalledTimes(1);
+    await pass(10_000);
+    expect(load).toHaveBeenCalledTimes(2);
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(load).toHaveBeenCalledTimes(3);
+    load.mockResolvedValue(true);
+    await pass(10_000);
+    expect(load).toHaveBeenCalledTimes(4);
+    await pass(60_000); // all is there: nothing runs any more
+    expect(load).toHaveBeenCalledTimes(4);
+    unmount();
+    act(() => void window.dispatchEvent(new Event('online')));
+    expect(load).toHaveBeenCalledTimes(4);
   });
 
   it('the rest between two exercises, also when it is changed in a pause', async () => {

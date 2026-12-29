@@ -42,6 +42,16 @@ describe('the voice', () => {
     expect(await time(voice().say(HOLD))).toBe(400); // one word
   });
 
+  it('gives each second of a hold its tone in time when no sound comes', async () => {
+    vi.mocked(clips.soundOf).mockReturnValue(new Promise(() => {}));
+    const coach = voice();
+    for (const n of [1, 2, 3]) {
+      void coach.say([{ say: 'count', n }]);
+      await vi.advanceTimersByTimeAsync(1000);
+    }
+    expect(player().played).toEqual(['audio/wav', 'audio/wav', 'audio/wav']);
+  });
+
   it('ends a sound one second after its length at the latest', async () => {
     vi.spyOn(FakeAudio.prototype, 'play').mockImplementation(async function (this: FakeAudio) {
       clearTimeout(this.timer);

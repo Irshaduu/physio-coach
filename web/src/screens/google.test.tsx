@@ -128,6 +128,13 @@ describe('the way back', () => {
     expect(screen.getByRole('link', { name: 'Go to Home' })).toBeDefined();
   });
 
+  it('has a way out also when the phone is full', async () => {
+    vi.mocked(phone.withGoogle).mockRejectedValue(new DOMException('no room'));
+    back();
+    expect(await screen.findByText('That did not work. Please try again.')).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Go to Home' })).toBeDefined();
+  });
+
   it('asks before changes of another person are dropped', async () => {
     vi.mocked(phone.withGoogle).mockResolvedValueOnce({ ok: false, code: 'others_waiting' });
     back();

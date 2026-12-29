@@ -122,7 +122,7 @@ async function enter(path: string, body: object, { drop = false }: SignInOptions
 
     if (await isSamePerson(me, answer.data)) await becomeMe(answer.data);
     else if (!(await replaceMe(answer.data, { drop: drop || me?.is_demo }))) {
-      await ask('POST', '/auth/sign-out'); // nobody is signed in until the user has decided
+      await ask('POST', '/auth/sign-out?again=true'); // nobody is signed in until the user has decided
       return { ok: false, code: 'others_waiting' };
     }
     await meet({ now: true });

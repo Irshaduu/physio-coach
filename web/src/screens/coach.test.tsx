@@ -218,6 +218,14 @@ it('leads to the end when the app has closed the session itself, after more than
   expect(screen.getByText('You did 55% of your plan.')).toBeDefined();
 });
 
+it('leads to Home when another tab has ended the session', async () => {
+  run();
+  const { askAgain } = open('/go');
+  vi.mocked(coach.useRun).mockReturnValue(null);
+  askAgain();
+  await waitFor(() => expect(address()).toBe('/'));
+});
+
 it('opens Finished by itself at the end, then Home', async () => {
   run({}, { status: 'finished', done: [20, 20] });
   open('/go');

@@ -105,7 +105,16 @@ db.version(1).stores({
 // The voice comes with the app now, at one speed for everybody.
 db.version(2)
   .stores({ clips: null })
-  .upgrade((phone) => phone.table('settings').bulkDelete(['voice', 'speed']));
+  .upgrade(async (phone) => {
+    const settings = phone.table('settings');
+    await settings.bulkDelete(['voice', 'speed']);
+    // A session that waits goes on. It has the same steps as before, only other words.
+    const left = await settings.get('run');
+    if (!left) return;
+    const { first_session, ...run } = left.value;
+    const value = { break_seconds: 60, ...run, nth: first_session ? 0 : 1 };
+    await settings.put({ key: 'run', value });
+  });
 
 /** What the tables answered last, for `useAnswer`. */
 export const answers = new Map<string, unknown>();

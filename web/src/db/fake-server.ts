@@ -139,7 +139,7 @@ export class FakeServer {
       Object.assign(person.me, { username: body.username, is_guest: false });
       return json(200, person.me);
     }
-    if (question === 'POST /auth/sign-out' || question === 'DELETE /me') {
+    if (question.startsWith('POST /auth/sign-out') || question === 'DELETE /me') {
       if (question === 'DELETE /me') this.people = this.people.filter((each) => each !== person);
       this.signedIn = null;
       return nothing();

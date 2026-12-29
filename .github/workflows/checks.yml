@@ -69,7 +69,7 @@ jobs:
   whole-app:
     name: Whole app, ${{ matrix.phone }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25 # 8 of them on a usual day; on a slow one the iPhone's engine takes 10 to install
     strategy:
       fail-fast: false # the other phone is still worth knowing
       matrix:

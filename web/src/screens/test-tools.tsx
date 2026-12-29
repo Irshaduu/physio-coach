@@ -23,12 +23,15 @@ function Address() {
 export function open(
   address: string | { pathname: string; search?: string; state?: unknown } = '/',
 ) {
-  return render(
+  const app = () => (
     <MemoryRouter initialEntries={[address]}>
       <Screens />
       <Address />
-    </MemoryRouter>,
+    </MemoryRouter>
   );
+  const shown = render(app());
+  /** Asks everything once more, when a test has changed an answer. */
+  return { ...shown, askAgain: () => shown.rerender(app()) };
 }
 
 export const address = () => screen.getByTestId('address').textContent;

@@ -8,6 +8,7 @@ export { loadSounds } from './clips';
 export { textOf } from './text';
 
 const TO_FETCH = 1500; // a sound, possibly from the internet
+const TO_FETCH_A_SECOND = 400; // that one has to begin while its second lasts
 const TONE = 0.4;
 
 /**
@@ -41,7 +42,8 @@ export function createVoice(words: () => Words): Speaker & { unlock(): void } {
       if (line.say === 'nothing') await hear(() => quiet(line.seconds * 1000));
       const text = textOf(line, words());
       if (!text) continue;
-      const sound = await within(TO_FETCH, soundOf(text, words().language), null);
+      const wait = line.say === 'count' ? TO_FETCH_A_SECOND : TO_FETCH;
+      const sound = await within(wait, soundOf(text, words().language), null);
       if (sound && (await hear(() => playSound(sound)))) continue;
       if (!toned) await hear(() => playSound(tone(TONE)));
       toned = true;

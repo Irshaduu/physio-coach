@@ -125,6 +125,29 @@ describe('keeping them on the phone', () => {
     expect(clips.asked).toHaveBeenCalledTimes(count); // it stayed in memory
   });
 
+  it('says whether all is there, and gets only what is missing the next time', async () => {
+    const clips = await phone();
+    const needed = new Set(clips.neededFor('en', [])).size;
+    clips.asked.mockRejectedValueOnce(new TypeError('lost'));
+    expect(await clips.loadSounds('en', [])).toBe(false);
+    const first = clips.asked.mock.calls.length;
+    expect(first).toBeLessThan(needed);
+    expect(await Promise.all([clips.loadSounds('en', []), clips.loadSounds('en', [])])).toEqual([
+      true,
+      true,
+    ]);
+    expect(clips.kept.size).toBe(needed);
+    expect(clips.asked).toHaveBeenCalledTimes(needed + 1); // each of them once, and the lost one again
+  });
+
+  it('does not wait for ever for the phone', async () => {
+    const clips = await phone();
+    const never = () => new Promise<never>(() => {});
+    Object.assign(clips.places, { open: never, delete: never });
+    expect(await hold(clips)).toMatch(/^sound/);
+    expect(await clips.loadSounds('en', [])).toBe(true);
+  }, 20_000);
+
   it('gives up quietly without internet and tries again the next time', async () => {
     const clips = await phone({ internet: false });
     await clips.loadSounds('en', []);

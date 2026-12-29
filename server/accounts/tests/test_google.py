@@ -4,11 +4,13 @@ import json
 import time
 import uuid
 from base64 import urlsafe_b64encode
+from http.client import IncompleteRead
 from typing import Any
 from urllib.parse import parse_qsl, urlsplit
 
 import pytest
 from django.core import signing
+from django.db import OperationalError
 
 from accounts import google
 from accounts.models import Counter, User
@@ -266,9 +268,21 @@ def test_nonsense_from_google(answer: bytes, there: Google):
     assert come_back(Phone(), there) == REFUSED
 
 
-def test_google_does_not_answer(there: Google):
-    there.answer = TimeoutError()
+@pytest.mark.parametrize("error", [TimeoutError(), IncompleteRead(b"{")])
+def test_google_does_not_answer(error: Exception, there: Google):
+    there.answer = error
     assert come_back(Phone(), there) == REFUSED
+
+
+def test_there_is_a_way_back_also_when_our_own_server_breaks(
+    there: Google, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+):
+    def no_database(*_: object) -> None:
+        raise OperationalError("no answer")
+
+    monkeypatch.setattr(google, "count", no_database)
+    assert come_back(Phone(), there) == "/google?problem=server_error"
+    assert "no answer" in caplog.text
 
 
 @pytest.mark.parametrize("changes", [{"state": "x"}, {"state": ""}, {"state": "ü"}])
@@ -314,6 +328,25 @@ def test_without_both_keys_it_is_off(missing: str, settings: Any):
     setattr(settings, missing, "")
     answer = Phone().get("/api/auth/google/start")
     assert answer.headers["Location"] == REFUSED
+
+
+def test_signing_out_forgets_what_google_said(there: Google):
+    phone = Phone()
+    google_with(phone, there)
+    # The app asks something first, and then the same person comes in again.
+    assert phone.ask("POST", "/auth/sign-out?again=true").status_code == 204
+    assert enter(phone).status_code == 200
+    for method, path in [("POST", "/auth/sign-out"), ("DELETE", "/me")]:
+        google_with(phone, there)
+        assert phone.ask(method, path).status_code == 204
+        assert problem(enter(phone)) == (400, "google_refused")  # the next one at this computer
+
+
+def test_another_website_cannot_use_up_somebodys_tries(user: User):
+    for _ in range(40):
+        assert Phone().get(RETURN).headers["Location"] == REFUSED  # as a picture on its page
+    data = {"username": "asha", "password": "a long password"}
+    assert Phone().ask("POST", "/auth/sign-in", data).status_code == 200
 
 
 def test_refused_ones_are_limited(there: Google):

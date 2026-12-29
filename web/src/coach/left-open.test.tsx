@@ -182,6 +182,30 @@ describe('a session that is paused', () => {
   });
 });
 
+it('goes on from what a second tab has done meanwhile', async () => {
+  const first = await press(coach.startSession);
+  const one = coach;
+  await countTo(first, 3);
+  act(one.pause);
+  await openTab(); // from here on `coach` is the second one
+  const second = show();
+  await waitFor(() => expect(left(second.current)).toBe('Curl 2 of 10'));
+  act(() => void coach.continueSession());
+  await waitFor(() => expect(second.current.run?.state.status).toBe('running'));
+  await countTo(second, 8);
+  act(coach.pause);
+  await pass(100);
+  front();
+  await waitFor(() => expect(left(first.current)).toBe('Curl 7 of 10'));
+  act(() => void one.continueSession());
+  await waitFor(() => expect(first.current.run?.cue).toMatchObject({ phase: 'ready', rep: 8 }));
+  act(() => {
+    one.pause();
+    one.stop();
+  });
+  expect(await sessions()).toMatchObject([{ status: 'stopped', done: 7 }]);
+}, 20_000);
+
 it('is closed by Start in a second tab, which keeps the reps done until then', async () => {
   const screen = await press(coach.startSession);
   await countTo(screen, 3);
