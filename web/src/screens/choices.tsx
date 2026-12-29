@@ -1,15 +1,14 @@
-/** What can be chosen in more than one place: in Me, on the first screen and during a session. */
+/** What can be chosen in Me about the app itself. */
 import { saveMe } from '../db';
 import { useLanguage, useText } from '../text';
 import { chooseTheme, type Theme, useTheme } from '../theme';
 import { Choice } from '../ui/choice';
 import { LANGUAGES } from '../ui/language-button';
 
-export function LanguageChoice({ quiet }: { quiet?: boolean }) {
+export function LanguageChoice() {
   return (
     <Choice
       label={useText().language}
-      quiet={quiet}
       value={useLanguage()}
       options={(['en', 'ml'] as const).map((value) => ({
         value,

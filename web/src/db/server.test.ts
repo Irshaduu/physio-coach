@@ -103,7 +103,7 @@ describe('signing in', () => {
       server.signedIn = second;
       return Response.json({ ...second.me, username: null });
     };
-    expect(await withGoogle('signed')).toMatchObject({ code: 'others_waiting' });
+    expect(await withGoogle()).toMatchObject({ code: 'others_waiting' });
     expect(second.workouts.size).toBe(0);
   });
 

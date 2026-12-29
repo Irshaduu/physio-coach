@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
 import { staticAddress } from '../db';
 import { type ExerciseSet, exercisesOf, picturePath } from '../library';
 import { type Language, nameOf, type Texts } from '../text';
 import { Icon } from '../ui/icon';
 import { Picture } from '../ui/stage';
 import { addToPlan } from './chosen';
+import { useGoHome } from './go-home';
 
 type SetsProps = {
   sets: ExerciseSet[];
@@ -12,31 +14,45 @@ type SetsProps = {
   language: Language;
 };
 
-/** Exercises that go well together: one tap, and the plan is ready. */
+/** Exercises that go well together. */
 export function ExerciseSets({ sets, mine, text, language }: SetsProps) {
   if (!sets.length) return null;
   return (
     <section>
-      <h2 className="mb-3">{text.ready_sets}</h2>
-      <ul className="no-bar relative -mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 desk:mx-0 desk:grid desk:grid-cols-2 desk:gap-4 desk:overflow-visible desk:px-0 broad:grid-cols-3">
+      <h2>{text.ready_sets}</h2>
+      {/* Above the sets: it has to be seen before somebody takes one. */}
+      <p className="mt-1 mb-3 leading-snug text-soft">{text.ask_first}</p>
+      <ul className="grid grid-cols-1 gap-3 desk:grid-cols-2 desk:gap-4 broad:grid-cols-3">
         {sets.map((set) => (
-          <li key={set.id} className="w-[min(18.5rem,82vw)] flex-none snap-start desk:w-auto">
+          <li key={set.id} className="min-w-0">
             <SetCard set={set} mine={mine} text={text} language={language} />
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-soft">{text.ask_first}</p>
     </section>
   );
 }
 
-const SHOWN = 3; // pictures: a large one and two beside it
+const SHOWN = 3; // pictures: on a phone in one row, so that two sets are in sight; else one is large
 
 function SetCard({ set, mine, text, language }: Omit<SetsProps, 'sets'> & { set: ExerciseSet }) {
   const exercises = exercisesOf(set);
   const missing = exercises.filter(({ id }) => !mine.has(id));
+  const goHome = useGoHome({ stays: true });
+  const [taken, setTaken] = useState(false);
   const ml = language === 'ml';
   const name = nameOf(set, language);
+  /** One tap: the exercises are in the plan, and Home is there with Start. */
+  const take = () => {
+    if (!missing.length) return;
+    setTaken(true);
+    // On a full phone it stays here, and the app says why.
+    addToPlan(missing.map(({ id }) => id)).catch(() => setTaken(false));
+  };
+  useEffect(() => {
+    // Not a moment earlier, or Home would still be empty when it opens.
+    if (taken && !missing.length) goHome();
+  });
   return (
     <div className="surface flex h-full flex-col overflow-hidden">
       <div className="grid grid-cols-3 gap-0.5">
@@ -46,7 +62,7 @@ function SetCard({ set, mine, text, language }: Omit<SetsProps, 'sets'> & { set:
             name={exercise.name}
             photo={staticAddress(picturePath(exercise))}
             drawn
-            className={index ? '' : 'col-span-2 row-span-2'}
+            className={index ? '' : 'desk:col-span-2 desk:row-span-2'}
           >
             {index === SHOWN - 1 && exercises.length > SHOWN && (
               <span className="absolute inset-0 grid place-items-center bg-ground/70 text-xl font-semibold">
@@ -64,7 +80,7 @@ function SetCard({ set, mine, text, language }: Omit<SetsProps, 'sets'> & { set:
         <button
           type="button"
           aria-disabled={!missing.length}
-          onClick={() => addToPlan(missing.map(({ id }) => id))}
+          onClick={take}
           className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-raised px-4 font-medium text-green outline outline-line -outline-offset-1 transition-transform duration-200 ease-out active:scale-[.97] aria-disabled:text-soft"
         >
           <Icon name={missing.length ? 'plus' : 'done'} size={18} />

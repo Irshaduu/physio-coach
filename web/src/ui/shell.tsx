@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { useOpenSession } from '../coach';
+import { useIsNew } from '../db';
 import { ContinueBar } from '../screens/continue-bar';
 import { useText } from '../text';
 import { Icon } from './icon';
@@ -18,7 +19,10 @@ export function Shell() {
   const { pathname } = useLocation();
   const main = TABS.includes(pathname);
   const open = useOpenSession();
+  const isNew = useIsNew();
   const waits = main && pathname !== '/' && open; // Home has its own large button
+  // The first page of all has the whole screen: there is nothing yet in the four places.
+  if (pathname === '/' && isNew !== false && !open) return <Outlet />;
   const places = [
     { to: '/', name: text.tab_home, icon: 'home' },
     { to: '/exercises', name: text.tab_exercises, icon: 'exercises' },
@@ -31,7 +35,7 @@ export function Shell() {
         className={`sticky bottom-0 z-20 order-last h-(--nav) border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] desk:fixed desk:inset-y-0 desk:left-0 desk:flex desk:h-auto desk:flex-col desk:w-(--side) desk:border-t-0 desk:border-r desk:bg-transparent desk:px-2.5 desk:py-7 broad:px-4 ${main ? '' : 'hidden'}`}
       >
         <div className="hidden justify-center pb-7 desk:flex broad:justify-start broad:px-3 broad:pb-9">
-          <Brand />
+          <Brand word="desk:sr-only broad:not-sr-only" />
         </div>
         <div className="mx-auto grid h-full max-w-xl grid-cols-4 desk:mx-0 desk:h-auto desk:max-w-none desk:grid-cols-1 desk:gap-1.5">
           {places.map((place) => (

@@ -8,7 +8,7 @@ export { STARTING_NUMBERS } from '../library';
 export { forgetDraft, keepDraft, readDraft } from './draft';
 export { READY, staticAddress } from './library';
 export { LIMITS } from './limits';
-export { dismissProblem, openPhone, saveMe, saveSettings } from './me';
+export { dismissProblem, goOnAsGuest, openPhone, saveMe, saveSettings } from './me';
 export {
   countSessions,
   readList,
@@ -16,6 +16,7 @@ export {
   readSettings,
   useFinishedOnce,
   useHasSessions,
+  useIsNew,
   useList,
   useMe,
   useNeedsSignIn,
@@ -28,6 +29,7 @@ export {
 export { useNotSaved } from './schema';
 export {
   deleteAccount,
+  isServerThere,
   leaveDemo,
   saveProgress,
   signIn,

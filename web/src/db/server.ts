@@ -1,6 +1,7 @@
 /** Everything a person does that needs the server. Nothing here throws: see Outcome. */
 import type { Me } from '../api/types';
 import { endedSession } from '../coach/ended';
+import { phoneLanguage } from '../text/texts';
 import { locked } from './lock';
 import { openPhone, saveMe } from './me';
 import { type Answer, ask, isSignedOut, type Refusal } from './request';
@@ -17,9 +18,18 @@ type SignInOptions = { drop?: boolean };
 
 const DONE: Outcome = { ok: true };
 
-/** Signs in with Google, or links Google to whoever is signed in. */
-export async function withGoogle(credential: string, options?: SignInOptions): Promise<Outcome> {
-  return enter('/auth/google', { credential }, options);
+/** Whether our server answers. It also wakes it. */
+export async function isServerThere(): Promise<boolean> {
+  return (await ask('GET', '/health')).ok;
+}
+
+/**
+ * Signs in whoever has just chosen an account at Google, or links Google to whoever is signed in. The
+ * server knows who that is from a cookie, see server/accounts/google.py.
+ */
+export async function withGoogle(options?: SignInOptions): Promise<Outcome> {
+  const language = (await getSetting('me'))?.language ?? phoneLanguage();
+  return enter('/auth/google', { language }, options);
 }
 
 export async function signIn(

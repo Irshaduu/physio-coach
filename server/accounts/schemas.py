@@ -5,6 +5,8 @@ from ninja import Field, Schema
 
 from config.text import Text
 
+NAME_LENGTH = 60
+
 Language = Literal["en", "ml"]
 DailyGoal = Literal[1, 2, 3]
 
@@ -36,7 +38,9 @@ class DemoIn(Schema):
 
 
 class GoogleIn(Schema):
-    credential: str = Field(min_length=1, max_length=4096)
+    """Who it is stands in a cookie, see accounts/google.py."""
+
+    language: Language  # that of the phone, for a new account
 
 
 class SaveIn(Schema):
@@ -52,6 +56,6 @@ class SignInIn(Schema):
 class MeChange(Schema):
     """Only what is sent changes."""
 
-    name: Text | None = Field(None, max_length=60)
+    name: Text | None = Field(None, max_length=NAME_LENGTH)
     language: Language | None = None
     daily_goal: DailyGoal | None = None

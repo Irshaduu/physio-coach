@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router';
 import { signIn, useMe } from '../db';
 import { useText } from '../text';
+import { ButtonLink } from '../ui/button';
 import { Screen } from '../ui/screen';
 import { AccountForm } from './account-form';
 import { NO_SERVER, NoServer } from './use-server';
@@ -20,12 +21,16 @@ export function SignInScreen() {
         ) : (
           <AccountForm
             isNew={false}
-            or={text.or_sign_in}
             submit={text.title_sign_in}
             username={username ?? ''}
             send={signIn}
             onDone={() => navigate('/', { replace: true })}
           />
+        )}
+        {!username && (
+          <ButtonLink look="text" to="/save" replace>
+            {text.need_account}
+          </ButtonLink>
         )}
       </WithCoach>
     </Screen>

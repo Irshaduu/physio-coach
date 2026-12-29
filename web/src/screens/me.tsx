@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import type { Me } from '../api/types';
 import { LIMITS, saveMe, saveSettings, useMe, useSettings } from '../db';
 import { useText } from '../text';
@@ -44,6 +45,12 @@ export function MeScreen() {
                 <p className="text-ink">{text.about_safety}</p>
                 <p>{text.about_private}</p>
                 <p>{text.about_delete}</p>
+                <Link
+                  to="/privacy"
+                  className="flex min-h-12 items-center self-start font-medium text-green"
+                >
+                  {text.about_more}
+                </Link>
               </div>
             </Group>
             <Group icon="leave" name={text.account}>

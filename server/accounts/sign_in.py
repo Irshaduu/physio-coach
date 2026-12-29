@@ -9,15 +9,16 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
 from django.http import HttpRequest
 
-from accounts.limits import address, count, uncount
+from accounts.google import Person
+from accounts.limits import QUARTER, WRONG_PER_ADDRESS, address, count, uncount
 from accounts.models import User
 from accounts.moving import move_guest
 from accounts.people import NOT_CHOSEN, enter, has_username, lock, stay, username_for
+from accounts.schemas import NAME_LENGTH
 from config.problems import Refused
+from config.text import tidy
 
-QUARTER = 15 * 60
 WRONG_PER_NAME = 10
-WRONG_PER_ADDRESS = 30
 SAVES = 20
 SAVES_PER_ADDRESS = 60
 
@@ -87,15 +88,16 @@ def _taken() -> Refused:
     return Refused(409, "username_taken", "This username is taken.", "username")
 
 
-def enter_with_google(request: HttpRequest, google_sub: str) -> User:
+def enter_with_google(request: HttpRequest, person: Person, language: str) -> User:
     """Links Google to who is signed in, or signs in to the account that has it already."""
     try:
-        return _enter_with_google(request, google_sub)
+        return _enter_with_google(request, person, language)
     except IntegrityError:  # the same call arrived twice at once, and the other one was first
-        return _enter_with_google(request, google_sub)
+        return _enter_with_google(request, person, language)
 
 
-def _enter_with_google(request: HttpRequest, google_sub: str) -> User:
+def _enter_with_google(request: HttpRequest, person: Person, language: str) -> User:
+    google_sub, name = person.sub, tidy(person.name)[:NAME_LENGTH]
     current = request.user if isinstance(request.user, User) and not request.user.is_demo else None
     if current and current.google_sub not in (None, google_sub):
         raise Refused(409, "other_google", "This account has another Google account already.")
@@ -111,8 +113,14 @@ def _enter_with_google(request: HttpRequest, google_sub: str) -> User:
         if current:
             user = lock(current)
             user.google_sub, user.is_guest = google_sub, False
-            user.save(update_fields=["google_sub", "is_guest", "updated_at"])
+            user.first_name = user.first_name or name
+            user.save(update_fields=["google_sub", "is_guest", "first_name", "updated_at"])
         else:
-            user = User.objects.create_user(username_for(uuid.uuid4()), google_sub=google_sub)
+            user = User.objects.create_user(
+                username_for(uuid.uuid4()),
+                google_sub=google_sub,
+                first_name=name,
+                language=language,
+            )
     enter(request, user)
     return user

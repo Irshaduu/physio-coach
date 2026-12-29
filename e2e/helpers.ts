@@ -109,19 +109,17 @@ export async function createShort(
   await expect(page.getByRole('link', { name })).toBeVisible();
 }
 
-/** Makes an own exercise from Home: out of the welcome, or out of a plan by way of the exercises. */
+/** Makes an own exercise, on the way over the exercises: from the first page, or from Home. */
 export async function create(page: Page, name: string, picture?: Buffer): Promise<void> {
-  const own = page.getByRole('link', { name: 'Make my own exercise' });
-  const add = page.getByRole('link', { name: 'Add an exercise' });
-  await expect(own.or(add)).toBeVisible();
-  if (await add.count()) await add.click();
-  await own.click();
+  const enter = page.getByRole('button', { name: 'Start without an account' });
+  await enter.or(page.getByRole('link', { name: 'Add an exercise' })).click();
+  await page.getByRole('link', { name: 'Make my own exercise' }).click();
   await createShort(page, name, { picture });
 }
 
-/** The first screen of all, also after everything was deleted. */
-export async function expectWelcome(page: Page): Promise<void> {
-  await expect(page.getByRole('link', { name: 'Choose my exercises' })).toBeVisible();
+/** The first page of all, also after everything was deleted. */
+export async function expectFirstPage(page: Page): Promise<void> {
+  await expect(page.getByRole('button', { name: 'Start without an account' })).toBeVisible();
 }
 
 /** Lets the coach run until this address is open, or this text is on the screen. */

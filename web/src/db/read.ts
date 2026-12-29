@@ -41,7 +41,7 @@ export function useSessions(): SessionTotal[] | undefined {
 
 /** Whether there was a session on this phone before. undefined: still reading. */
 export function useHasSessions(): boolean | undefined {
-  return useLiveQuery(async () => (await countSessions()) > 0);
+  return useAnswer('has-sessions', async () => (await countSessions()) > 0);
 }
 
 /** Whether any session was ever finished. */
@@ -51,6 +51,14 @@ export function useFinishedOnce(): boolean {
 
 export function useMe(): Me | undefined {
   return useAnswer('me', readMe);
+}
+
+/** Nobody has chosen on this phone how to go on: the first page asks. undefined: still reading. */
+export function useIsNew(): boolean | undefined {
+  return useAnswer('new', async () => {
+    if ((await readMe())?.is_guest === false || (await getSetting('entered'))) return false;
+    return !(await db.list.count()) && !(await countSessions());
+  });
 }
 
 /** What the server does not have yet, and what it refused. */

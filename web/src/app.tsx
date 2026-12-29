@@ -16,9 +16,11 @@ import { EditScreen } from './screens/edit';
 import { ExerciseScreen } from './screens/exercise';
 import { ExercisesScreen } from './screens/exercises';
 import { FinishedScreen } from './screens/finished';
+import { GoogleScreen } from './screens/google';
 import { HomeScreen } from './screens/home';
 import { MeScreen } from './screens/me';
 import { PlanScreen } from './screens/plan';
+import { PrivacyScreen } from './screens/privacy';
 import { ProgressScreen } from './screens/progress';
 import { SaveScreen } from './screens/save';
 import { SignInScreen } from './screens/sign-in';
@@ -127,7 +129,9 @@ export function Screens() {
           <Route path="workouts/:id" element={<EditScreen />} />
           <Route path="save" element={<SaveScreen />} />
           <Route path="sign-in" element={<SignInScreen />} />
+          <Route path="privacy" element={<PrivacyScreen />} />
         </Route>
+        <Route path="google" element={<GoogleScreen />} />
         <Route path="go" element={<CoachScreen />} />
         <Route path="done" element={<FinishedScreen />} />
         <Route path="demo" element={<DemoScreen />} />

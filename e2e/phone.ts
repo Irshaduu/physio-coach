@@ -99,7 +99,17 @@ export type Phone = {
   me?: Partial<typeof ME>;
   /** So many days ago there was a session. */
   days?: number[];
+  /** Nobody has chosen yet how to go on: the first page. */
+  isNew?: boolean;
 };
+
+/** Google can be used, as online. There the build has the keys. */
+export const googleIsOn = () =>
+  new MutationObserver((_, self) => {
+    if (!document.documentElement) return;
+    document.documentElement.dataset.google = 'on';
+    self.disconnect();
+  }).observe(document, { childList: true });
 
 /** Opens the app on a phone that has all this already. No server. */
 export async function phone(
@@ -147,12 +157,15 @@ export async function phone(
       done: 20 - (ago % 11),
       target: 20,
     })),
-    settings: [{ key: 'me', value: { ...ME, language, ...has.me } }],
+    settings: [
+      { key: 'me', value: { ...ME, language, ...has.me } },
+      ...(has.isNew ? [] : [{ key: 'entered', value: true }]),
+    ],
   };
   // Dexie calls its first version 10.
   await page.addInitScript(fill, { version: db.verno * 10, tables: TABLES, rows });
+  await page.addInitScript(googleIsOn);
   await page.goto(address);
-  // Every screen has a title. That of the welcome is only for screen readers.
   await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
 }
 

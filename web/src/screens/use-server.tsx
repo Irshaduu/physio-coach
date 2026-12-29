@@ -31,13 +31,13 @@ export function problemText({ code, field }: Refusal, text: Texts): string {
 
 /**
  * Runs something that needs the server, one at a time. `view` shows what went wrong, and the
- * question whether changes that are not online may be lost.
+ * question whether changes that are not online may be lost. `before`: what went wrong already.
  */
-export function useServer(onDone: () => void) {
+export function useServer(onDone: () => void, before: Refusal | null = null) {
   const text = useText();
   const running = useRef(false);
   const [busy, setBusy] = useState(false);
-  const [refusal, setRefusal] = useState<Refusal | null>(null);
+  const [refusal, setRefusal] = useState(before);
   const [asking, setAsking] = useState<{ action: Action; leaving: boolean } | null>(null);
 
   const run = async (action: Action, leaving: boolean, drop = false) => {

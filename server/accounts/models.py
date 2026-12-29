@@ -41,7 +41,7 @@ class User(AbstractUser, Stamped):
     is_guest = models.BooleanField(default=False)
     is_demo = models.BooleanField(default=False)
     guest_id = models.UUIDField(unique=True, null=True, blank=True)
-    # Google's number for the account. Nothing else of Google's is kept.
+    # Google's number for the account. Besides it only the first name is taken, if there is none.
     google_sub = models.CharField(max_length=64, unique=True, null=True, blank=True)
     language = models.CharField(max_length=2, choices=Language, default=Language.ENGLISH)
     daily_goal = models.PositiveSmallIntegerField(default=1)

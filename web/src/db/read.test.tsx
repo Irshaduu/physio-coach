@@ -6,11 +6,15 @@ import { ml } from '../text/ml';
 import {
   deleteWorkout,
   dismissProblem,
+  goOnAsGuest,
   openPhone,
   STARTING_NUMBERS,
   saveMe,
   saveSettings,
   saveWorkout,
+  signIn,
+  signOut,
+  useIsNew,
   useList,
   useMe,
   useSending,
@@ -19,6 +23,7 @@ import {
   useUndo,
   useWorkout,
 } from '.';
+import { FakeServer } from './fake-server';
 import { db } from './schema';
 
 it('updates by itself', async () => {
@@ -59,4 +64,22 @@ it('says what the server refused, in the right language', async () => {
   await waitFor(() => expect(result.current.problems[0]?.text).toBe(words));
   await act(() => dismissProblem(result.current.problems[0]?.id ?? 0));
   await waitFor(() => expect(result.current.problems).toEqual([]));
+});
+
+it('knows somebody new, until they have chosen, signed in or made something', async () => {
+  new FakeServer().add('asha');
+  await openPhone();
+  const { result } = renderHook(() => useIsNew());
+  const becomes = (is: boolean) => waitFor(() => expect(result.current).toBe(is));
+  expect(result.current).toBeUndefined(); // still reading
+  await becomes(true);
+  await act(goOnAsGuest);
+  await becomes(false);
+  expect(await act(() => signIn('asha', 'right'))).toEqual({ ok: true });
+  await becomes(false);
+  expect(await act(() => signOut())).toEqual({ ok: true });
+  await becomes(true); // the phone is as on its first day
+  const mine = { id: newId(), name: 'Wrist curl', description: '', ...STARTING_NUMBERS };
+  await act(() => saveWorkout(mine));
+  await becomes(false);
 });

@@ -57,6 +57,8 @@ export default defineConfig({
       env: {
         DATABASE_URL: process.env.DATABASE_URL ?? `sqlite:///${data}/e2e.sqlite3`,
         NEW_GUESTS_PER_HOUR: '1000',
+        GOOGLE_CLIENT_ID: 'e2e', // nobody asks Google, see google.spec.ts
+        GOOGLE_CLIENT_SECRET: 'e2e',
       },
       url: `http://127.0.0.1:${SERVER_PORT}/api/health`,
       stderr: 'ignore', // it writes a line for every request

@@ -40,6 +40,7 @@
   --color-go: #3ce9ad; /* the main button */
   --color-go-top: #6df5c8;
   --color-on-go: #03251a;
+  --color-on-white: #1f1f1f; /* Google's rule for its button */
   --color-stage: #143831; /* behind the coach: a floor in the light of a lamp */
   --color-stage-light: #21574d;
   --color-stage-dark: #0c2420;
@@ -337,6 +338,28 @@
       "words" minmax(0, auto)
       "keys" max-content
       "foot" max(34px, var(--nav) - var(--gap)) / minmax(0, 1fr);
+  }
+}
+
+/* The first page: nothing to scroll, and the coach gets all the room that is left. */
+@utility first {
+  height: 100dvh;
+  --least: 76px;
+  --below: max(12px, env(safe-area-inset-bottom));
+  grid-template:
+    "top" max-content
+    "stage" minmax(var(--least), 1fr)
+    "ways" max-content / minmax(0, 1fr);
+  @variant sideways {
+    grid-template:
+      "stage top" max-content
+      "stage ways" minmax(max-content, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  @variant desk {
+    --text-count: min(88px, 13dvh);
+    grid-template:
+      "top top" max-content
+      "stage ways" minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr);
   }
 }
 

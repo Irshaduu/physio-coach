@@ -1,6 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addReady, openPhone, readList, saveMe } from '../db';
+import * as coach from '../coach';
+import { addReady, goOnAsGuest, openPhone, readList, saveMe } from '../db';
 import {
   BODY_PARTS,
   type BodyPart,
@@ -13,8 +14,10 @@ import {
 import { en } from '../text/en';
 import { ml } from '../text/ml';
 import { shown } from './test-figure';
+import { waits } from './test-run';
 import { address, open, planned, ready, session, tap, type, under } from './test-tools';
 
+vi.mock('../coach', { spy: true });
 vi.mock('../figure/living', () => import('./test-figure'));
 
 const [chin, turn] = [ready('chin-tuck'), ready('neck-turn')];
@@ -84,10 +87,11 @@ describe('a part of the body', () => {
 
   it('presses nothing else when shaky hands tap it twice', async () => {
     vi.useFakeTimers({ toFake: ['performance'] });
+    await goOnAsGuest();
     open('/exercises');
     const near = { detail: 1, clientX: 100, clientY: 300 };
     fireEvent.click((await map()).getByText('Neck'), near);
-    const add = await screen.findByRole('button', { name: `Add all 5: ${set.name}` });
+    const add = await screen.findByRole('button', { name: `Take these 5: ${set.name}` });
     fireEvent.click(add, { ...near, clientX: 104, detail: 2 }); // here was the map a moment ago
     await tap('Home', 'link');
     expect(await screen.findByRole('link', { name: 'Choose my exercises' })).toBeDefined();
@@ -209,10 +213,9 @@ describe('a ready set', () => {
 
   it('is in the plan after one tap, in its order, and Start is there', async () => {
     open('/exercises?part=neck');
-    await tap(`Add all ${all.length}: ${set.name}`);
-    await screen.findByRole('button', { name: `In your plan: ${set.name}` });
-    await tap('Home', 'link');
-    await waitFor(async () => expect(await planned()).toEqual(names(all)));
+    await tap(`Take these ${all.length}: ${set.name}`);
+    await waitFor(() => expect(address()).toBe('/'));
+    expect(await planned()).toEqual(names(all)); // at once, see main-path.spec.ts
     expect(screen.getByRole('button', { name: 'Start' })).toBeDefined();
     expect(screen.getByText(/^5 exercises, about \d+ min$/)).toBeDefined();
   });
@@ -222,13 +225,16 @@ describe('a ready set', () => {
     const mine = { ...second.suggested, reps: 4 };
     await addReady([second.id], new Map([[second.id, mine]]));
     await addReady([first.id]);
+    const visit = open('/exercises?part=neck');
+    await tap(`Take ${others.length} more: ${set.name}`);
+    await waitFor(async () => expect(await inPlan()).toEqual(names([second, first, ...others])));
+    expect((await readList())[0]).toMatchObject(mine); // my own numbers stay
+    visit.unmount();
     open('/exercises?part=neck');
-    await tap(`Add ${others.length} more: ${set.name}`);
     const button = await screen.findByRole('button', { name: `In your plan: ${set.name}` });
     expect(button.getAttribute('aria-disabled')).toBe('true');
-    expect(await inPlan()).toEqual(names([second, first, ...others]));
-    expect((await readList())[0]).toMatchObject(mine); // my own numbers stay
     fireEvent.click(button);
+    expect(address()).toBe('/exercises');
     expect(await inPlan()).toHaveLength(all.length);
   });
 
@@ -253,27 +259,57 @@ describe('a ready set', () => {
   });
 });
 
-describe('the way to Start', () => {
-  const way = () => screen.queryByRole('link', { name: /^Go to Home/ });
+describe('OK', () => {
+  const ok = () => screen.queryByRole('button', { name: /^OK/ });
+  /** From Home by the tab, as people do. */
+  const visit = async () => {
+    open('/me');
+    await tap('Exercises', 'link');
+    fireEvent.click(await screen.findByText('Neck', { selector: 'button *, button' }));
+  };
 
-  it('is shown to somebody new as long as something is chosen', async () => {
+  it('leads somebody new to Start, as long as something is chosen', async () => {
     open('/exercises?part=neck');
     await tap(`Add to my plan: ${chin.name}`);
-    expect(await screen.findByRole('link', { name: /^Go to Home\s*1$/ })).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'OK, 1 exercise' })).toBeDefined();
     await tap(`In your plan: ${chin.name}`);
-    await waitFor(() => expect(way()).toBeNull());
-    await tap(`Add all ${set.workouts.length}: ${set.name}`);
-    await tap(/^Go to Home\s*5$/, 'link');
+    await waitFor(() => expect(ok()).toBeNull());
+    await tap(`Add to my plan: ${chin.name}`);
+    await tap(`Add to my plan: ${turn.name}`);
+    await tap('OK, 2 exercises');
     expect(address()).toBe('/');
     expect(await screen.findByRole('button', { name: 'Start' })).toBeDefined();
   });
 
-  it('is not needed any more after the first session', async () => {
+  it('is there for everybody who has changed something here', async () => {
     await session(0, 3);
     await addReady([chin.id]);
-    open('/exercises?part=neck');
+    await visit();
     await screen.findByRole('button', { name: `In your plan: ${chin.name}` });
-    expect(way()).toBeNull();
+    expect(ok()).toBeNull();
+    await tap(`Add to my plan: ${turn.name}`);
+    expect(await screen.findByRole('button', { name: 'OK, 2 exercises' })).toBeDefined();
+    await tap(`In your plan: ${turn.name}`);
+    await waitFor(() => expect(ok()).toBeNull()); // as it was before
+  });
+
+  it('is still there after a look at an exercise', async () => {
+    await session(0, 3);
+    await addReady([chin.id]);
+    await visit();
+    await tap(new RegExp(`^${turn.name}`), 'link');
+    await tap('Add to my plan');
+    expect(await screen.findByRole('button', { name: 'OK, 2 exercises' })).toBeDefined();
+  });
+
+  it('makes room for the bar while a session waits', async () => {
+    vi.spyOn(coach, 'useOpenSession');
+    waits();
+    open('/exercises?part=neck');
+    await tap(`Add to my plan: ${chin.name}`);
+    expect(await screen.findByRole('button', { name: `In your plan: ${chin.name}` })).toBeDefined();
+    expect(screen.getByRole('button', { name: /^Continue/ })).toBeDefined();
+    expect(ok()).toBeNull();
   });
 });
 
@@ -282,7 +318,7 @@ it('no row makes the page wider than the phone', async () => {
   await under('Ready sets');
   // Without a frame, the words for screen readers in it would stand far outside.
   const rows = [...document.querySelectorAll('.overflow-x-auto')];
-  expect(rows.map(({ classList }) => classList.contains('relative'))).toEqual([true, true]);
+  expect(rows.map(({ classList }) => classList.contains('relative'))).toEqual([true]);
 });
 
 it('leads to my own exercise from the top', async () => {

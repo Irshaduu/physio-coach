@@ -1,16 +1,15 @@
 import { type SubmitEvent, useState } from 'react';
-import { type Outcome, withGoogle } from '../db';
+import type { Outcome } from '../db';
 import { useText } from '../text';
 import { Button } from '../ui/button';
 import { FIELD } from '../ui/field';
-import { GoogleButton, HAS_GOOGLE } from '../ui/google-button';
+import { GoogleButton, useGoogle } from '../ui/google-button';
 import { Tick } from '../ui/tick';
 import { useServer } from './use-server';
 
 type AccountFormProps = {
   /** A new password has rules; an old one only has to be right. */
   isNew: boolean;
-  or: string;
   submit: string;
   username?: string;
   send: (username: string, password: string, options: { drop?: boolean }) => Promise<Outcome>;
@@ -18,10 +17,10 @@ type AccountFormProps = {
 };
 
 /** Google first, then username and password: for Save my progress and for Sign in. */
-export function AccountForm({ isNew, or, submit, send, onDone, ...props }: AccountFormProps) {
+export function AccountForm({ isNew, submit, send, onDone, ...props }: AccountFormProps) {
   const text = useText();
   const server = useServer(onDone);
-  const [google, setGoogle] = useState(HAS_GOOGLE);
+  const google = useGoogle();
   const [typed, setTyped] = useState<string | null>(null);
   const [password, setPassword] = useState('');
   const [visible, setVisible] = useState(false);
@@ -45,13 +44,9 @@ export function AccountForm({ isNew, or, submit, send, onDone, ...props }: Accou
   return (
     <>
       {google && (
-        <div className="grid grid-cols-1 gap-2 text-center">
-          <GoogleButton
-            onCredential={(credential) => server.run((options) => withGoogle(credential, options))}
-            onMissing={() => setGoogle(false)}
-          />
-          {isNew && <p className="text-soft">{text.google_safe}</p>}
-          <h2 className="mt-3 text-left text-base font-medium">{or}</h2>
+        <div className="grid grid-cols-1 gap-3">
+          <GoogleButton />
+          <h2 className="mt-1 text-base font-medium">{text.or_username}</h2>
         </div>
       )}
       <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-3.5">

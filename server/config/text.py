@@ -6,11 +6,13 @@ from unicodedata import normalize
 from pydantic import BeforeValidator
 
 
-def _tidy(value: object) -> object:
-    if not isinstance(value, str):
-        return value
+def tidy(text: str) -> str:
     # One way of writing each letter, whatever the keyboard sends.
-    return normalize("NFC", "".join(filter(_can_be_stored, value))).strip()
+    return normalize("NFC", "".join(filter(_can_be_stored, text))).strip()
+
+
+def _tidy(value: object) -> object:
+    return tidy(value) if isinstance(value, str) else value
 
 
 def _can_be_stored(c: str) -> bool:

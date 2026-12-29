@@ -37,9 +37,9 @@ describe('a phone without room', () => {
 
   it('says so when a ready set does not fit', async () => {
     open('/exercises?part=balance');
-    await screen.findByRole('button', { name: /^Add all/ });
+    await screen.findByRole('button', { name: /^Take these/ });
     fill();
-    await tap(/^Add all/);
+    await tap(/^Take these/);
     expect((await screen.findByRole('alert')).textContent).toMatch(/may be full/);
   });
 

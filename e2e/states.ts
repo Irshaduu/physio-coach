@@ -1,4 +1,5 @@
 import { expect, type Page } from '@playwright/test';
+import { SETS } from '../web/src/library';
 import { photo } from './helpers';
 import {
   ACCOUNT,
@@ -27,9 +28,14 @@ import { SESSION_STATES } from './session-states';
  * of a name is the screen.
  */
 export const STATES: State[] = [
-  { name: 'welcome', main: ['welcome_choose'], open: (at) => phone(at, '/') },
   {
-    name: 'welcome undo',
+    name: 'first',
+    main: ['google', 'no_account', 'use_username', 'privacy'],
+    open: (at) => phone(at, '/', { isNew: true }),
+  },
+  { name: 'home empty', main: ['welcome_choose', 'welcome_own'], open: (at) => phone(at, '/') },
+  {
+    name: 'home empty undo',
     main: ['undo', 'welcome_choose'],
     open: async (at) => {
       await phone(at, `/workouts/${id(1)}`, { mine: 1 });
@@ -80,10 +86,10 @@ export const STATES: State[] = [
       await expect(at.page.getByRole('heading', { name: at.text.my_plan })).toBeVisible();
     },
   },
-  { name: 'exercises', main: ['to_home'], open: (at) => phone(at, '/exercises', { ready: 2 }) },
+  { name: 'exercises', main: ['close'], open: (at) => phone(at, '/exercises', { ready: 2 }) },
   {
     name: 'exercises of the knee',
-    main: ['to_home'],
+    main: ['close'],
     open: (at) => phone(at, '/exercises?part=knee', { ready: ['quad-set', 'heel-slide'] }),
   },
   {
@@ -96,12 +102,11 @@ export const STATES: State[] = [
     },
   },
   {
-    name: 'exercises, a set is added',
-    main: ['to_home'],
+    name: 'exercises, all of a set in the plan',
+    main: ['close'],
     open: async (at) => {
-      await phone(at, '/exercises?part=knee');
-      const all = at.page.getByRole('button', { name: at.text.add_set(5) }).first();
-      await all.click();
+      const [set] = SETS.filter(({ body_part }) => body_part === 'knee');
+      await phone(at, '/exercises?part=knee', { ready: set?.workouts });
       await expect(at.page.getByRole('button', { name: at.text.set_added }).first()).toBeVisible();
     },
   },
@@ -230,12 +235,13 @@ export const STATES: State[] = [
       await expect(at.page.getByRole('dialog')).toBeVisible();
     },
   },
-  { name: 'save', main: ['title_save'], open: (at) => phone(at, '/save') },
+  { name: 'save', main: ['google', 'title_save'], open: (at) => phone(at, '/save', { ready: 2 }) },
+  { name: 'save nothing yet', main: ['google', 'title_account'], open: (at) => phone(at, '/save') },
   {
     name: 'save missing',
     main: ['title_save'],
     open: async (at) => {
-      await phone(at, '/save');
+      await phone(at, '/save', { ready: 2 });
       await at.page.locator('button[type=submit]').click();
     },
   },
@@ -243,12 +249,16 @@ export const STATES: State[] = [
     name: 'save weak password',
     main: ['title_save'],
     open: async (at) => {
-      await phone(at, '/save');
+      await phone(at, '/save', { ready: 2 });
       await refused(at, 422, 'weak_password', 'password');
     },
   },
-  { name: 'saved', main: ['to_home'], open: (at) => phone(at, '/save', { me: ACCOUNT }) },
-  { name: 'sign in', main: ['title_sign_in'], open: (at) => phone(at, '/sign-in') },
+  {
+    name: 'saved',
+    main: ['to_home'],
+    open: (at) => phone(at, '/save', { me: ACCOUNT, ready: 2 }),
+  },
+  { name: 'sign in', main: ['google', 'title_sign_in'], open: (at) => phone(at, '/sign-in') },
   {
     name: 'sign in wrong',
     main: ['title_sign_in'],
@@ -257,6 +267,12 @@ export const STATES: State[] = [
       await refused(at, 401, 'wrong_sign_in');
     },
   },
+  {
+    name: 'google failed',
+    main: ['google', 'to_home'],
+    open: (at) => phone(at, '/google?problem=google_refused'),
+  },
+  { name: 'privacy', main: ['back'], open: (at) => phone(at, '/privacy') },
   {
     name: 'demo in use',
     main: ['to_home'],

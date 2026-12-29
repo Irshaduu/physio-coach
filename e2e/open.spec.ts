@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { expectWelcome, test } from './helpers';
+import { expectFirstPage, test } from './helpers';
 import { phone, texts } from './phone';
 
 test('opens again without internet', async ({ page, context, browserName }) => {
@@ -8,13 +8,13 @@ test('opens again without internet', async ({ page, context, browserName }) => {
     'Playwright cannot switch the internet off for a WebKit service worker',
   );
   await page.goto('/');
-  await expectWelcome(page);
+  await expectFirstPage(page);
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await context.setOffline(true);
   await page.goto('/progress');
   await expect(page.getByRole('heading', { level: 1, name: 'My progress' })).toBeVisible();
   await page.goto('/');
-  await expect(page.getByRole('link', { name: 'Home' })).toBeVisible();
+  await expectFirstPage(page);
 });
 
 test('the app can read from its server and write to it', async ({ page }) => {
@@ -41,11 +41,12 @@ test('the app can read from its server and write to it', async ({ page }) => {
 
 test('the tabs lead to the four main screens', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: 'Start without an account' }).click();
   for (const [tab, address, title] of [
-    ['Exercises', '/exercises', 'Exercises'],
     ['Progress', '/progress', 'My progress'],
     ['Me', '/me', 'Me'],
-    ['Home', '/', 'Your physio exercises, counted out loud'],
+    ['Home', '/', 'Choose your first exercises'],
+    ['Exercises', '/exercises', 'Exercises'],
   ] as const) {
     await page.getByRole('link', { name: tab, exact: true }).click();
     await expect(page).toHaveURL(address);

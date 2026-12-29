@@ -23,7 +23,8 @@ const PLACES = [
 ] as const;
 /** One of each kind of layout. access.spec.ts looks at all of them at 1366 x 768. */
 const SCREENS = [
-  'welcome',
+  'first',
+  'home empty',
   'home',
   'pause',
   'plan',

@@ -3,7 +3,7 @@ import { account, openedTwice, saveAs, somebodyElses, test } from './bad-line';
 import {
   allSent,
   create,
-  expectWelcome,
+  expectFirstPage,
   newName,
   onServer,
   openApp,
@@ -81,7 +81,7 @@ test('the answers to saving, signing in and signing out get lost: trying again w
   await account(page, 'Save my progress', username);
   await expect(failed).toBeVisible();
   await page.getByRole('button', { name: 'Save my progress' }).click();
-  await expect(page.getByText('Your progress is safe')).toBeVisible();
+  await expect(page.getByText('Your account is ready')).toBeVisible();
 
   const second = await (await browser.newContext()).newPage();
   await openApp(second, line.address);
@@ -100,7 +100,7 @@ test('the answers to saving, signing in and signing out get lost: trying again w
   await page.getByRole('button', { name: 'Sign out' }).click();
   await expect(failed).toBeVisible();
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expectWelcome(page);
+  await expectFirstPage(page);
 });
 
 for (const [what, trouble] of [

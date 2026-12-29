@@ -7,6 +7,7 @@ import { exerciseOf } from '../library';
 import { nameOf, useLanguage, useText } from '../text';
 import { Icon } from '../ui/icon';
 import { UndoMessage } from '../ui/undo-message';
+import { FROM_HOME } from './go-home';
 import { addressOf, newest, PlanPicture } from './plan-picture';
 
 type HomePlanProps = {
@@ -63,6 +64,7 @@ export function HomePlan({ list, open, now }: HomePlanProps) {
         </ol>
         <Link
           to="/exercises"
+          state={FROM_HOME}
           aria-label={text.add_exercise}
           className="grid h-13.5 w-18 flex-none content-center justify-items-center gap-0.5 rounded-small border-[1.5px] border-strong border-dashed text-tab leading-none font-medium text-green desk:flex desk:w-full desk:items-center desk:justify-center desk:gap-2 desk:text-base"
         >

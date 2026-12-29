@@ -229,7 +229,7 @@ function PlanButtons({ exercise, entry }: { exercise: Exercise; entry: ListEntry
       ) : (
         <Button
           onClick={() => {
-            addToPlan([exercise.id]);
+            void addToPlan([exercise.id]);
             goBack();
           }}
         >

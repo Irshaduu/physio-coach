@@ -1,5 +1,36 @@
 import { expect, type Page } from '@playwright/test';
 
+/** Phones with the bars of their browser, folded and held sideways, tablets, low and large windows. */
+export const SIZES = [
+  [280, 653],
+  [320, 454],
+  [354, 498],
+  [320, 568],
+  [360, 640],
+  [390, 664],
+  [390, 844],
+  [412, 915],
+  [568, 320],
+  [640, 290],
+  [640, 360],
+  [844, 390],
+  [900, 560],
+  [768, 954],
+  [820, 1180],
+  [1024, 1366],
+  [1024, 768],
+  [1000, 500],
+  [1280, 595],
+  [1366, 625],
+  [1366, 768],
+  [1920, 1080],
+] as const;
+
+/** From now on it goes on only when the test says so. */
+export async function holdClock(page: Page): Promise<void> {
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200);
+}
+
 /**
  * Waits until nothing moves or fades any more. Before that, everything has its old size or colour.
  * With calm pictures each change still takes one moment, and what lies inside changes after it.

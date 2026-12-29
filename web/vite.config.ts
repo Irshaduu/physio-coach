@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import hosting from '../vercel.json' with { type: 'json' };
@@ -13,6 +14,15 @@ const pageHeaders = Object.fromEntries(
   (hosting.headers[0]?.headers ?? []).map(({ key, value }) => [key, value]),
 );
 
+/** Tells the app whether the server can sign in with Google. It has to know that before it asks. */
+const google: Plugin = {
+  name: 'google',
+  transformIndexHtml(page) {
+    const isOn = process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET;
+    return isOn ? page.replace('<html', '<html data-google="on"') : page;
+  },
+};
+
 export default defineConfig(({ mode }) => {
   // The review build runs inside another page: no server, no service worker, no addresses.
   const review = mode === 'review';
@@ -20,6 +30,7 @@ export default defineConfig(({ mode }) => {
     base: review ? './' : '/',
     plugins: [
       react(),
+      google,
       tailwindcss(),
       VitePWA({
         disable: review,
@@ -56,8 +67,6 @@ export default defineConfig(({ mode }) => {
         },
       }),
     ],
-    // The same variable the server reads. Empty: the app shows no Google button.
-    define: { __GOOGLE_CLIENT_ID__: JSON.stringify(process.env.GOOGLE_CLIENT_ID ?? '') },
     // There is only one code file, so nothing has to be loaded ahead in old browsers.
     build: {
       target: ['chrome111', 'safari16.4'],

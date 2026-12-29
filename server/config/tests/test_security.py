@@ -166,6 +166,6 @@ def test_the_page_allows_no_script_of_strangers():
     headers = {each["key"]: each["value"] for each in hosting["headers"][0]["headers"]}
     parts = headers["Content-Security-Policy"].split("; ")
     policy = {name: allowed for name, *allowed in map(str.split, parts)}
-    assert policy["default-src"] == ["'self'"]
-    assert policy["script-src"] == ["'self'", "https://accounts.google.com/gsi/client"]
+    assert policy["default-src"] == policy["script-src"] == ["'self'"]
     assert policy["object-src"] == policy["frame-ancestors"] == ["'none'"]
+    assert "//" not in headers["Content-Security-Policy"]

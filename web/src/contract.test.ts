@@ -8,6 +8,7 @@ import { newId } from './id';
 import { fillPhone } from './sample';
 import { en } from './text/en';
 import { ml } from './text/ml';
+import { privacy } from './text/privacy';
 
 const openapi = JSON.parse(readFileSync('../server/openapi.json', 'utf8'));
 const field = (schema: string, name: string) => openapi.components.schemas[schema].properties[name];
@@ -63,6 +64,14 @@ describe('texts', () => {
       if (/[a-z]/i.test(words)) expect(malayalam.get(key), key).toMatch(/[\u0d00-\u0d7f]/);
     }
     expect(malayalam.size).toBe(all(en, '').length);
+  });
+
+  it('about privacy are there in both languages, and say the same things', () => {
+    expect(privacy.ml.parts).toHaveLength(privacy.en.parts.length);
+    for (const [name, words] of privacy.ml.parts) {
+      expect(name).toMatch(/[\u0d00-\u0d7f]/);
+      expect(words).toMatch(/[\u0d00-\u0d7f]/);
+    }
   });
 
   it('never use one Malayalam word for two different things', () => {

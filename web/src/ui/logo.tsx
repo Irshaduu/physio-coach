@@ -14,12 +14,12 @@ function Logo({ size = 32 }: { size?: number }) {
   );
 }
 
-/** The name of the app beside its sign. */
-export function Brand() {
+/** The name of the app beside its sign. `word`: where there is no room for the name. */
+export function Brand({ word }: { word: string }) {
   return (
     <p className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
       <Logo />
-      <span className="max-[23rem]:sr-only desk:sr-only broad:not-sr-only">PhysioCoach</span>
+      <span className={word}>PhysioCoach</span>
     </p>
   );
 }

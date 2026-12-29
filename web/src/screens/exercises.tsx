@@ -1,9 +1,10 @@
 import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigationType, useSearchParams } from 'react-router';
-import { useHasSessions, useList, useUndo } from '../db';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
+import { useOpenSession } from '../coach';
+import { type ListEntry, useHasSessions, useList, useUndo } from '../db';
 import { BODY_PARTS, type BodyPart, EXERCISES, type Exercise, SETS } from '../library';
 import { nameOf, useLanguage, useText } from '../text';
-import { ButtonLink } from '../ui/button';
+import { Button } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Screen } from '../ui/screen';
@@ -12,31 +13,53 @@ import { BodyMap } from './body-map';
 import { ExerciseCard } from './exercise-card';
 import { ExerciseSets } from './exercise-sets';
 import { find } from './find-exercise';
+import { useGoHome } from './go-home';
 
 const GRID =
   'grid grid-cols-2 gap-3 max-[18rem]:grid-cols-1 desk:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desk:gap-4';
 const SAMPLE = 6; // of every part, while none is chosen; on a phone four
 
 let lastTyped = '';
+let lastPlan: string | undefined;
+
+/**
+ * True when the plan has changed since somebody came here, also after a look at one exercise. Then
+ * there is a button that says OK.
+ */
+function useChanged(list: ListEntry[] | undefined, isBack: boolean): boolean {
+  const plan = list?.map(({ workout }) => workout.id).join();
+  const [first, setFirst] = useState(isBack ? lastPlan : plan);
+  if (first === undefined && plan !== undefined) setFirst(plan);
+  useEffect(() => {
+    lastPlan = first;
+  }, [first]);
+  return first !== undefined && plan !== undefined && plan !== first;
+}
 
 export function ExercisesScreen() {
   const text = useText();
   const list = useList();
   const gone = useUndo();
-  // Somebody new has chosen something, and has to find the way to Start.
-  const ready = useHasSessions() === false && !!list?.length;
+  const goHome = useGoHome({ stays: true });
+  const isBack = useNavigationType() === 'POP';
+  const isChanged = useChanged(list, isBack);
+  // Somebody new has to find the way to Start. While a session waits, a bar leads back to it.
+  const isNew = useHasSessions() === false;
+  const waits = useOpenSession();
+  const count = !waits && (isNew || isChanged) ? (list?.length ?? 0) : 0;
   const mine = useMemo(() => new Set(list?.map(({ workout }) => workout.id)), [list]);
   const [params, setParams] = useSearchParams();
   const chosen = BODY_PARTS.find(({ id }) => id === params.get('part')) ?? null;
   // On the way back from an exercise the words are still there.
-  const [typed, setTyped] = useState(useNavigationType() === 'POP' ? lastTyped : '');
+  const [typed, setTyped] = useState(isBack ? lastTyped : '');
   useEffect(() => {
     lastTyped = typed;
   }, [typed]);
   const words = useDeferredValue(typed.trim());
+  const { state } = useLocation();
   const choose = (part: string | null) => {
     setTyped('');
-    setParams(part ? { part } : {}, { replace: true });
+    setParams(part ? { part } : {}, { replace: true, state }); // and still from Home, if so
   };
 
   let shown = <EveryPart mine={mine} onChoose={choose} />;
@@ -47,18 +70,13 @@ export function ExercisesScreen() {
       tabbed
       wide
       title={text.tab_exercises}
-      clear={!gone && !ready}
+      clear={!gone && !count}
       foot={
         <>
           <UndoMessage />
-          {ready && (
+          {count > 0 && (
             <div className="animate-in desk:ml-auto desk:w-80">
-              <ButtonLink to="/">
-                {text.to_home}
-                <span className="rounded-full bg-on-go/15 px-3 py-0.5 tabular-nums">
-                  {list.length}
-                </span>
-              </ButtonLink>
+              <Button onClick={goHome}>{text.ok_exercises(count)}</Button>
             </div>
           )}
         </>

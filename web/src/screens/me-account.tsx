@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Me } from '../api/types';
-import { deleteAccount, leaveDemo, signOut, withGoogle } from '../db';
+import { deleteAccount, leaveDemo, signOut } from '../db';
 import { useText } from '../text';
 import { Button } from '../ui/button';
 import { Confirm } from '../ui/confirm';
-import { GoogleButton, HAS_GOOGLE } from '../ui/google-button';
+import { GoogleButton, useGoogle } from '../ui/google-button';
 import { useServer } from './use-server';
 
 /** At the bottom of Me: what a guest, an account or the demo can do with itself. */
@@ -13,6 +13,7 @@ export function AccountPart({ me }: { me: Me }) {
   const text = useText();
   const navigate = useNavigate();
   const server = useServer(() => navigate('/', { replace: true }));
+  const google = useGoogle();
   const [deleting, setDeleting] = useState(false);
 
   if (me.is_demo) {
@@ -33,7 +34,12 @@ export function AccountPart({ me }: { me: Me }) {
           <p className="text-soft wrap-anywhere">
             {me.username ? text.signed_in_as(me.username) : text.signed_in_google}
           </p>
-          {HAS_GOOGLE && !me.has_google && <AddGoogle />}
+          {google && !me.has_google && (
+            <div className="grid grid-cols-1 gap-2">
+              <p className="text-soft">{text.add_google_more}</p>
+              <GoogleButton />
+            </div>
+          )}
           <Button look="second" aria-disabled={server.busy} onClick={() => server.leave(signOut)}>
             {server.busy ? text.please_wait : text.sign_out}
           </Button>
@@ -58,33 +64,5 @@ export function AccountPart({ me }: { me: Me }) {
         </Confirm>
       )}
     </section>
-  );
-}
-
-/** Google's script is loaded only after a tap. When it is added, this part goes away by itself. */
-function AddGoogle() {
-  const text = useText();
-  const server = useServer(() => {});
-  const [state, setState] = useState<'closed' | 'open' | 'missing'>('closed');
-  return (
-    <div className="grid grid-cols-1 gap-2">
-      <p className="text-soft">{text.add_google_more}</p>
-      {state === 'open' ? (
-        <GoogleButton
-          onCredential={(credential) => server.run((options) => withGoogle(credential, options))}
-          onMissing={() => setState('missing')}
-        />
-      ) : (
-        <Button look="second" onClick={() => setState('open')}>
-          {text.add_google}
-        </Button>
-      )}
-      {state === 'missing' && (
-        <p role="alert" className="text-coral">
-          {text.error_no_internet}
-        </p>
-      )}
-      {server.view}
-    </div>
   );
 }

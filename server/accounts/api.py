@@ -1,26 +1,18 @@
 from django.contrib.auth import logout
 from django.db import transaction
-from django.http import HttpRequest
+from django.http import HttpRequest, HttpResponse
 from django.views.decorators.csrf import csrf_protect
 from ninja import Router, Status
 from ninja.decorators import decorate_view
 
 from accounts.cleaning import DEMO_DAYS, clean_up
 from accounts.demo import make_demo
-from accounts.google import google_sub
+from accounts.google import come_back, go, person_of
 from accounts.guests import count_new_guest, enter_as_guest
-from accounts.limits import address, count, uncount
 from accounts.models import User
 from accounts.people import SignedIn, enter, lock, me
 from accounts.schemas import DemoIn, GoogleIn, GuestIn, GuestOut, Me, MeChange, SaveIn, SignInIn
-from accounts.sign_in import (
-    QUARTER,
-    WRONG_PER_ADDRESS,
-    check_password,
-    enter_with_google,
-    save_account,
-    sign_in_to,
-)
+from accounts.sign_in import check_password, enter_with_google, save_account, sign_in_to
 from config.problems import answers
 
 router = Router()
@@ -37,15 +29,22 @@ def guest(request: HttpRequest, data: GuestIn) -> GuestOut:
     return GuestOut(me=me(user), created=created)
 
 
+# The browser itself opens these two, so they are not in the description of the API.
+@router.get("/auth/google/start", auth=None, include_in_schema=False)
+def google_start(request: HttpRequest) -> HttpResponse:
+    return go(request)
+
+
+@router.get("/auth/google/return", auth=None, include_in_schema=False)
+def google_return(request: HttpRequest) -> HttpResponse:
+    return come_back(request)
+
+
 @router.post("/auth/google", auth=None, response=answers(Me, 400, 409))
 @decorate_view(csrf_protect)
 def google(request: HttpRequest, data: GoogleIn) -> Me:
-    """Signs in with Google, or links Google to whoever is signed in."""
-    place = address(request)
-    count("wrong address", place, WRONG_PER_ADDRESS, QUARTER)
-    sub = google_sub(data.credential)
-    uncount("wrong address", place)
-    return me(enter_with_google(request, sub))
+    """Signs in whoever Google has just named, or links Google to whoever is signed in."""
+    return me(enter_with_google(request, person_of(request), data.language))
 
 
 @router.post("/auth/save", response=answers(Me, 409))

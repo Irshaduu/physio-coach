@@ -24,6 +24,11 @@ export async function openPhone(): Promise<void> {
   });
 }
 
+/** The first page does not ask again. */
+export async function goOnAsGuest(): Promise<void> {
+  await write(() => putSetting('entered', true));
+}
+
 export async function saveMe(choice: {
   name?: string;
   language?: 'en' | 'ml';

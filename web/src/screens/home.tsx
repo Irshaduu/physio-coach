@@ -8,7 +8,7 @@ import {
   useListMinutes,
   useOpenSession,
 } from '../coach';
-import { type ListEntry, useList, useMe, useSessions } from '../db';
+import { type ListEntry, useIsNew, useList, useMe, useSessions } from '../db';
 import { type Item, repsOf } from '../engine';
 import { days, streak } from '../progress';
 import { useLanguage, useText } from '../text';
@@ -17,14 +17,15 @@ import { LanguageButton } from '../ui/language-button';
 import { NotSaved } from '../ui/not-saved';
 import { Title } from '../ui/screen';
 import { useHour, useToday } from '../ui/use-today';
+import { EmptyHome } from './empty-home';
 import { ExerciseStage } from './exercise-stage';
+import { FirstScreen } from './first';
 import { FROM_HOME } from './go-home';
 import { HomePlan } from './home-plan';
 import { howFar } from './session-now';
 import { Careful, Control, Keys, SessionBar, toMinutes } from './session-parts';
 import { StopQuestion } from './stop-question';
 import { useSpaceKey } from './use-space-key';
-import { Welcome } from './welcome';
 
 /**
  * Where people land: the session while it rests, before Start and in every pause. All there is can be
@@ -33,8 +34,10 @@ import { Welcome } from './welcome';
 export function HomeScreen() {
   const list = useList();
   const open = useOpenSession();
-  if (!list || open === undefined) return <main className="flex-1" />; // still reading
-  if (!list.length && !open) return <Welcome />;
+  const isNew = useIsNew();
+  if (!list || open === undefined || isNew === undefined) return <main className="flex-1" />; // still reading
+  if (isNew && !open) return <FirstScreen />;
+  if (!list.length && !open) return <EmptyHome />;
   return <Home list={list} open={open} />;
 }
 

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect } from '@playwright/test';
 import { openedTwice, saveAs, test } from './bad-line';
-import { create, expectWelcome, newName, openApp, runUntil } from './helpers';
+import { create, expectFirstPage, newName, openApp, runUntil } from './helpers';
 
 test('an update waits for a tap, also when the tap comes in another tab', async ({
   page,
@@ -50,12 +50,12 @@ test('signed out in one tab while another one counts: the next person sees nothi
   const second = await context.newPage();
   await second.goto(`${line.address}/me`);
   await second.getByRole('button', { name: 'Sign out' }).click();
-  await expectWelcome(second);
+  await expectFirstPage(second);
   for (let step = 0; step < 60; step++) await page.clock.runFor(500); // the first tab goes on
 
   await second.goto(`${line.address}/progress`);
   await expect(second.getByText('After your first session you see here')).toBeVisible();
   await second.goto(line.address);
-  await expectWelcome(second);
+  await expectFirstPage(second);
   await expect(second.getByText('A private name')).toHaveCount(0);
 });

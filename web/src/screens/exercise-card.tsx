@@ -46,7 +46,7 @@ export function ExerciseCard({ exercise, added, text, language }: ExerciseCardPr
         type="button"
         aria-label={added ? text.added_name(name) : text.add_name(name)}
         aria-pressed={added}
-        onClick={() => (added ? void deleteWorkout(exercise.id) : addToPlan([exercise.id]))}
+        onClick={() => void (added ? deleteWorkout(exercise.id) : addToPlan([exercise.id]))}
         className="absolute top-1 right-1 grid size-12 place-items-center rounded-full"
       >
         <span

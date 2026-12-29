@@ -225,7 +225,7 @@
       }
      }
     },
-    "description": "Signs in with Google, or links Google to whoever is signed in.",
+    "description": "Signs in whoever Google has just named, or links Google to whoever is signed in.",
     "tags": [
      "accounts"
     ],
@@ -1708,16 +1708,19 @@
     "type": "object"
    },
    "GoogleIn": {
+    "description": "Who it is stands in a cookie, see accounts/google.py.",
     "properties": {
-     "credential": {
-      "maxLength": 4096,
-      "minLength": 1,
-      "title": "Credential",
+     "language": {
+      "enum": [
+       "en",
+       "ml"
+      ],
+      "title": "Language",
       "type": "string"
      }
     },
     "required": [
-     "credential"
+     "language"
     ],
     "title": "GoogleIn",
     "type": "object"

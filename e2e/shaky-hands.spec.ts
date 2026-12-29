@@ -36,7 +36,7 @@ async function touchAgain(page: Page, place: Place, pause: number): Promise<void
 }
 
 test('a double tap on Create opens Home, and one tap later the tabs work', async ({ page }) => {
-  await openApp(page);
+  await openApp(page, '/exercises');
   await page.getByRole('link', { name: 'Make my own exercise' }).click();
   await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Wrist curl');
   // Not in the middle, because there two tabs meet.
@@ -55,9 +55,9 @@ test('a double tap on a part of the body and on + does it once', async ({ page }
   const part = await placeOf(page.getByRole('button', { name: 'Knee', exact: true }));
   await holdClock(page);
   await page.touchscreen.tap(...part);
-  const all = page.getByRole('button', { name: /^Add all 5.*Knee, gentle start$/ });
+  const all = page.getByRole('button', { name: /^Take these 5.*Knee, gentle start$/ });
   await expectSoon(page, all);
-  expect(await wordsAt(page, part)).toMatch(/^Add all 5/);
+  expect(await wordsAt(page, part)).toMatch(/^Take these 5/);
   await touchAgain(page, part, 300);
   await page.clock.resume();
   await page.waitForTimeout(MEANT);

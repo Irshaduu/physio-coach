@@ -1,11 +1,14 @@
 import { useLocation, useNavigate } from 'react-router';
 
-/** Home hands this to the session: from there the way back is one step. */
+/** Home hands this to the next screen: from there the way back is one step. */
 export const FROM_HOME = { home: true };
 
-/** Goes to Home. Not a second time into the history: the phone's back key would seem to do nothing. */
-export function useGoHome(): () => void {
+/**
+ * Goes to Home. Not a second time into the history: the phone's back key would seem to do nothing.
+ * `stays`: the screen itself is worth coming back to.
+ */
+export function useGoHome({ stays = false } = {}): () => void {
   const navigate = useNavigate();
   const { state } = useLocation();
-  return () => (state?.home ? navigate(-1) : navigate('/', { replace: true }));
+  return () => (state?.home ? navigate(-1) : navigate('/', { replace: !stays }));
 }

@@ -93,9 +93,6 @@ SECURE_HSTS_SECONDS = 0 if LOCAL else 60 * 60 * 24 * 365
 SESSION_COOKIE_SECURE = not LOCAL
 CSRF_COOKIE_SECURE = not LOCAL
 CSRF_FAILURE_VIEW = "config.problems.csrf_failure"
-# Google's button needs these two: its window reports back, and it checks which site it is on.
-SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin-allow-popups"
-SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
 # For the admin and the API. The app's own page gets its policy from vercel.json.
 SECURE_CSP = {
     "default-src": [CSP.SELF],
@@ -114,8 +111,9 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATIC_ROOT = TOP / "web" / "dist" / "static"
 
-# Google's client ID. Empty: the app hides the Google button.
+# For signing in with Google. Without both the app hides the button.
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
+GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
 
 LOGGING = {
     "version": 1,

@@ -43,22 +43,20 @@ export const en = {
       moves ? `${hold_seconds}\u00a0s each` : `hold ${hold_seconds}\u00a0s`
     }`,
 
-  // Welcome
+  // First page
   welcome_title: 'Your physio exercises, counted out loud',
-  welcome_more: 'Press Start and put the phone down. A friendly voice counts every second for you.',
+  google: 'Continue with Google',
+  google_more: 'Your progress is safe, also on a new phone.',
+  no_account: 'Start without an account',
+  no_account_more: 'You can save your progress later. Nothing is lost.',
+  use_username: 'Use a username',
+  privacy: 'Privacy',
+
+  // Home without a plan
+  empty_title: 'Choose your first exercises',
+  empty_more: 'Pick a part of the body and take a ready set. Then press Start.',
   welcome_choose: 'Choose my exercises',
   welcome_own: 'Make my own exercise',
-  have_account: 'I have an account',
-  welcome_free: 'Free',
-  welcome_no_sign_up: 'No sign-up',
-  welcome_offline: 'Works without internet',
-  welcome_how: 'How it works',
-  welcome_step_1: 'Choose',
-  welcome_step_1_more: '100 exercises for every part of the body, or your own.',
-  welcome_step_2: 'Press Start',
-  welcome_step_2_more: 'The coach shows you how, counts, and tells you when to rest.',
-  welcome_step_3: 'See how far you are',
-  welcome_step_3_more: 'Every session counts. Your progress stays with you.',
 
   // Home
   good_morning: (name: string) => (name ? `Good morning, ${name}` : 'Good morning'),
@@ -93,8 +91,9 @@ export const en = {
   all_parts: 'All',
   see_all: (count: number) => `See all ${count}`,
   ready_sets: 'Ready sets',
-  add_set: (count: number) => (count === 1 ? 'Add this one' : `Add all ${count}`),
-  add_more: (count: number) => `Add ${count} more`,
+  add_set: (count: number) => (count === 1 ? 'Take this one' : `Take these ${count}`),
+  add_more: (count: number) => `Take ${count} more`,
+  ok_exercises: (count: number) => `OK, ${count} ${count === 1 ? 'exercise' : 'exercises'}`,
   set_added: 'In your plan',
   add_name: (name: string) => `Add to my plan: ${name}`,
   added_name: (name: string) => `In your plan: ${name}`,
@@ -246,11 +245,11 @@ export const en = {
   about_private:
     'We ask for no email, no phone number and no real name. Only you can see your photos and your progress. Nothing is sold and there are no ads.',
   about_delete: 'You can delete everything at any time, at the bottom of this screen.',
+  about_more: 'All about privacy',
   account: 'Account',
   signed_in_as: (name: string) => `Signed in as ${name}`,
   signed_in_google: 'Signed in with Google',
-  add_google: 'Add Google',
-  add_google_more: 'Then you can sign in even if you forget your password.',
+  add_google_more: 'Add Google. Then you can sign in even if you forget your password.',
   sign_out: 'Sign out',
   sign_out_title: 'Sign out anyway?',
   sign_out_more:
@@ -270,16 +269,17 @@ export const en = {
   leave_demo: 'Leave the demo',
 
   // Save my progress, Sign in
-  save_intro: 'Your plan and your progress stay as they are, and you get them on any phone.',
-  google_safe: 'With Google you cannot forget it.',
-  or_password: 'Or choose a username and password',
-  or_sign_in: 'Or with your username and password',
+  save_intro: 'Your plan and progress, on any phone.',
+  title_account: 'Make an account',
+  have_account: 'I have an account',
+  need_account: 'I have no account yet',
+  or_username: 'Or with a username',
   username: 'Username',
   password: 'Password',
   password_rule: 'At least 8 characters. Write it down: we have no email to send you a new one.',
   show_password: 'Show password',
-  saved_title: 'Your progress is safe',
-  saved_more: 'You can sign in on any phone now.',
+  saved_title: 'Your account is ready',
+  saved_more: 'Your plan and your progress are safe. You can sign in on any phone now.',
   please_wait: 'One moment',
   others_title: 'Changes of another person',
   others_more:

@@ -82,7 +82,7 @@ export async function account(page: Page, button: string, username: string): Pro
 export async function saveAs(page: Page, address: string, username: string): Promise<void> {
   await page.goto(`${address}/save`);
   await account(page, 'Save my progress', username);
-  await expect(page.getByText('Your progress is safe')).toBeVisible();
+  await expect(page.getByText('Your account is ready')).toBeVisible();
 }
 
 /** From now on this page belongs to its service worker, as at the second visit. */

@@ -49,7 +49,8 @@ async function problemsOf(page: Page, language: Language, state: State): Promise
   const main = (state.main ?? []).map((word) => texts[language][word]);
   const short = [...NAMES[language], texts[language].deleted('').slice(0, -1)];
   const isSession = state.name.startsWith('session');
-  const isForm = /^save\b/.test(state.name); // with a password: longer than the smallest phone
+  // With a password, or with what is wrong about it: longer than the smallest phone.
+  const isForm = /^(save|sign in wrong)\b/.test(state.name);
   const look = async (width: number, height: number) => {
     await resize(page, width, height);
     // Held sideways a phone shows only the buttons of a session at once.

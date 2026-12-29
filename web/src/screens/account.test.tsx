@@ -2,7 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Me } from '../api/types';
 import * as phone from '../db';
-import { address, open, tap, type } from './test-tools';
+import { address, open, own, tap, type } from './test-tools';
 
 /** What is different from a new guest on this phone. */
 const changed = vi.hoisted((): { me: Partial<Me> } => ({ me: {} }));
@@ -17,39 +17,18 @@ vi.mock('../db', async (original) => {
     signIn: vi.fn(),
     saveProgress: vi.fn(),
     startDemo: vi.fn(),
-    withGoogle: vi.fn(),
   };
 });
-const google = vi.hoisted(() => ({ works: true }));
-vi.mock('../ui/google-button', async () => {
-  const { useEffect } = await import('react');
-  type Props = { onCredential: (credential: string) => void; onMissing: () => void };
-  return {
-    HAS_GOOGLE: true,
-    GoogleButton: ({ onCredential, onMissing }: Props) => {
-      useEffect(() => {
-        if (!google.works) onMissing();
-      }, [onMissing]);
-      return (
-        <button type="button" onClick={() => onCredential('from-google')}>
-          Continue with Google
-        </button>
-      );
-    },
-  };
-});
-
 const ACCOUNT = { username: 'asha', is_guest: false };
 
 beforeEach(async () => {
   vi.clearAllMocks();
   changed.me = {};
-  google.works = true;
   await phone.openPhone();
 });
 
 describe('signing in', () => {
-  it('opens Today', async () => {
+  it('opens Home', async () => {
     vi.mocked(phone.signIn).mockResolvedValue({ ok: true });
     open('/sign-in');
     await type('Username', ' asha ');
@@ -80,26 +59,29 @@ describe('signing in', () => {
   });
 
   it('asks before changes of another person are dropped', async () => {
-    vi.mocked(phone.withGoogle).mockResolvedValueOnce({ ok: false, code: 'others_waiting' });
-    vi.mocked(phone.withGoogle).mockResolvedValueOnce({ ok: true });
+    vi.mocked(phone.signIn).mockResolvedValueOnce({ ok: false, code: 'others_waiting' });
+    vi.mocked(phone.signIn).mockResolvedValueOnce({ ok: true });
     open('/sign-in');
-    await tap('Continue with Google');
+    await type('Username', 'asha');
+    await type('Password', 'long enough');
+    await tap('Sign in');
     await tap('Continue, drop them');
-    expect(phone.withGoogle).toHaveBeenLastCalledWith('from-google', { drop: true });
+    expect(phone.signIn).toHaveBeenLastCalledWith('asha', 'long enough', { drop: true });
     await waitFor(() => expect(address()).toBe('/'));
   });
 
-  it('works by password when Google cannot be reached', async () => {
-    google.works = false;
+  it('leads somebody without an account to a new one, and back', async () => {
     open('/sign-in');
-    await waitFor(() =>
-      expect(screen.queryByRole('button', { name: 'Continue with Google' })).toBeNull(),
-    );
-    expect(screen.getByLabelText('Username')).toBeDefined();
+    await tap('I have no account yet', 'link');
+    expect(await screen.findByRole('heading', { name: 'Make an account' })).toBeDefined();
+    await tap('I have an account', 'link');
+    expect(address()).toBe('/sign-in');
   });
 });
 
 describe('saving my progress', () => {
+  beforeEach(() => own('Wrist curl')); // there is something to save
+
   it('says that all is safe as soon as the guest is an account', async () => {
     vi.mocked(phone.saveProgress).mockImplementation(async () => {
       changed.me = ACCOUNT;
@@ -113,7 +95,7 @@ describe('saving my progress', () => {
     expect(screen.getByRole('alert').textContent).toMatch(/too easy/);
     await type('Password', 'long enough');
     await tap('Save my progress');
-    expect(await screen.findByRole('heading', { name: 'Your progress is safe' })).toBeDefined();
+    expect(await screen.findByRole('heading', { name: 'Your account is ready' })).toBeDefined();
     expect(phone.saveProgress).toHaveBeenCalledOnce();
   });
 
@@ -132,6 +114,14 @@ describe('saving my progress', () => {
     await tap('Save my progress');
     expect(await screen.findByText(/This username is taken/)).toBeDefined();
   });
+});
+
+it('an account without a plan: the next step is an exercise', async () => {
+  changed.me = ACCOUNT;
+  open('/save');
+  await screen.findByRole('heading', { name: 'Your account is ready' });
+  await tap('Choose my exercises', 'link');
+  expect(address()).toBe('/exercises');
 });
 
 describe('the demo', () => {

@@ -20,7 +20,9 @@ function Address() {
 }
 
 /** Opens the app at an address, or at one with what the screen before hands over. */
-export function open(address: string | { pathname: string; state: unknown } = '/') {
+export function open(
+  address: string | { pathname: string; search?: string; state?: unknown } = '/',
+) {
   return render(
     <MemoryRouter initialEntries={[address]}>
       <Screens />

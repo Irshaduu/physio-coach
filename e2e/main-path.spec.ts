@@ -3,8 +3,8 @@ import {
   allSent,
   create,
   createShort,
+  expectFirstPage,
   expectPictures,
-  expectWelcome,
   internet,
   newName,
   onServer,
@@ -16,22 +16,31 @@ import {
 } from './helpers';
 import { exercise, phase, run, texts } from './phone';
 
-test('somebody new: a part of the body, a ready set, Start, both sides, All done', async ({
-  page,
-}) => {
+test('somebody new: four taps to Start, a ready set, both sides, All done', async ({ page }) => {
   await openApp(page);
-  await page.getByRole('link', { name: 'Choose my exercises' }).click();
+  await page.getByRole('button', { name: 'Start without an account' }).click();
   await page.getByRole('button', { name: 'Balance and breathing' }).click();
-  await page.getByRole('button', { name: 'Add all 5' }).click();
-  await page.getByRole('link', { name: 'Go to Home 5' }).click();
-  await page.clock.runFor(1000); // Start lies where the last tap was
+  /** Every title from now on, also one that is there for a moment only. */
+  const titles = await page.evaluateHandle(() => {
+    const seen = new Set<string>();
+    new MutationObserver(() => {
+      for (const { textContent } of document.querySelectorAll('h1')) seen.add(textContent);
+    }).observe(document, { childList: true, subtree: true });
+    return seen;
+  });
+  await page.getByRole('button', { name: 'Take these 5' }).click();
+  await expect(page).toHaveURL('/');
+  const start = page.getByRole('button', { name: 'Start' });
+  await expect(start).toBeVisible();
+  expect(await titles.evaluate((seen) => [...seen].join())).not.toContain('Choose your first');
+  await page.clock.runFor(1000); // Start may lie where the last tap was
   const plan = ['sit-to-stand', 'heel-raise', 'march-on-the-spot', 'tandem-stand'].map(exercise);
   const last = exercise('stand-on-one-leg'); // these last two: one side, then the other
   await expect(page.locator('ol li').getByRole('strong')).toHaveText(
     [...plan, last].map(({ name }) => name),
   );
 
-  await page.getByRole('button', { name: 'Start' }).click();
+  await start.click();
   await expect(page.getByRole('heading', { name: plan[0]?.name })).toBeVisible();
   for (const { name } of [...plan.slice(1), last]) {
     await runUntil(page, `Next: ${name}`, 2000);
@@ -93,7 +102,8 @@ test('the same in Malayalam', async ({ browser, baseURL }) => {
   const page = await context.newPage();
   await openApp(page);
   await expect(page.locator('html')).toHaveAttribute('lang', 'ml');
-  await page.getByRole('link', { name: text.welcome_own }).click();
+  await page.getByRole('button', { name: text.no_account }).click();
+  await page.getByRole('link', { name: text.welcome_own, exact: true }).click();
   const name = text.name_example;
   await createShort(page, name, { language: 'ml', picture: await photo(page) });
   await page.getByRole('button', { name: text.start }).click();
@@ -157,7 +167,7 @@ test('a guest saves, signs in on a second phone, signs out, and deletes everythi
   // The button lies where the last tap was. Nobody types so fast that this could be a double tap.
   await page.clock.runFor(1000);
   await page.getByRole('button', { name: 'Save my progress' }).click();
-  await expect(page.getByText('Your progress is safe')).toBeVisible();
+  await expect(page.getByText('Your account is ready')).toBeVisible();
 
   const second = await (await browser.newContext({ baseURL })).newPage();
   await openApp(second);
@@ -175,13 +185,13 @@ test('a guest saves, signs in on a second phone, signs out, and deletes everythi
 
   await second.getByRole('link', { name: 'Me', exact: true }).click();
   await second.getByRole('button', { name: 'Sign out' }).click();
-  await expectWelcome(second);
+  await expectFirstPage(second);
   await expect(second.getByText('Wrist curl')).toHaveCount(0);
 
   await page.goto('/me');
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await page.getByRole('button', { name: 'Yes, delete' }).click();
-  await expectWelcome(page);
+  await expectFirstPage(page);
   await second.goto('/sign-in');
   await second.getByLabel('Username').fill(username);
   await second.getByLabel('Password', { exact: true }).fill(PASSWORD);
@@ -197,7 +207,7 @@ test('the demo shows ten days of progress, and leaves nothing behind', async ({ 
   await expect(page.getByRole('img', { name: /Scores of 10 days/ })).toBeVisible();
   await page.getByRole('link', { name: 'Me', exact: true }).click();
   await page.getByRole('button', { name: 'Leave the demo' }).click();
-  await expectWelcome(page);
+  await expectFirstPage(page);
 });
 
 test('in a pause: one exercise is added and one taken out, and the session goes on with both', async ({
@@ -247,6 +257,14 @@ test('the phone’s back key pauses, and never leads to the same page twice', as
   await page.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
   expect(await steps()).toBeLessThanOrEqual(before + 1); // only the step forward to the session
+
+  await page.getByRole('link', { name: 'Add an exercise' }).click();
+  await page.getByRole('button', { name: 'Hip', exact: true }).click();
+  const take = page.getByRole('button', { name: /^Take these/ }).first();
+  await take.click();
+  await expect(page.getByRole('listitem')).not.toHaveCount(1);
+  await expect(page).toHaveURL('/');
+  expect(await steps()).toBeLessThanOrEqual(before + 1);
 });
 
 test('closed in the middle of a session: Continue goes on where it was', async ({ page }) => {
@@ -274,7 +292,7 @@ test.describe('with moving pictures', () => {
     await openApp(page, '/exercises?part=knee');
     const { name } = exercise('straight-leg-raise');
     await page.getByRole('button', { name: `Add to my plan: ${name}` }).click();
-    await page.getByRole('link', { name: 'Go to Home' }).click();
+    await page.getByRole('button', { name: 'OK, 1 exercise' }).click();
     await page.clock.runFor(1000);
     await page.getByRole('button', { name: 'Start' }).click();
     const coachAt = async (word: string, second: number) => {

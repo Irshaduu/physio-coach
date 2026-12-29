@@ -2,35 +2,9 @@ import { expect, type Locator, type Page } from '@playwright/test';
 import { EXERCISES } from '../web/src/library';
 import { nameOf } from '../web/src/text/texts';
 import { lines, type Phrase, packs } from '../web/src/voice/lines';
-import { resize } from './checks';
+import { holdClock, resize, SIZES } from './checks';
 import { test } from './helpers';
-import { coach, exercise, type Language, phase, phone, run, texts } from './phone';
-
-/** Phones with the bars of their browser, folded and held sideways, tablets, low and large windows. */
-const SIZES = [
-  [280, 653],
-  [320, 454],
-  [354, 498],
-  [320, 568],
-  [360, 640],
-  [390, 664],
-  [390, 844],
-  [412, 915],
-  [568, 320],
-  [640, 290],
-  [640, 360],
-  [844, 390],
-  [900, 560],
-  [768, 954],
-  [820, 1180],
-  [1024, 1366],
-  [1024, 768],
-  [1000, 500],
-  [1280, 595],
-  [1366, 625],
-  [1366, 768],
-  [1920, 1080],
-] as const;
+import { coach, exercise, type Language, phase, run, texts } from './phone';
 
 test.use({ viewport: { width: 360, height: 640 }, timezoneId: 'UTC', serviceWorkers: 'block' });
 
@@ -97,11 +71,6 @@ const look = (page: Page) =>
       high: document.documentElement.scrollHeight,
     };
   });
-
-/** From now on it goes on only when the test says so. */
-async function holdClock(page: Page): Promise<void> {
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 200);
-}
 
 /** The longest kind words that can stand on the screen before a time, and after an exercise. */
 const longest = (all: Phrase[], language: Language) =>
@@ -206,101 +175,6 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
     await check('the end');
     await run(page, phase(page, text.rest, 28));
     await check('rest');
-    expect(problems).toEqual([]);
-  });
-}
-
-test('Malayalam in a pause: the session goes on in it, where it was', async ({ page }) => {
-  const { en, ml } = texts;
-  await page.clock.install();
-  await coach({ page, text: en, language: 'en' }, phase(page, en.hold, 7), {
-    ready: ['chin-tuck'],
-  });
-  await page.getByRole('button', { name: en.pause }).click();
-  await page.locator('main').getByRole('button', { name: 'മലയാളം' }).click();
-  await expect(page.getByRole('heading', { name: ml.paused })).toBeVisible();
-  await page.clock.runFor(20_000); // nothing goes on
-  await page.getByRole('button', { name: ml.continue }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    nameOf(exercise('chin-tuck'), 'ml'),
-  );
-  await run(page, phase(page, ml.hold, 8), 250);
-  await run(page, phase(page, ml.relax, 4), 250);
-  await expect(page).toHaveURL('/go');
-});
-
-/** Upright: there Home and the session have the large button at the same place. */
-const isUpright = ([width, height]: readonly [number, number]) =>
-  height > width && !(width >= 992 && height >= 480);
-
-for (const language of ['en', 'ml'] satisfies Language[]) {
-  test(`Start, Pause and Continue are at the same place, and nothing scrolls: ${language}`, async ({
-    page,
-  }) => {
-    test.setTimeout(120_000);
-    const text = texts[language];
-    const problems: string[] = [];
-    const places = new Map<string, number[]>();
-    const check = async (moment: string, large: string) => {
-      for (const size of SIZES) {
-        const [width, height] = size;
-        await resize(page, width, height);
-        const where = `${width} x ${height}, ${moment}`;
-        const { boxes, high, stage } = await page.evaluate(() => {
-          const boxOf = (what: Element) => what.getBoundingClientRect().toJSON() as DOMRect;
-          const main = document.querySelector('main') as Element;
-          const all = [...main.querySelectorAll('button, a')].filter(
-            (each) => each.checkVisibility({ visibilityProperty: true }) && !each.closest('li'),
-          );
-          return {
-            boxes: all.map((each) => ({ name: each.textContent ?? '', ...boxOf(each) })),
-            high: document.documentElement.scrollHeight,
-            stage: boxOf(main.querySelector('.stage') as Element),
-          };
-        });
-        if (high > height) problems.push(`${where}: the page is ${high} high`);
-        for (const { name, left, right, top, bottom } of boxes) {
-          const isInside = left >= 0 && top >= 0 && right <= width + 0.5 && bottom <= height + 0.5;
-          if (!isInside) problems.push(`${where}: "${name}" is outside`);
-          if (
-            bottom > stage.top + 1 &&
-            top < stage.bottom - 1 &&
-            right > stage.left &&
-            left < stage.right
-          )
-            problems.push(`${where}: "${name}" is on the coach`);
-        }
-        if (stage.height < 70) problems.push(`${where}: the coach is only ${stage.height} high`);
-        const box = boxes.find(({ name }) => name === large);
-        if (!box) throw new Error(`${where}: no "${large}"`);
-        const now = [box.left + box.width / 2, box.top];
-        const before = places.get(`${size}`) ?? now;
-        places.set(`${size}`, before);
-        const by = Math.max(...now.map((each, index) => Math.abs(each - (before[index] ?? 0))));
-        if (isUpright(size) && by > 0.6) problems.push(`${where}: the large button moves by ${by}`);
-      }
-      await resize(page, 360, 640);
-    };
-
-    await page.clock.install();
-    // The longest names, on both sides, with the flame and the greeting: the most that there is.
-    const longest = EXERCISES.toSorted(
-      (one, other) => nameOf(other, language).length - nameOf(one, language).length,
-    );
-    await phone({ page, text, language }, '/', {
-      ready: longest.slice(0, 8).map(({ slug }) => slug),
-      numbers: { both_sides: true },
-      days: [1, 2, 3],
-      me: { name: 'Wilhelmina' },
-    });
-    await check('before Start', text.start);
-    await page.getByRole('button', { name: text.start, exact: true }).click();
-    await run(page, async () => (await page.getByText(text.side_of(1)).count()) > 0);
-    await holdClock(page);
-    await check('running', text.pause);
-    await page.getByRole('button', { name: text.pause, exact: true }).click();
-    await expect(page.getByRole('heading', { name: text.paused })).toBeVisible();
-    await check('in a pause', text.continue);
     expect(problems).toEqual([]);
   });
 }

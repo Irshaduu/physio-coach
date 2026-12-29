@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
-import { addReady, openPhone, readList, saveMe } from './db';
+import { addReady, goOnAsGuest, openPhone, readList, saveMe } from './db';
 import { putSetting } from './db/schema';
 import { address, open, own, ready, tap, type } from './screens/test-tools';
 import { ml } from './text/ml';
@@ -21,8 +21,10 @@ describe('every address', () => {
     ['/done', 'Good work'],
     ['/progress', 'My progress'],
     ['/me', 'Me'],
-    ['/save', 'Save my progress'],
+    ['/save', 'Make an account'],
     ['/sign-in', 'Sign in'],
+    ['/google', 'Sign in'],
+    ['/privacy', 'Privacy'],
     ['/demo', 'Demo'],
     ['/ready', 'Your physio exercises, counted out loud'], // of the first version
     ['/somewhere/else', 'Your physio exercises, counted out loud'],
@@ -37,7 +39,7 @@ describe('the four places', () => {
     await openPhone();
     await own('Wrist curl');
     open();
-    const places = within(screen.getByRole('navigation'));
+    const places = within(await screen.findByRole('navigation'));
     const here = () => places.getByRole('link', { current: 'page' }).textContent;
     expect(places.getAllByRole('link').map((place) => place.textContent)).toEqual([
       ...['Home', 'Exercises'],
@@ -59,7 +61,15 @@ describe('the four places', () => {
     await openPhone();
     await saveMe({ language: 'ml' });
     open();
+    await own('Wrist curl');
     expect(await screen.findByRole('link', { name: ml.tab_progress })).toBeDefined();
+  });
+
+  it('are not there on the first page of all: there is nothing in them yet', async () => {
+    await openPhone();
+    open();
+    await screen.findByRole('button', { name: 'Start without an account' });
+    expect(screen.queryByRole('navigation')).toBeNull();
   });
 });
 
@@ -98,9 +108,10 @@ describe('shaky hands', () => {
     open('/progress');
     const click = async (name: string, clientX: number, detail = 1) =>
       fireEvent.click(await screen.findByRole('link', { name }), { clientX, clientY: 700, detail });
+    await goOnAsGuest();
     await click('Go to Home', 100);
     expect(address()).toBe('/');
-    await click('I have an account', 120, 2);
+    await click('Choose my exercises', 120, 2);
     expect(address()).toBe('/');
     await click('Exercises', 300); // another place works at once
     expect(address()).toBe('/exercises');

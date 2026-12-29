@@ -75,7 +75,7 @@ export interface paths {
         put?: never;
         /**
          * Google
-         * @description Signs in with Google, or links Google to whoever is signed in.
+         * @description Signs in whoever Google has just named, or links Google to whoever is signed in.
          */
         post: operations["google"];
         delete?: never;
@@ -355,10 +355,16 @@ export interface components {
              */
             language: "en" | "ml";
         };
-        /** GoogleIn */
+        /**
+         * GoogleIn
+         * @description Who it is stands in a cookie, see accounts/google.py.
+         */
         GoogleIn: {
-            /** Credential */
-            credential: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "ml";
         };
         /** SaveIn */
         SaveIn: {

@@ -76,6 +76,7 @@ export type Settings = {
   phone_id: string; // a new one whenever the phone is emptied for somebody else
   deleting: true; // the server was asked to delete everything, and its answer is still missing
   signed_out: true; // the server wants a password first; what waits here stays
+  entered: true; // chose on the first page to go on without an account
   guest_asked: true; // the server was asked to make the guest, and its answer is still missing
 };
 export type SettingRow = { [K in keyof Settings]: { key: K; value: Settings[K] } }[keyof Settings];

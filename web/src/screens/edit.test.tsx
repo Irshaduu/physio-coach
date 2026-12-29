@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   addReady,
+  goOnAsGuest,
   LIMITS,
   openPhone,
   readDraft,
@@ -238,12 +239,13 @@ describe('changing an exercise', () => {
   });
 
   it('can be deleted, and brought back', async () => {
+    await goOnAsGuest();
     await saveWorkout(mine);
     open(`/workouts/${mine.id}`);
     await tap('Delete this exercise');
     expect(await screen.findByText('Off your plan: "Wrist curl"')).toBeDefined();
-    // It was the only one, so the welcome comes, with a message of its own.
-    await screen.findByRole('heading', { name: 'Your physio exercises, counted out loud' });
+    // It was the only one, so Home is empty, with a message of its own.
+    await screen.findByRole('heading', { name: 'Choose your first exercises' });
     await tap('Undo');
     expect(await screen.findByRole('link', { name: /Wrist curl/ })).toBeDefined();
   });

@@ -1,4 +1,4 @@
-import { saveProgress, useMe } from '../db';
+import { saveProgress, useHasSessions, useList, useMe } from '../db';
 import { useText } from '../text';
 import { ButtonLink } from '../ui/button';
 import { HomeScreenOffer } from '../ui/home-screen';
@@ -11,14 +11,17 @@ import { GladCoach, WithCoach } from './with-coach';
 export function SaveScreen() {
   const text = useText();
   const me = useMe();
+  const list = useList();
+  const hasSessions = useHasSessions();
+  const isEmpty = list?.length === 0 && hasSessions === false; // somebody new: nothing to save yet
   if (me && !me.is_guest) {
     return (
       <Screen
         key="saved"
         title={me.is_demo ? text.title_demo : text.saved_title}
         foot={
-          <ButtonLink to="/" replace>
-            {text.to_home}
+          <ButtonLink to={list?.length ? '/' : '/exercises'} replace>
+            {list?.length ? text.to_home : text.welcome_choose}
           </ButtonLink>
         }
       >
@@ -29,18 +32,20 @@ export function SaveScreen() {
     );
   }
   return (
-    <Screen back wide title={text.title_save}>
+    <Screen back wide title={isEmpty ? text.title_account : text.title_save}>
       <WithCoach>
         <p className="text-soft">{NO_SERVER ? <NoServer /> : text.save_intro}</p>
         {!NO_SERVER && (
           <AccountForm
             isNew
-            or={text.or_password}
-            submit={text.title_save}
+            submit={isEmpty ? text.title_account : text.title_save}
             send={saveProgress}
             onDone={() => {}}
           />
         )}
+        <ButtonLink look="text" to="/sign-in" replace>
+          {text.have_account}
+        </ButtonLink>
       </WithCoach>
     </Screen>
   );
