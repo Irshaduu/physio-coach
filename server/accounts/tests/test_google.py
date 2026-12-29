@@ -304,7 +304,12 @@ def test_somebody_who_changes_their_mind_at_google(there: Google):
     assert problem(enter(phone)) == (400, "google_refused")
 
 
-@pytest.mark.parametrize("proof", ["", "x", signing.dumps({"sub": "1"}), signing.dumps("x")])
+# With names of their own: the time is in a signed value, and it would be in the name of the test.
+@pytest.mark.parametrize(
+    "proof",
+    ["", "x", signing.dumps({"sub": "1"}), signing.dumps("x")],
+    ids=["empty", "made up", "signed for something else", "signed text"],
+)
 def test_nobody_can_make_up_what_google_said(proof: str):
     phone = Phone()
     phone.cookies["google-proof"] = proof
