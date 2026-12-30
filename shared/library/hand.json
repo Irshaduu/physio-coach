@@ -124,7 +124,7 @@
       "feel": "Your wrist gets loose.",
       "feel_ml": "കൈക്കുഴയ്ക്ക് അയവ് വരും.",
       "careful": "Do not lift the hand. Move only as far as it feels good.",
-      "careful_ml": "കൈപ്പത്തി മേശയിൽ നിന്ന് ഉയർത്തരുത്. സുഖമായി പറ്റുന്നത്ര മാത്രം നീക്കുക.",
+      "careful_ml": "കൈപ്പത്തി മേശയിൽ നിന്ന് ഉയർത്തരുത്. ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്നത്ര മാത്രം നീക്കുക.",
       "needs": ["table", "chair"],
       "sided": true,
       "moves": "back",
@@ -423,7 +423,7 @@
       "feel": "The back of your hand and your forearm work.",
       "feel_ml": "കൈയുടെ പുറംഭാഗത്തെയും കൈത്തണ്ടയിലെയും പേശികൾ മുറുകും.",
       "careful": "Go only as high as it feels good. You can do both hands at the same time.",
-      "careful_ml": "സുഖമായി പറ്റുന്ന ഉയരം മതി. രണ്ട് കൈയും ഒരുമിച്ച് ചെയ്യാം.",
+      "careful_ml": "ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്ന ഉയരം മതി. രണ്ട് കൈയും ഒരുമിച്ച് ചെയ്യാം.",
       "needs": ["table", "chair"],
       "sided": false,
       "suggested": {

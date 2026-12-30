@@ -41,7 +41,7 @@
       "name_ml": "തല വശത്തേക്ക് തിരിക്കൽ",
       "also": "Neck rotation",
       "description": "Sit tall. Turn your head slowly to one side and look over your shoulder. Go only as far as it feels good.",
-      "description_ml": "നിവർന്നിരിക്കുക. തല പതുക്കെ ഒരു വശത്തേക്ക് തിരിച്ച് തോളിനു മുകളിലൂടെ നോക്കുക. സുഖമായി പറ്റുന്നത്ര മാത്രം മതി.",
+      "description_ml": "നിവർന്നിരിക്കുക. തല പതുക്കെ ഒരു വശത്തേക്ക് തിരിച്ച് തോളിനു മുകളിലൂടെ നോക്കുക. ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്നത്ര മാത്രം മതി.",
       "steps": [
         "Sit tall. Let your shoulders hang loose.",
         "Turn your head slowly to one side. Keep your chin level.",
@@ -123,7 +123,7 @@
       "feel": "A soft stretch at the back and at the front of your neck.",
       "feel_ml": "കഴുത്തിന്റെ മുന്നിലും പിന്നിലും നേരിയ വലിച്ചിൽ.",
       "careful": "Look up only as far as it feels good. Do not drop your head back. Stop if you feel dizzy, or if your arm tingles.",
-      "careful_ml": "സുഖമായി പറ്റുന്നത്ര മാത്രം മുകളിലേക്ക് നോക്കുക. തല പെട്ടെന്ന് പിന്നോട്ട് ഇടരുത്. തലകറക്കം തോന്നിയാലോ കൈ തരിച്ചാലോ നിർത്തുക.",
+      "careful_ml": "ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്നത്ര മാത്രം മുകളിലേക്ക് നോക്കുക. തല പെട്ടെന്ന് പിന്നോട്ട് ഇടരുത്. തലകറക്കം തോന്നിയാലോ കൈ തരിച്ചാലോ നിർത്തുക.",
       "needs": ["chair"],
       "sided": false,
       "moves": "back",

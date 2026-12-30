@@ -17,7 +17,7 @@ export const lines = {
   hold: { en: 'Hold.', ml: 'പിടിക്കൂ.' },
   go: { en: 'Keep moving.', ml: 'പതുക്കെ തുടരൂ.' },
   slowly: { en: 'Slowly.', ml: 'പതുക്കെ.' },
-  relax: { en: 'Relax.', ml: 'അയച്ചിടൂ.' },
+  relax: { en: 'Relax.', ml: 'മതി.' },
   last_one: { en: 'Last one.', ml: 'ഇത് അവസാനത്തേത്.' },
   last_on_side: { en: 'Last one on this side.', ml: 'ഈ വശം ഇത് അവസാനത്തേത്.' },
   other_side: {
@@ -51,7 +51,7 @@ export const packs = {
     { en: 'You move, I count.', ml: 'നിങ്ങൾ ചെയ്താൽ മതി, ഞാൻ എണ്ണാം.' },
     { en: 'Slowly. There is no hurry.', ml: 'പതുക്കെ മതി. ധൃതി വേണ്ട.' },
     { en: 'I am right here with you.', ml: 'ഞാൻ കൂടെത്തന്നെയുണ്ട്.' },
-    { en: 'Only as far as it feels good.', ml: 'സുഖമായി പറ്റുന്നത്ര മാത്രം മതി.' },
+    { en: 'Only as far as it feels good.', ml: 'ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്നത്ര മാത്രം മതി.' },
     { en: 'Half of it is done already.', ml: 'പകുതി ചെയ്തു കഴിഞ്ഞു.' },
     { en: 'If you need a break, press Pause.', ml: 'ക്ഷീണം തോന്നിയാൽ ഇടവേള എടുക്കാം.' },
     { en: 'Take it one second at a time.', ml: 'ഓരോ സെക്കൻഡായി പതുക്കെ ചെയ്യാം.' },
@@ -115,10 +115,22 @@ const COUNTS: Phrase = {
 export const countText = (n: number, language: Language): string =>
   COUNTS[language].split(', ')[COUNTED.indexOf(n)] ?? '';
 
+/** In Malayalam "twenty-one" is one word, and so are all up to 49. A vowel becomes its sign there. */
+const SIGNS: Record<string, string> = { അ: '', ആ: 'ാ', എ: 'െ', ഏ: 'േ', ഒ: 'ൊ' };
+
+function malayalam(n: number): string {
+  const whole = countText(n, 'ml');
+  if (whole) return whole;
+  const one = countText(n % 10, 'ml');
+  const sign = SIGNS[one.charAt(0)];
+  return `${countText(n - (n % 10), 'ml')}ത${sign === undefined ? `ി${one}` : sign + one.slice(1)}`;
+}
+
 /** The most times that somebody can choose, see LIMITS. */
 export const MOST_TIMES = 50;
+/** "Number 3.", and in Malayalam "The third one." */
 export const timeText = (n: number, language: Language): string =>
-  language === 'ml' ? `തവണ ${n}.` : `Number ${n}.`;
+  language === 'ml' ? `${malayalam(n).slice(0, -1)}ാമത്തേത്.` : `Number ${n}.`;
 
 /** Beyond this the coach says only "Next exercise". */
 export const MOST_EXERCISES = 20;

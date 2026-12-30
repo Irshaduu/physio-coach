@@ -79,6 +79,10 @@ describe('finding an exercise', () => {
     ['മടമ്പുവേദന', 'sole-stretch'],
     ['ടവൽ', 'towel-twist'],
     ['എഴുന്നേൽക്കുക', 'sit-to-stand'],
+    ['എണീക്കൽ', 'mini-squat'],
+    ['അരക്കെട്ട്', 'clamshell'],
+    ['അരക്കെട്ട്', 'side-plank'],
+    ['ഇടുപ്പ്', 'side-plank'],
     ['തോളുവേദന', 'pendulum'],
   ])('understands the everyday word "%s"', (words, slug) => {
     expect(found(words)).toContain(slug);

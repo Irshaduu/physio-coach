@@ -108,7 +108,7 @@ it('knows what each line says, in both languages', () => {
   expect(says({ say: 'phrase', phrase: lines.hold })).toEqual(['Hold.', 'പിടിക്കൂ.']);
   expect(says({ say: 'exercise', n: 2 })).toEqual(['Exercise 2.', 'വ്യായാമം 2.']);
   expect(says({ say: 'exercise', n: 21 })).toEqual([lines.next.en, lines.next.ml]);
-  expect(says({ say: 'time', n: 7 })).toEqual(['Number 7.', 'തവണ 7.']);
+  expect(says({ say: 'time', n: 7 })).toEqual(['Number 7.', 'ഏഴാമത്തേത്.']);
   expect(says({ say: 'count', n: 7 })).toEqual(['Seven', 'ഏഴ്']);
   expect(says({ say: 'count', n: 120 })).toEqual(['One twenty', 'നൂറ്റിയിരുപത്']);
   expect(says({ say: 'name', workout_id: quad.id })).toEqual([quad.name, quad.name_ml]);

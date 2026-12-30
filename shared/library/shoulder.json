@@ -76,7 +76,7 @@
       "name_ml": "വിരലുകൾ ചുമരിലൂടെ നടത്തൽ",
       "also": "Wall climb",
       "description": "Stand in front of a wall. Walk your fingers up the wall as high as it feels good. Hold there, then walk down again.",
-      "description_ml": "ചുമരിനു മുന്നിൽ നിൽക്കുക. വിരലുകൾ ചുമരിലൂടെ നടത്തി, സുഖമായി പറ്റുന്ന ഉയരം വരെ കയറ്റുക. കൈ അവിടെത്തന്നെ പിടിക്കുക, പിന്നെ വിരലുകൾ താഴേക്ക് നടത്തുക.",
+      "description_ml": "ചുമരിനു മുന്നിൽ നിൽക്കുക. വിരലുകൾ ചുമരിലൂടെ നടത്തി, ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്ന ഉയരം വരെ കയറ്റുക. കൈ അവിടെത്തന്നെ പിടിക്കുക, പിന്നെ വിരലുകൾ താഴേക്ക് നടത്തുക.",
       "steps": [
         "Stand close to a wall. Put your fingers on it, at the height of your belly.",
         "Walk your fingers slowly up the wall.",
@@ -356,7 +356,7 @@
       "feel": "The top and the sides of your shoulders work.",
       "feel_ml": "തോളിന്റെ മുകളിലെയും വശങ്ങളിലെയും പേശികൾ മുറുകും.",
       "careful": "Do not lift your shoulders to your ears. Go only as high as it feels good.",
-      "careful_ml": "തോളുകൾ ചെവിയുടെ അടുത്തേക്ക് പൊക്കരുത്. സുഖമായി പറ്റുന്ന ഉയരം മതി.",
+      "careful_ml": "തോളുകൾ ചെവിയുടെ അടുത്തേക്ക് പൊക്കരുത്. ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്ന ഉയരം മതി.",
       "needs": [],
       "sided": false,
       "suggested": {

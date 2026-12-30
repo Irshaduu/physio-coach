@@ -57,7 +57,7 @@
       "feel": "Your whole back moves and gets loose.",
       "feel_ml": "പുറം മുഴുവൻ ചലിക്കും, അയവ് വരും.",
       "careful": "Move only as far as it feels good. Put a pillow under sore knees. After a knee replacement, ask before you kneel.",
-      "careful_ml": "സുഖമായി പറ്റുന്നത്ര മാത്രം വളയ്ക്കുക. മുട്ടിന് വേദനയുണ്ടെങ്കിൽ അടിയിൽ തലയണ വെക്കുക. മുട്ട് മാറ്റിവെച്ചവർ മുട്ടുകുത്തുന്നതിനു മുമ്പ് ഡോക്ടറോട് ചോദിക്കുക.",
+      "careful_ml": "ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്നത്ര മാത്രം വളയ്ക്കുക. മുട്ടിന് വേദനയുണ്ടെങ്കിൽ അടിയിൽ തലയണ വെക്കുക. മുട്ട് മാറ്റിവെച്ചവർ മുട്ടുകുത്തുന്നതിനു മുമ്പ് ഡോക്ടറോട് ചോദിക്കുക.",
       "needs": ["mat"],
       "sided": false,
       "moves": "back",

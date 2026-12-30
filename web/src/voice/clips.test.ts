@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIMITS, READY } from '../db';
 import type { Item } from '../engine';
-import { counts, lines, MOST_TIMES, type Phrase, packs } from './lines';
+import { counts, lines, MOST_TIMES, type Phrase, packs, timeText } from './lines';
 
 const LANGUAGES = ['en', 'ml'] as const;
 const folder = (language: string) => `public/voice/${language}`;
@@ -90,8 +90,10 @@ describe('keeping them on the phone', () => {
     const { loadSounds, clipFile, kept } = await phone();
     await loadSounds('ml', []);
     const has = (text: string) => kept.has(`/voice/${clipFile(text, 'ml')}`);
-    expect(['വ്യായാമം 5.', 'തവണ 10.', 'ഇരുപത്', lines.safety.ml].map(has)).toEqual(Array(4).fill(true));
-    expect(has('തവണ 11.')).toBe(false);
+    expect(['വ്യായാമം 5.', 'പത്താമത്തേത്.', 'ഇരുപത്', lines.safety.ml].map(has)).toEqual(
+      Array(4).fill(true),
+    );
+    expect(has('പതിനൊന്നാമത്തേത്.')).toBe(false);
     expect(has(quad.name_ml)).toBe(false);
   });
 
@@ -204,7 +206,7 @@ describe('the lines', () => {
   });
 
   it('never praise what the app cannot see, and never promise that something heals', () => {
-    const wrong = /form|control|perfect|exactly|heal|recover|energy|knee|സുഖമാക|മുട്ട/i;
+    const wrong = /form|control|perfect|exactly|heal|recover|energy|knee|സുഖമാക|(?<!ബുദ്ധി)മുട്ട/i;
     expect(kind.filter(({ en, ml }) => wrong.test(`${en} ${ml}`))).toEqual([]);
   });
 
@@ -218,5 +220,16 @@ describe('the lines', () => {
 
   it('count every time that somebody can choose', () => {
     expect(MOST_TIMES).toBe(LIMITS.reps.max);
+  });
+
+  it('join the numbers in Malayalam as people say them', () => {
+    const said = (...times: number[]) => times.map((n) => timeText(n, 'ml')).join(' ');
+    expect(said(1, 2, 3, 10, 20)).toBe('ഒന്നാമത്തേത്. രണ്ടാമത്തേത്. മൂന്നാമത്തേത്. പത്താമത്തേത്. ഇരുപതാമത്തേത്.');
+    expect(said(21, 22, 23, 24, 25)).toBe(
+      'ഇരുപത്തൊന്നാമത്തേത്. ഇരുപത്തിരണ്ടാമത്തേത്. ഇരുപത്തിമൂന്നാമത്തേത്. ഇരുപത്തിനാലാമത്തേത്. ഇരുപത്തഞ്ചാമത്തേത്.',
+    );
+    expect(said(36, 37, 48, 49, 50)).toBe(
+      'മുപ്പത്താറാമത്തേത്. മുപ്പത്തേഴാമത്തേത്. നാൽപ്പത്തെട്ടാമത്തേത്. നാൽപ്പത്തൊമ്പതാമത്തേത്. അമ്പതാമത്തേത്.',
+    );
   });
 });

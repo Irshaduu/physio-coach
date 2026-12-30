@@ -165,7 +165,7 @@ export const ml: Texts = {
   hold: 'പിടിക്കൂ',
   keep_moving: 'പതുക്കെ തുടരൂ',
   slowly: 'പതുക്കെ',
-  relax: 'അയച്ചിടൂ',
+  relax: 'മതി',
   other_side: 'മറ്റേ വശം',
   rest: 'വിശ്രമിക്കൂ',
   next_workout: (name) => `അടുത്തത്: ${name}`,

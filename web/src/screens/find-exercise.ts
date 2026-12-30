@@ -6,7 +6,9 @@ const ENDS: Record<string, string> = { ൽ: 'ല', ൾ: 'ള', ൻ: 'ന', ർ: 
 
 function plain(words: string): string {
   const letters = words.toLowerCase().normalize('NFC');
-  return letters.replace(/[ൽൾൻർൺ\u0d4d\u0d02\u200c\u200d]/g, (sign) => ENDS[sign] ?? '');
+  return letters
+    .replaceAll('അരക്കെട്ട', 'ഇടുപ്പ') // the library has two words for the hips, and each finds both
+    .replace(/[ൽൾൻർൺ\u0d4d\u0d02\u200c\u200d]/g, (sign) => ENDS[sign] ?? '');
 }
 
 const partNames = new Map(BODY_PARTS.map(({ id, name, name_ml }) => [id, `${name} ${name_ml}`]));
@@ -57,9 +59,9 @@ const SAME = plainPairs({
   stomach: 'belly',
   tummy: 'belly',
   walking: 'walk',
-  അരക്കെട്ട്: 'ഇടുപ്പ്',
-  എണീക്കുക: 'എണീക്ക',
-  എഴുന്നേൽക്കുക: 'എണീക്ക',
+  എണീക്കൽ: 'എഴുന്നേൽക്ക',
+  എണീക്കുക: 'എഴുന്നേൽക്ക',
+  എഴുന്നേൽക്കുക: 'എഴുന്നേൽക്ക',
   കുതികാൽ: 'ഉപ്പൂറ്റി',
   ടവൽ: 'തോർത്ത്',
   നടക്കുക: 'നടക്ക',
