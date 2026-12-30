@@ -33,7 +33,7 @@ export function ExerciseCard({ exercise, added, text, language }: ExerciseCardPr
         <Picture name={name} photo={staticAddress(picturePath(exercise))} drawn className="w-full">
           {scene && <Living scene={scene} act="show" className="stage absolute inset-0" />}
         </Picture>
-        <span className="block p-3.5 pt-3 pb-4 max-[22rem]:px-2">
+        <span className="block p-3.5 pt-3 pb-4 max-[24rem]:px-2.5 max-[22rem]:px-2">
           <strong className="block leading-snug font-medium wrap-anywhere max-[22rem]:text-sm">
             {name}
           </strong>{' '}

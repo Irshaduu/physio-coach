@@ -1,10 +1,10 @@
 import { expect, type Page } from '@playwright/test';
-import { EXERCISES, type Exercise } from '../web/src/library';
+import { BODY_PARTS, EXERCISES, type Exercise } from '../web/src/library';
 import { nameOf } from '../web/src/text/texts';
 import { firstLetter } from '../web/src/ui/first-letter';
-import { largeText, resize, settled } from './checks';
+import { largeText, resize, settled, whatIsWrong } from './checks';
 import { create, newName, openApp, test } from './helpers';
-import { coach, type Language, NAMES, phase, run, texts } from './phone';
+import { coach, type Language, NAMES, phase, phone, run, texts } from './phone';
 import { openState, STATES } from './states';
 
 const { ml } = texts;
@@ -117,6 +117,28 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
       const cut = await field.evaluate((each) => each.scrollHeight - each.clientHeight);
       expect(cut, `${width} wide`).toBe(0);
     }
+  });
+}
+
+for (const language of ['en', 'ml'] satisfies Language[]) {
+  test(`every exercise has its whole name on its card, on every phone: ${language}`, async ({
+    page,
+  }) => {
+    test.setTimeout(60_000);
+    await phone({ page, language, text: texts[language] }, '/exercises');
+    const problems: string[] = [];
+    for (const part of BODY_PARTS) {
+      await page.goto(`/exercises?part=${part.id}`);
+      await expect(
+        page.getByRole('heading', { name: nameOf(part, language) }).first(),
+      ).toBeVisible();
+      for (const width of [320, 354, 360, 375]) {
+        await resize(page, width, 640);
+        const wrong = await page.evaluate(whatIsWrong, { short: [], main: [] });
+        problems.push(...wrong.map((each) => `${part.id}, ${width} wide: ${each}`));
+      }
+    }
+    expect(problems).toEqual([]);
   });
 }
 
