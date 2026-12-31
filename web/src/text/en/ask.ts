@@ -1,9 +1,12 @@
 import { COACH } from '../names';
 
+export { privacy } from './privacy'; // comes together with the answers
+
 /**
  * What people ask the coach, and what she answers. The app finds the answer by itself, without a server
  * and without an AI: she only ever says what stands here. After a line break each line is one point of a
- * list.
+ * list. An answer about the app is one or two sentences, because most people do not like to read, and has
+ * the rest in `more`. What is about the body is always shown whole.
  *
  * Every statement about the body has a public source (NHS, CSP, MedlinePlus, OrthoInfo). She never sounds
  * like a doctor, never promises that something heals, and rather sends people to a doctor once too often.
@@ -13,17 +16,31 @@ import { COACH } from '../names';
  * there, and with a _ two words stand side by side.
  */
 export const ask = {
-  /** Around the answers. */
+  /** In the card that opens over the page, and around the answers. */
   page: {
+    help: 'How can I help?',
+    question: 'Your question',
+    ask: 'Ask',
+    more: 'More',
+    note: 'I am an app, not a doctor or physiotherapist.',
     body: 'Your body',
     found: 'I have this for you:',
-    none: 'I do not know that. Try one other word. If an exercise is missing, you can make it yourself. If you worry about your body, please ask a physiotherapist or doctor.',
+    none: 'I do not know that.\nTry one other word. If an exercise is missing, you can make it yourself. If you worry about your body, please ask a physiotherapist or doctor.',
+  },
+  /** On the four buttons below her greeting: what people need most, in two or three words. */
+  short: {
+    pain: 'It hurts',
+    which: 'Which exercises?',
+    begin: 'How do I begin?',
+    often: 'How often?',
+    change: 'Change my plan',
+    sound: 'No sound',
   },
   body: {
     pain: {
       question: 'It hurts. What should I do?',
       answer:
-        'Stop if the pain is sharp or strong, if it gets worse, or if you feel dizzy or numb. A gentle stretching feeling is fine. If it hurts more the next day, do less. If it keeps you awake, or is not better in a few days, ask a doctor or physiotherapist.',
+        'Stop if the pain is sharp or strong, if it gets worse, or if you feel dizzy or numb.\nA gentle stretching feeling is fine.\nIf it hurts more the next day, do less.\nIf it keeps you awake, or is not better in a few days, ask a doctor or physiotherapist.',
       words:
         'pain hurt ache aching sore stab sting burning dizz giddi ouch discomfort uncomfort cramp crack click popping painful spinning head+spin on+fire the+burn pulling stiff+next charley seizes too+tight strain tweaked grinding done+my+back doms twinge agony killing+me woozy wobbly light+headed lightheaded pinch shaking heart+burn unwell nausea sick+after throbbing',
     },
@@ -51,7 +68,8 @@ export const ask = {
     often: {
       question: 'How often should I do it?',
       answer:
-        'Once a day is a good start. For the sets called "Strong …", every second day is enough. If your physiotherapist told you something else, do that. Tap an exercise to change its numbers.',
+        'Once a day is a good start. For the sets called "Strong …", every second day is enough. If your physiotherapist told you something else, do that.',
+      more: 'Tap an exercise to change its numbers.',
       words:
         'often how+many how+much+exercise times+day every+day everyday daily twice per+day rest+day how+long+hold how+long+day minutes repetition half+evening morning+evening long+session days+week days+a+week much+too+much sunday skip+day number+reps much+seconds after+food till+when right+amount one+round how+much. morning+or how+long+exercise min+enough mins+enough minutes+enough',
     },
@@ -73,64 +91,67 @@ export const ask = {
   app: {
     begin: {
       question: 'How do I begin?',
-      answer:
-        'Choose a part of the body and take a ready set. Then press Start. I show you each exercise, count for you, and say when to rest.',
+      answer: 'Choose a part of the body and take a ready set. Then press Start.',
+      more: 'I show you each exercise, count for you, and say when to rest.',
       words:
         'begin start. how+use how+work how+does+app first+time new+here what+now what+this is+this explain instruct tutorial guide get+started dont+understand confus+app press+first show+me play+button step+by lost+here whats+next figure+out help.+!without',
     },
     change: {
       question: 'How do I change my plan?',
-      answer:
-        'In "My plan" you add exercises, put them in another order, or take one out. Tap an exercise to change its times, hold and rest. It works in a pause, too.',
+      answer: 'In "My plan" you add exercises, put them in another order, or take one out.',
+      more: 'Tap an exercise to change its times, hold and rest. It works in a pause, too.',
       words:
         'change+plan edit+plan change+exercise order remove take+out delete+exercise delete+plan change+number change+time fewer less+times too+many reps seconds rearrange swap easy+first put+first delete+list edit. increase+count move+up move+down replace wrong+one get+rid clear+all customi shorter add+exercise add+more more+exercise+plan',
     },
     own: {
       question: 'My exercise is not here',
       answer:
-        'Then make it yourself, with your own photo if you like. Best is an exercise that your physiotherapist has shown you. I count it for you like all the others.',
+        'Then make it yourself, with your own photo if you like. I count it for you like all the others.',
+      more: 'Best is an exercise that your physiotherapist has shown you.',
       words:
         'my+own own+exercise create make+exercise missing not+here not+list cant+find photo upload picture gave+me from+my+physio physio+gave doctor+gave therapist+gave no+my+exercise told+different pic. dont+have+my image gallery homework type+name invented shows+nothing custom. customi+exercise kegel',
     },
     sound: {
       question: 'I hear nothing',
-      answer:
-        'Turn the volume up while I count, and silent mode off. Perhaps the sound goes to headphones or another speaker. The count is on the screen, too, so you can go on without sound.',
+      answer: 'Turn the volume up while I count, and silent mode off.',
+      more: 'Perhaps the sound goes to headphones or another speaker. The count is on the screen, too, so you can go on without sound.',
       words:
         'sound hear. heard cant+hear voice volume silent mute audio quiet loud speak. speaker headphone bluetooth shut+up not+talking noise talks+too beep. no+speaking earbud earphone airpod',
     },
     pause: {
       question: 'Can I stop in the middle?',
-      answer:
-        'Yes, at any time. Press Pause, and I wait for you for an hour. After that, or when you press Stop, what you did so far is saved. With Skip you go on to the next exercise.',
+      answer: 'Yes, at any time. Press Pause, and I wait for you for an hour.',
+      more: 'After that, or when you press Stop, what you did so far is saved. With Skip you go on to the next exercise.',
       words:
         'pause stop+middle stop+session interrupt break. continue resume wait. toilet rang rings later half+now finish+later finish+tonight quit freeze exit. phone+call hold+on+minute afterwards come+back only+half cancel stop_it skip',
     },
     offline: {
       question: 'Do I need the internet?',
-      answer:
-        'For the first visit, yes. After that your plan works without it. Only your account, and my voice for new exercises, need it. What you do is saved on this phone, and goes online by itself later.',
+      answer: 'For the first visit, yes. After that your plan works without it.',
+      more: 'Only your account, and my voice for new exercises, need it. What you do is saved on this phone, and goes online by itself later.',
       words:
         'internet offline wifi network connection mobile+data signal airplane flight data+finished flying mb. net. online reception router 4g 5g quota recharge',
     },
     safe: {
       question: 'Will I have my progress on a new phone?',
       answer:
-        'With an account, yes: just sign in on the new phone. Without an account, your plan and progress are only on this phone. Make an account here first, then nothing is lost.',
+        'With an account, yes: just sign in on the new phone. Without an account, your plan and progress are only on this phone.',
+      more: 'Make an account here first, then nothing is lost.',
       words:
         'new+phone another+phone other+phone second+phone two+phone change+phone sync backup lose. lost+progress lost+data lost+everything gone. disappear account sign+up register transfer lost+all changed+mobile loose+data save+what laptop+phone stolen history+empty uninstall cleared wiped streak',
     },
     password: {
       question: 'I forgot my password',
       answer:
-        'We cannot send you a new one, because we do not ask for your email. If you have added Google, continue with Google. If one of your phones is still signed in, add Google there, in "Me". If not, please make a new account.',
+        'We cannot send you a new one, because we do not ask for your email. If you have added Google, continue with Google.',
+      more: 'If one of your phones is still signed in, add Google there, in "Me". If not, please make a new account.',
       words:
         'password forgot login log+in sign+in username cant+enter reset+link email+not code. locked+out which+email otp let+me+in logging+me user+id typed+pass pw. invalid',
     },
     settings: {
       question: 'How do I change the language?',
-      answer:
-        'Press the globe on Home. Dark or light, the sessions a day, and the rest between two exercises are in "Me". For larger letters, look in the settings of your phone or browser.',
+      answer: 'Press the globe on Home.',
+      more: 'Dark or light, the sessions a day, and the rest between two exercises are in "Me". For larger letters, look in the settings of your phone or browser.',
       words:
         'language english malayalam indonesia dark light. light+mode bright theme setting goal rest+between rest+longer rest+shorter rest+time longer+break white+background glasses bahasa letters|text|writing|words|font+tiny|small|big|bigger|larger cant+read',
     },
@@ -149,8 +170,8 @@ export const ask = {
     },
     private: {
       question: 'Who can see what I do?',
-      answer:
-        'The app shows it only to you. There is no tracking, and nothing is sold. In "Me" you can delete everything with one button.',
+      answer: 'The app shows it only to you. There is no tracking, and nothing is sold.',
+      more: 'What you ask me stays on this phone. In "Me" you can delete everything with one button.',
       words:
         'privacy private my+data who+see delete+account delete+everything delete+data track. tracking secure spy tell+doctor share camera+on see+me sell+info confidential erase doctor+see photos+go family+know hackers recording insurance know+about+me camera',
     },

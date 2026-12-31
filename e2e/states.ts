@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { ACCOUNT_STATES } from './account-states';
-import { ASK_STATES } from './ask-states';
 import { photo } from './helpers';
+import { JESSIE_STATES } from './jessie-states';
 import { hour, id, type Language, many, phone, type State, TEN, texts, wordOf } from './phone';
 import { PLAN_STATES } from './plan-states';
 import { SESSION_STATES } from './session-states';
@@ -12,7 +12,7 @@ import { SESSION_STATES } from './session-states';
  */
 export const STATES: State[] = [
   ...PLAN_STATES,
-  ...ASK_STATES,
+  ...JESSIE_STATES,
   { name: 'own, new', main: ['create'], open: (at) => phone(at, '/new') },
   {
     name: 'own without a name',

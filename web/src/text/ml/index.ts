@@ -11,14 +11,12 @@ import lowerBack from './library/lower-back.json';
 import neck from './library/neck.json';
 import shoulder from './library/shoulder.json';
 import upperBack from './library/upper-back.json';
-import { privacy } from './privacy';
 import { screens } from './screens';
 import { search } from './search';
 
 export const words: LanguageFile = {
   screens,
   coach,
-  privacy,
   search,
   library: {
     ...index,

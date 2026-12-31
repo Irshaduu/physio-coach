@@ -1,16 +1,16 @@
-# PhysioCoach
+# Physio Jessie
 
 [![Checks](https://github.com/Irshaduu/physio-coach/actions/workflows/checks.yml/badge.svg)](https://github.com/Irshaduu/physio-coach/actions/workflows/checks.yml)
 
-**A coach for physiotherapy at home. It shows the exercise, counts out loud, and tells you when to rest.**
+**Your home exercise guide. Jessie shows each physiotherapy exercise, counts out loud, and tells you when to rest.**
 
-<img src="docs/hero.webp" width="1000" alt="PhysioCoach on a laptop, with a map of the body, ready sets and exercises for the knee, and on a phone during a session: the coach lifts a leg on a wide stage with a light for each second, below it Hold, a large 3, and 3 of 10, first side">
+<img src="docs/hero.webp" width="1000" alt="Physio Jessie on a laptop, with a map of the body, ready sets and exercises for the knee, and on a phone during a session: the coach lifts a leg on a wide stage with a light for each second, below it Hold, a large 3, and 3 of 10, first side">
 
 100 exercises for ten parts of the body, or your own. In English, Malayalam and Indonesian. It works on a phone and on a laptop, without internet and without signing up.
 
-| 1. Choose | 2. Press Start | 3. See how far you are |
-|---|---|---|
-| <img src="docs/choose.webp" width="260" alt="Exercises for the lower back: ready sets, and a card for each exercise with a drawing of the coach"> | <img src="docs/session.webp" width="260" alt="A session: the coach lifts a leg while the voice counts to five, and lowers it again"> | <img src="docs/progress.webp" width="260" alt="Progress: days in a row, a chart of the last days, a calendar"> |
+| 1. Choose | 2. Press Start | 3. See how far you are | Jessie helps |
+|---|---|---|---|
+| <img src="docs/choose.webp" width="190" alt="Exercises for the lower back: ready sets, and a card for each exercise with a drawing of the coach"> | <img src="docs/session.webp" width="190" alt="A session: the coach lifts a leg while the voice counts to five, and lowers it again"> | <img src="docs/progress.webp" width="190" alt="Progress: days in a row, a chart of the last days, a calendar"> | <img src="docs/jessie.webp" width="190" alt="Jessie waves from behind a small card: Hi, I'm Jessie! How can I help? Below four short choices and a field for a question"> |
 
 ## Why
 
@@ -25,7 +25,7 @@ The first version knew only my nine exercises. This one is for everybody: 100 ex
 - **One button.** Start, Pause and Continue are the same button at the same place. In a pause you can add an exercise, take one out or change its numbers, and the session goes on with the new plan.
 - **One side, then the other.** The coach says when to change, and mirrors the picture.
 - **Simple words.** Short steps, where you should feel it, and what to be careful about, in English that people of any country understand, in Malayalam and in Indonesian. The language can be changed at any time, also in a pause.
-- **Ask Jessie.** One word or a whole question is enough: she finds the exercise, answers what people ask most, and says when it is time for a doctor. Is an exercise missing, she shows how to make it.
+- **Jessie is here.** A tap on her picture, and she helps: with four short choices, or with what you type. One word is enough. She finds the exercise, answers what people ask most in a sentence or two, and says when it is time for a doctor. Is an exercise missing, she shows how to make it.
 - **Without internet.** Everything is on the phone first. What you did is sent when the phone is online again, exactly once.
 - **Without an account.** Nobody has to sign up. With Google or a username your plan and your progress are on all your phones, and you can do that later, too.
 - **Private.** No email, no tracking, no ads. Photos are seen by their owner only, and the place and time are taken out of them.

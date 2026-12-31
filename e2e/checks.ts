@@ -94,17 +94,20 @@ export function whatIsWrong({ short, main, large }: Words): string[] {
     return all;
   };
   const scrolls = (each: Element) => /auto|scroll/.test(getComputedStyle(each).overflowX);
-  /** What can be seen of it now: the edge of a part that scrolls hides the rest. */
-  const seen = (box: Box, parents: Element[]): Box => {
-    const edge = parents.find(scrolls)?.getBoundingClientRect();
-    if (!edge) return box;
-    return {
-      left: Math.max(box.left, edge.left),
-      right: Math.min(box.right, edge.right),
-      top: Math.max(box.top, edge.top),
-      bottom: Math.min(box.bottom, edge.bottom),
-    };
-  };
+  /** What can be seen of it now: the edges of the parts that scroll hide the rest. */
+  const seen = (box: Box, parents: Element[]): Box =>
+    parents
+      .filter(scrolls)
+      .map((each) => each.getBoundingClientRect())
+      .reduce(
+        ({ left, right, top, bottom }, edge) => ({
+          left: Math.max(left, edge.left),
+          right: Math.min(right, edge.right),
+          top: Math.max(top, edge.top),
+          bottom: Math.min(bottom, edge.bottom),
+        }),
+        box,
+      );
   /** The part that stays at the bottom while the page scrolls behind it, on purpose. */
   const footOf = (element: Element) =>
     parentsOf(element).find((each) => {

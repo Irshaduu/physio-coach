@@ -1,5 +1,5 @@
 /**
- * The whole PhysioCoach on your own computer, with one command from the top folder:
+ * The whole app on your own computer, with one command from the top folder:
  *
  *   node scripts/start.mjs
  *
@@ -25,7 +25,7 @@ if (spawnSync('uv', ['--version'], { ...options, stdio: 'ignore' }).status !== 0
 for (const port of [APP, SERVER]) {
   if (await isUsed(port)) {
     fail(
-      `Another program uses port ${port}. If it is PhysioCoach, open http://localhost:${APP}. If not, end that program first.`,
+      `Another program uses port ${port}. If it is this app, open http://localhost:${APP}. If not, end that program first.`,
     );
   }
 }
@@ -54,12 +54,12 @@ process.on('SIGTERM', () => stop(0));
 
 for (let tries = 0; !(await answers()); tries++) {
   if (tries === 240) {
-    console.error('PhysioCoach did not start. The lines above say why.');
+    console.error('The app did not start. The lines above say why.');
     stop(1);
   }
   await wait(500);
 }
-console.log(`\nPhysioCoach is ready:   http://localhost:${APP}`);
+console.log(`\nPhysio Jessie is ready: http://localhost:${APP}`);
 for (const address of homeAddresses()) {
   console.log(`On a phone in the same Wi-Fi: http://${address}:${APP}`);
 }

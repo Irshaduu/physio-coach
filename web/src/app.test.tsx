@@ -11,14 +11,14 @@ const chin = ready('chin-tuck');
 
 describe('every address', () => {
   it.each([
-    ['/', 'Your physio exercises, counted out loud'],
+    ['/', 'Your home exercise guide'],
     ['/exercises', 'Exercises'],
     [`/exercises/${chin.id}`, chin.name],
     ['/exercises/some-id', 'Exercises'],
     ['/new', 'My own exercise'],
     ['/workouts/some-id', 'Change my exercise'],
-    ['/plan', 'Your physio exercises, counted out loud'], // there is no plan yet
-    ['/go', 'Your physio exercises, counted out loud'], // no session is running
+    ['/plan', 'Your home exercise guide'], // there is no plan yet
+    ['/go', 'Your home exercise guide'], // no session is running
     ['/done', 'Good work'],
     ['/progress', 'My progress'],
     ['/me', 'Me'],
@@ -27,8 +27,8 @@ describe('every address', () => {
     ['/google', 'Sign in'],
     ['/privacy', 'Privacy'],
     ['/demo', 'Demo'],
-    ['/ready', 'Your physio exercises, counted out loud'], // of the first version
-    ['/somewhere/else', 'Your physio exercises, counted out loud'],
+    ['/ready', 'Your home exercise guide'], // of the first version
+    ['/somewhere/else', 'Your home exercise guide'],
   ])('%s opens "%s"', async (address, title) => {
     open(address);
     expect(await screen.findByRole('heading', { level: 1, name: title })).toBeDefined();
@@ -42,17 +42,16 @@ describe('the four places', () => {
     open();
     const places = within(await screen.findByRole('navigation'));
     const here = () => places.getByRole('link', { current: 'page' }).textContent;
-    expect(places.getAllByRole('link').map((place) => place.textContent)).toEqual([
-      ...['Home', 'Exercises'],
-      ...['Progress', 'Me'],
-      'Ask Jessie', // only in the bar of a computer
-    ]);
+    const names = places.getAllByRole('link').map((place) => place.textContent);
+    expect(names).toEqual(['Home', 'Exercises', 'Progress', 'Me']);
+    // Jessie stands beside them and is no place. The language is only in the bar of a computer.
+    const [jessie] = places.getAllByRole('button');
+    expect(jessie?.textContent).toBe('Jessie here');
     expect(here()).toBe('Home');
     for (const [place, title] of [
       ['Exercises', 'Exercises'],
       ['Progress', 'My progress'],
       ['Me', 'Me'],
-      ['Ask Jessie', 'Ask Jessie'],
     ] as const) {
       fireEvent.click(places.getByRole('link', { name: place }));
       expect(await screen.findByRole('heading', { level: 1, name: title })).toBeDefined();
@@ -111,16 +110,17 @@ it('every screen opens at its top, and on the way back where somebody was', asyn
   expect(page.scrollTop).toBe(0);
 });
 
-describe('asking the coach', () => {
-  it('is all in one language, also when a part of the page hears first that another one was chosen', async () => {
+describe("Jessie's card", () => {
+  it('is all in one language, also when a part of it hears first that another one was chosen', async () => {
     await openPhone();
     await fetchLanguage('id');
-    open('/ask');
-    await screen.findByText('I hear nothing');
-    const [me, field] = [await readMe(), screen.getByLabelText('Your question')];
-    answers.set('me', { ...me, language: 'id' });
+    open('/progress');
+    fireEvent.click(await screen.findByRole('button', { name: 'Jessie here' }));
+    const field = await screen.findByLabelText('Your question');
+    answers.set('me', { ...(await readMe()), language: 'id' });
     fireEvent.change(field, { target: { value: 'no sound' } });
-    await waitFor(() => expect(screen.getAllByText('I hear nothing')).toHaveLength(2));
+    fireEvent.click(screen.getByRole('button', { name: 'Ask' }));
+    expect(await screen.findByRole('heading', { name: 'I hear nothing' })).toBeDefined();
   });
 });
 

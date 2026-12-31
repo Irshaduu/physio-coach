@@ -1,3 +1,5 @@
+import { APP } from '../text/names';
+
 /** A ring that counts, and somebody who stretches: the ring is the body, the ball is the head. */
 function Logo({ size = 32 }: { size?: number }) {
   return (
@@ -20,7 +22,7 @@ export function Brand({ word }: { word: string }) {
     <p className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
       <Logo />
       <span lang="en" className={word}>
-        PhysioCoach
+        {APP}
       </span>
     </p>
   );

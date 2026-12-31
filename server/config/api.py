@@ -19,7 +19,7 @@ class Api(NinjaAPI):
         return operation.view_func.__name__
 
 
-api = Api(title="PhysioCoach", version="1", auth=django_auth, docs_url=None, openapi_url=None)
+api = Api(title="Physio Jessie", version="1", auth=django_auth, docs_url=None, openapi_url=None)
 add_problem_handlers(api)
 
 

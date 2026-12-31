@@ -1,18 +1,34 @@
 import { COACH } from '../names';
+
+export { privacy } from './privacy'; // comes together with the answers
+
 import type { AskWords } from '../types';
 
 /** What people ask the coach, and what she answers, in Indonesian. */
 export const ask: AskWords = {
   page: {
+    help: 'Ada yang bisa saya bantu?',
+    question: 'Pertanyaan Anda',
+    ask: 'Tanya',
+    more: 'Selengkapnya',
+    note: 'Saya aplikasi, bukan dokter atau fisioterapis.',
     body: 'Tubuh Anda',
     found: 'Ada, silakan lihat:',
-    none: 'Saya belum tahu jawabannya. Coba kata lain. Jika latihannya tidak ada, Anda bisa membuatnya sendiri. Jika Anda khawatir dengan kondisi tubuh Anda, tanyakan kepada fisioterapis atau dokter.',
+    none: 'Saya belum tahu jawabannya.\nCoba kata lain. Jika latihannya tidak ada, Anda bisa membuatnya sendiri. Jika Anda khawatir dengan kondisi tubuh Anda, tanyakan kepada fisioterapis atau dokter.',
+  },
+  short: {
+    pain: 'Terasa nyeri',
+    which: 'Latihan mana?',
+    begin: 'Cara memulai',
+    often: 'Seberapa sering?',
+    change: 'Ubah program',
+    sound: 'Tidak ada suara',
   },
   body: {
     pain: {
       question: 'Terasa nyeri. Apa yang harus saya lakukan?',
       answer:
-        'Berhentilah jika nyerinya tajam, hebat, atau makin parah, atau jika Anda pusing atau mati rasa. Tarikan ringan tidak apa-apa. Jika besoknya lebih nyeri, kurangi latihannya. Jika nyerinya membuat susah tidur, atau belum membaik setelah beberapa hari, tanyakan kepada dokter atau fisioterapis.',
+        'Berhentilah jika nyerinya tajam, hebat, atau makin parah, atau jika Anda pusing atau mati rasa.\nTarikan ringan tidak apa-apa.\nJika besoknya lebih nyeri, kurangi latihannya.\nJika nyerinya membuat susah tidur, atau belum membaik setelah beberapa hari, tanyakan kepada dokter atau fisioterapis.',
       words:
         'nyeri sakit pegal linu ngilu perih pusing pening kliyengan oleng cenut nyut kram kaku+sakit menyakitkan kesakitan tidak+nyaman aduh bunyi+krek krek cekit ketarik tambah+parah remek senut ngambek puyeng keliyengan kepala+muter kepala+enteng nggliyer njarem remuk kemeng kejang klek kretek kletak panas+kebakar gemeteran',
     },
@@ -40,7 +56,8 @@ export const ask: AskWords = {
     often: {
       question: 'Seberapa sering saya harus berlatih?',
       answer:
-        'Untuk permulaan, sekali sehari sudah bagus. Untuk paket yang namanya diawali "Kuatkan", cukup dua hari sekali. Jika fisioterapis Anda menganjurkan yang lain, ikuti anjurannya. Ketuk satu latihan untuk mengubah jumlahnya.',
+        'Untuk permulaan, sekali sehari sudah bagus. Untuk paket yang namanya diawali "Kuatkan", cukup dua hari sekali. Jika fisioterapis Anda menganjurkan yang lain, ikuti anjurannya.',
+      more: 'Ketuk satu latihan untuk mengubah jumlahnya.',
       words:
         'seberapa+sering berapa+kali brp+kali berapa+sering setiap+hari tiap+hari sehari. berapa+menit brp+menit berapa+lama+latihan berapa+lama+tahan berapa+hari pagi+sore durasi seminggu+berapa seminggu+3x 3x rutin+sampe rutin+sampai tahan+detik berapa+detik berapa+set repetisi kebanyakan+latihan menit+cukup saban+hari weekend selang+seling jarak+latihan berapa+jam jam_berapa puasa',
     },
@@ -62,64 +79,68 @@ export const ask: AskWords = {
   app: {
     begin: {
       question: 'Bagaimana cara memulai?',
-      answer:
-        'Pilih bagian tubuh dan ambil paket siap pakai. Lalu tekan Mulai. Saya akan menunjukkan setiap latihan, menghitung untuk Anda, dan memberi tahu kapan harus istirahat.',
+      answer: 'Pilih bagian tubuh dan ambil paket siap pakai. Lalu tekan Mulai.',
+      more: 'Saya akan menunjukkan setiap latihan, menghitung untuk Anda, dan memberi tahu kapan harus istirahat.',
       words:
         'mulai memulai cara+pakai cara+menggunakan cara+kerja gimana+pakai pertama+kali pertama+buka harus+ngapain harus+apa ini+apa aplikasi+apa panduan petunjuk bantuan bantu. tidak+ngerti tidak+mengerti gaptek ajarin tombol+play cara+main langkah+pertama pencet+apa menu+fungsi alurnya klik+mana caranya',
     },
     change: {
       question: 'Bagaimana cara mengubah program saya?',
       answer:
-        'Di "Program saya", Anda bisa menambah latihan, mengubah urutannya, atau mengeluarkan yang tidak perlu. Ketuk satu latihan untuk mengubah berapa kali, berapa lama, dan istirahatnya. Saat sesi dijeda pun bisa.',
+        'Di "Program saya", Anda bisa menambah latihan, mengubah urutannya, atau mengeluarkan yang tidak perlu.',
+      more: 'Ketuk satu latihan untuk mengubah berapa kali, berapa lama, dan istirahatnya. Saat sesi dijeda pun bisa.',
       words:
         'ubah+program mengubah+program ganti+program atur+program ubah+latihan ganti+latihan ganti+gerakan urutan mengeluarkan keluarkan hapus+latihan hapus+gerakan hapus+program ubah+jumlah kurangi+jumlah ubah+waktu kebanyakan terlalu+banyak tukar tambahin+set buang kecapekan+pengen geser dilamain rombak salah+masukin kegampangan naikin+porsi copot+nomor copot+yang mau+diilangin bisa+disetel nambahin+latihan+program tambah+latihan+program menambah+latihan nambah+latihan menghapus',
     },
     own: {
       question: 'Latihan saya tidak ada di sini',
       answer:
-        'Anda bisa membuatnya sendiri, dengan foto jika mau. Sebaiknya pilih latihan yang pernah dicontohkan fisioterapis Anda. Saya akan menghitungnya seperti latihan yang lain.',
+        'Anda bisa membuatnya sendiri, dengan foto jika mau. Saya akan menghitungnya seperti latihan yang lain.',
+      more: 'Sebaiknya pilih latihan yang pernah dicontohkan fisioterapis Anda.',
       words:
         'buat+sendiri buat+latihan buat+gerakan membuat tambah+latihan tambah+gerakan tambahin menambah tidak+ada+latihan latihan+tidak+ada+di gerakan+tidak+ada+di dari+terapis dari+fisio tidak+ketemu foto gambar nambah+gerakan kok+tidak+ada racikan jepret tidak+tercantum diajarin nambahin nama+sendiri resep+gerakan video+sendiri belum+ada kegel',
     },
     sound: {
       question: 'Suaranya tidak terdengar',
-      answer:
-        'Besarkan volume saat saya menghitung, dan matikan mode senyap. Mungkin suaranya keluar lewat headphone atau speaker lain. Hitungannya juga ada di layar, jadi Anda tetap bisa berlatih tanpa suara.',
+      answer: 'Besarkan volume saat saya menghitung, dan matikan mode senyap.',
+      more: 'Mungkin suaranya keluar lewat headphone atau speaker lain. Hitungannya juga ada di layar, jadi Anda tetap bisa berlatih tanpa suara.',
       words:
         'suara bunyi terdengar dengar kedengaran kedengeran volume senyap bisu blutut bluetooth speaker headset lirih budeg kurang+kenceng didiemin cerewet sunyi diem+ngitung diem+aja diam+saja tidak+ngitung tidak+menghitung tidak+hitung',
     },
     pause: {
       question: 'Boleh berhenti di tengah-tengah?',
-      answer:
-        'Boleh, kapan saja. Tekan Jeda, dan saya akan menunggu Anda sampai satu jam. Setelah itu, atau jika Anda menekan Berhenti, yang sudah Anda lakukan akan disimpan. Tekan Lewati untuk lanjut ke latihan berikutnya.',
+      answer: 'Boleh, kapan saja. Tekan Jeda, dan saya akan menunggu Anda sampai satu jam.',
+      more: 'Setelah itu, atau jika Anda menekan Berhenti, yang sudah Anda lakukan akan disimpan. Tekan Lewati untuk lanjut ke latihan berikutnya.',
       words:
         'jeda berhenti+tengah berhenti+dulu berhenti+sebentar stop+dulu stop+sebentar stop+bentar bentar lanjut+nanti nanti+lanjut lanjut+lagi melanjutkan terusin toilet setop. nerusin harus+pergi udahan menghentikan disambung ditunda keluar+latihan tombol+berhenti sisanya sholat balik+lagi lewat skip',
     },
     offline: {
       question: 'Apakah perlu internet?',
-      answer:
-        'Ya, saat pertama kali dibuka. Setelah itu program Anda berfungsi tanpa internet. Hanya akun, dan suara saya untuk latihan baru, yang memerlukan internet. Yang Anda lakukan disimpan di ponsel ini, lalu otomatis tersimpan online begitu ada internet.',
+      answer: 'Ya, saat pertama kali dibuka. Setelah itu program Anda berfungsi tanpa internet.',
+      more: 'Hanya akun, dan suara saya untuk latihan baru, yang memerlukan internet. Yang Anda lakukan disimpan di ponsel ini, lalu otomatis tersimpan online begitu ada internet.',
       words:
         'internet kuota paket+data jaringan sinyal offline wifi boros+data mode+pesawat pulsa connect data+seluler disimpen edge. modem',
     },
     safe: {
       question: 'Apakah progres saya tetap ada di ponsel baru?',
       answer:
-        'Ada, jika Anda punya akun: cukup masuk di ponsel baru. Tanpa akun, program dan progres hanya ada di ponsel ini. Buat akun di sini dulu, maka tidak ada yang hilang.',
+        'Ada, jika Anda punya akun: cukup masuk di ponsel baru. Tanpa akun, program dan progres hanya ada di ponsel ini.',
+      more: 'Buat akun di sini dulu, maka tidak ada yang hilang.',
       words:
         'ponsel+baru hp+baru ganti+hp ganti+ponsel ponsel+lain hp+lain hp+rusak hp+hilang pindah+hp hilang+data hilang+semua hilang+progres akun. daftar pindah cadangan balik+nol dicopet reset+pabrik laptop+juga lenyap perangkat sinkron gadget ilang.',
     },
     password: {
       question: 'Saya lupa kata sandi',
       answer:
-        'Kami tidak bisa mengirim kata sandi baru, karena kami tidak meminta email Anda. Jika akun Google sudah ditambahkan, masuklah dengan Google. Jika akun Anda masih terbuka di salah satu ponsel, tambahkan Google di sana, di Profil. Jika tidak, silakan buat akun baru.',
+        'Kami tidak bisa mengirim kata sandi baru, karena kami tidak meminta email Anda. Jika akun Google sudah ditambahkan, masuklah dengan Google.',
+      more: 'Jika akun Anda masih terbuka di salah satu ponsel, tambahkan Google di sana, di Profil. Jika tidak, silakan buat akun baru.',
       words:
         'sandi password pasword lupa masuk+akun tidak_bisa+masuk tidak_bisa+login login nama+pengguna kekunci verifikasi email+reset email+terdaftar ditolak mengakses+akun logout pin+salah',
     },
     settings: {
       question: 'Bagaimana cara mengganti bahasa?',
-      answer:
-        'Tekan gambar bola dunia di Beranda. Tema, sesi per hari, dan istirahat di antara dua latihan ada di Profil. Untuk huruf yang lebih besar, buka pengaturan ponsel atau browser Anda.',
+      answer: 'Tekan gambar bola dunia di Beranda.',
+      more: 'Tema, sesi per hari, dan istirahat di antara dua latihan ada di Profil. Untuk huruf yang lebih besar, buka pengaturan ponsel atau browser Anda.',
       words:
         'bahasa inggris tema gelap terang silau target pengaturan istirahat+lama istirahat+kelamaan jeda+istirahat istirahat+antara huruf tulisan+kecil kekecilan antar+gerakan jeda+detik background ukuran+teks kebaca kacamata',
     },
@@ -139,7 +160,8 @@ export const ask: AskWords = {
     private: {
       question: 'Siapa yang bisa melihat latihan saya?',
       answer:
-        'Aplikasi hanya menampilkannya kepada Anda. Tidak ada pelacakan, dan data Anda tidak dijual. Di Profil, Anda bisa menghapus semuanya dengan satu tombol.',
+        'Aplikasi hanya menampilkannya kepada Anda. Tidak ada pelacakan, dan data Anda tidak dijual.',
+      more: 'Yang Anda tanyakan kepada saya tetap di ponsel ini. Di Profil, Anda bisa menghapus semuanya dengan satu tombol.',
       words:
         'privasi data+saya+aman data+aman siapa+melihat siapa+lihat dilihat+orang diliat hapus+akun hapus+semua hapus+data rahasia kamera dijual liat+catatan aman+info jejak kesebar bocor ngintip server bersihin+riwayat tau+latihan lain+baca dipakai+buat+apa lokasi dilacak admin foto+disimpen foto+disimpan foto+aman',
     },

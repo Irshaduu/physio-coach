@@ -9,7 +9,7 @@ import { svg } from './paint';
 import { between, type Pose } from './pose';
 import { frameOf, picture, type Scene, still } from './scene';
 import { SCENES } from './scenes';
-import { CHEER, PORTRAIT } from './scenes/cheer';
+import { CHEER, HELLO, HELLO_NEAR } from './scenes/cheer';
 import { scenes as PARTS, SPOTS } from './scenes/parts';
 import { BODY, placeOf, type Skeleton, solve } from './skeleton';
 
@@ -18,8 +18,9 @@ const FOLDER = 'public/library';
 const DRAWN: Record<string, Scene> = {
   ...SCENES,
   ...Object.fromEntries(Object.entries(PARTS).map(([part, scene]) => [`part-${part}`, scene])),
+  jessie: HELLO_NEAR,
 };
-const ALL = Object.entries({ ...DRAWN, cheer: CHEER, portrait: PORTRAIT });
+const ALL = Object.entries({ ...DRAWN, cheer: CHEER, hello: HELLO });
 
 const TENTHS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 /** The whole movement, in tenths from pose to pose. Around a circle also back to the first one. */

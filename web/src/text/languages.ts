@@ -1,5 +1,5 @@
 import { words as en } from './en';
-import type { AskWords, LanguageFile } from './types';
+import type { AskWords, LanguageFile, Privacy } from './types';
 
 type Entry = {
   /** In its own letters, so that people find it whatever the app speaks now. */
@@ -7,8 +7,8 @@ type Entry = {
   /** For dates. */
   locale: string;
   load: () => Promise<LanguageFile>;
-  /** The answers of the coach: files of their own also in English, because most people never ask. */
-  ask: () => Promise<AskWords>;
+  /** The answers of the coach and the page about privacy: a file of its own also in English, for the few. */
+  ask: () => Promise<{ ask: AskWords; privacy: Privacy }>;
 };
 
 /**
@@ -24,19 +24,19 @@ export const LANGUAGES = {
     name: 'English',
     locale: 'en-GB',
     load: async () => en,
-    ask: async () => (await import('./en/ask')).ask,
+    ask: () => import('./en/ask'),
   },
   ml: {
     name: 'മലയാളം',
     locale: 'ml-IN',
     load: async () => (await import('./ml')).words,
-    ask: async () => (await import('./ml/ask')).ask,
+    ask: () => import('./ml/ask'),
   },
   id: {
     name: 'Indonesia',
     locale: 'id-ID',
     load: async () => (await import('./id')).words,
-    ask: async () => (await import('./id/ask')).ask,
+    ask: () => import('./id/ask'),
   },
 } satisfies Record<string, Entry>;
 

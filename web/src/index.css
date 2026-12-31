@@ -80,6 +80,7 @@
 
   --animate-in: enter 0.5s var(--ease-out) backwards;
   --animate-pop: pop 0.6s var(--ease-out) backwards;
+  --animate-rise: rise 0.6s var(--ease-out) 0.15s backwards;
 
   --font-sans: "Lexend", "Anek Malayalam", system-ui, sans-serif;
 }
@@ -168,18 +169,21 @@
   --nav: calc(66px + env(safe-area-inset-bottom)); /* height of the four places */
   --tabs: var(--nav); /* all that stays at the bottom, see `waits` */
   --side: 0px; /* width of the side bar */
+  --face: 44px; /* of Jessie, in the bar */
 }
 
 @media (min-width: 62rem) and (min-height: 30rem) {
   :root {
     --nav: 0px;
     --side: 104px;
+    --face: 64px;
   }
 }
 
 @media (min-width: 84rem) and (min-height: 30rem) {
   :root {
     --side: 256px;
+    --face: 52px;
   }
 }
 
@@ -400,6 +404,28 @@
   }
 }
 
+/* Jessie and her card over the page: at the bottom of a phone, above its keyboard, and beside the bar of
+   a computer. */
+@utility jessie {
+  --below: calc(max(env(safe-area-inset-bottom), var(--covered, 0px)) + 0.625rem);
+  display: flex;
+  flex-direction: column;
+  width: min(100% - 1.25rem, 26rem);
+  max-width: none;
+  max-height: calc(100dvh - var(--below) - 0.625rem);
+  margin: auto auto var(--below);
+  overflow: visible;
+  color: var(--color-ink);
+  background: none;
+  animation: var(--animate-in);
+  &::backdrop {
+    background: #0000008c;
+  }
+  @variant desk {
+    margin: auto auto 1.5rem calc(var(--side) + 1rem);
+  }
+}
+
 /* On the smallest screens long words scroll. Then their last line fades away between them and the
    buttons, so that people see that there is more. */
 @utility fades {
@@ -510,6 +536,12 @@
   from {
     opacity: 0;
     transform: translateY(10px);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
   }
 }
 

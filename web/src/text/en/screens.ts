@@ -45,7 +45,8 @@ export const screens = {
     }`,
 
   // First page
-  welcome_title: 'Your physio exercises, counted out loud',
+  jessie_hello: `Hi, I'm ${COACH.en}!`,
+  welcome_title: 'Your home exercise guide',
   google_more: 'Your progress is safe, also on a new phone.',
   no_account: 'Start without an account',
   no_account_more: 'You can make an account later. Nothing is lost.',
@@ -134,12 +135,10 @@ export const screens = {
   ask_first:
     'After an operation or an injury, in pregnancy, with a heart problem or with thin bones, ask your doctor or physiotherapist first.',
 
-  // Questions for the coach
-  ask_title: `Ask ${COACH.en}`,
-  ask_more: 'About the app, an exercise, or pain',
-  ask_question: 'Your question',
-  ask_example: 'It hurts, no sound, plank …',
-  ask_private: 'What you type here stays on this phone.',
+  // Jessie, in the bar
+  jessie_here: `${COACH.en} here`,
+  all_questions: 'All questions',
+  shut: 'Close',
 
   // My own exercise
   name: 'Name',

@@ -1,6 +1,8 @@
-# PhysioCoach
+# Physio Jessie
 
-An app for people doing physiotherapy at home. They choose from 100 exercises or make their own, press Start, and a coach shows each one and counts, in English, Malayalam or Indonesian. It works on a phone and on a laptop, also without internet.
+An app for people doing physiotherapy at home. They choose from 100 exercises or make their own, press Start, and Jessie, the coach, shows each one and counts, in English, Malayalam or Indonesian. It works on a phone and on a laptop, also without internet.
+
+The name of the app stands in `web/src/text/names.ts`, and all screens, the page and the phone's home screen take it from there. Only this file, the README, `server/config/api.py` and the messages of the scripts write it themselves. The repository, and the tables on people's phones, keep the first name, PhysioCoach: with another one everybody would lose their plan.
 
 ## What matters, in this order
 
@@ -22,8 +24,8 @@ This repository is public: no private notes, names, keys or patient data, also n
 - **Home**: the session at rest, before Start and in every pause. Everything can be reached from here, and Start, Pause and Continue are the same button at the same place.
 - **Both sides**: all reps with one side, then all with the other. `reps` counts for each side, `target_reps` and `done_reps` of a session count both.
 - **Moves**: some exercises are not held, they go on while the seconds count: `back` and forth, `round` and round, or once, `slow`.
-- **First page**: asks once how somebody wants to go on: with Google, without an account, or with a username. After that, and for everybody who has a plan, `/` is Home.
-- **Ask Jessie**: a page with one field and the common questions. The app finds the answer itself.
+- **First page**: Jessie says who she is and shows an exercise, and the page asks once how somebody wants to go on: with Google, without an account, or with a username. After that, and for everybody who has a plan, `/` is Home.
+- **Jessie here**: her picture at the end of the bar, on every page that has the bar. A tap opens her card over the page: a greeting with four short choices and one field, or one answer. The app finds the answer itself. **All questions** is a page behind it, for who likes to read.
 - **Guest**: everybody without an account. Becomes a real account later, and nothing is lost.
 
 A field has the same name everywhere: `hold_seconds` in Python, JSON, on the phone and in TypeScript.
@@ -62,11 +64,15 @@ A new exercise, or a change of one:
 
 Everything the coach says is a recorded sound that comes with the app, one voice for each language, never the phone's own. The `coach.ts` of a language has the texts and the name of the voice, `scripts/make-voice.py` makes `web/public/voice/<language>/`, and a file is named after its voice and its text. Who speaks stands in `scripts/voice/`, one file for each language: English is an open model that runs here, Malayalam and Indonesian are one woman of ElevenLabs. Those two need a paid key for a month, so change their lines all at once. A second of a hold must fit into its second: at most 0.8 s, a test measures every file. The sounds of the plan are fetched before anybody presses Start. When one is missing there is a soft tone and the text on the screen, and the count goes on.
 
-In the very first session she introduces herself. Her name stands in `web/src/text/names.ts` and nowhere else. After changing it, run `make-voice.py`: two sentences of each language have it.
+In the very first session she introduces herself. Her name stands in `web/src/text/names.ts` and nowhere else. After changing it, run `make-voice.py`: two sentences of each language have it. No sound has the name of the app.
 
-### Questions for the coach
+### Jessie's card
 
-"Ask Jessie" is no AI, on purpose. People type here what is wrong with their body, and a wrong answer would be worse than "I do not know that". So she only says what stands in the `ask.ts` of the language, and nothing that somebody types leaves the phone. `screens/answers.ts` looks which answer has the most of the typed words, and `find-exercise.ts` finds exercises, as in the search.
+`screens/jessie.tsx` is her button and the card, `screens/talk.tsx` what stands in it. Most people do not like to read, so there is one thing at a time: the greeting, or one answer. An answer about the app is one or two sentences, and the rest waits in `more` behind a button. An answer about the body is there at once, all of it.
+
+She waves in `figure/scenes/cheer.ts`, with a headset, so that everybody sees a digital helper. `npm run draw` makes the picture for her button.
+
+She is no AI, and says so. People tell her what is wrong with their body, and a wrong answer would be worse than "I do not know that". So she only says what stands in the `ask.ts` of the language, and nothing that somebody types leaves the phone. `screens/answers.ts` looks which answer has the most of the typed words, and `find-exercise.ts` finds exercises, as in the search.
 
 - Warning signs (`SERIOUS`) are answered first and alone. No exercise may ever stand beside them.
 - Every answer about the body needs a public source, like the exercises. What it says about the app has to be true: when a button moves, look here, too.
@@ -77,7 +83,7 @@ In the very first session she introduces herself. Her name stands in `web/src/te
 
 `web/src/text/` has a folder for each language, all with the same files: `screens.ts`, `coach.ts` (what the coach says), `ask.ts` (what she answers to questions), `privacy.ts`, `search.ts` (other words that people type for the same thing) and `library/` (the ready-made exercises; those in English are in `shared/library/`). Only `languages.ts` names the languages. The server keeps the code of the language and nothing else.
 
-English comes with the app and stands in where something is missing. The words of another language are a file of their own, so nobody waits for one that they do not speak. So are the answers to questions, also in English, and what shows them (`screens/reply.tsx`): most people never ask. The service worker keeps them all.
+English comes with the app and stands in where something is missing. The words of another language are a file of their own, so nobody waits for one that they do not speak. So are the answers to questions with the page about privacy, also in English, and what shows the answers (`screens/later.ts`): most people never ask. The service worker keeps them all. The first load is close to its limit (`npm run check:size`), so what only a few people need belongs there, too.
 
 - What everybody says in English while speaking their own language stays English: Pause, Skip, Home. Somebody who grew up with the language chooses these words, and `languages.test.ts` has the list. Explanations, warnings and everything the coach says are always in the language of the person. Google's button and all names are the same in every language.
 - One more language: a folder like `id/`, its line in `languages.ts` and in `index.html`, a file in `scripts/voice/`, then `uv run scripts/make-voice.py <language>`. The compiler and the tests say what is missing. Before people use it, somebody who speaks it has to read it.
@@ -118,7 +124,7 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - Files stay below about 300 lines.
 - Colours, text sizes and corners only from `web/src/index.css`, for the dark and the light look. Text at least 16 px, small labels 14, touch areas 48.
 - Look at every screen you change on 354 x 498 (a small phone with the bars of its browser), 360 x 640, 390 x 844 and 1366 x 768, in every language. Malayalam is longer, and its letters are taller.
-- The first page, Home and a session fill the screen exactly (`player` in `index.css`): no button has to be scrolled to, nothing lies on the coach, and nothing changes its size while the coach counts. `e2e/session-layout.spec.ts` and `home-layout.spec.ts` measure it on many screens, from a folded phone to a large monitor.
+- The first page, Home and a session fill the screen exactly (`player` in `index.css`): no button has to be scrolled to, nothing lies on the coach except the card that somebody has opened, and nothing changes its size while the coach counts. `e2e/session-layout.spec.ts` and `home-layout.spec.ts` measure it on many screens, from a folded phone to a large monitor.
 - What the `privacy.ts` of each language says has to be true. When something new is kept or sent, change them in the same commit.
 - The warning of an exercise (`careful`) is on the screen before its first hold, on every size. The coach reads only the description aloud.
 - Every text lives in `src/text/<language>/`. Simple English, for people of any country, and as simple in the others.
@@ -137,7 +143,7 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - A narrow window is not a phone. Something hidden that sticks out makes the page wider only with `isMobile: true`.
 - A phone that opens the app on the home network has no https. There `navigator.locks`, `wakeLock`, the service worker and `crypto.randomUUID` are missing (`src/id.ts` helps).
 - `web/src/figure/` also runs in Node, for `npm run draw`. Its files import each other with `.ts` at the end, and nothing from React except in `*.tsx`.
-- All screens load at once, on purpose. After an update the host no longer has the old files, so a part that is loaded later would be missing. Only the words of other languages and the answers to questions come later: without them the app goes on in the language that it has, or says that there is no internet.
+- All screens load at once, on purpose. After an update the host no longer has the old files, so a part that is loaded later would be missing. Only the words of other languages, the answers to questions and the page about privacy come later: without them the app goes on in the language that it has, or says that there is no internet.
 - After it was started, Chromium looks for a new version of the app only when a page has been calm for a moment, or after half a minute. So the coach stands still while the app opens, and nothing is painted while he stays in a position. The tests run with calm pictures and do not see such a thing, except the one in `two-tabs.spec.ts`.
 - Never run Vercel's build tool here, only `scripts/with-postgres.sh scripts/check-vercel.sh`, which uses a copy.
 - WebKit, the iPhone's engine, is not on the cloud computer. Get it with `scripts/get-webkit.sh` and look at every changed screen in it too: once it hid the coach, and in Chromium all was well.

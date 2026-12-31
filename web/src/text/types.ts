@@ -20,12 +20,14 @@ export type CoachWords = {
   exercise: (n: number) => string;
 };
 
-export type Privacy = { title: string; parts: [name: string, words: string][]; ask: string };
+export type Privacy = { parts: [name: string, words: string][]; ask: string };
 
-type Answers<Group> = Record<keyof Group, { question: string; answer: string; words: string }>;
+type Answer = { question: string; answer: string; more?: string; words: string };
+type Answers<Group> = Record<keyof Group, Answer>;
 /** What people can ask the coach: about their body, and about the app. What it is for stands in en/ask.ts. */
 export type AskWords = {
   page: Record<keyof typeof ask.page, string>;
+  short: Record<keyof typeof ask.short, string>;
   body: Answers<typeof ask.body>;
   app: Answers<typeof ask.app>;
   other: Answers<typeof ask.other>;
@@ -64,7 +66,6 @@ export type LibraryWords = {
 export type LanguageFile = {
   screens: Texts;
   coach: CoachWords;
-  privacy: Privacy;
   search: SearchWords;
   library: LibraryWords;
 };

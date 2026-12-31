@@ -2,7 +2,6 @@ import type { Privacy } from '../types';
 
 /** Everything here has to be true: when the app or the server changes, this changes with it, in every language. */
 export const privacy: Privacy = {
-  title: 'Privacy',
   parts: [
     [
       'What we keep',

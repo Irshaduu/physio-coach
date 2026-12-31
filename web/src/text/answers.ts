@@ -1,10 +1,11 @@
-/** The answers of the coach in the languages that somebody has asked in. */
+/** The answers of the coach, and the page about privacy, in the languages that somebody has asked in. */
 import { LANGUAGES, type Language } from './languages';
-import type { AskWords } from './types';
+import type { AskWords, Privacy } from './types';
 
 export type Topic = keyof AskWords['body'] | keyof AskWords['app'] | keyof AskWords['other'];
 
-const there = new Map<Language, AskWords>();
+type Words = { ask: AskWords; privacy: Privacy };
+const there = new Map<Language, Words>();
 
 /** Many people know the English words, too, so those are always looked at as well. */
 export const withEnglish = (language: Language): Language[] => [
@@ -29,8 +30,11 @@ export async function fetchAnswers(language: Language): Promise<boolean> {
 export const groupsOf = ({ body, app, other }: AskWords) => [body, app, other];
 
 /** Only after `fetchAnswers`. */
-export function answersOf(language: Language): AskWords {
+function wordsIn(language: Language): Words {
   const words = there.get(language);
   if (!words) throw new Error(`No answers in "${language}"`);
   return words;
 }
+
+export const answersOf = (language: Language): AskWords => wordsIn(language).ask;
+export const privacyOf = (language: Language): Privacy => wordsIn(language).privacy;

@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { LANGUAGES } from '../web/src/text/languages';
 import { expectFirstPage, test } from './helpers';
-import { ALL, type Language, texts } from './phone';
+import { ALL, answers, type Language, texts } from './phone';
 
 /** The words of each language are a file of their own, except those in English. */
 const OTHERS = ALL.filter((language) => language !== 'en');
@@ -69,11 +69,14 @@ test('the coach answers without internet, also when nobody has asked before', as
   await context.setOffline(true);
   await nameOn(page, 'ml').click();
   await expectIn(page, 'ml');
-  await page.goto('/ask');
-  const field = page.getByRole('searchbox', { name: texts.ml.ask_question });
+  await page.goto('/exercises');
+  await page.getByRole('button', { name: texts.ml.jessie_here }).click();
+  const field = page.getByRole('textbox', { name: answers.ml.page.question });
   await field.fill('muttu vedana');
-  await expect(page.locator('main a[href="/exercises?part=knee"]')).toBeVisible();
-  await expect(page.locator('details[open]')).toHaveCount(1);
+  await field.press('Enter');
+  const card = page.getByRole('dialog');
+  await expect(card.getByRole('heading')).toHaveText(answers.ml.body.pain.question);
+  await expect(card.locator('a[href="/exercises?part=knee"]')).toBeVisible();
 });
 
 test.describe('on a bad line', () => {

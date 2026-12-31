@@ -22,7 +22,6 @@ export function MeScreen() {
         <div className="grid grid-cols-1 gap-5 desk:grid-cols-2 desk:items-start desk:gap-7">
           <div className="grid grid-cols-1 gap-5 desk:gap-7">
             <MeNews />
-            <Help />
             {me.is_guest && <KeepSafe />}
             <Group icon="phone" name={text.the_app}>
               <LanguageChoice />
@@ -73,25 +72,6 @@ function Group({ icon, name, children }: { icon: IconName; name: string; childre
       </h2>
       {children}
     </section>
-  );
-}
-
-/** On a computer it stands in the bar at the side. */
-function Help() {
-  const text = useText();
-  return (
-    <Link to="/ask" className="surface flex items-center gap-3.5 p-5 desk:hidden">
-      <span className="text-green">
-        <Icon name="ask" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <strong className="block text-xl leading-tight font-semibold">{text.ask_title}</strong>
-        <span className="text-soft">{text.ask_more}</span>
-      </span>
-      <span className="text-soft">
-        <Icon name="next" size={20} />
-      </span>
-    </Link>
   );
 }
 

@@ -5,7 +5,7 @@ import { addReady, openPhone, saveMe } from '../db';
 import { screens as ml } from '../text/ml/screens';
 import { address, open, own, ready, tap } from './test-tools';
 
-const TITLE = 'Your physio exercises, counted out loud';
+const TITLE = 'Your home exercise guide';
 const google = (is: 'on' | null) => {
   if (is) document.documentElement.dataset.google = is;
   else delete document.documentElement.dataset.google;
@@ -96,7 +96,7 @@ it('changes the language at once', async () => {
   expect(await screen.findByRole('button', { name: 'Start without an account' })).toBeDefined();
 });
 
-it('counts as in a real session: up while holding, down while relaxing, and not for ever', async () => {
+it('Jessie greets, and then counts as in a real session: up, down, and not for ever', async () => {
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
   open();
   /** The word below the coach, and the number beside it. */
@@ -105,8 +105,10 @@ it('counts as in a real session: up while holding, down while relaxing, and not 
     return `${word.textContent} ${word.parentElement?.textContent?.match(/\d+/)?.[0]}`;
   };
   const second = () => act(() => vi.advanceTimersByTimeAsync(1000));
-  await screen.findByText('Relax');
-  for (let wait = 0; wait < 3 && now() !== 'Hold 1'; wait++) await second();
+  await screen.findByText("Hi, I'm Jessie!");
+  expect(screen.queryByText(/^(Hold|Relax)$/)).toBeNull();
+  for (let wait = 0; wait < 8 && !screen.queryByText('Hold'); wait++) await second();
+  expect(screen.queryByText("Hi, I'm Jessie!")).toBeNull();
   const heard = [now()];
   while (heard.length < 9) {
     await second();

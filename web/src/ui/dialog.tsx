@@ -7,14 +7,20 @@ type DialogProps = {
   onCancel: () => void;
 };
 
-/** Lies over the screen until it has an answer: at the bottom of a phone, in the middle elsewhere. */
-export function Dialog({ title, children, onCancel }: DialogProps) {
+/** For what lies over the page: it opens at once, and when it goes, the focus is where it was. */
+export function useDialog() {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const shown = dialog.current;
     shown?.showModal();
     return () => shown?.close();
   }, []);
+  return dialog;
+}
+
+/** Lies over the screen until it has an answer: at the bottom of a phone, in the middle elsewhere. */
+export function Dialog({ title, children, onCancel }: DialogProps) {
+  const dialog = useDialog();
   return (
     <dialog
       ref={dialog}

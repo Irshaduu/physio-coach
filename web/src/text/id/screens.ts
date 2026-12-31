@@ -44,7 +44,8 @@ export const screens: Texts = {
     }`,
 
   // First page
-  welcome_title: 'Latihan fisioterapi Anda, dengan suara yang menghitung',
+  jessie_hello: `Halo, saya ${COACH.en}!`,
+  welcome_title: 'Pemandu latihan di rumah',
   google_more: 'Progres Anda tetap aman, juga saat ganti ponsel.',
   no_account: 'Mulai tanpa akun',
   no_account_more: 'Akun bisa dibuat nanti. Tidak ada yang hilang.',
@@ -133,11 +134,9 @@ export const screens: Texts = {
     'Setelah operasi atau cedera, saat hamil, atau jika ada masalah jantung atau tulang keropos, tanyakan dulu kepada dokter atau fisioterapis Anda.',
 
   // Questions for the coach
-  ask_title: `Tanya ${COACH.en}`,
-  ask_more: 'Tentang aplikasi, latihan, atau nyeri',
-  ask_question: 'Pertanyaan Anda',
-  ask_example: 'Nyeri, tidak ada suara, plank …',
-  ask_private: 'Yang Anda ketik di sini tetap di ponsel ini.',
+  jessie_here: `${COACH.en} di sini`,
+  all_questions: 'Semua pertanyaan',
+  shut: 'Tutup',
 
   // My own exercise
   name: 'Nama',

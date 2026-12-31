@@ -19,7 +19,6 @@ const PLACES = [
   ['tab_exercises', '/exercises'],
   ['tab_progress', '/progress'],
   ['tab_me', '/me'],
-  ['ask_title', '/ask'],
   ['tab_home', '/'],
 ] as const;
 /** One of each kind of layout. access.spec.ts looks at all of them at 1366 x 768. */
@@ -32,7 +31,8 @@ const SCREENS = [
   'exercises of the knee',
   'exercise',
   'ask',
-  'ask, pain in a part of the body',
+  'jessie',
+  'jessie, pain in a part of the body',
   'own, new',
   'session rest',
   'finished 20',
@@ -132,6 +132,33 @@ for (const [width, height, bar] of [
     });
   });
 }
+
+test('Jessie answers with the keyboard alone, beside the bar, and then the focus is back', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await open(page, 'home');
+  const [jessie, card] = [
+    page.getByRole('button', { name: 'Jessie here' }),
+    page.getByRole('dialog', { name: 'Jessie here' }),
+  ];
+  await jessie.focus();
+  await page.keyboard.press('Enter');
+  const field = card.getByRole('textbox');
+  await expect(field).toBeFocused();
+  const [bar, here] = [await boxOf(page.locator('nav')), await boxOf(card)];
+  expect(here.x).toBeGreaterThan(bar.width);
+  await page.keyboard.type('no sound');
+  await page.keyboard.press('Enter');
+  await expect(card.getByRole('heading')).toHaveText('I hear nothing');
+  await expect(field).toBeFocused(); // the next question can follow at once
+  await expect(field).toHaveValue('');
+  await page.keyboard.type(' ');
+  await expect(page).toHaveURL('/'); // the space bar starts no session behind the card
+  await page.keyboard.press('Escape');
+  await expect(card).toHaveCount(0);
+  await expect(jessie).toBeFocused();
+});
 
 test('after a click with the mouse the space bar still pauses and goes on', async ({ page }) => {
   await open(page, 'home');

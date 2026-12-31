@@ -12,8 +12,8 @@ import { type ListEntry, useIsNew, useList, useMe, useSessions } from '../db';
 import { days, GOOD, streak } from '../progress';
 import { useLanguage, useText } from '../text';
 import { SmallLink } from '../ui/button';
-import { HeadTools } from '../ui/head-tools';
 import { Icon } from '../ui/icon';
+import { LanguageButton } from '../ui/language-button';
 import { NotSaved } from '../ui/not-saved';
 import { Title } from '../ui/screen';
 import { useHour, useToday } from '../ui/use-today';
@@ -163,7 +163,7 @@ function Head({ list }: { list: ListEntry[] }) {
             <span className="sr-only">{text.days_in_a_row(inARow)}</span>
           </Link>
         )}
-        <HeadTools />
+        <HeadLanguage />
       </div>
       <Title className={`${TITLE} ${ONE_LINE}`}>
         {text.exercises_count(list.length)}, {text.minutes(minutes)}
@@ -188,13 +188,18 @@ function PausedHead({ open, isOver }: { open: OpenSession; isOver: boolean }) {
             </p>
           )}
         </div>
-        <HeadTools />
+        <HeadLanguage />
       </div>
       <div className="mt-2 low:mt-1">
         <SessionBar items={items} done={done} at={cue.item} />
       </div>
     </div>
   );
+}
+
+/** On a computer the bar at the side has it. */
+function HeadLanguage() {
+  return <LanguageButton className="-mr-2 flex-none px-2 text-green desk:hidden" />;
 }
 
 type NowProps = {

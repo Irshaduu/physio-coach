@@ -59,8 +59,7 @@ function ExerciseCard({ exercise, added, text, language }: ExerciseCardProps) {
   );
 }
 
-/** So many are in sight before somebody asks for all: two rows. */
-export const SAMPLE = { pocket: 4, desk: 6 };
+const SAMPLE = 6; // in sight before somebody asks for all: two rows. On a phone the last two are hidden
 
 type CardsProps = {
   exercises: Exercise[];
@@ -68,15 +67,26 @@ type CardsProps = {
   mine: Set<string>;
   /** Only the first ones. */
   sample?: boolean;
+  /** In one row that slides to the side. */
+  row?: boolean;
 };
 
-export function Cards({ exercises, mine, sample }: CardsProps) {
+export function Cards({ exercises, mine, sample, row }: CardsProps) {
   const text = useText();
   const language = useLanguage();
   return (
-    <ul className="grid grid-cols-2 gap-3 max-[18rem]:grid-cols-1 desk:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desk:gap-4">
-      {(sample ? exercises.slice(0, SAMPLE.desk) : exercises).map((exercise) => (
-        <li key={exercise.id} className={sample ? 'pocket:nth-[n+5]:hidden' : ''}>
+    <ul
+      className={
+        row
+          ? 'no-bar -mx-5 flex snap-x scroll-px-5 gap-2.5 overflow-x-auto px-5 pb-1'
+          : 'grid grid-cols-2 gap-3 max-[18rem]:grid-cols-1 desk:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desk:gap-4'
+      }
+    >
+      {(sample ? exercises.slice(0, SAMPLE) : exercises).map((exercise) => (
+        <li
+          key={exercise.id}
+          className={`${sample ? 'pocket:nth-[n+5]:hidden' : ''} ${row ? 'w-38 flex-none snap-start' : ''}`}
+        >
           <ExerciseCard
             exercise={exercise}
             added={mine.has(exercise.id)}

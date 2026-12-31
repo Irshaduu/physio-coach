@@ -4,6 +4,9 @@ import type { Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 import hosting from '../vercel.json' with { type: 'json' };
+import { APP, COACH } from './src/text/names.ts';
+
+const ABOUT = `Your home exercise guide. ${COACH.en} shows each physiotherapy exercise and counts for you.`;
 
 // The server has to see the address the browser sees, or it refuses every write.
 const proxy = {
@@ -14,10 +17,14 @@ const pageHeaders = Object.fromEntries(
   (hosting.headers[0]?.headers ?? []).map(({ key, value }) => [key, value]),
 );
 
-/** Tells the app whether the server can sign in with Google. It has to know that before it asks. */
-const google: Plugin = {
-  name: 'google',
-  transformIndexHtml(page) {
+/**
+ * Writes the name of the app into the page, and whether the server can sign in with Google: the app has
+ * to know that before it asks.
+ */
+const page: Plugin = {
+  name: 'page',
+  transformIndexHtml(empty) {
+    const page = empty.replaceAll('%APP%', APP).replace('%ABOUT%', ABOUT);
     const isOn = process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET;
     return isOn ? page.replace('<html', '<html data-google="on"') : page;
   },
@@ -30,7 +37,7 @@ export default defineConfig(({ mode }) => {
     base: review ? './' : '/',
     plugins: [
       react(),
-      google,
+      page,
       tailwindcss(),
       VitePWA({
         disable: review,
@@ -40,10 +47,9 @@ export default defineConfig(({ mode }) => {
         includeManifestIcons: false, // only installing needs the large ones
         injectRegister: null,
         manifest: {
-          name: 'PhysioCoach',
-          short_name: 'PhysioCoach',
-          description:
-            'Physiotherapy exercises at home, with a coach who shows them and counts for you.',
+          name: APP,
+          short_name: APP,
+          description: ABOUT,
           start_url: '/',
           display: 'standalone',
           background_color: '#07130f',

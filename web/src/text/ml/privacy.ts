@@ -1,7 +1,6 @@
 import type { Privacy } from '../types';
 
 export const privacy: Privacy = {
-  title: 'Privacy',
   parts: [
     [
       'ഞങ്ങൾ സൂക്ഷിക്കുന്നത്',

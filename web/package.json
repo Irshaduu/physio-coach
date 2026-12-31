@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "PhysioCoach, the phone app",
+  "description": "The phone app",
   "engines": {
     "node": ">=22.22"
   },
