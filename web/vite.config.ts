@@ -68,7 +68,7 @@ export default defineConfig(({ mode }) => {
         },
       }),
     ],
-    // There is only one code file, so nothing has to be loaded ahead in old browsers.
+    // At first there is only one code file, so nothing has to be loaded ahead in old browsers.
     build: {
       target: ['chrome111', 'safari16.4'],
       modulePreload: { polyfill: false },

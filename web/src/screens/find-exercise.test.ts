@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { EXERCISES } from '../library';
 import { fetchLanguage, type Language } from '../text/texts';
-import { find as findIn, partsFor as partsIn } from './find-exercise';
+import { find as findIn, isNear, partsFor as partsIn, partsNamed } from './find-exercise';
 
 /** In the app in Malayalam, where English words are found as well. */
 const find = (words: string, language: Language = 'ml') => findIn(words, language);
@@ -104,6 +104,50 @@ describe('finding an exercise', () => {
   it('finds nothing for words that no exercise has, and for no words', () => {
     expect(found('swimming')).toEqual([]);
     expect(found('  ')).toEqual([]);
+  });
+});
+
+describe('a whole sentence', () => {
+  it.each([
+    ['Do you have plank?', 'plank'],
+    ['what can I do with a tennis ball', 'foot-roll'],
+    ['I sit all day at the computer', 'chair-back-bend'],
+    ['മുട്ടിന് എന്തെങ്കിലും വ്യായാമം ഉണ്ടോ?', 'quad-set'],
+    ['thol vedanakku enthu cheyyanam', 'pendulum'],
+  ])('finds what it is about: "%s"', (words, slug) => {
+    expect(found(words)).toContain(slug);
+  });
+
+  it('is about the part of the body when nothing fits all of it', () => {
+    expect(found('my knee hurts when I climb the mountain')).toEqual(found('knee'));
+    expect(partsIn('my knee hurts when I climb the mountain', 'en')).toEqual(['knee']);
+  });
+
+  it('can name several parts, among other things', () => {
+    expect(partsNamed('knee pain and a stiff neck', 'en')).toEqual(['neck', 'knee']);
+    expect(partsNamed('lower back pain with a towel', 'en')).toEqual(['lower-back']);
+    expect(partsNamed('wake me up on sunday', 'en')).toEqual([]); // not the upper back
+  });
+});
+
+describe('a wrong letter', () => {
+  it.each([
+    ['shoudler', 'shoulder'],
+    ['ankel', 'ankle'],
+    ['calf strech', 'calf stretch'],
+    ['കഴുത്ത് വ്യയാമം', 'കഴുത്ത്'],
+  ])('is forgiven: "%s" finds what "%s" finds', (typed, meant) => {
+    expect(found(typed).length).toBeGreaterThan(0);
+    expect(found(typed)).toEqual(found(meant));
+  });
+
+  it('may be wrong, missing, too many or have changed places, but not at the beginning', () => {
+    for (const typed of ['shaulder', 'shulder', 'shoullder', 'shoudler']) {
+      expect(isNear(typed, 'shoulder'), typed).toBe(true);
+    }
+    expect(isNear('towel', 'bowel')).toBe(false);
+    expect(isNear('hard', 'heard')).toBe(false); // short words are too much alike
+    expect(isNear('shoulder', 'should')).toBe(false);
   });
 });
 

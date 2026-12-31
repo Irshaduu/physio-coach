@@ -23,6 +23,7 @@ This repository is public: no private notes, names, keys or patient data, also n
 - **Both sides**: all reps with one side, then all with the other. `reps` counts for each side, `target_reps` and `done_reps` of a session count both.
 - **Moves**: some exercises are not held, they go on while the seconds count: `back` and forth, `round` and round, or once, `slow`.
 - **First page**: asks once how somebody wants to go on: with Google, without an account, or with a username. After that, and for everybody who has a plan, `/` is Home.
+- **Ask Jessie**: a page with one field and the common questions. The app finds the answer itself.
 - **Guest**: everybody without an account. Becomes a real account later, and nothing is lost.
 
 A field has the same name everywhere: `hold_seconds` in Python, JSON, on the phone and in TypeScript.
@@ -63,11 +64,20 @@ Everything the coach says is a recorded sound that comes with the app, one voice
 
 In the very first session she introduces herself. Her name stands in `web/src/text/names.ts` and nowhere else. After changing it, run `make-voice.py`: two sentences of each language have it.
 
+### Questions for the coach
+
+"Ask Jessie" is no AI, on purpose. People type here what is wrong with their body, and a wrong answer would be worse than "I do not know that". So she only says what stands in the `ask.ts` of the language, and nothing that somebody types leaves the phone. `screens/answers.ts` looks which answer has the most of the typed words, and `find-exercise.ts` finds exercises, as in the search.
+
+- Warning signs (`SERIOUS`) are answered first and alone. No exercise may ever stand beside them.
+- Every answer about the body needs a public source, like the exercises. What it says about the app has to be true: when a button moves, look here, too.
+- The `words` of an answer are what people really type: short, casual, with the words of their region. A new one can raise a false alarm somewhere else, so write a sentence into `answers.test.ts` for what it should find, and one for what it should not. Whole short words are the worst: "pee" was an alarm for everybody who began to type "pettennu" in Malayalam.
+- With one wrong letter a word is still found, but never the first letter, and no short words.
+
 ### The languages
 
-`web/src/text/` has a folder for each language, all with the same files: `screens.ts`, `coach.ts` (what the coach says), `privacy.ts`, `search.ts` (other words that people type for the same thing) and `library/` (the ready-made exercises; those in English are in `shared/library/`). Only `languages.ts` names the languages. The server keeps the code of the language and nothing else.
+`web/src/text/` has a folder for each language, all with the same files: `screens.ts`, `coach.ts` (what the coach says), `ask.ts` (what she answers to questions), `privacy.ts`, `search.ts` (other words that people type for the same thing) and `library/` (the ready-made exercises; those in English are in `shared/library/`). Only `languages.ts` names the languages. The server keeps the code of the language and nothing else.
 
-English comes with the app and stands in where something is missing. The words of another language are a file of their own, so nobody waits for one that they do not speak. The service worker keeps them all.
+English comes with the app and stands in where something is missing. The words of another language are a file of their own, so nobody waits for one that they do not speak. So are the answers to questions, also in English, and what shows them (`screens/reply.tsx`): most people never ask. The service worker keeps them all.
 
 - What everybody says in English while speaking their own language stays English: Pause, Skip, Home. Somebody who grew up with the language chooses these words, and `languages.test.ts` has the list. Explanations, warnings and everything the coach says are always in the language of the person. Google's button and all names are the same in every language.
 - One more language: a folder like `id/`, its line in `languages.ts` and in `index.html`, a file in `scripts/voice/`, then `uv run scripts/make-voice.py <language>`. The compiler and the tests say what is missing. Before people use it, somebody who speaks it has to read it.
@@ -127,7 +137,7 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - A narrow window is not a phone. Something hidden that sticks out makes the page wider only with `isMobile: true`.
 - A phone that opens the app on the home network has no https. There `navigator.locks`, `wakeLock`, the service worker and `crypto.randomUUID` are missing (`src/id.ts` helps).
 - `web/src/figure/` also runs in Node, for `npm run draw`. Its files import each other with `.ts` at the end, and nothing from React except in `*.tsx`.
-- All screens load at once, on purpose. After an update the host no longer has the old files, so a part that is loaded later would be missing. Only the words of other languages come later: without them the app goes on in the language that it has.
+- All screens load at once, on purpose. After an update the host no longer has the old files, so a part that is loaded later would be missing. Only the words of other languages and the answers to questions come later: without them the app goes on in the language that it has, or says that there is no internet.
 - After it was started, Chromium looks for a new version of the app only when a page has been calm for a moment, or after half a minute. So the coach stands still while the app opens, and nothing is painted while he stays in a position. The tests run with calm pictures and do not see such a thing, except the one in `two-tabs.spec.ts`.
 - Never run Vercel's build tool here, only `scripts/with-postgres.sh scripts/check-vercel.sh`, which uses a copy.
 - WebKit, the iPhone's engine, is not on the cloud computer. Get it with `scripts/get-webkit.sh` and look at every changed screen in it too: once it hid the coach, and in Chromium all was well.

@@ -12,8 +12,8 @@ import { type ListEntry, useIsNew, useList, useMe, useSessions } from '../db';
 import { days, GOOD, streak } from '../progress';
 import { useLanguage, useText } from '../text';
 import { SmallLink } from '../ui/button';
+import { HeadTools } from '../ui/head-tools';
 import { Icon } from '../ui/icon';
-import { LanguageButton } from '../ui/language-button';
 import { NotSaved } from '../ui/not-saved';
 import { Title } from '../ui/screen';
 import { useHour, useToday } from '../ui/use-today';
@@ -124,6 +124,7 @@ function Home({ list, open: now }: HomeProps) {
 }
 
 const TITLE = 'text-xl tall:text-2xl low:text-base desk:text-2xl';
+const ONE_LINE = 'tall:max-[24rem]:text-xl'; // on most Android phones: the coach needs the second one more
 
 function Head({ list }: { list: ListEntry[] }) {
   const text = useText();
@@ -162,9 +163,9 @@ function Head({ list }: { list: ListEntry[] }) {
             <span className="sr-only">{text.days_in_a_row(inARow)}</span>
           </Link>
         )}
-        <HeadLanguage />
+        <HeadTools />
       </div>
-      <Title className={TITLE}>
+      <Title className={`${TITLE} ${ONE_LINE}`}>
         {text.exercises_count(list.length)}, {text.minutes(minutes)}
       </Title>
     </div>
@@ -179,7 +180,7 @@ function PausedHead({ open, isOver }: { open: OpenSession; isOver: boolean }) {
       <NotSaved className="mb-2 rounded-small leading-tight" />
       <div className="flex min-h-12 items-center gap-2">
         <div className="min-w-0 flex-1">
-          <Title className={TITLE}>{text.paused}</Title>
+          <Title className={`${TITLE} tall:max-[26rem]:text-xl`}>{text.paused}</Title>
           {!isOver && (
             <p className="leading-snug text-soft">
               {text.workout_of(cue.item + 1, items.length)}
@@ -187,18 +188,13 @@ function PausedHead({ open, isOver }: { open: OpenSession; isOver: boolean }) {
             </p>
           )}
         </div>
-        <HeadLanguage />
+        <HeadTools />
       </div>
       <div className="mt-2 low:mt-1">
         <SessionBar items={items} done={done} at={cue.item} />
       </div>
     </div>
   );
-}
-
-/** On a computer the bar at the side has it. */
-function HeadLanguage() {
-  return <LanguageButton className="-mr-2 flex-none px-2 text-green desk:hidden" />;
 }
 
 type NowProps = {

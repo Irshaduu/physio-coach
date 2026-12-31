@@ -1,3 +1,4 @@
+import { COACH } from '../names';
 import type { Texts } from '../types';
 import { coach } from './coach';
 
@@ -128,6 +129,13 @@ export const screens: Texts = {
   not_found: 'ഈ വ്യായാമം ഇപ്പോൾ ഇവിടെ ഇല്ല.',
   ask_first:
     'ഓപ്പറേഷൻ കഴിഞ്ഞവരും പരിക്കു പറ്റിയവരും ഗർഭിണികളും, ഹൃദ്രോഗമോ എല്ലിന് ബലക്കുറവോ ഉള്ളവരും ആദ്യം ഡോക്ടറോടോ ഫിസിയോതെറാപ്പിസ്റ്റിനോടോ ചോദിക്കുക.',
+
+  // Questions for the coach
+  ask_title: `${COACH.ml}യോട് ചോദിക്കാം`,
+  ask_more: 'ആപ്പിനെയും വ്യായാമത്തെയും വേദനയെയും കുറിച്ച്',
+  ask_question: 'നിങ്ങളുടെ ചോദ്യം',
+  ask_example: 'വേദന, ശബ്ദം ഇല്ല, പ്ലാങ്ക് …',
+  ask_private: 'ഇവിടെ എഴുതുന്നത് ഈ ഫോണിൽ നിന്ന് പുറത്തു പോകില്ല.',
 
   // My own exercise
   name: 'പേര്',

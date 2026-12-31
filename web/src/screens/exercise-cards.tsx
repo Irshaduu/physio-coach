@@ -4,7 +4,7 @@ import { deleteWorkout, staticAddress } from '../db';
 import { Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
 import { type Exercise, picturePath } from '../library';
-import { type Language, nameOf, type Texts } from '../text';
+import { type Language, nameOf, type Texts, useLanguage, useText } from '../text';
 import { Icon } from '../ui/icon';
 import { Picture } from '../ui/stage';
 import { addToPlan } from './chosen';
@@ -17,7 +17,7 @@ type ExerciseCardProps = {
 };
 
 /** An exercise of the library. The round button puts it into the plan, the rest opens it. */
-export function ExerciseCard({ exercise, added, text, language }: ExerciseCardProps) {
+function ExerciseCard({ exercise, added, text, language }: ExerciseCardProps) {
   const name = nameOf(exercise, language);
   // With a mouse, a look is enough to see how it goes: the coach moves while it is over the card.
   const [moving, setMoving] = useState(false);
@@ -56,5 +56,35 @@ export function ExerciseCard({ exercise, added, text, language }: ExerciseCardPr
         </span>
       </button>
     </div>
+  );
+}
+
+/** So many are in sight before somebody asks for all: two rows. */
+export const SAMPLE = { pocket: 4, desk: 6 };
+
+type CardsProps = {
+  exercises: Exercise[];
+  /** The ids of those in the plan. */
+  mine: Set<string>;
+  /** Only the first ones. */
+  sample?: boolean;
+};
+
+export function Cards({ exercises, mine, sample }: CardsProps) {
+  const text = useText();
+  const language = useLanguage();
+  return (
+    <ul className="grid grid-cols-2 gap-3 max-[18rem]:grid-cols-1 desk:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desk:gap-4">
+      {(sample ? exercises.slice(0, SAMPLE.desk) : exercises).map((exercise) => (
+        <li key={exercise.id} className={sample ? 'pocket:nth-[n+5]:hidden' : ''}>
+          <ExerciseCard
+            exercise={exercise}
+            added={mine.has(exercise.id)}
+            text={text}
+            language={language}
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

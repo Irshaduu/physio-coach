@@ -10,6 +10,7 @@ import {
 } from 'react-router';
 import { useVoice } from './coach';
 import { useNeedsSignIn } from './db';
+import { AskScreen } from './screens/ask';
 import { CoachScreen } from './screens/coach';
 import { DemoScreen } from './screens/demo';
 import { EditScreen } from './screens/edit';
@@ -122,6 +123,7 @@ export function Screens() {
           <Route path="exercises/:id" element={<ExerciseScreen />} />
           <Route path="progress" element={<ProgressScreen />} />
           <Route path="me" element={<MeScreen />} />
+          <Route path="ask" element={<AskScreen />} />
           <Route path="new" element={<EditScreen />} />
           <Route path="workouts/:id" element={<EditScreen />} />
           <Route path="save" element={<SaveScreen />} />

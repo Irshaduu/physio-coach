@@ -19,6 +19,7 @@ const PLACES = [
   ['tab_exercises', '/exercises'],
   ['tab_progress', '/progress'],
   ['tab_me', '/me'],
+  ['ask_title', '/ask'],
   ['tab_home', '/'],
 ] as const;
 /** One of each kind of layout. access.spec.ts looks at all of them at 1366 x 768. */
@@ -30,6 +31,8 @@ const SCREENS = [
   'plan',
   'exercises of the knee',
   'exercise',
+  'ask',
+  'ask, pain in a part of the body',
   'own, new',
   'session rest',
   'finished 20',
@@ -80,7 +83,7 @@ for (const [width, height, bar] of [
       });
     }
 
-    test('the bar at the side leads to all four places, with a few keys', async ({
+    test('the bar at the side leads to all places, with a few keys', async ({
       page,
       browserName,
     }) => {
@@ -100,8 +103,8 @@ for (const [width, height, bar] of [
         const isHere = () => place.evaluate((link) => link === document.activeElement);
         // Safari goes to links with Tab only if somebody has switched that on.
         if (browserName === 'webkit') await place.focus();
-        // From the screen the way back goes by the language, which is below the four places.
-        for (let step = 0; step <= PLACES.length && !(await isHere()); step++) {
+        // From the screen the way back goes by "Back", if it has that, and by the language.
+        for (let step = 0; step <= PLACES.length + 1 && !(await isHere()); step++) {
           await page.keyboard.press('Shift+Tab');
         }
         await expect(place).toBeFocused();

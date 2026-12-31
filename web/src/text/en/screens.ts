@@ -1,3 +1,4 @@
+import { COACH } from '../names';
 import { coach } from './coach';
 
 type Numbers = { reps: number; hold_seconds: number; both_sides?: boolean; moves?: string };
@@ -132,6 +133,13 @@ export const screens = {
   not_found: 'This exercise is not here any more.',
   ask_first:
     'After an operation or an injury, in pregnancy, with a heart problem or with thin bones, ask your doctor or physiotherapist first.',
+
+  // Questions for the coach
+  ask_title: `Ask ${COACH.en}`,
+  ask_more: 'About the app, an exercise, or pain',
+  ask_question: 'Your question',
+  ask_example: 'It hurts, no sound, plank …',
+  ask_private: 'What you type here stays on this phone.',
 
   // My own exercise
   name: 'Name',

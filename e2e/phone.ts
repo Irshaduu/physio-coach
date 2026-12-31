@@ -3,18 +3,23 @@ import type { Numbers } from '../web/src/api/types';
 import { db } from '../web/src/db/schema';
 import { EXERCISES, type Exercise, picturePath } from '../web/src/library';
 import { words as en } from '../web/src/text/en';
+import { ask as askEn } from '../web/src/text/en/ask';
 import { words as indonesian } from '../web/src/text/id';
+import { ask as askId } from '../web/src/text/id/ask';
 import { ALL, type Language } from '../web/src/text/languages';
 import { words as ml } from '../web/src/text/ml';
+import { ask as askMl } from '../web/src/text/ml/ask';
 import { WITH_GOOGLE } from '../web/src/text/names';
 import { learn, type Texts } from '../web/src/text/texts';
-import type { LanguageFile } from '../web/src/text/types';
+import type { AskWords, LanguageFile } from '../web/src/text/types';
 
 /** A phone filled for the tests of single screens, and the coach on it. */
 
 /** The tests have the words of all languages at once. The compiler says when one is missing here. */
 const FILES: Record<Language, LanguageFile> = { en, ml, id: indonesian };
 for (const language of ALL) learn(language, FILES[language]);
+/** What the coach answers. */
+export const answers: Record<Language, AskWords> = { en: askEn, ml: askMl, id: askId };
 const of = <T>(what: (file: LanguageFile, language: Language) => T) =>
   Object.fromEntries(ALL.map((each) => [each, what(FILES[each], each)])) as Record<Language, T>;
 

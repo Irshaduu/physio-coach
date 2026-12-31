@@ -25,6 +25,7 @@ The first version knew only my nine exercises. This one is for everybody: 100 ex
 - **One button.** Start, Pause and Continue are the same button at the same place. In a pause you can add an exercise, take one out or change its numbers, and the session goes on with the new plan.
 - **One side, then the other.** The coach says when to change, and mirrors the picture.
 - **Simple words.** Short steps, where you should feel it, and what to be careful about, in English that people of any country understand, in Malayalam and in Indonesian. The language can be changed at any time, also in a pause.
+- **Ask Jessie.** One word or a whole question is enough: she finds the exercise, answers what people ask most, and says when it is time for a doctor. Is an exercise missing, she shows how to make it.
 - **Without internet.** Everything is on the phone first. What you did is sent when the phone is online again, exactly once.
 - **Without an account.** Nobody has to sign up. With Google or a username your plan and your progress are on all your phones, and you can do that later, too.
 - **Private.** No email, no tracking, no ads. Photos are seen by their owner only, and the place and time are taken out of them.
@@ -50,12 +51,13 @@ flowchart LR
   A -->|everything of mine| D
 ```
 
-Four decisions, and why:
+Five decisions, and why:
 
 1. **The phone comes first, the server second.** Screens read and write the phone's own tables, so no tap waits for the internet. The phone also makes the IDs. If an answer is lost and something is sent twice, nothing is stored twice.
 2. **A session is one flat list of steps**, made before it starts: say this, count that, one second each. Pause, skip, going back, changing sides and finding the place again after the app was closed are all just positions in that list. A ten-second hold takes ten seconds, to within 50 milliseconds, whatever the voice does.
 3. **The coach is code, not film.** Photos of 100 exercises would need a model, a studio and many megabytes. Here a pose is a handful of joints. A small figure in three dimensions, written for this app without a library, turns it into a drawing and moves from one pose to the next. The figure and the poses of all 100 exercises are less than 30 KB of compressed code. The pictures in the lists come from the same poses, and a test fails if one is out of date, if a hand misses its place, or if a foot goes through the floor.
 4. **The voice is recorded, not made on the phone.** The voices of phones sound different everywhere, stop in the middle of a word, and many have no Malayalam. So every sentence is a small sound file, always from the same person, and the sounds of your plan are on the phone before you press Start. English is spoken by [Kokoro](https://github.com/hexgrad/kokoro), an open model, Malayalam and Indonesian by a voice of [ElevenLabs](https://elevenlabs.io). Those sounds belong to this app; please do not use them for anything else. A counted second is never longer than 0.8 seconds, and a test measures each one. Should a sound be missing, there is a soft tone and the text, and the count goes on.
+5. **Jessie's answers are written, not made up by an AI.** People tell her what is wrong with their body. So she only says what was compared with public medical pages, warning signs always come first, and what somebody types never leaves the phone. She understands everyday words in three languages, Malayalam also in Latin letters ("muttu vedana"), and forgives a wrong letter. What she does not know, she says.
 
 The code of the first load is under 240 KB, a quarter of it the 100 exercises. It is made for free plans: nothing is asked while nothing waits, and a whole session is a single request.
 

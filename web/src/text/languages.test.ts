@@ -4,6 +4,7 @@ import page from '../../index.html?raw';
 import { LIMITS } from '../db';
 import { BODY_PARTS, EXERCISES, SETS } from '../library';
 import { COUNTED, counts, MOST_TIMES, PHRASES, phraseText, sentences } from '../voice/lines';
+import { groupsOf } from './answers';
 import { words as english } from './en';
 import { ALL, LANGUAGES, type Language } from './languages';
 import { COACH, NAMES } from './names';
@@ -42,6 +43,7 @@ const hasOwnLetters = (text: string) => /(?!\p{Script=Latin})\p{L}/u.test(text);
 
 describe.each(ALL)('the language %s', async (language) => {
   const { screens, coach, privacy, library } = await LANGUAGES[language].load();
+  const answers = await LANGUAGES[language].ask();
   const said = PHRASES.map((phrase) => phraseText(phrase, coach));
 
   it('has a text for everything on the screens, in its own words', () => {
@@ -87,6 +89,39 @@ describe.each(ALL)('the language %s', async (language) => {
     for (const away of [t.remove_photo, t.take_off, t.take_out, t.delete]) {
       expect(away).not.toContain(t.change);
     }
+  });
+
+  it('answers the same questions, in its own words', async () => {
+    const usual = await LANGUAGES.en.ask();
+    for (const group of ['body', 'app', 'other'] as const) {
+      expect(Object.keys(answers[group])).toEqual(Object.keys(usual[group])); // also in this order
+    }
+    const texts = groupsOf(answers).flatMap((group) => Object.values(group));
+    const wrong = texts.filter(({ question, answer, words }) => {
+      const isOwn = [question, answer].every(
+        (text) => hasOwnLetters(LANGUAGES[language].name) === hasOwnLetters(text),
+      );
+      return !isOwn || ![question, answer, words].every(isText) || !/[.!?]$/.test(answer);
+    });
+    expect(wrong).toEqual([]);
+    expect(texts.filter(({ words }) => twice(words.split(' ')).length)).toEqual([]);
+    const said = [
+      ...Object.values(answers.page),
+      ...texts.flatMap(({ question, answer }) => [question, answer]),
+    ];
+    expect(said.filter((text) => !isText(text))).toEqual([]);
+    if (language === 'en') return;
+    const english = new Set(all(usual).map(([, text]) => text));
+    expect(said.filter((text) => english.has(text))).toEqual([]);
+  });
+
+  it('gives short answers: somebody reads them in the middle of an exercise', () => {
+    const LONGEST = 320; // letters; in Malayalam the signs of a letter do not count
+    const lengthOf = (text: string) => text.replace(/\p{M}/gu, '').length;
+    const long = groupsOf(answers)
+      .flatMap((group) => Object.values(group))
+      .filter(({ answer }) => lengthOf(answer) > LONGEST);
+    expect(long.map(({ question }) => question)).toEqual([]);
   });
 
   it('says about privacy the same things', () => {

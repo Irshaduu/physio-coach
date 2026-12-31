@@ -2,23 +2,19 @@ import { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router';
 import { useOpenSession } from '../coach';
 import { type ListEntry, useHasSessions, useList, useUndo } from '../db';
-import { BODY_PARTS, type BodyPart, EXERCISES, type Exercise, SETS } from '../library';
+import { BODY_PARTS, type BodyPart, EXERCISES, SETS } from '../library';
 import { nameOf, useLanguage, useText } from '../text';
 import { Button, SmallLink } from '../ui/button';
-import { FIELD } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Screen } from '../ui/screen';
+import { SearchField } from '../ui/search-field';
 import { UndoMessage } from '../ui/undo-message';
 import { useLeave } from '../ui/use-leave';
 import { BodyMap } from './body-map';
-import { ExerciseCard } from './exercise-card';
+import { Cards } from './exercise-cards';
 import { ExerciseSets } from './exercise-sets';
 import { find, partsFor } from './find-exercise';
 import { useGoHome } from './go-home';
-
-const GRID =
-  'grid grid-cols-2 gap-3 max-[18rem]:grid-cols-1 desk:grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] desk:gap-4';
-const SAMPLE = 6; // of every part, while none is chosen; on a phone four
 
 /** What somebody has typed, and where: on the map, or on the page of one part of the body. */
 type Typed = { words: string; part: string | null };
@@ -101,7 +97,12 @@ export function ExercisesScreen() {
     >
       <div className="grid grid-cols-1 gap-6 desk:grid-cols-[21rem_minmax(0,1fr)] desk:items-start desk:gap-8">
         <div className="grid min-w-0 grid-cols-1 gap-4 desk:sticky desk:top-10">
-          <SearchField typed={typed} onType={(words) => setAll({ words, part })} />
+          <SearchField
+            name={text.search}
+            example={text.search_example}
+            typed={typed}
+            onType={(words) => setAll({ words, part })}
+          />
           <div className={words || chosen ? 'hidden desk:block' : ''}>
             <BodyMap chosen={chosen?.id ?? null} onChoose={choose} />
           </div>
@@ -110,28 +111,6 @@ export function ExercisesScreen() {
         <div className="grid min-w-0 grid-cols-1 gap-8">{shown}</div>
       </div>
     </Screen>
-  );
-}
-
-function SearchField({ typed, onType }: { typed: string; onType: (words: string) => void }) {
-  const text = useText();
-  return (
-    <div className="relative">
-      <span className="pointer-events-none absolute inset-y-0 left-4 grid place-items-center text-soft">
-        <Icon name="search" />
-      </span>
-      <input
-        type="search"
-        aria-label={text.search}
-        value={typed}
-        placeholder={text.search_example}
-        enterKeyHint="search"
-        autoComplete="off"
-        onChange={(event) => onType(event.target.value)}
-        onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
-        className={`${FIELD} rounded-full! pl-12`}
-      />
-    </div>
   );
 }
 
@@ -178,27 +157,6 @@ function PartChips({
   );
 }
 
-type CardsProps = { exercises: Exercise[]; mine: Set<string>; sample?: boolean };
-
-function Cards({ exercises, mine, sample }: CardsProps) {
-  const text = useText();
-  const language = useLanguage();
-  return (
-    <ul className={GRID}>
-      {exercises.map((exercise) => (
-        <li key={exercise.id} className={sample ? 'pocket:nth-[n+5]:hidden' : ''}>
-          <ExerciseCard
-            exercise={exercise}
-            added={mine.has(exercise.id)}
-            text={text}
-            language={language}
-          />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 function OnePart({ part, mine }: { part: BodyPart; mine: Set<string> }) {
   const text = useText();
   const language = useLanguage();
@@ -239,7 +197,7 @@ function EveryPart({ mine, onChoose }: { mine: Set<string>; onChoose: (part: str
                 {text.see_all(exercises.length)}
               </button>
             </div>
-            <Cards exercises={exercises.slice(0, SAMPLE)} mine={mine} sample />
+            <Cards exercises={exercises} mine={mine} sample />
           </section>
         );
       })}

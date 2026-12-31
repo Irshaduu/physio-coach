@@ -1,6 +1,6 @@
 import { useText } from '../text';
 import { ButtonLink } from '../ui/button';
-import { LanguageButton } from '../ui/language-button';
+import { HeadTools } from '../ui/head-tools';
 import { Screen } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
 import { GladCoach, WithCoach } from './with-coach';
@@ -13,7 +13,7 @@ export function EmptyHome() {
       tabbed
       wide
       title={text.empty_title}
-      top={<LanguageButton className="-mt-2 -mr-2 self-end px-2 text-green desk:hidden" />}
+      top={<HeadTools className="-mt-2 self-end" />}
       foot={<UndoMessage />}
       clear
     >

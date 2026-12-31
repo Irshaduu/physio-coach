@@ -54,6 +54,28 @@ test('on the very first visit all languages are on the phone soon, and work with
   }
 });
 
+test('the coach answers without internet, also when nobody has asked before', async ({
+  page,
+  context,
+  browserName,
+}) => {
+  test.skip(
+    browserName === 'webkit',
+    'Playwright cannot switch the internet off for a WebKit service worker',
+  );
+  await page.goto('/');
+  await expectFirstPage(page);
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await context.setOffline(true);
+  await nameOn(page, 'ml').click();
+  await expectIn(page, 'ml');
+  await page.goto('/ask');
+  const field = page.getByRole('searchbox', { name: texts.ml.ask_question });
+  await field.fill('muttu vedana');
+  await expect(page.locator('main a[href="/exercises?part=knee"]')).toBeVisible();
+  await expect(page.locator('details[open]')).toHaveCount(1);
+});
+
 test.describe('on a bad line', () => {
   test.use({ serviceWorkers: 'block' });
 

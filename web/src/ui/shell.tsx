@@ -56,7 +56,14 @@ export function Shell() {
               </NavLink>
             ))}
           </div>
-          <LanguageButton className="mt-auto justify-center rounded-field text-tab text-soft hover:bg-track pocket:hidden desk:min-h-17 desk:flex-col desk:gap-1 broad:min-h-13 broad:flex-row broad:justify-start broad:gap-3.5 broad:px-4 broad:text-base" />
+          <NavLink
+            to="/ask"
+            className="mt-auto grid place-content-center justify-items-center gap-1 rounded-field text-center text-tab leading-tight font-medium text-soft hover:bg-track aria-[current=page]:text-ink pocket:hidden desk:min-h-17 broad:flex broad:min-h-13 broad:items-center broad:justify-start broad:gap-3.5 broad:px-4 broad:text-left broad:text-base broad:aria-[current=page]:bg-raised"
+          >
+            <Icon name="ask" />
+            {text.ask_title}
+          </NavLink>
+          <LanguageButton className="justify-center rounded-field text-tab text-soft hover:bg-track pocket:hidden desk:min-h-17 desk:flex-col desk:gap-1 broad:min-h-13 broad:flex-row broad:justify-start broad:gap-3.5 broad:px-4 broad:text-base" />
         </nav>
       )}
       <Outlet />

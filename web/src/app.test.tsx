@@ -1,9 +1,10 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
-import { addReady, goOnAsGuest, openPhone, readList, saveMe } from './db';
-import { putSetting } from './db/schema';
+import { addReady, goOnAsGuest, openPhone, readList, readMe, saveMe } from './db';
+import { answers, putSetting } from './db/schema';
 import { address, backKey, open, own, ready, tap, type } from './screens/test-tools';
+import { fetchLanguage } from './text';
 import { screens as ml } from './text/ml/screens';
 
 const chin = ready('chin-tuck');
@@ -44,14 +45,16 @@ describe('the four places', () => {
     expect(places.getAllByRole('link').map((place) => place.textContent)).toEqual([
       ...['Home', 'Exercises'],
       ...['Progress', 'Me'],
+      'Ask Jessie', // only in the bar of a computer
     ]);
     expect(here()).toBe('Home');
     for (const [place, title] of [
       ['Exercises', 'Exercises'],
       ['Progress', 'My progress'],
       ['Me', 'Me'],
+      ['Ask Jessie', 'Ask Jessie'],
     ] as const) {
-      await tap(place, 'link');
+      fireEvent.click(places.getByRole('link', { name: place }));
       expect(await screen.findByRole('heading', { level: 1, name: title })).toBeDefined();
       expect(here()).toBe(place);
     }
@@ -106,6 +109,19 @@ it('every screen opens at its top, and on the way back where somebody was', asyn
   await tap('Exercises', 'link');
   await title('Exercises');
   expect(page.scrollTop).toBe(0);
+});
+
+describe('asking the coach', () => {
+  it('is all in one language, also when a part of the page hears first that another one was chosen', async () => {
+    await openPhone();
+    await fetchLanguage('id');
+    open('/ask');
+    await screen.findByText('I hear nothing');
+    const [me, field] = [await readMe(), screen.getByLabelText('Your question')];
+    answers.set('me', { ...me, language: 'id' });
+    fireEvent.change(field, { target: { value: 'no sound' } });
+    await waitFor(() => expect(screen.getAllByText('I hear nothing')).toHaveLength(2));
+  });
 });
 
 describe('shaky hands', () => {

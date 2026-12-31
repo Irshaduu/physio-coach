@@ -35,7 +35,8 @@ test('a question that is closed without an answer: the session waits, the focus 
   await expect(stop).toBeFocused();
 });
 
-for (const name of ['pause', 'plan', 'exercises of the knee', 'exercise', 'own, new', 'me']) {
+const BY_KEYBOARD = ['pause', 'plan', 'exercises of the knee', 'exercise', 'own, new', 'me', 'ask'];
+for (const name of BY_KEYBOARD) {
   test(`with the keyboard it can be seen where one is, and nothing hides it: ${name}`, async ({
     page,
     browserName,

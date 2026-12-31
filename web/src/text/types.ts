@@ -1,4 +1,5 @@
 /** What each language has: a folder beside this file. English says which texts there are. */
+import type { ask } from './en/ask';
 import type { coach } from './en/coach';
 import type { screens } from './en/screens';
 
@@ -21,17 +22,26 @@ export type CoachWords = {
 
 export type Privacy = { title: string; parts: [name: string, words: string][]; ask: string };
 
+type Answers<Group> = Record<keyof Group, { question: string; answer: string; words: string }>;
+/** What people can ask the coach: about their body, and about the app. What it is for stands in en/ask.ts. */
+export type AskWords = {
+  page: Record<keyof typeof ask.page, string>;
+  body: Answers<typeof ask.body>;
+  app: Answers<typeof ask.app>;
+  other: Answers<typeof ask.other>;
+};
+
 /** For looking for an exercise. */
 export type SearchWords = {
   /** Other everyday words, and those from the hospital, with the one that the library uses. */
   same: Record<string, string>;
-  /** That it hurts, and "exercise": such words help to find nothing. */
+  /** That it hurts, "exercise", and the small words of a sentence: those of them that the library has, too. */
   idle: string;
   /** What a word may have at its end that is not in the library: "squats". Several with a | between them. */
   ends: string;
   /** Where words change: the same letters for all the ways to write one. */
   plain?: (text: string) => string;
-  /** Takes away what is written in one word with what hurts. */
+  /** Takes away words that help to find nothing, where they change or are written in one with others. */
   typed?: (text: string) => string;
 };
 

@@ -1,3 +1,4 @@
+import { COACH } from '../names';
 import type { Texts } from '../types';
 import { coach } from './coach';
 
@@ -130,6 +131,13 @@ export const screens: Texts = {
   not_found: 'Latihan ini sudah tidak ada di sini.',
   ask_first:
     'Setelah operasi atau cedera, saat hamil, atau jika ada masalah jantung atau tulang keropos, tanyakan dulu kepada dokter atau fisioterapis Anda.',
+
+  // Questions for the coach
+  ask_title: `Tanya ${COACH.en}`,
+  ask_more: 'Tentang aplikasi, latihan, atau nyeri',
+  ask_question: 'Pertanyaan Anda',
+  ask_example: 'Nyeri, tidak ada suara, plank …',
+  ask_private: 'Yang Anda ketik di sini tetap di ponsel ini.',
 
   // My own exercise
   name: 'Nama',
