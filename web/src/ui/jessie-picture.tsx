@@ -6,13 +6,16 @@ const ARM = { left: 0, top: '46.1%', width: '27.6%', transformOrigin: '82.9% 90.
 const SHUT = { left: '22.4%', top: '27.5%', width: '44%' };
 const file = (name: string) => staticAddress(`/jessie/${name}.webp`) ?? '';
 
-/** Her face in a ring, as small as an icon. */
+/** Her head, as small as an icon. She stands behind her name, so her shoulders end softly. */
 export function JessieFace() {
   return (
-    // In the bar of a phone it is higher than the bar, and takes no tap there.
-    <span className="stage pointer-events-none block size-(--face) flex-none overflow-hidden rounded-full border-2 border-go">
-      <img src={file('button')} alt="" draggable={false} className="size-full" />
-    </span>
+    // In the bar of a phone she is a little higher than the bar, and takes no tap there.
+    <img
+      src={file('button')}
+      alt=""
+      draggable={false}
+      className="pointer-events-none -mb-2 aspect-32/31 w-(--face) flex-none max-[21.5rem]:mb-0 desk:-mb-3 broad:mb-0"
+    />
   );
 }
 

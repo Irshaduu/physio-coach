@@ -171,21 +171,21 @@
   --nav: calc(66px + env(safe-area-inset-bottom)); /* height of the four places */
   --tabs: var(--nav); /* all that stays at the bottom, see `waits` */
   --side: 0px; /* width of the side bar */
-  --face: 48px; /* of Jessie, in the bar */
+  --face: 56px; /* so wide is Jessie, in the bar */
 }
 
 @media (min-width: 62rem) and (min-height: 30rem) {
   :root {
     --nav: 0px;
     --side: 104px;
-    --face: 72px;
+    --face: 82px;
   }
 }
 
 @media (min-width: 84rem) and (min-height: 30rem) {
   :root {
     --side: 256px;
-    --face: 56px;
+    --face: 62px;
   }
 }
 
