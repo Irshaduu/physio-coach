@@ -8,6 +8,10 @@ export const privacy: Privacy = {
       'What you type and do in the app: your plan, your own exercises with their photos, your sessions, your language, your daily goal, and your name if you give one. All of it is on this phone and, as soon as there is internet, on our server. With an account you have it on any phone.',
     ],
     [
+      'Where it is kept',
+      'Our server runs at Vercel, and what it stores is kept at Neon. These are two companies that rent out computers. Ours are in Singapore.',
+    ],
+    [
       'What we do not ask for',
       'No email, no phone number, no place. There are no ads and there is no tracking. Nothing is sold or given to anybody else.',
     ],

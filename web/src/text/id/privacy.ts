@@ -7,6 +7,10 @@ export const privacy: Privacy = {
       'Apa yang Anda ketik dan lakukan di aplikasi: program, latihan buatan Anda beserta fotonya, sesi, bahasa, target harian, dan nama Anda jika diisi. Semuanya ada di ponsel ini dan, begitu ada internet, di server kami. Dengan akun, semuanya bisa dibuka di ponsel mana pun.',
     ],
     [
+      'Tempat penyimpanannya',
+      'Server kami berjalan di Vercel, dan datanya disimpan di Neon. Keduanya adalah perusahaan yang menyewakan komputer. Komputer yang kami pakai ada di Singapura.',
+    ],
+    [
       'Yang tidak kami minta',
       'Kami tidak meminta email, nomor telepon, atau lokasi Anda. Tidak ada iklan dan tidak ada pelacakan. Tidak ada yang dijual atau diberikan kepada orang lain.',
     ],
