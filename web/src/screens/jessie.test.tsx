@@ -1,10 +1,14 @@
 /** Jessie in the bar, her card, and the page with all questions. What she finds is tested in answers.test.ts. */
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useLayoutEffect } from 'react';
+import { MemoryRouter } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addReady, openPhone, readList, saveMe } from '../db';
 import { answersOf } from '../text/answers';
 import { LANGUAGES } from '../text/languages';
+import { Talk } from './talk';
 import { address, backKey, open, ready, tap, type, where } from './test-tools';
+import { fetchHelp } from './when-there';
 
 vi.mock('../figure/living', () => import('./test-figure'));
 
@@ -21,6 +25,11 @@ async function call(page = '/progress') {
 async function ask(words: string) {
   await type('Your question', words);
   await tap('Ask');
+}
+/** Somebody who is in the field in the moment in which it appears. */
+function Quick() {
+  useLayoutEffect(() => screen.getByRole('textbox').focus(), []);
+  return null;
 }
 const title = () => within(card() as HTMLElement).getByRole('heading').textContent;
 /** What a screen reader says as soon as an answer is there. */
@@ -71,6 +80,18 @@ describe('her card', () => {
     fireEvent.load(arm);
     expect(body.parentElement?.className).not.toContain('invisible');
     expect(arm.className).toContain('wave');
+  });
+
+  it('is read from its beginning on a phone, and never takes somebody out of the field', async () => {
+    vi.stubGlobal('matchMedia', (what: string) => ({ matches: what === '(pointer: coarse)' }));
+    await fetchHelp('en');
+    const talk = <Talk key="talk" language="en" reply={null} onReply={() => {}} />;
+    const calm = render(talk, { wrapper: MemoryRouter });
+    expect(document.activeElement).toBe(screen.getByRole('heading').closest('[tabindex]'));
+    calm.unmount();
+    render([talk, <Quick key="quick" />], { wrapper: MemoryRouter });
+    expect(document.activeElement).toBe(screen.getByRole('textbox'));
+    vi.unstubAllGlobals();
   });
 
   it('is not there while somebody exercises', async () => {

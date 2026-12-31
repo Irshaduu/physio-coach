@@ -45,7 +45,9 @@ export function Talk({ language, reply, onReply }: TalkProps) {
   const text = useText();
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (isTouch()) top.current?.focus(); // and not the button that closes, as an iPhone would
+    // Not the button that closes, as an iPhone would. But nobody is taken out of the field.
+    const types = document.activeElement instanceof HTMLInputElement;
+    if (isTouch() && !types) top.current?.focus();
   }, []);
   const show = (next: Reply | null) => {
     onReply(next);

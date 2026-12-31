@@ -102,6 +102,8 @@ async function call(at: Tools, has: Phone = { ready: 2 }) {
 async function ask(at: Tools, words: string) {
   const { page } = answers[at.language];
   await call(at);
-  await at.page.getByRole('textbox', { name: page.question }).fill(words);
+  const field = at.page.getByRole('textbox', { name: page.question });
+  await field.fill(words);
+  await expect(field).toHaveValue(words); // the card has just opened, and leaves them in the field
   await at.page.getByRole('button', { name: page.ask, exact: true }).click();
 }
