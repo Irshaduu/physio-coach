@@ -251,6 +251,13 @@
   }
   @variant tiny {
     --least: 76px;
+    /* A small iPhone that is set to large text. */
+    @media (orientation: portrait) {
+      --above: max(8px, env(safe-area-inset-top));
+      --beside: 16px;
+      --below: 4px;
+      --gap: 6px;
+    }
   }
   @variant sideways {
     --beside: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));

@@ -133,7 +133,7 @@ function Coach({ run, isGone }: CoachProps) {
         <NotSaved className="mb-2 rounded-small leading-tight" />
         <div className="flex items-center justify-between gap-3 short:min-h-0 tall:min-h-12">
           <Title
-            className={`text-xl tall:text-2xl low:text-base desk:text-4xl ${isOwn ? 'line-clamp-3 short:line-clamp-2' : ''}`}
+            className={`text-xl tall:text-2xl tiny:portrait:text-lg low:text-base desk:text-4xl ${isOwn ? 'line-clamp-3 short:line-clamp-2' : ''}`}
           >
             {cue.phase === 'break' ? text.next_workout(item.name) : item.name}
           </Title>
@@ -165,10 +165,12 @@ function Coach({ run, isGone }: CoachProps) {
         />
       )}
       {(explains || cue.phase === 'break') && (
-        <div className="fades grid min-h-0 content-start gap-2 overflow-y-auto leading-snug text-soft [grid-area:words] tablet:text-lg desk:text-lg low:text-sm">
+        <div
+          className={`fades grid min-h-0 content-start gap-2 overflow-y-auto leading-snug text-soft [grid-area:words] tablet:text-lg desk:text-lg low:text-sm ${explains ? 'short:-mt-(--gap)' : ''}`}
+        >
           {explains && (
-            // Where it is tight, the words about what to watch out for are more important.
-            <div className="not-roomy:hidden">
+            // Where it is tight, what to watch out for comes first, and right below the coach.
+            <div className="short:order-1 not-roomy:hidden">
               {kindWord ? (
                 <p className="font-medium text-violet short:hidden">{kindWord}</p>
               ) : (
@@ -181,7 +183,7 @@ function Coach({ run, isGone }: CoachProps) {
           ) : (
             <>
               <Careful id={item.workout_id} />
-              {explains && item.description && <p>{item.description}</p>}
+              {explains && item.description && <p className="short:order-1">{item.description}</p>}
             </>
           )}
         </div>
@@ -209,7 +211,7 @@ function Coach({ run, isGone }: CoachProps) {
         done={state.done}
         at={cue.item}
         seconds_left={seconds_left}
-        className="grid content-start gap-1.5 pt-1 text-ink [grid-area:foot] sideways:pt-0 desk:pt-0"
+        className="grid content-start gap-1.5 pt-1 text-ink [grid-area:foot] sideways:pt-0 low:gap-0.5 desk:pt-0"
       />
       {asks && (
         <StopQuestion

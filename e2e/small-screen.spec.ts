@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import { BODY_PARTS, EXERCISES, type Exercise } from '../web/src/library';
 import { aboutOf, nameOf } from '../web/src/text/texts';
 import { firstLetter } from '../web/src/ui/first-letter';
-import { largeText, resize, settled, whatIsWrong } from './checks';
+import { holdClock, largeText, resize, SIZES, settled, whatIsWrong } from './checks';
 import { create, newName, openApp, test } from './helpers';
 import { ALL, coach, type Language, NAMES, phase, phone, run, texts } from './phone';
 import { openState, STATES } from './states';
@@ -175,6 +175,69 @@ for (const language of ALL) {
     await run(page, async () => (await next.count()) === 0);
     await settled(page);
     await expect(warning).toBeInViewport({ ratio: 0.98 });
+  });
+}
+
+type Explained = { slug: string; name: string; careful: string; description: string };
+
+/**
+ * Runs in the page while the coach explains the first of them. Puts the words of one after the other
+ * on the screen, and names those whose warning goes on where the words fade away.
+ */
+function cutWarnings(all: Explained[]): string[] {
+  const words = document.querySelector('main .fades') as Element;
+  const textOf = (within: Element, what?: string) => {
+    const texts = document.createTreeWalker(within, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) {
+      if (texts.currentNode.nodeValue === what) return texts.currentNode;
+    }
+    throw new Error(`"${what}" is not there`);
+  };
+  const [first] = all;
+  const name = textOf(document.querySelector('main h1') as Element, first?.name);
+  const careful = textOf(words, first?.careful);
+  const description = textOf(words, first?.description);
+  const show = (each?: Explained) => {
+    name.nodeValue = each?.name ?? '';
+    careful.nodeValue = each?.careful ?? '';
+    description.nodeValue = each?.description ?? '';
+  };
+  const cut = all.flatMap((each) => {
+    show(each);
+    const warning = document.createRange();
+    warning.selectNodeContents(careful);
+    const end = words.getBoundingClientRect().bottom;
+    const air = Number.parseFloat(getComputedStyle(words).paddingBottom);
+    const by = Math.round(warning.getBoundingClientRect().bottom - (end - air));
+    return by > 2 ? [`${each.slug}, by ${by}`] : []; // so much is blank below the letters of a line
+  });
+  show(first);
+  return cut;
+}
+
+for (const language of ALL) {
+  test(`the warning of every exercise can be read before its first hold: ${language}`, async ({
+    page,
+  }) => {
+    const all = EXERCISES.map((each) => ({
+      ...aboutOf(each, language),
+      name: nameOf(each, language),
+      slug: each.slug,
+    }));
+    const words = page.getByText(all[0]?.description ?? '', { exact: true });
+    await page.clock.install();
+    await coach({ page, text: texts[language], language }, async () => (await words.count()) > 0, {
+      ready: EXERCISES.slice(0, 1).map(({ slug }) => slug),
+      days: [1],
+    });
+    await holdClock(page);
+    const problems: string[] = [];
+    for (const [width, height] of SIZES) {
+      await resize(page, width, height);
+      const cut = await page.evaluate(cutWarnings, all);
+      problems.push(...cut.map((slug) => `${language}, ${width} x ${height}: ${slug}`));
+    }
+    expect(problems).toEqual([]);
   });
 }
 
