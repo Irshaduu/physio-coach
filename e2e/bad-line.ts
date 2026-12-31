@@ -10,7 +10,7 @@ import { test as base, PASSWORD } from './helpers';
  * A function answers instead of the server, a promise makes the question wait.
  */
 export type Trouble = 'lost' | 'cut' | 'refused' | ((answer: ServerResponse) => void);
-type Rule = (question: string) => Trouble | undefined | Promise<Trouble | undefined>;
+export type Rule = (question: string) => Trouble | undefined | Promise<Trouble | undefined>;
 
 /** A page that somebody else sends instead of our server's answer. */
 export const somebodyElses =

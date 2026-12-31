@@ -16,7 +16,9 @@ const HELD: Scene = { poses: [{}, {}], frame: FRAME };
 let seen = (_: boolean) => {};
 
 beforeEach(() => {
-  vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
+  const pictures = ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] as const;
+  vi.useFakeTimers({ toFake: [...pictures, 'setTimeout', 'clearTimeout'] });
+  vi.advanceTimersByTime(5000); // the app is open for a while already
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
     {} as unknown as CanvasRenderingContext2D & null,
   );
@@ -77,6 +79,15 @@ describe('an exercise that is held', () => {
     expect(during(10)).toEqual([]);
   });
 
+  it('is shown without a single picture while it stays in a position', () => {
+    show(HELD, 'show');
+    during(1);
+    expect(place()).toBe(1);
+    expect(during(1.1)).toEqual([]);
+    expect(during(0.6).length).toBeGreaterThan(10); // on the way back
+    expect(place()).toBeLessThan(0.5);
+  });
+
   it('comes back from where it is when the coach is interrupted', () => {
     const next = show(HELD, 'hold');
     during(0.45);
@@ -135,6 +146,13 @@ describe('an exercise that moves', () => {
 });
 
 describe('nothing runs', () => {
+  it('while the app opens: only then the coach begins to show an exercise', () => {
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'performance', 'setTimeout'], now: 0 });
+    show({ ...HELD, moves: 'back' }, 'show');
+    expect(during(2)).toEqual([]);
+    expect(during(2).length).toBeGreaterThan(50);
+  });
+
   it('while the coach is out of sight', () => {
     show({ ...HELD, moves: 'back' }, 'hold');
     during(1);

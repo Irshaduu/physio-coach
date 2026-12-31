@@ -26,18 +26,32 @@ const TO_MOVE = 900; // from one position to the other
 const PACE = { back: 3200, round: 4200 }; // once there and back, once around
 const SHOWN = 6; // times, then it rests: nothing runs for ever
 const STAY = 1300; // in each position while it shows the exercise
+/**
+ * The first moments of the app belong to its first screen, and to the browser: Chromium looks for a new
+ * version only when a page was calm for a moment. Without that it took half a minute, and who closed the
+ * app before never got it.
+ */
+const OPENING = 2500;
 const WIDEST = 60;
 const SLOW = 8; // milliseconds for one picture: an old phone
 
 const smooth = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
 const calm = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-/** Where the figure is after so many milliseconds. `rests`: nothing moves any more from here on. */
+type Place = {
+  t: number;
+  /** Nothing moves any more from here on. */
+  rests: boolean;
+  /** For so many milliseconds nothing moves. */
+  stays?: number;
+};
+
+/** Where the figure is after so many milliseconds. */
 function placeAt(
   { moves, pace, turns }: Scene,
   { act, seconds, from }: { act: Act; seconds: number; from: number },
   ms: number,
-): { t: number; rests: boolean } {
+): Place {
   const go = (to: number, time = TO_MOVE) => {
     const part = Math.min(1, ms / time);
     return { t: from + (to - from) * smooth(part), rests: part === 1 };
@@ -62,9 +76,10 @@ function placeAt(
   // Shows it: goes there, stays, comes back, stays.
   const once = TO_MOVE + STAY;
   const turn = Math.floor(ms / once);
-  const part = smooth(Math.min(1, (ms % once) / TO_MOVE));
+  const gone = ms % once;
+  const part = smooth(Math.min(1, gone / TO_MOVE));
   const t = turn % 2 ? 1 - part : (turn ? 0 : from) + (1 - (turn ? 0 : from)) * part;
-  return { t, rests: over && t === 1 };
+  return { t, rests: over && t === 1, stays: gone < TO_MOVE ? 0 : once - gone };
 }
 
 /** The coach shows an exercise. Painted only while something moves and somebody can see it. */
@@ -85,7 +100,7 @@ export function Living(props: LivingProps) {
     const element = canvas.current;
     const context = element?.getContext('2d');
     if (!element || !context) return;
-    let frame = 0;
+    let stop: (() => void) | null = null; // the next picture, when there will be one
     let visible = true;
     let begun: number | null = null;
     const from = place.current;
@@ -100,29 +115,36 @@ export function Living(props: LivingProps) {
     };
     let slow = false;
     let skipped = false;
+    const next = (after = 0) => {
+      if (after > 0) {
+        const timer = setTimeout(next, after);
+        stop = () => clearTimeout(timer);
+      } else {
+        const frame = requestAnimationFrame(step);
+        stop = () => cancelAnimationFrame(frame);
+      }
+    };
     const step = (now: number) => {
+      stop = null;
       begun ??= now;
       skipped = slow && !skipped;
-      if (skipped) {
-        frame = requestAnimationFrame(step); // half as many pictures, so that every tap stays quick
-        return;
-      }
-      const { t, rests } = placeAt(scene, { act, seconds, from }, now - begun);
+      if (skipped) return next(); // half as many pictures, so that every tap stays quick
+      const { t, rests, stays } = placeAt(scene, { act, seconds, from }, now - begun);
       place.current = t;
       const before = performance.now();
       draw.current();
       slow = performance.now() - before > SLOW;
-      frame = rests || !visible ? 0 : requestAnimationFrame(step);
+      if (!rests && visible) next(stays);
     };
     if (still) place.current = act === 'rest' ? 0 : 1;
     const letGo = keepSharp(element, () => draw.current());
     const sight = new IntersectionObserver(([entry]) => {
       visible = !!entry?.isIntersecting;
-      if (visible && !frame && !still) frame = requestAnimationFrame(step);
+      if (visible && !stop && !still) next(act === 'show' ? OPENING - performance.now() : 0);
     });
     sight.observe(element);
     return () => {
-      cancelAnimationFrame(frame);
+      stop?.();
       letGo();
       sight.disconnect();
     };
