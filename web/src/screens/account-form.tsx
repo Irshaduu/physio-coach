@@ -5,6 +5,7 @@ import { Button } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { GoogleButton, useGoogle } from '../ui/google-button';
 import { Tick } from '../ui/tick';
+import { Words } from '../ui/words';
 import { useServer } from './use-server';
 
 type AccountFormProps = {
@@ -52,7 +53,7 @@ export function AccountForm({ isNew, submit, send, onDone, ...props }: AccountFo
       <form onSubmit={onSubmit} noValidate className="grid grid-cols-1 gap-3.5">
         <div>
           <label htmlFor="username" className="mb-2 block font-medium">
-            {text.username}
+            <Words>{text.username}</Words>
           </label>
           <input
             id="username"
@@ -68,7 +69,7 @@ export function AccountForm({ isNew, submit, send, onDone, ...props }: AccountFo
         </div>
         <div>
           <label htmlFor="password" className="mb-2 block font-medium">
-            {text.password}
+            <Words>{text.password}</Words>
           </label>
           <input
             id="password"

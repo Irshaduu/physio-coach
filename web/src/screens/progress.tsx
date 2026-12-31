@@ -10,6 +10,7 @@ import { Icon } from '../ui/icon';
 import { Ring } from '../ui/ring';
 import { Screen } from '../ui/screen';
 import { useToday } from '../ui/use-today';
+import { Words } from '../ui/words';
 import { DayChart } from './day-chart';
 import { MonthCalendar } from './month-calendar';
 
@@ -90,7 +91,7 @@ function Overview({ all }: { all: Day[] }) {
     all.map(({ date }) => date),
     now,
   );
-  const facts = [
+  const facts: [name: string, value: string | number][] = [
     [text.days_in_a_row(inARow), inARow],
     [text.active_days(active), active],
     [text.average, `${average}%`],
@@ -101,7 +102,9 @@ function Overview({ all }: { all: Day[] }) {
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4 desk:grid-cols-2 broad:grid-cols-4">
         {facts.map(([name, value], index) => (
           <div key={name} className="surface flex flex-col-reverse justify-end p-4">
-            <dt className="text-sm leading-snug text-soft first-letter:uppercase">{name}</dt>
+            <dt className="text-sm leading-snug text-soft first-letter:uppercase">
+              <Words>{name}</Words>
+            </dt>
             <dd
               className={`flex items-center gap-1.5 text-2xl font-semibold tabular-nums ${index ? '' : 'text-amber'}`}
             >
@@ -147,7 +150,9 @@ function History({ all }: { all: Day[] }) {
   const newest = useMemo(() => all.toReversed(), [all]);
   return (
     <section className="grid min-w-0 grid-cols-1 gap-3 desk:col-span-2">
-      <h2>{text.history}</h2>
+      <h2>
+        <Words>{text.history}</Words>
+      </h2>
       <ul className="grid grid-cols-1 gap-2.5 desk:grid-cols-2 broad:grid-cols-3">
         {newest.slice(0, rest ? count : 5).map((day) => (
           <li key={day.date} className="surface flex items-start gap-4 px-4 py-3.5">
@@ -166,7 +171,13 @@ function History({ all }: { all: Day[] }) {
               {day.sessions.map((session) => (
                 <p key={session.id} className="flex justify-between gap-3 text-sm text-soft">
                   <span>
-                    {text.session_line(startTime(session, language), session.done, session.target)}
+                    <Words>
+                      {text.session_line(
+                        startTime(session, language),
+                        session.done,
+                        session.target,
+                      )}
+                    </Words>
                   </span>
                   {day.sessions.length > 1 && (
                     <span className="tabular-nums">{sessionScore(session)}%</span>

@@ -1,7 +1,7 @@
 import { devices, expect, type Locator, type Page } from '@playwright/test';
 import { settled, whatIsWrong } from './checks';
 import { test } from './helpers';
-import { type Language, NAMES, texts } from './phone';
+import { type Language, NAMES, texts, wordOf } from './phone';
 import { openState, STATES } from './states';
 
 test.use({
@@ -71,7 +71,7 @@ for (const [width, height, bar] of [
           const page = await context.newPage();
           const { main = [] } = await open(page, name, language);
           await settled(page);
-          const words = { short: NAMES[language], main: main.map((word) => text[word]) };
+          const words = { short: NAMES[language], main: main.map((word) => wordOf(text, word)) };
           const wrong = await page.evaluate(whatIsWrong, words);
           problems.push(...wrong.map((each) => `${language} ${name}: ${each}`));
           await context.close();

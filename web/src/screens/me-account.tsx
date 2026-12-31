@@ -6,6 +6,7 @@ import { useText } from '../text';
 import { Button } from '../ui/button';
 import { Confirm } from '../ui/confirm';
 import { GoogleButton, useGoogle } from '../ui/google-button';
+import { Words } from '../ui/words';
 import { useServer } from './use-server';
 
 /** At the bottom of Me: what a guest, an account or the demo can do with itself. */
@@ -32,11 +33,13 @@ export function AccountPart({ me }: { me: Me }) {
       {!me.is_guest && (
         <>
           <p className="text-soft wrap-anywhere">
-            {me.username ? text.signed_in_as(me.username) : text.signed_in_google}
+            <Words>{me.username ? text.signed_in_as(me.username) : text.signed_in_google}</Words>
           </p>
           {google && !me.has_google && (
             <div className="grid grid-cols-1 gap-2">
-              <p className="text-soft">{text.add_google_more}</p>
+              <p className="text-soft">
+                <Words>{text.add_google_more}</Words>
+              </p>
               <GoogleButton />
             </div>
           )}

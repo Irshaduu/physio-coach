@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { useFinishedOnce, useMe } from '../db';
 import { useText } from '../text';
 import { Button } from './button';
+import { Words } from './words';
 
 /** Android's own question. Only Chrome sends this event, and only if the app is not installed. */
 type InstallPrompt = Event & { prompt(): Promise<unknown> };
@@ -65,7 +66,9 @@ export function HomeScreenOffer() {
     return (
       <div className="rounded-field bg-raised p-4 text-left">
         <p className="font-medium">{text.home_screen_iphone}</p>
-        <p className="mt-1 text-soft">{text.home_screen_iphone_how}</p>
+        <p className="mt-1 text-soft">
+          <Words>{text.home_screen_iphone_how}</Words>
+        </p>
       </div>
     );
   }

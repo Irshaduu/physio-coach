@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { Words } from './words';
 
 type ChoiceProps<T> = {
   label: string;
@@ -15,7 +16,9 @@ export function Choice<T extends string | number>(props: ChoiceProps<T>) {
   const name = useId();
   return (
     <fieldset className="min-w-0">
-      <legend className={quiet ? 'sr-only' : 'mb-2 font-medium wrap-anywhere'}>{label}</legend>
+      <legend className={quiet ? 'sr-only' : 'mb-2 font-medium wrap-anywhere'}>
+        <Words>{label}</Words>
+      </legend>
       <div className="flex rounded-full bg-ground/70 p-1 outline outline-line -outline-offset-1 not-roomy:flex-wrap">
         {options.map((option) => (
           <label
@@ -30,7 +33,7 @@ export function Choice<T extends string | number>(props: ChoiceProps<T>) {
               onChange={() => onChange(option.value)}
               className="sr-only"
             />
-            {option.name}
+            <Words>{option.name}</Words>
           </label>
         ))}
       </div>

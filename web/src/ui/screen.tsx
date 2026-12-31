@@ -3,6 +3,7 @@ import { useLocation, useNavigationType } from 'react-router';
 import { useText } from '../text';
 import { Icon } from './icon';
 import { useLeave } from './use-leave';
+import { Words } from './words';
 
 type ScreenProps = {
   title: ReactNode;
@@ -116,7 +117,7 @@ export function Title({ children, className = '' }: { children: ReactNode; class
   });
   return (
     <h1 ref={title} tabIndex={-1} className={`min-w-0 outline-none wrap-anywhere ${className}`}>
-      {children}
+      {typeof children === 'string' ? <Words>{children}</Words> : children}
     </h1>
   );
 }
@@ -137,7 +138,7 @@ export function Back({ className = '' }: { className?: string }) {
       className={`-ml-2 flex min-h-12 items-center gap-1.5 self-start rounded-full pr-4 pl-2 font-medium text-green ${className}`}
     >
       <Icon name="back" size={20} />
-      {text.back}
+      <Words>{text.back}</Words>
     </button>
   );
 }

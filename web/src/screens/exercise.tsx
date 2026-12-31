@@ -10,6 +10,7 @@ import { Button, ButtonLink, RoundButton } from '../ui/button';
 import { Icon, type IconName } from '../ui/icon';
 import { Back, InnerFoot, Screen, Title, useBack } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
+import { Words } from '../ui/words';
 import { addToPlan, chosen } from './chosen';
 import { Numbers } from './numbers';
 
@@ -86,7 +87,9 @@ function Names({ exercise, language }: { exercise: Exercise; language: Language 
     <header>
       {part && <p className="mb-1 font-medium text-green">{nameOf(part, language)}</p>}
       <Title className="desk:text-3xl">{nameOf(exercise, language)}</Title>
-      <p className="mt-1.5 text-soft">{text.also(exercise.also)}</p>
+      <p className="mt-1.5 text-soft">
+        <Words>{text.also(exercise.also)}</Words>
+      </p>
     </header>
   );
 }

@@ -8,6 +8,7 @@ import { newId } from './id';
 import { fillPhone } from './sample';
 import { en } from './text/en';
 import { ml } from './text/ml';
+import { NAMES } from './text/names';
 import { privacy } from './text/privacy';
 
 const openapi = JSON.parse(readFileSync('../server/openapi.json', 'utf8'));
@@ -58,20 +59,38 @@ describe('texts', () => {
     return Object.entries(text as object).flatMap(([name, each]) => all(each, `${key} ${name}`));
   }
 
-  it('are all there in Malayalam', () => {
+  /**
+   * Short words that people say in English when they speak Malayalam. Somebody who grew up with it has
+   * chosen each of them, so none may come by itself.
+   */
+  const IN_ENGLISH = [
+    ...['Home', 'Progress', 'Profile', 'Privacy', 'Pause', 'Skip', 'Stop', 'OK', 'Back', 'Undo'],
+    ...['Sign in', 'Sign out', 'Username', 'Password', 'Average', 'History', 'Update now'],
+    ...['Theme', 'Dark', 'Light', 'Auto'],
+  ];
+
+  it('are all there in Malayalam, except for some short words', () => {
     const malayalam = new Map(all(ml, ''));
     for (const [key, words] of all(en, '')) {
-      if (/[a-z]/i.test(words)) expect(malayalam.get(key), key).toMatch(/[\u0d00-\u0d7f]/);
+      if (!/[a-z]/i.test(words) || IN_ENGLISH.includes(malayalam.get(key) ?? '')) continue;
+      expect(malayalam.get(key), key).toMatch(/[\u0d00-\u0d7f]/);
     }
     expect(malayalam.size).toBe(all(en, '').length);
   });
 
+  it('write every name in the same way as in English', () => {
+    const english = [...all(en, ''), ...all(privacy.en, '')];
+    const malayalam = new Map([...all(ml, ''), ...all(privacy.ml, '')]);
+    for (const [key, words] of english) {
+      for (const name of NAMES) {
+        if (words.includes(name)) expect(malayalam.get(key), key).toContain(name);
+      }
+    }
+  });
+
   it('about privacy are there in both languages, and say the same things', () => {
     expect(privacy.ml.parts).toHaveLength(privacy.en.parts.length);
-    for (const [name, words] of privacy.ml.parts) {
-      expect(name).toMatch(/[\u0d00-\u0d7f]/);
-      expect(words).toMatch(/[\u0d00-\u0d7f]/);
-    }
+    for (const words of privacy.ml.parts.flat()) expect(words).toMatch(/[\u0d00-\u0d7f]/);
   });
 
   it('never use one Malayalam word for two different things', () => {

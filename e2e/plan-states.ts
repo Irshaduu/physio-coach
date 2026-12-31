@@ -6,7 +6,7 @@ import { exercise, id, paused, phone, type State, TEN, type Tools } from './phon
 export const PLAN_STATES: State[] = [
   {
     name: 'first',
-    main: ['google', 'no_account', 'title_sign_in', 'privacy'],
+    main: ['with_google', 'no_account', 'title_sign_in', 'privacy'],
     open: (at) => phone(at, '/', { isNew: true }),
   },
   { name: 'home empty', main: ['welcome_choose', 'welcome_own'], open: (at) => phone(at, '/') },

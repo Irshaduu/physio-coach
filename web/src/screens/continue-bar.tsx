@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router';
 import { continueSession, type OpenSession } from '../coach';
 import { useText } from '../text';
 import { Icon } from '../ui/icon';
+import { Words } from '../ui/words';
 import { howFar } from './session-now';
 
 /** A session waits. As in a music app, one tap leads back to it from every other place. */
@@ -28,7 +29,9 @@ export function ContinueBar({ open }: { open: OpenSession }) {
         <Icon name={isOver ? 'done' : 'play'} size={24} />
       </span>
       <span className="flex min-w-0 flex-1 flex-wrap items-baseline justify-between gap-x-3 leading-tight">
-        <strong className="font-semibold">{isOver ? text.done : text.continue}</strong>{' '}
+        <strong className="font-semibold">
+          <Words>{isOver ? text.done : text.continue}</Words>
+        </strong>{' '}
         {!isOver && <span className="text-sm text-soft">{howFar(item, open.cue, text)}</span>}{' '}
         <span className={`w-full text-sm text-soft ${item.own ? 'truncate' : ''}`}>
           {isOver ? text.nothing_left : item.name}

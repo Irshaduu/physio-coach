@@ -3,6 +3,7 @@ import type { Outcome } from '../db';
 import { type Texts, useLanguage, useText } from '../text';
 import { review } from '../text/review';
 import { Confirm } from '../ui/confirm';
+import { Words } from '../ui/words';
 
 /** The review build has no server: whoever needs one says so. */
 export const NO_SERVER = import.meta.env.MODE === 'review';
@@ -59,7 +60,7 @@ export function useServer(onDone: () => void, before: Refusal | null = null) {
   const view: ReactNode = (
     <>
       <div role="alert" className="text-coral empty:hidden">
-        {refusal && problemText(refusal, text)}
+        {refusal && <Words>{problemText(refusal, text)}</Words>}
       </div>
       {asking && (
         <Confirm

@@ -1,11 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
-import { largeText, lightLook, resize, whatIsWrong } from './checks';
+import { largeText, lightLook, resize, unmarkedEnglish, whatIsWrong } from './checks';
 import { test } from './helpers';
-import { type Language, NAMES, type State, texts } from './phone';
+import { ACCOUNT, type Language, ME, NAMES, type State, texts, wordOf } from './phone';
 import { openState, STATES } from './states';
 
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+const TYPED = [ME.name, ACCOUNT.username];
 const PARTS = 6; // side by side, and short enough for a slow day at GitHub
 
 const GROUPS = (['en', 'ml'] satisfies Language[]).flatMap((language) =>
@@ -46,7 +47,7 @@ for (const { name, language, states } of GROUPS) {
 
 async function problemsOf(page: Page, language: Language, state: State): Promise<string[]> {
   const found: string[] = [];
-  const main = (state.main ?? []).map((word) => texts[language][word]);
+  const main = (state.main ?? []).map((word) => wordOf(texts[language], word));
   const { deleted, taken_out, delete_title } = texts[language];
   const short = [...NAMES[language], ...[deleted(''), taken_out('')].map((it) => it.slice(0, -1))];
   short.push(delete_title(NAMES[language][1] as string));
@@ -77,6 +78,7 @@ async function problemsOf(page: Page, language: Language, state: State): Promise
   // Names and colours are the same in every browser, and colours in both languages.
   const isChromium = page.context().browser()?.browserType().name() === 'chromium';
   const looksAtColours = isChromium && language === 'en';
+  if (language === 'ml') found.push(...(await page.evaluate(unmarkedEnglish, TYPED)));
   await look(360, 640);
   if (isChromium) await axe('dark');
   await look(320, 568);

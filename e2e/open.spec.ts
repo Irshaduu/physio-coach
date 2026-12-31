@@ -75,8 +75,8 @@ test('opens in the language of last time at once, without a flash of the other o
   await page.reload();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(ml.title_progress);
   const seen = await page.evaluate(() => [...(window as unknown as { seen: Set<string> }).seen]);
-  expect(seen).toContain(ml.tab_home);
-  expect(seen).not.toContain(en.tab_home);
+  expect(seen).toContain(ml.tab_exercises);
+  expect(seen).not.toContain(en.tab_exercises);
   expect(seen).not.toContain(en.title_progress);
 });
 

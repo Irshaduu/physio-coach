@@ -6,6 +6,7 @@ import { useText } from '../text';
 import { Icon } from './icon';
 import { LanguageButton } from './language-button';
 import { Brand } from './logo';
+import { Words } from './words';
 
 export const TABS = ['/', '/exercises', '/progress', '/me'];
 
@@ -51,7 +52,7 @@ export function Shell() {
                 <span className="grid h-8 w-15 place-items-center rounded-full group-aria-[current=page]:bg-raised group-aria-[current=page]:text-green broad:h-auto broad:w-auto broad:group-aria-[current=page]:bg-transparent">
                   <Icon name={place.icon} />
                 </span>
-                {place.name}
+                <Words>{place.name}</Words>
               </NavLink>
             ))}
           </div>

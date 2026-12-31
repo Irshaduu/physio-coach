@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { undoDelete, useUndo } from '../db';
 import { useText } from '../text';
+import { Words } from './words';
 
 /** For the six seconds in which a deleted workout can come back. */
 export function UndoMessage() {
@@ -30,7 +31,7 @@ function Gone({ id, name, mine }: { id: string; name: string; mine: boolean }) {
         onClick={() => void undoDelete(id)}
         className="min-h-12 flex-none rounded-small px-3 font-semibold underline underline-offset-4"
       >
-        {text.undo}
+        <Words>{text.undo}</Words>
       </button>
     </div>
   );

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { dismissProblem, useSending } from '../db';
 import { useText } from '../text';
 import { Button } from '../ui/button';
+import { Words } from '../ui/words';
 import { updateNow, useUpdateWaiting } from '../update';
 
 const LONG = 2000;
@@ -34,7 +35,7 @@ export function MeNews() {
             onClick={() => void dismissProblem(problem.id)}
             className="min-h-12 min-w-12 flex-none px-3 font-medium text-green"
           >
-            {text.close}
+            <Words>{text.close}</Words>
           </button>
         </div>
       ))}

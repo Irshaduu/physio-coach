@@ -45,7 +45,6 @@ export const en = {
 
   // First page
   welcome_title: 'Your physio exercises, counted out loud',
-  google: 'Continue with Google',
   google_more: 'Your progress is safe, also on a new phone.',
   no_account: 'Start without an account',
   no_account_more: 'You can make an account later. Nothing is lost.',

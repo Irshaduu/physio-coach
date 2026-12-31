@@ -16,6 +16,7 @@ import { LanguageButton } from '../ui/language-button';
 import { NotSaved } from '../ui/not-saved';
 import { Title } from '../ui/screen';
 import { useHour, useToday } from '../ui/use-today';
+import { Words } from '../ui/words';
 import { EmptyHome } from './empty-home';
 import { ExerciseStage, GladStage } from './exercise-stage';
 import { finishOf } from './finished';
@@ -146,7 +147,9 @@ function Head({ list }: { list: ListEntry[] }) {
               : text.day_score(text.today, day.score)}
           </p>
         ) : (
-          <p className="min-w-0 flex-[1_1_5.5rem] leading-tight text-soft low:hidden">{greeting}</p>
+          <p className="min-w-0 flex-[1_1_5.5rem] leading-tight text-soft low:hidden">
+            <Words>{greeting}</Words>
+          </p>
         )}
         {inARow > 1 && (
           <Link

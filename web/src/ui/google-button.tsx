@@ -2,6 +2,7 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router';
 import { isServerThere } from '../db';
 import { useLanguage, useText } from '../text';
+import { WITH_GOOGLE } from '../text/names';
 import { leaveTo } from './leave';
 
 const FROM = 'physiocoach-google-from';
@@ -63,7 +64,7 @@ export function GoogleButton() {
         className="flex min-h-15 w-full items-center justify-center gap-3 rounded-full bg-white px-6 py-2 text-lg font-semibold text-on-white outline outline-strong -outline-offset-1 transition-transform duration-200 ease-out active:scale-[.975] low:min-h-12"
       >
         <Sign />
-        {state === 'busy' ? text.please_wait : text.google}
+        {state === 'busy' ? text.please_wait : <span lang="en">{WITH_GOOGLE}</span>}
       </button>
       {state === 'missing' && (
         <p role="alert" className="text-coral">

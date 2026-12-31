@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 import { ACCOUNT_STATES } from './account-states';
 import { photo } from './helpers';
-import { hour, id, type Language, many, phone, type State, TEN, texts } from './phone';
+import { hour, id, type Language, many, phone, type State, TEN, texts, wordOf } from './phone';
 import { PLAN_STATES } from './plan-states';
 import { SESSION_STATES } from './session-states';
 
@@ -79,7 +79,8 @@ export async function openState(page: Page, language: Language, state: State): P
   await page.clock.install({ time: hour(10) });
   await state.open({ page, language, text });
   for (const word of state.main ?? []) {
-    const control = page.getByRole('button', { name: text[word] });
-    await expect(control.or(page.getByRole('link', { name: text[word] })).first()).toBeVisible();
+    const name = wordOf(text, word);
+    const control = page.getByRole('button', { name });
+    await expect(control.or(page.getByRole('link', { name })).first()).toBeVisible();
   }
 }

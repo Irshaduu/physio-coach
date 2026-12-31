@@ -2,13 +2,18 @@ import { expect, type Page } from '@playwright/test';
 import type { Numbers } from '../web/src/api/types';
 import { db } from '../web/src/db/schema';
 import { EXERCISES, type Exercise, picturePath } from '../web/src/library';
+import { WITH_GOOGLE } from '../web/src/text/names';
 import { type Language, type Texts, texts } from '../web/src/text/texts';
 
 /** A phone filled for the tests of single screens, and the coach on it. */
 
 export { type Language, texts };
 export type Tools = { page: Page; text: Texts; language: Language };
-type Word = { [Key in keyof Texts]: Texts[Key] extends string ? Key : never }[keyof Texts];
+type Word =
+  { [Key in keyof Texts]: Texts[Key] extends string ? Key : never }[keyof Texts] | 'with_google';
+/** What stands on a button. Google's has the same words in every language. */
+export const wordOf = (text: Texts, word: Word): string =>
+  word === 'with_google' ? WITH_GOOGLE : text[word];
 
 export type State = {
   name: string;

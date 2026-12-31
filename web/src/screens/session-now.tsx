@@ -1,5 +1,6 @@
 import type { Cue, Item } from '../engine';
 import { type Texts, useText } from '../text';
+import { Words } from '../ui/words';
 
 type SessionNowProps = {
   item: Item;
@@ -37,7 +38,7 @@ export function SessionNow({ item, cue, word, cheer, end }: SessionNowProps) {
               {cheer}
             </span>
           ) : (
-            word
+            <Words>{word}</Words>
           )}
         </p>
         <Times item={item} cue={cue} side={!end} />

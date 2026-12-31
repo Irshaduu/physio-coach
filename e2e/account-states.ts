@@ -46,7 +46,7 @@ export const ACCOUNT_STATES: State[] = [
       await expect(at.page.getByRole('dialog')).toBeVisible();
     },
   },
-  { name: 'save', main: ['google', 'title_account'], open: (at) => phone(at, '/save') },
+  { name: 'save', main: ['with_google', 'title_account'], open: (at) => phone(at, '/save') },
   {
     name: 'save missing',
     main: ['title_account'],
@@ -68,7 +68,7 @@ export const ACCOUNT_STATES: State[] = [
     main: ['to_home'],
     open: (at) => phone(at, '/save', { me: ACCOUNT, ready: 2 }),
   },
-  { name: 'sign in', main: ['google', 'title_sign_in'], open: (at) => phone(at, '/sign-in') },
+  { name: 'sign in', main: ['with_google', 'title_sign_in'], open: (at) => phone(at, '/sign-in') },
   {
     name: 'sign in wrong',
     main: ['title_sign_in'],
@@ -79,7 +79,7 @@ export const ACCOUNT_STATES: State[] = [
   },
   {
     name: 'google failed',
-    main: ['google', 'to_home'],
+    main: ['with_google', 'to_home'],
     open: (at) => phone(at, '/google?problem=google_refused'),
   },
   { name: 'privacy', main: ['back'], open: (at) => phone(at, '/privacy') },

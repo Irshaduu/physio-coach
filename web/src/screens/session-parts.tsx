@@ -3,6 +3,7 @@ import { type Item, repsOf } from '../engine';
 import { exerciseOf } from '../library';
 import { useLanguage, useText } from '../text';
 import { Icon, type IconName } from '../ui/icon';
+import { Words } from '../ui/words';
 
 type HowFarProps = {
   items: Item[];
@@ -105,7 +106,9 @@ export function Control({ icon, name, onClick, large, disabled }: ControlProps) 
         <Icon name={icon} size={large ? 36 : 26} />
       </span>
       {/* Always as high, whatever the letters: the buttons stand at the bottom of the screen. */}
-      <span className="h-[1.25em] whitespace-nowrap">{name}</span>
+      <span className="h-[1.25em] whitespace-nowrap">
+        <Words>{name}</Words>
+      </span>
     </button>
   );
 }

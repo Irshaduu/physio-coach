@@ -11,6 +11,7 @@ import { LanguageButton } from '../ui/language-button';
 import { Brand } from '../ui/logo';
 import { NotSaved } from '../ui/not-saved';
 import { Title } from '../ui/screen';
+import { Words } from '../ui/words';
 import { SecondsFrame } from './seconds-frame';
 
 /**
@@ -65,7 +66,7 @@ export function FirstScreen() {
               to={to}
               className="grid min-h-12 content-center px-4 font-medium text-green max-[22rem]:px-2 low:px-2 low:text-sm"
             >
-              {name}
+              <Words>{name}</Words>
             </Link>
           ))}
         </div>

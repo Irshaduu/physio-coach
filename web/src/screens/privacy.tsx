@@ -1,6 +1,7 @@
 import { useLanguage } from '../text';
 import { privacy } from '../text/privacy';
 import { Screen } from '../ui/screen';
+import { Words } from '../ui/words';
 
 /** Has an address of its own: Google asks for one, and people may want to read it before anything else. */
 export function PrivacyScreen() {
@@ -9,8 +10,12 @@ export function PrivacyScreen() {
     <Screen back title={title}>
       {parts.map(([name, words]) => (
         <section key={name}>
-          <h2 className="mb-1 text-lg">{name}</h2>
-          <p className="text-soft">{words}</p>
+          <h2 className="mb-1 text-lg">
+            <Words>{name}</Words>
+          </h2>
+          <p className="text-soft">
+            <Words>{words}</Words>
+          </p>
         </section>
       ))}
       <a

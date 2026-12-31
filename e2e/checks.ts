@@ -190,3 +190,21 @@ export function whatIsWrong({ short, main, large }: Words): string[] {
   }
   return [...found];
 }
+
+/**
+ * Runs in the page of an app with letters of its own. What is written there in Latin letters is English,
+ * and has to say so, or a screen reader takes the wrong voice. `typed`: what somebody wrote themselves.
+ */
+export function unmarkedEnglish(typed: string[]): string[] {
+  const found = new Set<string>();
+  const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let node = texts.nextNode(); node; node = texts.nextNode()) {
+    const words = node.textContent?.trim() ?? '';
+    const of = node.parentElement as Element;
+    if (!/[a-z]/i.test(words) || of.closest('script, style')) continue;
+    if (of.closest('[lang]')?.getAttribute('lang') === 'en') continue;
+    if (!typed.some((each) => words.includes(each)))
+      found.add(`"${words}" is not marked as English`);
+  }
+  return [...found];
+}

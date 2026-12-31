@@ -1,6 +1,7 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Link, type LinkProps } from 'react-router';
 import { Icon, type IconName } from './icon';
+import { Words } from './words';
 
 const SHAPE =
   'flex w-full items-center justify-center gap-2.5 text-center wrap-anywhere transition-transform duration-200 ease-out active:scale-[.975] aria-disabled:opacity-50';
@@ -13,18 +14,35 @@ const LOOKS = {
 };
 type Look = { look?: keyof typeof LOOKS };
 
+const named = (children: ReactNode) =>
+  typeof children === 'string' ? <Words>{children}</Words> : children;
+
 /** One `main` button per screen. */
 export function Button({
   look = 'main',
   className = '',
+  children,
   ...props
 }: ComponentProps<'button'> & Look) {
-  return <button type="button" {...props} className={`${SHAPE} ${LOOKS[look]} ${className}`} />;
+  return (
+    <button type="button" {...props} className={`${SHAPE} ${LOOKS[look]} ${className}`}>
+      {named(children)}
+    </button>
+  );
 }
 
 /** Looks like a button and opens another screen. */
-export function ButtonLink({ look = 'main', className = '', ...props }: LinkProps & Look) {
-  return <Link {...props} className={`${SHAPE} ${LOOKS[look]} ${className}`} />;
+export function ButtonLink({
+  look = 'main',
+  className = '',
+  children,
+  ...props
+}: LinkProps & Look) {
+  return (
+    <Link {...props} className={`${SHAPE} ${LOOKS[look]} ${className}`}>
+      {named(children)}
+    </Link>
+  );
 }
 
 type RoundButtonProps = Omit<ComponentProps<'button'>, 'aria-label'> & {

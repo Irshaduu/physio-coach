@@ -19,7 +19,9 @@ export function Brand({ word }: { word: string }) {
   return (
     <p className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
       <Logo />
-      <span className={word}>PhysioCoach</span>
+      <span lang="en" className={word}>
+        PhysioCoach
+      </span>
     </p>
   );
 }

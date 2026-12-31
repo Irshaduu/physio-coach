@@ -27,7 +27,7 @@ describe('the button', () => {
   it('leaves for Google, in the language of the screens', async () => {
     await phone.saveMe({ language: 'ml' });
     open();
-    await tap('ഗൂഗിൾ വഴി തുടരാം');
+    await tap('Continue with Google');
     await waitFor(() =>
       expect(leaveTo).toHaveBeenCalledExactlyOnceWith('/api/auth/google/start?language=ml'),
     );
