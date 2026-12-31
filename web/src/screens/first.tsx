@@ -26,8 +26,8 @@ export function FirstScreen() {
     <main className="player first">
       <div className="[grid-area:top]">
         <NotSaved className="mb-2 rounded-small leading-tight" />
-        <div className="flex items-center justify-between gap-3">
-          <Brand word="max-[20rem]:sr-only low:sr-only" />
+        <div className="flex items-center justify-between gap-2">
+          <Brand word="max-[22rem]:sr-only low:sr-only" />
           <LanguageNames />
         </div>
       </div>

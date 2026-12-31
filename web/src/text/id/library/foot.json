@@ -1,0 +1,146 @@
+{
+  "ankle-pump": {
+    "name": "Gerakkan telapak kaki naik turun",
+    "description": "Berbaring atau duduk dengan kaki lurus. Tarik jari-jari kaki ke arah Anda, lalu dorong menjauh. Teruskan dengan irama yang tenang.",
+    "steps": [
+      "Berbaring telentang atau duduk, dengan kaki lurus.",
+      "Tarik jari-jari kaki ke arah Anda.",
+      "Dorong menjauh, seolah-olah menginjak pedal.",
+      "Teruskan dengan irama yang tenang."
+    ],
+    "feel": "Otot betis bekerja seperti pompa. Ini membantu darah mengalir.",
+    "careful": "Jika satu betis bengkak dan nyeri, jangan mulai. Periksa ke dokter hari itu juga. Jika dada sakit atau sesak napas, panggil ambulans."
+  },
+  "ankle-circles": {
+    "name": "Putar pergelangan kaki",
+    "description": "Duduk di kursi dan angkat satu kaki sedikit. Putar telapak kaki perlahan, membentuk lingkaran sebesar mungkin. Lalu ganti arah.",
+    "steps": [
+      "Duduk di kursi dan angkat satu kaki sedikit.",
+      "Putar telapak kaki perlahan, membentuk lingkaran.",
+      "Hanya telapak kaki yang bergerak, bukan seluruh kaki.",
+      "Setelah setengah jalan, putar ke arah sebaliknya."
+    ],
+    "feel": "Pergelangan kaki menjadi lentur.",
+    "careful": "Bergeraklah perlahan. Bunyi klik kecil tidak apa-apa, tetapi tidak boleh sakit."
+  },
+  "calf-stretch": {
+    "name": "Peregangan betis di dinding",
+    "description": "Letakkan tangan di dinding dan satu kaki di belakang, dengan lutut lurus. Condongkan badan ke depan. Tumit kaki belakang tetap di lantai.",
+    "steps": [
+      "Berdiri di depan dinding dan letakkan tangan di dinding.",
+      "Letakkan satu kaki di belakang. Lutut kaki itu lurus.",
+      "Tekuk lutut kaki depan dan condong ke dinding. Tumit kaki belakang tetap di lantai.",
+      "Tahan sambil bernapas."
+    ],
+    "feel": "Regangan di betis kaki yang di belakang.",
+    "careful": "Jari-jari kaki belakang menghadap lurus ke depan. Bagian belakang tumit tidak boleh sakit."
+  },
+  "calf-stretch-bent": {
+    "name": "Peregangan betis, lutut ditekuk",
+    "description": "Letakkan tangan di dinding dan satu kaki setengah langkah di belakang. Tekuk kedua lutut perlahan. Tumit kaki belakang tetap di lantai.",
+    "steps": [
+      "Berdiri di depan dinding dan letakkan tangan di dinding.",
+      "Letakkan satu kaki di belakang, hanya setengah langkah.",
+      "Tekuk kedua lutut perlahan. Tumit kaki belakang tetap di lantai.",
+      "Tahan sambil bernapas."
+    ],
+    "feel": "Regangan di bagian bawah betis, dekat tumit.",
+    "careful": "Lakukan perlahan. Tumit kaki belakang tidak boleh terangkat."
+  },
+  "towel-calf-stretch": {
+    "name": "Peregangan betis dengan handuk",
+    "description": "Duduk di lantai dengan satu kaki lurus. Lingkarkan handuk di telapak kaki. Tarik jari-jari kaki dengan lembut ke arah Anda.",
+    "steps": [
+      "Duduk di lantai atau di tempat tidur, satu kaki lurus.",
+      "Lingkarkan handuk di bagian depan telapak kaki itu.",
+      "Tarik handuk dengan lembut ke arah Anda. Lutut tetap lurus.",
+      "Tahan sambil bernapas."
+    ],
+    "feel": "Regangan di betis.",
+    "careful": "Duduk tegak. Jangan menarik dengan punggung."
+  },
+  "heel-raise": {
+    "name": "Berjinjit",
+    "description": "Berdiri dan pegang kursi. Angkat kedua tumit dan berjinjit. Lalu turunkan tumit perlahan.",
+    "steps": [
+      "Berdiri di belakang kursi yang kokoh dan pegang kursinya.",
+      "Angkat kedua tumit, sampai Anda berjinjit.",
+      "Tahan sebentar.",
+      "Turunkan tumit perlahan."
+    ],
+    "feel": "Otot betis bekerja.",
+    "careful": "Turunkan tumit perlahan, jangan dijatuhkan."
+  },
+  "heel-drop": {
+    "name": "Turunkan tumit dari anak tangga",
+    "description": "Pegang pegangan tangga. Berdiri di anak tangga dengan setengah telapak kaki bagian depan. Berjinjit. Lalu turunkan tumit perlahan, sampai sedikit di bawah anak tangga.",
+    "steps": [
+      "Berdiri di anak tangga dengan setengah telapak kaki bagian depan. Pegang pegangan tangga.",
+      "Berjinjit.",
+      "Turunkan tumit perlahan, sampai sedikit di bawah anak tangga, sambil mengikuti hitungan.",
+      "Naik lagi dengan bantuan tangan."
+    ],
+    "feel": "Otot betis bekerja dan meregang.",
+    "careful": "Selalu berpegangan. Minta fisioterapis mencontohkannya dulu kepada Anda. Jangan dilakukan jika nyerinya di bagian paling bawah betis, tepat di tulang tumit."
+  },
+  "toe-raise": {
+    "name": "Angkat jari-jari kaki",
+    "description": "Duduk di kursi dengan kedua telapak kaki menapak di lantai. Angkat jari-jari dan bagian depan telapak kaki. Tumit tetap di lantai.",
+    "steps": [
+      "Duduk tegak di kursi. Kedua telapak kaki rata di lantai.",
+      "Angkat bagian depan telapak kaki setinggi mungkin.",
+      "Tumit tetap di lantai. Tahan.",
+      "Turunkan perlahan."
+    ],
+    "feel": "Otot di depan tulang kering bekerja.",
+    "careful": "Nanti Anda bisa melakukannya sambil berdiri, dengan tangan di kursi."
+  },
+  "towel-curl": {
+    "name": "Tarik handuk dengan jari kaki",
+    "description": "Duduk di kursi dengan satu kaki di atas handuk. Tekuk jari-jari kaki dan tarik handuk ke arah Anda. Lalu luruskan jari-jari kaki.",
+    "steps": [
+      "Duduk di kursi. Letakkan handuk kecil di lantai di bawah satu kaki.",
+      "Tekuk jari-jari kaki dan tarik handuk ke arah Anda.",
+      "Tumit tetap di lantai. Tahan.",
+      "Luruskan jari-jari kaki lagi."
+    ],
+    "feel": "Otot-otot kecil di telapak kaki bekerja.",
+    "careful": "Kaki bisa kram. Kalau begitu, berhenti dan regangkan jari-jari kaki."
+  },
+  "foot-roll": {
+    "name": "Gulirkan bola di bawah kaki",
+    "description": "Duduk di kursi dengan satu kaki di atas bola kecil atau botol plastik. Gulirkan perlahan ke depan dan ke belakang di bawah telapak kaki.",
+    "steps": [
+      "Duduk di kursi. Letakkan satu kaki di atas bola kecil atau botol plastik.",
+      "Tekan sedikit.",
+      "Gulirkan perlahan dari tumit ke jari-jari kaki, lalu kembali.",
+      "Teruskan perlahan."
+    ],
+    "feel": "Pijatan lembut di bawah telapak kaki.",
+    "careful": "Jangan berdiri di atas bola. Jika Anda punya diabetes atau kaki mati rasa, tanyakan dulu kepada dokter."
+  },
+  "sole-stretch": {
+    "name": "Regangkan telapak kaki",
+    "description": "Duduk dan letakkan satu kaki di atas lutut yang lain. Tarik jari-jari kaki ke arah tulang kering dengan tangan.",
+    "steps": [
+      "Duduk di kursi. Letakkan satu kaki di atas lutut yang lain.",
+      "Pegang jari-jari kaki dengan tangan.",
+      "Tarik dengan lembut ke belakang, ke arah tulang kering.",
+      "Tahan, lalu lepaskan."
+    ],
+    "feel": "Regangan di bawah telapak kaki, dekat tumit.",
+    "careful": "Latihan ini baik dilakukan sebelum langkah pertama Anda di pagi hari. Jangan dilakukan setelah operasi ganti sendi panggul atau lutut, kecuali fisioterapis Anda mengizinkan."
+  },
+  "band-foot-push": {
+    "name": "Dorong karet dengan kaki",
+    "description": "Duduk dengan satu kaki lurus dan karet latihan di telapak kaki. Dorong telapak kaki menjauh, seolah-olah menginjak pedal.",
+    "steps": [
+      "Duduk di lantai, satu kaki lurus. Lingkarkan karet di bagian depan telapak kaki itu.",
+      "Pegang kedua ujungnya dengan tangan.",
+      "Dorong karet menjauh dengan telapak kaki. Tahan.",
+      "Biarkan kembali perlahan."
+    ],
+    "feel": "Otot betis bekerja.",
+    "careful": "Pegang karet kuat-kuat, supaya tidak terlepas."
+  }
+}

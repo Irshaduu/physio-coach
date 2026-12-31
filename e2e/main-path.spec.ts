@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { LANGUAGES } from '../web/src/text/languages';
 import {
   allSent,
   create,
@@ -14,7 +15,7 @@ import {
   runUntil,
   test,
 } from './helpers';
-import { exercise, phase, run, texts } from './phone';
+import { ALL, exercise, phase, run, texts } from './phone';
 
 test('somebody new: four taps to Start, a ready set, both sides, All done', async ({ page }) => {
   test.slow(); // a whole session with five exercises, second by second
@@ -97,27 +98,30 @@ test('two own exercises: create, start, finish, see the score', async ({ page })
   expect(saved.sessions).toMatchObject([{ done: 4, target: 4 }]);
 });
 
-test('the same in Malayalam', async ({ browser, baseURL }) => {
-  const text = texts.ml;
-  const context = await browser.newContext({ baseURL, locale: 'ml-IN' });
-  const page = await context.newPage();
-  await openApp(page);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'ml');
-  await page.getByRole('button', { name: text.no_account }).click();
-  await page.getByRole('link', { name: text.welcome_own, exact: true }).click();
-  const name = text.name_example;
-  await createShort(page, name, { language: 'ml', picture: await photo(page) });
-  await page.getByRole('button', { name: text.start }).click();
-  await runUntil(page, '/done');
-  await page.getByRole('button', { name: text.done, exact: true }).click();
-  await page.getByRole('link', { name: text.tab_progress }).click();
-  await expect(page.getByText('100%').first()).toBeVisible();
-  await allSent(page);
-  const saved = await onServer(page);
-  expect(saved.workouts).toMatchObject([{ name, photo_url: expect.any(String) }]);
-  expect(saved.sessions).toMatchObject([{ done: 2, target: 2 }]);
-  await context.close();
-});
+for (const language of ALL.filter((each) => each !== 'en')) {
+  test(`the same on a phone in another language: ${language}`, async ({ browser, baseURL }) => {
+    const text = texts[language];
+    const { locale } = LANGUAGES[language];
+    const context = await browser.newContext({ baseURL, locale });
+    const page = await context.newPage();
+    await openApp(page);
+    await expect(page.locator('html')).toHaveAttribute('lang', language);
+    await page.getByRole('button', { name: text.no_account }).click();
+    await page.getByRole('link', { name: text.welcome_own, exact: true }).click();
+    const name = text.name_example;
+    await createShort(page, name, { language, picture: await photo(page) });
+    await page.getByRole('button', { name: text.start }).click();
+    await runUntil(page, '/done');
+    await page.getByRole('button', { name: text.done, exact: true }).click();
+    await page.getByRole('link', { name: text.tab_progress }).click();
+    await expect(page.getByText('100%').first()).toBeVisible();
+    await allSent(page);
+    const saved = await onServer(page);
+    expect(saved.workouts).toMatchObject([{ name, photo_url: expect.any(String) }]);
+    expect(saved.sessions).toMatchObject([{ done: 2, target: 2 }]);
+    await context.close();
+  });
+}
 
 test('without internet from the first tap to the last, then online: saved once', async ({
   page,

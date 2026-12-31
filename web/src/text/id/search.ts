@@ -1,0 +1,43 @@
+import type { SearchWords } from '../types';
+
+export const search: SearchWords = {
+  // An English word on the right side works, too: every exercise is found by its English texts.
+  same: {
+    artritis: 'kaku',
+    bangku: 'kursi',
+    barbel: 'beban',
+    berjalan: 'jalan',
+    boyok: 'punggung bawah',
+    bungkuk: 'punggung atas',
+    cts: 'wrist',
+    dengkul: 'lutut',
+    dumbel: 'beban',
+    encok: 'punggung bawah',
+    engkel: 'ankle',
+    hnp: 'punggung bawah',
+    jatuh: 'keseimbangan',
+    kasur: 'tempat tidur',
+    kejepit: 'punggung bawah',
+    kepala: 'leher',
+    meniskus: 'lutut',
+    osteoartritis: 'kaku',
+    panggul: 'pinggul',
+    pantat: 'bokong',
+    pengapuran: 'kaku',
+    pinggang: 'punggung bawah',
+    postur: 'punggung atas',
+    pundak: 'bahu',
+    ranjang: 'tempat tidur',
+    rematik: 'kaku',
+    selangkangan: 'dalam paha',
+    skiatika: 'punggung bawah',
+    skuat: 'jongkok',
+    stretching: 'peregangan',
+    tembok: 'dinding',
+    tengkuk: 'leher',
+    tenis: 'tennis',
+  },
+  idle: 'nyeri sakit pegal linu ngilu cedera latihan olahraga senam terapi gerakan untuk yang dan di',
+  ends: 'nya|ku|mu',
+  plain: (text) => text.replaceAll('nafas', 'napas'), // both are written, and only one is in the dictionary
+};

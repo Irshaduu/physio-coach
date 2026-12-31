@@ -107,6 +107,49 @@ describe('finding an exercise', () => {
   });
 });
 
+describe('finding an exercise in Indonesian', () => {
+  beforeAll(async () => {
+    await fetchLanguage('id');
+  });
+
+  it.each([
+    ['sakit lutut', 'knee'],
+    ['lututku nyeri', 'knee'],
+    ['pundak pegal', 'shoulder'],
+    ['sakit pinggang', 'lower-back'],
+    ['latihan untuk leher', 'neck'],
+    ['nyeri siku', 'elbow'],
+    ['pergelangan tangan', 'hand'],
+    ['engkel', 'foot'],
+    ['panggul', 'hip'],
+    ['bungkuk', 'upper-back'],
+    ['sering jatuh', 'balance'],
+  ])('begins with that part of the body: "%s"', (words, part) => {
+    const parts = find(words, 'id').map(({ body_part }) => body_part);
+    const count = EXERCISES.filter(({ body_part }) => body_part === part).length;
+    expect(parts.slice(0, count)).toEqual(Array(count).fill(part));
+  });
+
+  it.each([
+    ['pantat', 'bridge'],
+    ['tembok', 'wall-sit'],
+    ['dumbel', 'biceps-curl'],
+    ['pernafasan', 'belly-breathing'],
+    ['squat', 'mini-squat'],
+    ['berjalan', 'march-on-the-spot'],
+    ['jalan', 'heel-to-toe-walk'],
+    ['stretching betis', 'calf-stretch'],
+    ['rematik tangan', 'make-a-fist'],
+    ['nyeri tumit', 'sole-stretch'],
+    ['setelah operasi lutut', 'quad-set'],
+    ['tennis elbow', 'slow-wrist-lower'],
+    ['selangkangan', 'butterfly'],
+    ['handuk', 'towel-twist'],
+  ])('understands the everyday word "%s"', (words, slug) => {
+    expect(found(words, 'id')).toContain(slug);
+  });
+});
+
 it.each([
   ['knee pain', ['knee']],
   ['മുട്ടുവേദന', ['knee']],

@@ -58,14 +58,14 @@ for (const [width, height, bar] of [
   test.describe(`${width} x ${height}, with the ${bar} bar`, () => {
     test.use({ viewport: { width, height } });
 
-    test('nothing overlaps or sticks out, and the main button is in sight', async ({
-      browser,
-      baseURL,
-    }) => {
-      test.setTimeout(90_000);
-      const problems: string[] = [];
-      for (const language of ALL) {
+    for (const language of ALL) {
+      test(`nothing overlaps or sticks out, and the main button is in sight: ${language}`, async ({
+        browser,
+        baseURL,
+      }) => {
+        test.setTimeout(90_000);
         const text = texts[language];
+        const problems: string[] = [];
         for (const name of SCREENS) {
           const context = await browser.newContext({ baseURL });
           const page = await context.newPage();
@@ -73,12 +73,12 @@ for (const [width, height, bar] of [
           await settled(page);
           const words = { short: NAMES[language], main: main.map((word) => wordOf(text, word)) };
           const wrong = await page.evaluate(whatIsWrong, words);
-          problems.push(...wrong.map((each) => `${language} ${name}: ${each}`));
+          problems.push(...wrong.map((each) => `${name}: ${each}`));
           await context.close();
         }
-      }
-      expect(problems).toEqual([]);
-    });
+        expect(problems).toEqual([]);
+      });
+    }
 
     test('the bar at the side leads to all four places, with a few keys', async ({
       page,

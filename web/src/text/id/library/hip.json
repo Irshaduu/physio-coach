@@ -1,0 +1,122 @@
+{
+  "clamshell": {
+    "name": "Buka lutut seperti kerang",
+    "description": "Berbaring miring dengan lutut ditekuk dan kedua telapak kaki rapat. Angkat lutut yang di atas, seperti kerang yang terbuka. Kedua telapak kaki tetap rapat.",
+    "steps": [
+      "Berbaring miring. Tekuk pinggul dan lutut. Satu kaki terletak di atas kaki yang lain.",
+      "Kedua telapak kaki tetap rapat.",
+      "Angkat lutut yang di atas setinggi mungkin. Pinggul tidak berguling ke belakang.",
+      "Tahan, lalu turunkan lutut perlahan."
+    ],
+    "feel": "Otot di sisi bokong bekerja.",
+    "careful": "Jangan dilakukan pada minggu-minggu pertama setelah operasi ganti sendi panggul, kecuali fisioterapis Anda mengizinkan."
+  },
+  "side-lying-leg-raise": {
+    "name": "Angkat kaki sambil berbaring miring",
+    "description": "Berbaring miring dengan kaki yang di atas lurus. Angkat kaki itu perlahan, tetapi jangan terlalu tinggi. Jari-jari kaki menghadap ke depan.",
+    "steps": [
+      "Berbaring miring. Tekuk kaki yang di bawah. Kaki yang di atas lurus.",
+      "Angkat kaki yang di atas perlahan. Jari-jari kaki menghadap ke depan.",
+      "Tahan. Badan tidak berguling ke belakang.",
+      "Turunkan kaki perlahan."
+    ],
+    "feel": "Otot di sisi pinggul bekerja.",
+    "careful": "Jangan mengangkat kaki terlalu tinggi. Kira-kira selebar bahu sudah cukup. Setelah operasi, berbaringlah hanya di sisi yang sehat."
+  },
+  "standing-side-leg": {
+    "name": "Angkat kaki ke samping sambil berdiri",
+    "description": "Berdiri tegak dan pegang kursi. Angkat satu kaki lurus perlahan ke samping. Badan tetap tegak.",
+    "steps": [
+      "Berdiri di belakang kursi yang kokoh dan pegang kursinya.",
+      "Angkat satu kaki lurus perlahan ke samping.",
+      "Jari-jari kaki menghadap ke depan. Badan tidak miring.",
+      "Tahan, lalu turunkan kaki perlahan."
+    ],
+    "feel": "Otot di sisi pinggul bekerja.",
+    "careful": "Angkat sedikit saja sudah cukup. Pegang kursi kuat-kuat."
+  },
+  "standing-back-leg": {
+    "name": "Gerakkan kaki ke belakang sambil berdiri",
+    "description": "Berdiri tegak dan pegang kursi. Gerakkan satu kaki lurus perlahan ke belakang. Jangan membungkukkan badan.",
+    "steps": [
+      "Berdiri di belakang kursi yang kokoh dan pegang kursinya.",
+      "Gerakkan satu kaki lurus perlahan ke belakang.",
+      "Kencangkan bokong. Badan tetap tegak.",
+      "Tahan, lalu kembalikan kaki."
+    ],
+    "feel": "Otot bokong bekerja.",
+    "careful": "Gerakan kecil sudah cukup. Jangan melengkungkan punggung bawah."
+  },
+  "hip-flexor-stretch": {
+    "name": "Peregangan pinggul sambil berlutut",
+    "description": "Berlutut dengan satu lutut, telapak kaki yang lain di depan Anda. Gerakkan pinggul perlahan ke depan, sampai terasa regangan.",
+    "steps": [
+      "Berlutut dengan satu lutut. Kaki yang lain menapak di depan Anda.",
+      "Badan tetap tegak, dan tarik perut ke dalam.",
+      "Gerakkan pinggul perlahan ke depan.",
+      "Tahan sambil bernapas, lalu kembali."
+    ],
+    "feel": "Regangan di depan pinggul, di sisi kaki yang berlutut.",
+    "careful": "Letakkan bantal di bawah lutut. Pegang kursi jika Anda merasa goyah. Setelah operasi ganti sendi panggul atau lutut, tanyakan dulu kepada fisioterapis Anda."
+  },
+  "figure-four": {
+    "name": "Peregangan angka 4",
+    "description": "Berbaring telentang dengan lutut ditekuk. Letakkan satu pergelangan kaki di atas lutut yang lain. Tarik kaki yang lain dengan lembut ke dada.",
+    "steps": [
+      "Berbaring telentang dengan lutut ditekuk.",
+      "Letakkan satu pergelangan kaki di atas lutut yang lain.",
+      "Pegang bagian belakang paha kaki yang lain dan tarik dengan lembut ke arah Anda.",
+      "Tahan sambil bernapas, lalu lepaskan."
+    ],
+    "feel": "Regangan di bokong bagian dalam, di sisi kaki yang disilangkan.",
+    "careful": "Jangan dilakukan setelah operasi ganti sendi panggul, kecuali fisioterapis Anda mengizinkan."
+  },
+  "buttock-squeeze": {
+    "name": "Kencangkan bokong",
+    "description": "Berbaring telentang dengan kaki lurus. Kencangkan dan rapatkan bokong. Tahan sambil tetap bernapas, lalu lepaskan.",
+    "steps": [
+      "Berbaring telentang dengan kaki lurus.",
+      "Kencangkan dan rapatkan bokong.",
+      "Tahan sambil tetap bernapas.",
+      "Lepaskan perlahan."
+    ],
+    "feel": "Otot bokong bekerja.",
+    "careful": "Jangan menahan napas. Latihan ini juga bisa dilakukan sambil duduk."
+  },
+  "butterfly": {
+    "name": "Peregangan kupu-kupu",
+    "description": "Duduk di lantai. Satukan kedua telapak kaki dan biarkan lutut turun ke samping.",
+    "steps": [
+      "Duduk tegak di lantai. Satukan kedua telapak kaki.",
+      "Pegang kaki dengan tangan.",
+      "Biarkan lutut turun perlahan ke samping.",
+      "Tahan sambil bernapas."
+    ],
+    "feel": "Regangan di bagian dalam paha.",
+    "careful": "Jangan menekan lutut ke bawah. Jangan dilakukan setelah operasi ganti sendi panggul, kecuali fisioterapis Anda mengizinkan."
+  },
+  "seated-march": {
+    "name": "Jalan di tempat sambil duduk",
+    "description": "Duduk tegak di kursi. Angkat satu lutut, turunkan, lalu angkat lutut yang lain. Teruskan seperti berjalan.",
+    "steps": [
+      "Duduk tegak di kursi yang kokoh. Jangan bersandar.",
+      "Angkat satu lutut sedikit.",
+      "Turunkan perlahan, dan angkat lutut yang lain.",
+      "Teruskan dengan irama yang tenang."
+    ],
+    "feel": "Otot di bagian depan pinggul dan paha bekerja.",
+    "careful": "Pegang tepi kursi jika perlu. Angkat hanya setinggi yang terasa nyaman. Setelah operasi ganti sendi panggul, lutut harus tetap lebih rendah daripada pinggul."
+  },
+  "prone-leg-raise": {
+    "name": "Angkat kaki sambil tengkurap",
+    "description": "Berbaring tengkurap dengan kaki lurus. Kencangkan bokong dan angkat satu kaki lurus sedikit. Pinggul tetap di lantai.",
+    "steps": [
+      "Berbaring tengkurap. Dahi bertumpu di atas tangan.",
+      "Kencangkan bokong.",
+      "Angkat satu kaki lurus sedikit dari lantai.",
+      "Tahan, lalu turunkan kaki perlahan."
+    ],
+    "feel": "Otot bokong dan bagian belakang paha bekerja.",
+    "careful": "Angkat sedikit saja sudah cukup. Bantal di bawah perut baik untuk punggung Anda. Jangan lakukan latihan ini selama punggung Anda nyeri."
+  }
+}

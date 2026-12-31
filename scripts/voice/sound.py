@@ -45,13 +45,13 @@ def tidy(sound: Sound) -> Sound:
 
 def fitted(sound: Sound, most: float) -> Sound:
     """A little faster, in the same pitch, when it would be too long."""
-    faster = len(sound) / RATE / (most - 0.01)
-    if faster <= 1:
-        return sound
-    raw = ffmpeg(
-        *RAW, "-i", "pipe:0", "-af", f"atempo={faster:.3f}", *RAW[:2], "pipe:1", sound=to_raw(sound)
-    )
-    return tidy(to_sound(raw))
+    result, faster = sound, 1.0
+    while len(result) / RATE > most:
+        faster *= len(result) / RATE / (most - 0.01)
+        speed = ("-af", f"atempo={faster:.3f}")
+        raw = ffmpeg(*RAW, "-i", "pipe:0", *speed, *RAW[:2], "pipe:1", sound=to_raw(sound))
+        result = tidy(to_sound(raw))
+    return result
 
 
 def in_parts(sound: Sound, many: int) -> list[Sound] | None:

@@ -6,7 +6,7 @@
 
 <img src="docs/hero.webp" width="1000" alt="PhysioCoach on a laptop, with a map of the body, ready sets and exercises for the knee, and on a phone during a session: the coach lifts a leg on a wide stage with a light for each second, below it Hold, a large 3, and 3 of 10, first side">
 
-100 exercises for ten parts of the body, or your own. In English and Malayalam. It works on a phone and on a laptop, without internet and without signing up.
+100 exercises for ten parts of the body, or your own. In English, Malayalam and Indonesian. It works on a phone and on a laptop, without internet and without signing up.
 
 | 1. Choose | 2. Press Start | 3. See how far you are |
 |---|---|---|
@@ -24,12 +24,12 @@ The first version knew only my nine exercises. This one is for everybody: 100 ex
 - **Hands-free.** One tap, then no touch until the end. The screen stays on, and the colour of the light says from across the room what to do.
 - **One button.** Start, Pause and Continue are the same button at the same place. In a pause you can add an exercise, take one out or change its numbers, and the session goes on with the new plan.
 - **One side, then the other.** The coach says when to change, and mirrors the picture.
-- **Simple words.** Short steps, where you should feel it, and what to be careful about, in English that people of any country understand, and in Malayalam. The language can be changed at any time, also in a pause.
+- **Simple words.** Short steps, where you should feel it, and what to be careful about, in English that people of any country understand, in Malayalam and in Indonesian. The language can be changed at any time, also in a pause.
 - **Without internet.** Everything is on the phone first. What you did is sent when the phone is online again, exactly once.
 - **Without an account.** Nobody has to sign up. With Google or a username your plan and your progress are on all your phones, and you can do that later, too.
 - **Private.** No email, no tracking, no ads. Photos are seen by their owner only, and the place and time are taken out of them.
 
-It is not medical advice. Stop if you feel sharp pain. The texts follow public pages of the NHS, OrthoInfo (AAOS), MedlinePlus, the CSP, the CDC and Arthritis UK, and each one was compared with them. A physiotherapist has not checked them yet.
+It is not medical advice. Stop if you feel sharp pain. The texts follow public pages of the NHS, OrthoInfo (AAOS), MedlinePlus, the CSP, the CDC and Arthritis UK, and each one was compared with them. A physiotherapist has not checked them yet, and somebody who grew up with Indonesian still has to read the Indonesian ones.
 
 ## How it is built
 

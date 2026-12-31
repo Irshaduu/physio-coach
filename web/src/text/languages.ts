@@ -20,6 +20,7 @@ type Entry = {
 export const LANGUAGES = {
   en: { name: 'English', locale: 'en-GB', load: async () => en },
   ml: { name: 'മലയാളം', locale: 'ml-IN', load: async () => (await import('./ml')).words },
+  id: { name: 'Indonesia', locale: 'id-ID', load: async () => (await import('./id')).words },
 } satisfies Record<string, Entry>;
 
 export type Language = keyof typeof LANGUAGES;

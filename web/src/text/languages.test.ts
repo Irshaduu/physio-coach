@@ -1,5 +1,6 @@
 /** What every language needs. For a new one these tests say what is missing. */
 import { describe, expect, it } from 'vitest';
+import page from '../../index.html?raw';
 import { LIMITS } from '../db';
 import { BODY_PARTS, EXERCISES, SETS } from '../library';
 import { COUNTED, counts, MOST_TIMES, PHRASES, phraseText, sentences } from '../voice/lines';
@@ -24,6 +25,7 @@ const IN_ENGLISH: Partial<Record<Language, string[]>> = {
 const NEVER: Record<Language, RegExp> = {
   en: /pain|hurt|burn|discomfort|push|quit|give up|keep going|don't stop|strong|form|control|perfect|exactly|heal|recover|energy|knee/i,
   ml: /വേദന|നിർത്തരുത്|വിടരുത്|വിട്ടുകൊടുക്ക|സുഖമാക|(?<!ബുദ്ധി)മുട്ട/,
+  id: /nyeri|sakit|perih|jangan berhenti|menyerah|teruskan|paksa|kuat|sempurna|tepat|sembuh|pulih|energi|tenaga|lutut/i,
 };
 
 type Texts = [key: string, text: string][];
@@ -141,6 +143,10 @@ describe.each(ALL)('the language %s', async (language) => {
   it('never tells anybody to go on in spite of pain, and never promises that something heals', () => {
     const kind = Object.values(coach.packs).flat();
     expect(kind.filter((text) => NEVER[language].test(text))).toEqual([]);
+  });
+
+  it('tells people whose browser is too old for the app, before there is any app', () => {
+    expect(page).toMatch(new RegExp(`lang="${language}"`));
   });
 
   it('has the name of the coach in two sentences only: another name needs only these sounds', () => {

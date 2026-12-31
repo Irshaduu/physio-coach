@@ -1,6 +1,6 @@
 # PhysioCoach
 
-An app for people doing physiotherapy at home. They choose from 100 exercises or make their own, press Start, and a coach shows each one and counts, in English or Malayalam. It works on a phone and on a laptop, also without internet.
+An app for people doing physiotherapy at home. They choose from 100 exercises or make their own, press Start, and a coach shows each one and counts, in English, Malayalam or Indonesian. It works on a phone and on a laptop, also without internet.
 
 ## What matters, in this order
 
@@ -70,7 +70,7 @@ In the very first session she introduces herself. Her name stands in `web/src/te
 English comes with the app and stands in where something is missing. The words of another language are a file of their own, so nobody waits for one that they do not speak. The service worker keeps them all.
 
 - What everybody says in English while speaking their own language stays English: Pause, Skip, Home. Somebody who grew up with the language chooses these words, and `languages.test.ts` has the list. Explanations, warnings and everything the coach says are always in the language of the person. Google's button and all names are the same in every language.
-- One more language: a folder like `ml/`, its line in `languages.ts`, a file in `scripts/voice/`, then `uv run scripts/make-voice.py <language>`. The compiler and the tests say what is missing. Before people use it, somebody who speaks it has to read it.
+- One more language: a folder like `id/`, its line in `languages.ts` and in `index.html`, a file in `scripts/voice/`, then `uv run scripts/make-voice.py <language>`. The compiler and the tests say what is missing. Before people use it, somebody who speaks it has to read it.
 
 ## Commands
 

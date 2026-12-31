@@ -1,0 +1,74 @@
+{
+  "stand-on-one-leg": {
+    "name": "Berdiri dengan satu kaki",
+    "description": "Berdiri di samping kursi atau dinding. Angkat satu kaki dari lantai dan berdiri dengan kaki yang lain. Berpeganganlah sedikit jika perlu.",
+    "steps": [
+      "Berdiri tegak di samping kursi yang kokoh atau dinding.",
+      "Angkat satu kaki sedikit dari lantai.",
+      "Lihat satu titik di depan Anda. Tahan.",
+      "Turunkan kaki lagi."
+    ],
+    "feel": "Pergelangan kaki dan pinggul bekerja menjaga keseimbangan.",
+    "careful": "Tetap dekat dengan sesuatu yang kokoh. Mulailah dengan satu tangan berpegangan."
+  },
+  "tandem-stand": {
+    "name": "Satu kaki di depan kaki yang lain",
+    "description": "Berdiri dengan satu tangan di dinding. Letakkan satu kaki tepat di depan kaki yang lain, sehingga tumit menyentuh jari-jari kaki. Tahan.",
+    "steps": [
+      "Berdiri tegak, dengan satu tangan di dinding atau kursi.",
+      "Letakkan satu kaki tepat di depan kaki yang lain. Tumit menyentuh jari-jari kaki.",
+      "Lihat lurus ke depan. Tahan.",
+      "Kembali berdiri biasa."
+    ],
+    "feel": "Badan berusaha menjaga keseimbangan.",
+    "careful": "Tetap dekat dengan sesuatu yang kokoh. Kalau sudah mudah, lepaskan tangan Anda."
+  },
+  "march-on-the-spot": {
+    "name": "Jalan di tempat",
+    "description": "Berdiri tegak di samping kursi. Angkat satu lutut, lalu lutut yang lain, seperti berbaris dengan pelan.",
+    "steps": [
+      "Berdiri tegak. Pegang kursi dengan satu tangan jika perlu.",
+      "Angkat satu lutut, sampai setinggi pinggul atau lebih rendah.",
+      "Turunkan kaki, dan angkat lutut yang lain.",
+      "Teruskan perlahan dan terkendali."
+    ],
+    "feel": "Pinggul dan kaki bekerja menjaga keseimbangan.",
+    "careful": "Lakukan perlahan. Gerakan yang pelan lebih sulit, tetapi lebih aman daripada yang cepat."
+  },
+  "side-steps": {
+    "name": "Langkah ke samping",
+    "description": "Berdiri tegak di dekat dinding atau meja. Langkahkan satu kaki ke samping dan rapatkan kaki yang lain. Lalu melangkah kembali ke sisi yang lain.",
+    "steps": [
+      "Berdiri tegak dengan kedua kaki rapat. Dinding atau meja ada di dekat Anda.",
+      "Langkahkan satu kaki ke samping.",
+      "Rapatkan kaki yang lain.",
+      "Lalu melangkah kembali ke sisi yang lain. Teruskan perlahan."
+    ],
+    "feel": "Otot di sisi pinggul bekerja menjaga keseimbangan.",
+    "careful": "Singkirkan dulu barang-barang yang bisa membuat Anda tersandung. Jangan menyilangkan kaki."
+  },
+  "heel-to-toe-walk": {
+    "name": "Berjalan di atas satu garis",
+    "description": "Berjalan di sepanjang dinding, seolah-olah berjalan di atas satu garis. Di setiap langkah, tumit menyentuh jari-jari kaki yang lain.",
+    "steps": [
+      "Berdiri di samping dinding. Lihat lurus ke depan.",
+      "Letakkan satu tumit tepat di depan jari-jari kaki yang lain.",
+      "Teruskan seperti ini, selangkah demi selangkah, seolah-olah di atas garis.",
+      "Di ujung, rapatkan kedua kaki berdampingan. Lalu berbalik perlahan dan berjalan kembali."
+    ],
+    "feel": "Kaki Anda bekerja menjaga keseimbangan.",
+    "careful": "Untuk permulaan, satu tangan tetap di dinding."
+  },
+  "belly-breathing": {
+    "name": "Pernapasan perut",
+    "description": "Berbaring telentang dengan satu tangan di perut. Tarik napas melalui hidung, dan biarkan perut naik. Buang napas perlahan, dan biarkan perut turun.",
+    "steps": [
+      "Berbaring telentang dengan lutut ditekuk. Letakkan satu tangan di perut dan satu di dada.",
+      "Tarik napas melalui hidung. Perut naik.",
+      "Buang napas perlahan melalui mulut. Perut turun.",
+      "Tangan di dada hampir tidak bergerak."
+    ],
+    "feel": "Anda merasa tenang. Perut bergerak naik turun.",
+    "careful": "Jika Anda pusing, berhenti dan bernapaslah seperti biasa."
+  }
+}

@@ -124,7 +124,10 @@ describe('my choices', () => {
 
   it('the language changes every text at once', async () => {
     open('/me');
-    await tap('മലയാളം', 'radio');
+    await screen.findByLabelText('My name');
+    const buttons = screen.getAllByRole('button', { name: 'Language: English' }); // the bar has one, too
+    fireEvent.click(buttons.find((each) => each.closest('main')) as Element);
+    await tap('മലയാളം');
     expect(await screen.findByRole('heading', { name: ml.title_me })).toBeDefined();
     await phone.saveMe({ language: 'en' });
     expect(await screen.findByRole('heading', { name: 'Me' })).toBeDefined();

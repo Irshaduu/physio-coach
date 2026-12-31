@@ -19,7 +19,8 @@ export function BodyMap({ chosen, onChoose }: BodyMapProps) {
         <h2>{text.where}</h2>
         <p className="text-soft">{text.where_more}</p>
       </div>
-      <div className="relative grid grid-cols-[minmax(0,1fr)_minmax(0,0.86fr)_minmax(0,1fr)] p-2.5 max-[22rem]:[&:lang(ml)]:grid-cols-[minmax(0,1fr)_minmax(0,0.55fr)_minmax(0,1fr)]">
+      {/* The names have the room of their longest word. Only with very large text it has to break. */}
+      <div className="relative grid grid-cols-[minmax(min-content,1fr)_minmax(0,0.86fr)_minmax(min-content,1fr)] p-2.5 max-[16rem]:grid-cols-[minmax(0,1fr)_minmax(0,0.4fr)_minmax(0,1fr)]">
         <BodyFigure
           part={chosen}
           onPoint={(part) => onChoose(part === chosen ? null : part)}
@@ -36,13 +37,13 @@ export function BodyMap({ chosen, onChoose }: BodyMapProps) {
 function Names({ parts, chosen, onChoose }: BodyMapProps & { parts: string[] }) {
   const language = useLanguage();
   return (
-    <ul className="z-10 grid min-w-0 grid-cols-1 gap-2.5 py-1">
+    <ul className="z-10 grid gap-2.5 py-1 max-[16rem]:grid-cols-1">
       {parts.map((id) => {
         const part = BODY_PARTS.find((each) => each.id === id);
         if (!part) return null;
         const on = chosen === id;
         return (
-          <li key={id} className="grid min-w-0 grid-cols-1">
+          <li key={id} className="grid max-[16rem]:grid-cols-1">
             <button
               type="button"
               aria-pressed={on}

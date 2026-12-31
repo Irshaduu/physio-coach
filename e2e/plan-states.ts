@@ -1,7 +1,8 @@
 import { expect } from '@playwright/test';
 import { SETS } from '../web/src/library';
+import { LANGUAGES } from '../web/src/text/languages';
 import { nameOf } from '../web/src/text/texts';
-import { exercise, id, paused, phone, type State, TEN, type Tools } from './phone';
+import { ALL, exercise, id, paused, phone, type State, TEN, type Tools } from './phone';
 
 /** Every state on the way to a session: the first page, Home, My plan and the exercises. */
 export const PLAN_STATES: State[] = [
@@ -38,6 +39,18 @@ export const PLAN_STATES: State[] = [
       await at.page.locator(`main a[href="/workouts/${id(2)}"]`).click();
       await at.page.getByRole('button', { name: at.text.delete_workout }).click();
       await yes(at);
+    },
+  },
+  {
+    name: 'home, another language does not come',
+    open: async (at) => {
+      await phone(at, '/', { mine: 2 });
+      await at.page.route('**/assets/*.js', (route) => route.abort());
+      const now = `${at.text.language}: ${LANGUAGES[at.language].name}`;
+      await at.page.locator('main').getByRole('button', { name: now }).click();
+      const other = ALL.filter((each) => each !== 'en' && each !== at.language)[0] ?? 'en';
+      await at.page.getByRole('button', { name: LANGUAGES[other].name, exact: true }).click();
+      await expect(at.page.getByRole('alert')).toBeVisible();
     },
   },
   {

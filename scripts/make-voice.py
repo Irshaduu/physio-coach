@@ -33,7 +33,7 @@ LIBRARY = TOP / "shared/library"
 LANGUAGES = sorted(path.parent.name for path in TEXTS.glob("*/coach.ts"))
 
 KBIT = 40
-LONGEST_COUNT = 0.8  # seconds: the next number comes after exactly one
+LONGEST_COUNT = 0.78  # seconds: the next number comes after exactly one, and a file is a bit longer
 AFTER_A_SENTENCE = 0.35  # seconds of silence, or two sentences sound like one
 
 READ_LINES = """
@@ -55,14 +55,9 @@ def file_name(voice: str, text: str) -> str:
 def finished(sound: Sound, is_count: bool) -> Sound:
     """As it is in the app. A number fits into its second."""
     sound = tidy(sound)
-    if not is_count:
-        return np.concatenate([sound, np.zeros(int(AFTER_A_SENTENCE * RATE), np.float32)])
-    sound = fitted(sound, LONGEST_COUNT)
-    if len(sound) / RATE > LONGEST_COUNT:
-        raise SystemExit(
-            f"A number takes {len(sound) / RATE:.2f} s and does not fit into its second"
-        )
-    return sound
+    if is_count:
+        return fitted(sound, LONGEST_COUNT)
+    return np.concatenate([sound, np.zeros(int(AFTER_A_SENTENCE * RATE), np.float32)])
 
 
 def save(sound: Sound, path: Path) -> None:

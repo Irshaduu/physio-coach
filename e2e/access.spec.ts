@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
+import { LANGUAGES } from '../web/src/text/languages';
 import { largeText, lightLook, resize, unmarkedEnglish, whatIsWrong } from './checks';
 import { test } from './helpers';
 import { ACCOUNT, ALL, type Language, ME, NAMES, type State, texts, wordOf } from './phone';
@@ -78,7 +79,8 @@ async function problemsOf(page: Page, language: Language, state: State): Promise
   // Names and colours are the same in every browser, and colours in every language.
   const isChromium = page.context().browser()?.browserType().name() === 'chromium';
   const looksAtColours = isChromium && language === 'en';
-  if (language === 'ml') found.push(...(await page.evaluate(unmarkedEnglish, TYPED)));
+  const hasOwnLetters = /(?!\p{Script=Latin})\p{L}/u.test(LANGUAGES[language].name);
+  if (hasOwnLetters) found.push(...(await page.evaluate(unmarkedEnglish, TYPED)));
   await look(360, 640);
   if (isChromium) await axe('dark');
   await look(320, 568);

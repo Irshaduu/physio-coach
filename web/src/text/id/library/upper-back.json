@@ -1,0 +1,98 @@
+{
+  "shoulder-blade-squeeze": {
+    "name": "Rapatkan tulang belikat",
+    "description": "Duduk atau berdiri tegak. Tarik tulang belikat ke belakang dan rapatkan, seolah-olah menjepit pensil di antaranya.",
+    "steps": [
+      "Duduk atau berdiri tegak. Biarkan lengan menggantung.",
+      "Tarik tulang belikat ke belakang dan rapatkan.",
+      "Tahan sambil bernapas. Bahu jangan ikut naik.",
+      "Lepaskan perlahan."
+    ],
+    "feel": "Otot di antara tulang belikat bekerja.",
+    "careful": "Jangan mengangkat bahu ke arah telinga."
+  },
+  "cat-cow": {
+    "name": "Gerakan kucing dan sapi",
+    "description": "Bertumpu pada kedua tangan dan lutut. Lengkungkan punggung ke atas seperti kucing marah. Lalu biarkan perut turun dan lihat ke depan. Teruskan perlahan.",
+    "steps": [
+      "Bertumpu pada kedua tangan dan lutut. Tangan di bawah bahu, lutut di bawah pinggul.",
+      "Dorong punggung ke atas sampai melengkung. Biarkan kepala menggantung.",
+      "Lalu biarkan perut turun perlahan dan lihat ke depan.",
+      "Teruskan perlahan, dan bernapaslah dengan tenang."
+    ],
+    "feel": "Seluruh punggung bergerak dan menjadi lentur.",
+    "careful": "Bergeraklah hanya sejauh yang terasa nyaman. Letakkan bantal di bawah lutut yang nyeri. Setelah operasi ganti sendi lutut, tanyakan dulu kepada fisioterapis Anda sebelum berlutut."
+  },
+  "open-book": {
+    "name": "Buka lengan seperti buku",
+    "description": "Berbaring miring dengan lutut ditekuk dan lengan di depan Anda. Angkat lengan yang di atas dan buka ke sisi yang lain, seperti membuka buku.",
+    "steps": [
+      "Berbaring miring, lutut ditekuk, dengan bantal di bawah kepala. Kedua lengan di depan Anda, telapak tangan menyatu.",
+      "Angkat lengan yang di atas dan buka perlahan ke sisi yang lain.",
+      "Mata mengikuti tangan. Kedua lutut tetap rapat.",
+      "Tahan sambil bernapas, lalu tutup bukunya."
+    ],
+    "feel": "Regangan di dada dan di punggung atas.",
+    "careful": "Lutut tetap di lantai. Lengan tidak harus menyentuh lantai."
+  },
+  "thread-the-needle": {
+    "name": "Selipkan lengan di bawah badan",
+    "description": "Bertumpu pada kedua tangan dan lutut. Selipkan satu lengan di bawah badan ke sisi yang lain, sampai bahu mendekati lantai.",
+    "steps": [
+      "Bertumpu pada kedua tangan dan lutut.",
+      "Selipkan satu lengan di bawah badan ke sisi yang lain, telapak tangan ke atas.",
+      "Biarkan bahu itu dan kepala turun ke arah lantai.",
+      "Tahan sambil bernapas, lalu kembali."
+    ],
+    "feel": "Regangan di antara tulang belikat dan di bahu.",
+    "careful": "Jangan membebani leher. Jika tulang Anda keropos (osteoporosis), atau setelah operasi ganti sendi lutut, tanyakan dulu kepada fisioterapis Anda."
+  },
+  "doorway-stretch": {
+    "name": "Peregangan dada di ambang pintu",
+    "description": "Berdiri di ambang pintu. Letakkan lengan bawah di kedua sisi kusen, siku setinggi bahu. Melangkah ke depan sampai terasa regangan.",
+    "steps": [
+      "Berdiri di ambang pintu yang terbuka.",
+      "Letakkan kedua lengan bawah di kusen, dengan siku setinggi bahu.",
+      "Melangkah sedikit ke depan dengan satu kaki.",
+      "Tahan saat terasa regangan. Bernapaslah."
+    ],
+    "feel": "Regangan di seluruh dada dan di depan bahu.",
+    "careful": "Jangan melengkungkan punggung bawah. Jika bahu sakit, letakkan lengan lebih rendah. Jika bahu Anda pernah lepas dari sendinya, tanyakan dulu kepada fisioterapis Anda."
+  },
+  "chair-back-bend": {
+    "name": "Melengkung ke belakang di kursi",
+    "description": "Duduk di kursi dengan tangan di belakang kepala. Lengkungkan punggung atas perlahan ke belakang, melewati bagian atas sandaran kursi.",
+    "steps": [
+      "Duduk menempel ke sandaran kursi yang kokoh. Letakkan tangan di belakang kepala.",
+      "Lengkungkan punggung atas perlahan ke belakang, melewati bagian atas sandaran.",
+      "Lihat sedikit ke atas. Punggung bawah tidak bergerak.",
+      "Tahan, lalu tegak lagi."
+    ],
+    "feel": "Regangan di bagian depan dada. Punggung atas bergerak.",
+    "careful": "Gunakan kursi yang kokoh tanpa roda. Jangan menarik leher. Berhenti jika Anda pusing."
+  },
+  "wall-slide": {
+    "name": "Geser lengan naik di dinding",
+    "description": "Berdiri membelakangi dinding. Tekuk siku dan angkat lengan ke samping, sehingga menyentuh dinding. Geser ke atas, lalu ke bawah.",
+    "steps": [
+      "Berdiri dengan punggung dan kepala menempel di dinding.",
+      "Angkat lengan ke samping, siku ditekuk, punggung tangan di dinding.",
+      "Geser lengan perlahan ke atas di dinding.",
+      "Tahan, lalu geser turun lagi."
+    ],
+    "feel": "Otot di sekitar tulang belikat bekerja. Dada terasa lapang.",
+    "careful": "Punggung bawah tetap dekat dinding. Tidak apa-apa jika kepala atau tangan tidak menyentuh dinding."
+  },
+  "band-row": {
+    "name": "Tarik karet ke perut, dua tangan",
+    "description": "Ikat karet latihan di gagang pintu yang tertutup di depan Anda. Pegang kedua ujungnya. Tarik siku ke belakang sampai tangan mencapai perut.",
+    "steps": [
+      "Ikat bagian tengah karet di gagang pintu yang tertutup. Berdiri di depannya.",
+      "Pegang satu ujung di setiap tangan, dengan lengan di depan Anda.",
+      "Tarik siku ke belakang, dekat dengan badan.",
+      "Rapatkan tulang belikat. Tahan, lalu biarkan tangan maju lagi perlahan. Tetap pegang karetnya."
+    ],
+    "feel": "Otot di antara tulang belikat dan di belakang bahu bekerja.",
+    "careful": "Pastikan karet terikat kuat dan pintu tidak bisa terbuka. Jangan condong ke belakang."
+  }
+}

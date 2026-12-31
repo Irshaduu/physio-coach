@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { saveMe } from '../db';
 import { fetchLanguage, type Language, useLanguage, useText } from '../text';
 import { ALL, LANGUAGES } from '../text/languages';
@@ -18,8 +18,9 @@ export function useChooseLanguage(onDone?: () => void) {
   return { choose, busy: state === 'busy', failed: state === 'failed' };
 }
 
-/** At the same place on every page. It says which language it is now, and opens the list of all. */
-export function LanguageButton({ className = '' }: { className?: string }) {
+type ButtonProps = { className?: string; children?: ReactNode };
+/** It says which language it is now, and opens the list of all. */
+export function LanguageButton({ className = '', children }: ButtonProps) {
   const text = useText();
   const language = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
@@ -35,6 +36,7 @@ export function LanguageButton({ className = '' }: { className?: string }) {
       >
         <Icon name="language" size={20} />
         {name}
+        {children}
       </button>
       {isOpen && <LanguageList onClose={() => setIsOpen(false)} />}
     </>
@@ -95,7 +97,7 @@ export function LanguageNames() {
           lang={each}
           aria-disabled={busy}
           onClick={() => void choose(each)}
-          className="min-h-12 rounded-full px-2 font-medium text-green last:-mr-2 aria-disabled:opacity-50 max-[24rem]:text-sm"
+          className="min-h-12 rounded-full px-2 font-medium text-green last:-mr-2 aria-disabled:opacity-50 max-[24rem]:px-1.5 max-[24rem]:text-sm max-[24rem]:last:-mr-1.5"
         >
           {LANGUAGES[each].name}
         </button>

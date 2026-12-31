@@ -1,0 +1,146 @@
+{
+  "pelvic-tilt": {
+    "name": "Ratakan punggung ke lantai",
+    "description": "Berbaring telentang dengan lutut ditekuk. Tarik perut ke dalam dan tekan punggung bawah rata ke lantai.",
+    "steps": [
+      "Berbaring telentang dengan lutut ditekuk dan telapak kaki menapak di lantai.",
+      "Tarik perut ke dalam dengan lembut.",
+      "Tekan punggung bawah rata ke lantai.",
+      "Tahan sambil bernapas, lalu lepaskan."
+    ],
+    "feel": "Otot perut bekerja. Punggung bawah menjadi lentur.",
+    "careful": "Jangan menahan napas. Jangan mendorong dengan kaki."
+  },
+  "knee-to-chest": {
+    "name": "Satu lutut ke dada",
+    "description": "Berbaring telentang dengan lutut ditekuk. Pegang satu lutut dengan kedua tangan dan tarik dengan lembut ke dada.",
+    "steps": [
+      "Berbaring telentang dengan lutut ditekuk dan telapak kaki menapak di lantai.",
+      "Pegang satu lutut dengan kedua tangan.",
+      "Tarik dengan lembut ke dada. Kaki yang lain tetap di lantai.",
+      "Tahan sambil bernapas, lalu turunkan kaki."
+    ],
+    "feel": "Regangan di punggung bawah dan bokong.",
+    "careful": "Jangan dilakukan setelah operasi ganti sendi panggul, kecuali fisioterapis Anda mengizinkan. Pegang bagian belakang paha jika lutut Anda sakit."
+  },
+  "knees-to-chest": {
+    "name": "Kedua lutut ke dada",
+    "description": "Berbaring telentang. Dekatkan satu lutut ke dada, lalu lutut yang lain. Pegang keduanya dan tarik dengan lembut ke arah Anda.",
+    "steps": [
+      "Berbaring telentang dengan lutut ditekuk.",
+      "Dekatkan satu lutut ke dada, lalu lutut yang lain.",
+      "Pegang dengan tangan dan tarik dengan lembut ke arah Anda.",
+      "Tahan sambil bernapas. Turunkan kaki satu per satu."
+    ],
+    "feel": "Regangan di punggung bawah.",
+    "careful": "Kepala tetap di lantai. Jangan dilakukan setelah operasi ganti sendi panggul, atau jika tulang Anda keropos (osteoporosis), kecuali fisioterapis Anda mengizinkan."
+  },
+  "knee-rolls": {
+    "name": "Rebahkan lutut ke samping",
+    "description": "Berbaring telentang dengan lutut ditekuk dan rapat. Rebahkan kedua lutut perlahan ke satu sisi, lalu ke sisi yang lain.",
+    "steps": [
+      "Berbaring telentang, lutut ditekuk dan rapat. Lengan terentang ke samping.",
+      "Rebahkan kedua lutut perlahan ke satu sisi.",
+      "Kembalikan ke tengah, lalu rebahkan ke sisi yang lain.",
+      "Bahu tetap di lantai."
+    ],
+    "feel": "Regangan lembut di punggung bawah dan di samping badan.",
+    "careful": "Rebahkan hanya sejauh yang terasa nyaman. Jangan dilakukan setelah operasi ganti sendi panggul atau operasi punggung, kecuali fisioterapis Anda mengizinkan."
+  },
+  "bridge": {
+    "name": "Angkat pinggul seperti jembatan",
+    "description": "Berbaring telentang dengan lutut ditekuk. Kencangkan bokong dan angkat pinggul, sampai badan membentuk garis lurus dari bahu ke lutut.",
+    "steps": [
+      "Berbaring telentang dengan lutut ditekuk dan telapak kaki menapak di lantai.",
+      "Kencangkan bokong.",
+      "Angkat pinggul sampai bahu, pinggul, dan lutut membentuk satu garis.",
+      "Tahan sambil bernapas, lalu turunkan pinggul perlahan."
+    ],
+    "feel": "Otot bokong dan bagian belakang paha bekerja.",
+    "careful": "Jangan mengangkat terlalu tinggi sampai punggung melengkung. Jangan menahan napas."
+  },
+  "bird-dog": {
+    "name": "Luruskan lengan dan kaki berlawanan",
+    "description": "Bertumpu pada kedua tangan dan lutut. Luruskan satu lengan ke depan dan kaki yang berlawanan ke belakang. Punggung tetap diam, seperti meja.",
+    "steps": [
+      "Bertumpu pada kedua tangan dan lutut. Punggung tetap rata.",
+      "Luruskan satu kaki ke belakang, dan lengan yang berlawanan ke depan.",
+      "Tahan. Punggung tidak bergerak.",
+      "Kembali perlahan."
+    ],
+    "feel": "Otot punggung, perut, dan bokong bekerja bersama.",
+    "careful": "Jangan mengangkat kaki lebih tinggi daripada punggung. Jika sulit, untuk permulaan angkat kakinya saja. Setelah operasi ganti sendi lutut, tanyakan dulu kepada fisioterapis Anda sebelum berlutut."
+  },
+  "press-up-back": {
+    "name": "Dorong dada ke atas",
+    "description": "Berbaring tengkurap dengan tangan di samping bahu. Dorong dada ke atas dengan lengan. Pinggul tetap di lantai.",
+    "steps": [
+      "Berbaring tengkurap. Letakkan tangan di samping bahu.",
+      "Dorong dada perlahan ke atas dengan lengan.",
+      "Pinggul tetap di lantai. Punggung tetap rileks.",
+      "Tahan, lalu turun perlahan."
+    ],
+    "feel": "Punggung bawah melengkung ke belakang. Terasa tekanan ringan di sana.",
+    "careful": "Berhenti jika nyeri menjalar turun ke kaki."
+  },
+  "child-pose": {
+    "name": "Posisi seperti sujud",
+    "description": "Berlutut dan duduk di atas tumit. Membungkuk, lalu julurkan lengan ke depan di lantai.",
+    "steps": [
+      "Bertumpu pada kedua tangan dan lutut.",
+      "Duduk perlahan ke belakang, ke arah tumit.",
+      "Biarkan lengan terjulur di depan Anda, dan kepala turun.",
+      "Tahan sambil bernapas dalam-dalam."
+    ],
+    "feel": "Regangan di sepanjang punggung dan di bawah lengan.",
+    "careful": "Letakkan bantal di atas tumit jika lutut atau pergelangan kaki Anda sakit. Setelah operasi ganti sendi panggul atau lutut, atau jika tulang Anda keropos (osteoporosis), tanyakan dulu kepada fisioterapis Anda."
+  },
+  "dead-bug": {
+    "name": "Turunkan satu lengan dan satu kaki",
+    "description": "Berbaring telentang, lengan ke atas, lutut di atas pinggul. Turunkan satu lengan ke belakang dan luruskan kaki yang berlawanan. Punggung tetap rata di lantai.",
+    "steps": [
+      "Berbaring telentang. Lengan mengarah ke langit-langit, lutut di atas pinggul.",
+      "Tekan punggung bawah rata ke lantai.",
+      "Turunkan satu lengan ke belakang, dan luruskan kaki yang berlawanan tanpa menyentuh lantai.",
+      "Tahan, lalu kembali."
+    ],
+    "feel": "Otot perut bekerja.",
+    "careful": "Jika punggung terangkat, jangan turunkan kaki sejauh itu."
+  },
+  "side-plank": {
+    "name": "Plank samping, lutut di lantai",
+    "description": "Berbaring miring dengan lutut ditekuk. Bertumpu pada lengan bawah. Angkat pinggul, sehingga badan membentuk garis dari kepala ke lutut.",
+    "steps": [
+      "Berbaring miring dengan lutut ditekuk. Bertumpu pada lengan bawah.",
+      "Siku ada di bawah bahu.",
+      "Angkat pinggul dari lantai.",
+      "Pertahankan garis lurus dari kepala ke lutut. Bernapaslah."
+    ],
+    "feel": "Otot di sisi perut bekerja.",
+    "careful": "Jangan lakukan latihan ini jika bahu yang menjadi tumpuan terasa sakit."
+  },
+  "plank": {
+    "name": "Plank dengan lengan bawah",
+    "description": "Berbaring tengkurap dan bertumpu pada lengan bawah. Angkat badan, sehingga membentuk garis lurus dari kepala ke tumit.",
+    "steps": [
+      "Berbaring tengkurap. Letakkan siku di bawah bahu.",
+      "Letakkan jari-jari kaki di lantai dan angkat badan.",
+      "Buat garis lurus dari kepala ke tumit.",
+      "Tahan sambil tetap bernapas."
+    ],
+    "feel": "Otot perut, punggung, dan bahu bekerja.",
+    "careful": "Jangan biarkan punggung melengkung ke bawah. Lebih mudah jika lutut di lantai."
+  },
+  "standing-back-bend": {
+    "name": "Melengkung ke belakang sambil berdiri",
+    "description": "Berdiri dengan tangan di punggung bawah. Lengkungkan badan perlahan ke belakang, bertumpu pada tangan. Lutut tetap lurus.",
+    "steps": [
+      "Berdiri dengan kaki terbuka. Letakkan tangan di punggung bawah.",
+      "Lengkungkan badan perlahan ke belakang, bertumpu pada tangan.",
+      "Lutut tetap lurus.",
+      "Tahan sebentar, lalu tegak lagi."
+    ],
+    "feel": "Punggung bawah melengkung ke belakang. Terasa tekanan ringan di sana.",
+    "careful": "Berdirilah dekat dinding jika Anda merasa goyah. Berhenti jika nyeri menjalar turun ke kaki."
+  }
+}

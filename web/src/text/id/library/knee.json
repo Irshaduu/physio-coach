@@ -1,0 +1,182 @@
+{
+  "quad-set": {
+    "name": "Tekan lutut ke bawah",
+    "description": "Berbaring atau duduk dengan kaki lurus dan gulungan handuk di bawah lutut. Kencangkan paha, dan tekan lutut ke bawah, ke arah handuk.",
+    "steps": [
+      "Berbaring telentang, satu kaki lurus. Letakkan gulungan handuk di bawah lutut itu.",
+      "Tarik jari-jari kaki ke arah Anda, dan tekan lutut ke bawah, ke arah handuk.",
+      "Bagian depan paha menjadi kencang. Tahan.",
+      "Lepaskan perlahan."
+    ],
+    "feel": "Otot di bagian depan paha bekerja.",
+    "careful": "Tetap bernapas. Kaki tetap di lantai."
+  },
+  "heel-prop": {
+    "name": "Tumit di atas handuk, lutut lurus",
+    "description": "Berbaring atau duduk dengan kaki lurus dan gulungan handuk di bawah tumit. Biarkan lutut turun dan menjadi lurus.",
+    "steps": [
+      "Berbaring telentang atau duduk, satu kaki lurus.",
+      "Letakkan gulungan handuk di bawah tumit. Di bawah lutut tidak ada apa-apa.",
+      "Biarkan lutut turun dengan sendirinya.",
+      "Tetap seperti ini dan bernapaslah dengan tenang."
+    ],
+    "feel": "Regangan lembut di belakang lutut.",
+    "careful": "Jangan letakkan apa pun di bawah lutut. Jangan menekan lutut dengan tangan."
+  },
+  "heel-slide": {
+    "name": "Geser tumit ke arah Anda",
+    "description": "Berbaring telentang. Geser satu tumit perlahan ke arah bokong, sehingga lutut menekuk. Tahan, lalu geser kembali.",
+    "steps": [
+      "Berbaring telentang dengan kaki lurus.",
+      "Geser satu tumit perlahan ke arah bokong.",
+      "Tekuk lutut sejauh yang terasa nyaman. Tahan.",
+      "Geser tumit kembali sampai kaki lurus."
+    ],
+    "feel": "Lutut menekuk. Tarikan ringan di bagian depan tidak apa-apa.",
+    "careful": "Geser perlahan. Setelah operasi, jangan menarik dengan tangan, kecuali fisioterapis Anda menganjurkannya."
+  },
+  "short-arc-quad": {
+    "name": "Luruskan lutut di atas bantal",
+    "description": "Berbaring telentang dengan bantal yang padat di bawah lutut. Angkat kaki sampai lutut lurus. Paha tetap di bantal.",
+    "steps": [
+      "Berbaring telentang. Letakkan bantal yang padat atau gulungan tebal di bawah satu lutut.",
+      "Angkat kaki sampai lutut lurus.",
+      "Bagian belakang lutut tetap di bantal. Tahan.",
+      "Turunkan kaki perlahan."
+    ],
+    "feel": "Otot di bagian depan paha bekerja.",
+    "careful": "Turunkan kaki perlahan. Singkirkan bantal setelah selesai. Setelah operasi lutut, jangan beristirahat dengan bantal di bawah lutut."
+  },
+  "straight-leg-raise": {
+    "name": "Angkat kaki lurus",
+    "description": "Berbaring telentang, satu lutut ditekuk. Kaki yang lain tetap lurus. Angkat sedikit, tidak lebih tinggi daripada lutut yang ditekuk.",
+    "steps": [
+      "Berbaring telentang. Tekuk satu lutut. Kaki yang lain lurus.",
+      "Kencangkan paha dan tarik jari-jari kaki ke arah Anda.",
+      "Angkat kaki yang lurus sedikit, tidak lebih tinggi daripada lutut yang lain.",
+      "Tahan, lalu turunkan kaki perlahan."
+    ],
+    "feel": "Otot di bagian depan paha dan pinggul bekerja.",
+    "careful": "Lutut tetap lurus. Punggung bawah tetap di lantai."
+  },
+  "assisted-knee-extension": {
+    "name": "Luruskan lutut dengan bantuan",
+    "description": "Duduk di tepi tempat tidur atau meja. Selipkan kaki yang sehat di bawah pergelangan kaki yang lain. Kaki yang sehat mengangkat kaki yang nyeri, sampai lututnya selurus mungkin.",
+    "steps": [
+      "Duduk di tepi tempat tidur. Kedua kaki menggantung dari lutut ke bawah.",
+      "Selipkan kaki yang sehat di bawah pergelangan kaki di sisi yang nyeri.",
+      "Angkat kaki yang nyeri dengan kaki yang sehat, sampai lututnya selurus mungkin.",
+      "Tahan, lalu turunkan kedua kaki perlahan."
+    ],
+    "feel": "Lutut yang nyeri menjadi lurus tanpa banyak tenaga.",
+    "careful": "Kaki yang sehat yang mengangkat. Jangan mengayunkan kaki."
+  },
+  "assisted-knee-flexion": {
+    "name": "Tekuk lutut dengan bantuan",
+    "description": "Duduk di tepi tempat tidur atau meja. Silangkan kaki yang sehat di depan kaki yang nyeri. Dorong kaki yang nyeri dengan lembut ke belakang.",
+    "steps": [
+      "Duduk di tepi tempat tidur. Kedua kaki menggantung dari lutut ke bawah.",
+      "Silangkan kaki yang sehat di depan pergelangan kaki di sisi yang nyeri.",
+      "Dorong kaki yang nyeri dengan lembut ke belakang, sehingga lututnya lebih menekuk.",
+      "Tahan, lalu lepaskan perlahan."
+    ],
+    "feel": "Lutut yang nyeri menekuk. Terasa tarikan ringan di bagian depan.",
+    "careful": "Dorong perlahan. Tarikan tidak apa-apa, tetapi jangan sampai terasa nyeri tajam."
+  },
+  "seated-knee-extension": {
+    "name": "Luruskan lutut sambil duduk",
+    "description": "Duduk tegak di kursi. Angkat satu kaki sampai lutut lurus. Tahan, lalu turunkan kaki perlahan.",
+    "steps": [
+      "Duduk menempel ke sandaran kursi. Kedua telapak kaki di lantai.",
+      "Angkat satu kaki perlahan sampai lutut lurus.",
+      "Tarik jari-jari kaki ke arah Anda. Tahan.",
+      "Turunkan kaki perlahan."
+    ],
+    "feel": "Otot di bagian depan paha bekerja.",
+    "careful": "Paha tetap di kursi. Jangan mengayunkan kaki."
+  },
+  "mini-squat": {
+    "name": "Jongkok sedikit",
+    "description": "Berdiri dan pegang sandaran kursi. Tekuk lutut sedikit, seolah-olah akan duduk. Lalu berdiri tegak lagi.",
+    "steps": [
+      "Berdiri di belakang kursi yang kokoh dan pegang kursinya. Kaki dibuka selebar pinggul.",
+      "Dorong pinggul ke belakang dan tekuk lutut sedikit.",
+      "Tumit tetap di lantai. Lutut searah dengan jari-jari kaki. Tahan.",
+      "Berdiri tegak lagi."
+    ],
+    "feel": "Otot di bagian depan paha dan bokong bekerja.",
+    "careful": "Turun sedikit saja, dan lebih sedikit lagi jika lutut Anda sakit. Jangan biarkan lutut bergerak ke dalam."
+  },
+  "sit-to-stand": {
+    "name": "Berdiri dari kursi",
+    "description": "Duduk di bagian depan kursi. Condongkan badan ke depan dan berdirilah. Gunakan tangan hanya jika perlu. Lalu duduk perlahan.",
+    "steps": [
+      "Duduk di bagian depan kursi yang kokoh. Telapak kaki sedikit di belakang lutut.",
+      "Condongkan badan ke depan dan berdirilah. Gunakan tangan hanya jika perlu.",
+      "Berdiri tegak sebentar.",
+      "Rasakan kursi di belakang kaki Anda. Lalu duduk perlahan."
+    ],
+    "feel": "Otot paha dan bokong bekerja.",
+    "careful": "Letakkan kursi menempel ke dinding. Setelah operasi ganti sendi panggul, gunakan kursi tinggi dengan sandaran lengan."
+  },
+  "step-up": {
+    "name": "Naik satu anak tangga",
+    "description": "Pegang pegangan tangga atau dinding. Letakkan satu kaki di anak tangga yang rendah. Naik dengan tenaga kaki itu, sampai Anda berdiri di atasnya. Lalu turun perlahan.",
+    "steps": [
+      "Berdiri di depan anak tangga yang rendah. Pegang pegangan tangga atau dinding.",
+      "Letakkan satu telapak kaki sepenuhnya di anak tangga.",
+      "Naik dengan tenaga kaki itu, sampai lututnya lurus. Tahan.",
+      "Turun perlahan dengan kaki yang lain."
+    ],
+    "feel": "Otot di bagian depan paha dan bokong bekerja.",
+    "careful": "Lutut searah dengan jari-jari kaki. Gunakan pijakan rendah yang tidak bisa bergeser, misalnya anak tangga pertama."
+  },
+  "wall-sit": {
+    "name": "Setengah jongkok bersandar di dinding",
+    "description": "Sandarkan punggung di dinding, kaki satu langkah di depannya. Geser turun sedikit, seolah-olah duduk di kursi. Tahan.",
+    "steps": [
+      "Sandarkan punggung di dinding. Kaki satu langkah di depannya.",
+      "Geser turun perlahan di dinding. Tekuk lutut hanya sejauh yang terasa nyaman.",
+      "Tahan sambil tetap bernapas. Lutut berada di atas pergelangan kaki.",
+      "Naik lagi perlahan."
+    ],
+    "feel": "Otot di bagian depan paha bekerja keras.",
+    "careful": "Jangan turun lebih rendah daripada kursi. Turun lebih sedikit jika lutut Anda sakit."
+  },
+  "hamstring-stretch": {
+    "name": "Peregangan paha belakang",
+    "description": "Berbaring telentang. Lingkarkan handuk di satu telapak kaki. Angkat kaki itu dengan lutut hampir lurus, dan tarik dengan lembut ke arah Anda.",
+    "steps": [
+      "Berbaring telentang. Lingkarkan handuk panjang di satu telapak kaki. Lutut yang lain boleh ditekuk.",
+      "Angkat kaki itu. Lututnya hampir lurus.",
+      "Tarik handuk dengan lembut, sampai terasa regangan.",
+      "Tahan sambil bernapas, lalu turunkan kaki."
+    ],
+    "feel": "Regangan di bagian belakang paha.",
+    "careful": "Tarik dengan lembut, tanpa menyentak. Berhenti jika kaki kesemutan, atau jika nyeri menjalar turun di kaki."
+  },
+  "standing-knee-bend": {
+    "name": "Tekuk lutut sambil berdiri",
+    "description": "Berdiri dan pegang kursi. Tekuk satu lutut dan angkat tumit ke arah bokong. Kedua lutut tetap berdampingan.",
+    "steps": [
+      "Berdiri di belakang kursi yang kokoh dan pegang kursinya.",
+      "Tekuk satu lutut dan angkat tumit ke arah bokong.",
+      "Paha tidak bergerak ke depan. Tahan.",
+      "Turunkan kaki perlahan."
+    ],
+    "feel": "Otot di bagian belakang paha bekerja.",
+    "careful": "Berdiri tegak. Jangan membungkukkan badan."
+  },
+  "thigh-stretch": {
+    "name": "Peregangan paha depan",
+    "description": "Berdiri dan pegang kursi atau dinding. Tekuk satu lutut. Pegang pergelangan kaki itu dengan tangan dan tarik tumit dengan lembut ke bokong.",
+    "steps": [
+      "Berdiri dan pegang kursi atau dinding dengan satu tangan.",
+      "Tekuk satu lutut. Pegang pergelangan kaki itu di belakang Anda dengan tangan di sisi yang sama.",
+      "Tarik tumit dengan lembut ke bokong. Kedua lutut tetap berdampingan.",
+      "Tahan sambil bernapas. Lalu turunkan kaki perlahan."
+    ],
+    "feel": "Regangan di bagian depan paha.",
+    "careful": "Jika tangan tidak sampai ke kaki, lingkarkan handuk di kaki itu. Jangan melengkungkan punggung bawah."
+  }
+}
