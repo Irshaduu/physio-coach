@@ -1,13 +1,12 @@
 import { type ReactNode, useRef, useState } from 'react';
 import type { Outcome } from '../db';
-import { type Texts, useLanguage, useText } from '../text';
-import { review } from '../text/review';
+import { type Texts, useText } from '../text';
 import { Confirm } from '../ui/confirm';
 import { Words } from '../ui/words';
 
 /** The review build has no server: whoever needs one says so. */
 export const NO_SERVER = import.meta.env.MODE === 'review';
-export const NoServer = () => review[useLanguage()].no_server;
+export const NoServer = () => useText().no_server;
 
 export type Refusal = Extract<Outcome, { ok: false }>;
 type Action = (options: { drop?: boolean }) => Promise<Outcome>;

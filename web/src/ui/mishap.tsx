@@ -1,5 +1,5 @@
 import { Component, type ReactNode } from 'react';
-import { texts } from '../text/texts';
+import { type Language, wordsOf } from '../text/texts';
 import { Button } from './button';
 
 /** When a screen breaks because of a mistake in the app, there is a way on, and no empty page. */
@@ -13,7 +13,7 @@ export class Mishap extends Component<{ children: ReactNode }, { broken: boolean
   override render() {
     if (!this.state.broken) return this.props.children;
     // Not useText: the mistake may be in what it reads.
-    const text = texts[document.documentElement.lang === 'ml' ? 'ml' : 'en'];
+    const text = wordsOf(document.documentElement.lang as Language).screens;
     return (
       <main className="mx-auto grid min-h-dvh w-full max-w-xl content-center gap-4 p-5 text-center">
         <h1>{text.broken}</h1>

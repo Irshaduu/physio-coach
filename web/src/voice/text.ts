@@ -1,7 +1,6 @@
-import { READY } from '../db';
 import type { Item, Line } from '../engine';
-import { type Language, nameOf, workoutDescription } from '../text';
-import { countText, exerciseText, timeText } from './lines';
+import { descriptionOf, type Language, nameOf, wordsOf } from '../text/texts';
+import { countText, exerciseText, phraseText } from './lines';
 
 export type Words = { language: Language; items: Item[] };
 
@@ -14,12 +13,15 @@ export function timeFor(text: string): number {
 
 /** What one sentence says. Empty when there is nothing to say. */
 export function textOf(line: Line, { language, items }: Words): string {
-  if (line.say === 'phrase') return line.phrase[language];
-  if (line.say === 'exercise') return exerciseText(line.n, language);
-  if (line.say === 'time') return timeText(line.n, language);
-  if (line.say === 'count') return countText(line.n, language);
+  const { coach } = wordsOf(language);
+  if (line.say === 'phrase') return phraseText(line.phrase, coach);
+  if (line.say === 'exercise') return exerciseText(line.n, coach);
+  if (line.say === 'time') return coach.time(line.n);
+  if (line.say === 'count') return countText(line.n, coach);
   if (line.say === 'nothing') return '';
-  const ready = READY.find((workout) => workout.id === line.workout_id);
-  if (ready) return (line.say === 'name' ? nameOf : workoutDescription)(ready, language);
-  return items.find((item) => item.workout_id === line.workout_id)?.[line.say] ?? '';
+  const id = line.workout_id;
+  const { name = '', description = '' } = items.find(({ workout_id }) => workout_id === id) ?? {};
+  return line.say === 'name'
+    ? nameOf({ id, name }, language)
+    : descriptionOf({ id, description }, language);
 }

@@ -132,8 +132,6 @@ function emptyWorkout(id: string): Workout {
     mine: true,
     name: '',
     description: '',
-    name_ml: '',
-    description_ml: '',
     body_part: null,
     photo_url: null,
     suggested: null,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { dismissProblem, useSending } from '../db';
-import { useText } from '../text';
+import { dismissProblem, type SendingProblem, useSending } from '../db';
+import { type Texts, useText } from '../text';
 import { Button } from '../ui/button';
 import { Words } from '../ui/words';
 import { updateNow, useUpdateWaiting } from '../update';
@@ -29,7 +29,7 @@ export function MeNews() {
           key={problem.id}
           className="flex items-center justify-between gap-3 rounded-card border border-coral py-1 pr-1 pl-4"
         >
-          <p className="min-w-0 py-2 wrap-anywhere">{problem.text}</p>
+          <p className="min-w-0 py-2 wrap-anywhere">{refused(problem, text)}</p>
           <button
             type="button"
             onClick={() => void dismissProblem(problem.id)}
@@ -42,6 +42,13 @@ export function MeNews() {
       {stuck && <p className="surface p-5 text-soft">{text.waiting(waiting)}</p>}
     </div>
   );
+}
+
+function refused({ kind, name }: SendingProblem, text: Texts): string {
+  if (kind.startsWith('workout')) return text.problem_workout(name);
+  if (kind.startsWith('photo')) return text.problem_photo(name);
+  if (kind === 'list') return text.problem_list;
+  return kind === 'me' ? text.problem_me : text.problem_session;
 }
 
 /** With internet a change waits only for a moment. That is no news. */

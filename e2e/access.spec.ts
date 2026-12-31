@@ -2,14 +2,14 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { largeText, lightLook, resize, unmarkedEnglish, whatIsWrong } from './checks';
 import { test } from './helpers';
-import { ACCOUNT, type Language, ME, NAMES, type State, texts, wordOf } from './phone';
+import { ACCOUNT, ALL, type Language, ME, NAMES, type State, texts, wordOf } from './phone';
 import { openState, STATES } from './states';
 
 const RULES = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 const TYPED = [ME.name, ACCOUNT.username];
 const PARTS = 6; // side by side, and short enough for a slow day at GitHub
 
-const GROUPS = (['en', 'ml'] satisfies Language[]).flatMap((language) =>
+const GROUPS = ALL.flatMap((language) =>
   Array.from({ length: PARTS }, (_, part) => ({
     name: `${language}, part ${part + 1}`,
     language,
@@ -75,7 +75,7 @@ async function problemsOf(page: Page, language: Language, state: State): Promise
     }
   };
 
-  // Names and colours are the same in every browser, and colours in both languages.
+  // Names and colours are the same in every browser, and colours in every language.
   const isChromium = page.context().browser()?.browserType().name() === 'chromium';
   const looksAtColours = isChromium && language === 'en';
   if (language === 'ml') found.push(...(await page.evaluate(unmarkedEnglish, TYPED)));

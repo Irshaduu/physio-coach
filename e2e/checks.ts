@@ -202,7 +202,7 @@ export function unmarkedEnglish(typed: string[]): string[] {
     const words = node.textContent?.trim() ?? '';
     const of = node.parentElement as Element;
     if (!/[a-z]/i.test(words) || of.closest('script, style')) continue;
-    if (of.closest('[lang]')?.getAttribute('lang') === 'en') continue;
+    if (of.closest('[lang]') !== document.documentElement) continue; // or it names another language
     if (!typed.some((each) => words.includes(each)))
       found.add(`"${words}" is not marked as English`);
   }

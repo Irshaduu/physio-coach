@@ -1,6 +1,6 @@
 import { expect, type Locator } from '@playwright/test';
 import { test } from './helpers';
-import { coach, type Language, phase, phone, run, texts } from './phone';
+import { ALL, coach, phase, phone, run, texts } from './phone';
 
 /** In sight, and not behind the buttons at the bottom. */
 async function expectInSight(what: Locator) {
@@ -28,7 +28,7 @@ for (const [width, height] of [
   [390, 844],
   [320, 568],
 ] as const) {
-  for (const language of ['en', 'ml'] satisfies Language[]) {
+  for (const language of ALL) {
     for (const open of [false, true]) {
       const state = `${width} x ${height}, ${language}${open ? ', with an open session' : ''}`;
       test(`a tenth exercise can be added, and is seen at once: ${state}`, async ({ page }) => {

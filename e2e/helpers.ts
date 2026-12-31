@@ -1,6 +1,6 @@
 import { type BrowserContext, test as base, expect, type Page } from '@playwright/test';
-import { type Language, texts } from '../web/src/text/texts';
 import { tone } from '../web/src/voice/sound';
+import { type Language, texts } from './phone';
 
 /**
  * WebKit on Linux plays sounds with GStreamer, which now and then locks up for ever when an MP3 is

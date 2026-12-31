@@ -13,9 +13,7 @@ pytestmark = pytest.mark.django_db
 NEW = {
     "body_part": "knee",
     "name": "Wall sit",
-    "name_ml": "ചുമരിൽ ഇരിപ്പ്",
     "description": "",
-    "description_ml": "",
     "static_photo": "",
     "suggested_reps": 5,
     "suggested_hold_seconds": 20,

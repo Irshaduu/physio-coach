@@ -1,5 +1,5 @@
 import uuid
-from typing import Literal
+from typing import Annotated, Literal
 
 from ninja import Field, Schema
 
@@ -7,7 +7,7 @@ from config.text import Text
 
 NAME_LENGTH = 60
 
-Language = Literal["en", "ml"]
+Language = Annotated[str, Field(pattern="^[a-z]{2}$")]  # such as "ml", see User.language
 DailyGoal = Literal[1, 2, 3]
 
 

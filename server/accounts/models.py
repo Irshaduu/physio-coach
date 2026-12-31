@@ -29,10 +29,6 @@ class User(AbstractUser, Stamped):
     "saved" to a phone that missed the first answer.
     """
 
-    class Language(models.TextChoices):
-        ENGLISH = "en", "English"
-        MALAYALAM = "ml", "Malayalam"
-
     # Not kept: nothing needs them. created_at takes the place of date_joined.
     email = None  # type: ignore[assignment]
     last_name = None  # type: ignore[assignment]
@@ -43,7 +39,8 @@ class User(AbstractUser, Stamped):
     guest_id = models.UUIDField(unique=True, null=True, blank=True)
     # Google's number for the account. Besides it only the first name is taken, if there is none.
     google_sub = models.CharField(max_length=64, unique=True, null=True, blank=True)
-    language = models.CharField(max_length=2, choices=Language, default=Language.ENGLISH)
+    # Only the phone knows which languages there are. The server keeps the code for the next phone.
+    language = models.CharField(max_length=2, default="en")
     daily_goal = models.PositiveSmallIntegerField(default=1)
     last_seen_at = models.DateTimeField(default=timezone.now, db_index=True)
 

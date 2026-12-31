@@ -2,8 +2,9 @@ import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { addReady, LIMITS, openPhone, readList, saveMe } from '../db';
 import { BODY_PARTS, EXERCISES, type Exercise } from '../library';
-import { en } from '../text/en';
-import { ml } from '../text/ml';
+import { aboutOf } from '../text';
+import { screens as en } from '../text/en/screens';
+import { screens as ml } from '../text/ml/screens';
 import { address, fact, open, planned, ready, tap, type, under } from './test-tools';
 
 const chin = ready('chin-tuck'); // the same on both sides
@@ -39,12 +40,12 @@ describe('what to know about an exercise', () => {
   it('is there in Malayalam', async () => {
     await saveMe({ language: 'ml' });
     openOne(legRaise);
-    const name = legRaise.name_ml || legRaise.name;
-    expect(await screen.findByRole('heading', { level: 1, name })).toBeDefined();
-    const steps = (await under(ml.how_to)).getAllByRole('listitem');
-    const wanted = legRaise.steps_ml.length ? legRaise.steps_ml : legRaise.steps;
-    expect(steps.map((step) => step.lastChild?.textContent)).toEqual(wanted);
-    expect(screen.getByText(legRaise.careful_ml || legRaise.careful)).toBeDefined();
+    const shown = (await under(ml.how_to)).getAllByRole('listitem');
+    const { name, steps, careful } = aboutOf(legRaise, 'ml');
+    expect(name).not.toBe(legRaise.name);
+    expect(screen.getByRole('heading', { level: 1, name })).toBeDefined();
+    expect(shown.map((step) => step.lastChild?.textContent)).toEqual(steps);
+    expect(screen.getByText(careful)).toBeDefined();
   });
 
   it('can be seen from the side, also with the keyboard', async () => {

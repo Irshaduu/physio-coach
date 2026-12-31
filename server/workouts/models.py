@@ -21,7 +21,6 @@ class BodyPart(Stamped):
 
     id = models.SlugField(primary_key=True, max_length=20)
     name = models.CharField(max_length=40)
-    name_ml = models.CharField(max_length=40)
     position = models.PositiveSmallIntegerField()
 
     class Meta:
@@ -49,9 +48,7 @@ class Workout(Stamped):
     name = models.CharField(max_length=NAME_LENGTH)
     description = models.CharField(max_length=DESCRIPTION_LENGTH, blank=True)
 
-    # Ready-made ones only.
-    name_ml = models.CharField(max_length=NAME_LENGTH, blank=True)
-    description_ml = models.CharField(max_length=DESCRIPTION_LENGTH, blank=True)
+    # Ready-made ones only. Their texts here are English; the phone has them in every language.
     static_photo = models.CharField(max_length=100, blank=True, help_text="/library/quad-set.svg")
     suggested_reps = models.PositiveSmallIntegerField(null=True, blank=True)
     suggested_hold_seconds = models.PositiveSmallIntegerField(null=True, blank=True)

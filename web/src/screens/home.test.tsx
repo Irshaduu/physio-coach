@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
 import { addReady, deleteWorkout, openPhone, saveMe } from '../db';
 import { nameOf } from '../text';
-import { ml } from '../text/ml';
+import { screens as ml } from '../text/ml/screens';
 import { mirrored, shown } from './test-figure';
 import { item, two, waits } from './test-run';
 import { address, open, own, planned, ready, session, tap } from './test-tools';
@@ -114,16 +114,21 @@ describe('days in a row', () => {
   });
 });
 
-it('changes the language with one tap, and back', async () => {
+it('changes the language from the list of all, and back', async () => {
   await addReady([chin.id]);
   open();
-  // The first one is that of the bar at the side of a computer.
-  const press = async (name: string) =>
-    fireEvent.click((await screen.findAllByRole('button', { name })).at(-1) as HTMLElement);
-  await press('മലയാളം');
+  // The first button is that of the bar at the side of a computer.
+  const list = async (now: string) =>
+    fireEvent.click((await screen.findAllByRole('button', { name: now })).at(-1) as HTMLElement);
+  await list('Language: English');
+  expect(screen.getByRole('button', { name: 'English' }).ariaPressed).toBe('true');
+  await tap('മലയാളം');
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(await screen.findByRole('heading', { name: nameOf(chin, 'ml') })).toBeDefined();
+  expect(nameOf(chin, 'ml')).not.toBe(chin.name);
   expect(button(ml.start)).toBeDefined();
-  await press('English');
+  await list('ഭാഷ: മലയാളം');
+  await tap('English');
   expect(await screen.findByRole('heading', { name: chin.name })).toBeDefined();
 });
 

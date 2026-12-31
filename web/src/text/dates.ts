@@ -1,7 +1,6 @@
 import type { SessionTotal } from '../api/types';
-import type { Language } from './texts';
+import { LANGUAGES, type Language } from './languages';
 
-const LOCALES = { en: 'en-GB', ml: 'ml-IN' };
 const made = new Map<string, Intl.DateTimeFormat>(); // making one is slow, using it is not
 
 function format(language: Language, options: Intl.DateTimeFormatOptions, date: Date): string {
@@ -9,7 +8,10 @@ function format(language: Language, options: Intl.DateTimeFormatOptions, date: D
   let formatter = made.get(key);
   if (!formatter) {
     // The dates here are the user's own already, written as if they were UTC.
-    formatter = new Intl.DateTimeFormat(LOCALES[language], { ...options, timeZone: 'UTC' });
+    formatter = new Intl.DateTimeFormat(LANGUAGES[language].locale, {
+      ...options,
+      timeZone: 'UTC',
+    });
     made.set(key, formatter);
   }
   return formatter.format(date);

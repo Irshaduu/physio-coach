@@ -111,7 +111,7 @@ def test_a_new_id_sent_twice_at_once_keeps_the_guest():
 
 
 @pytest.mark.parametrize(
-    "wrong", [{"id": "7"}, {"secret": "short"}, {"secret": "s" * 129}, {"language": "de"}]
+    "wrong", [{"id": "7"}, {"secret": "short"}, {"secret": "s" * 129}, {"language": "d"}]
 )
 def test_bad_input(wrong: dict[str, str]):
     answer = Phone().ask("POST", "/auth/guest", guest(**wrong))

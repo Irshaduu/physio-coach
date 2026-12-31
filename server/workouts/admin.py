@@ -36,16 +36,15 @@ class ReadyMadeAdmin(admin.ModelAdmin):  # type: ignore[type-arg]
     form = ReadyMadeForm
     fields = [
         "body_part",
-        ("name", "name_ml"),
+        "name",
         "description",
-        "description_ml",
         "static_photo",
         ("suggested_reps", "suggested_hold_seconds", "suggested_rest_seconds"),
         "suggested_both_sides",
     ]
-    list_display = ["name", "name_ml", "body_part"]
+    list_display = ["name", "body_part"]
     list_filter = ["body_part"]
-    search_fields = ["name", "name_ml"]
+    search_fields = ["name"]
 
     def has_change_permission(self, request: HttpRequest, obj: Workout | None = None) -> bool:
         return not _in_file(obj) and super().has_change_permission(request, obj)

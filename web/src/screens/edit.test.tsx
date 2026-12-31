@@ -13,7 +13,8 @@ import {
   type WorkoutDraft,
 } from '../db';
 import { BODY_PARTS } from '../library';
-import { ml } from '../text/ml';
+import { nameOf } from '../text';
+import { screens as ml } from '../text/ml/screens';
 import { shrinkPhoto } from '../ui/shrink-photo';
 import { address, open, planned, ready, tap, type } from './test-tools';
 
@@ -147,8 +148,8 @@ describe('a new exercise', () => {
     await saveMe({ language: 'ml' });
     open('/new');
     await screen.findByRole('heading', { name: ml.title_new });
-    for (const { name_ml } of BODY_PARTS) {
-      expect(screen.getByRole('button', { name: name_ml })).toBeDefined();
+    for (const part of BODY_PARTS) {
+      expect(screen.getByRole('button', { name: nameOf(part, 'ml') })).toBeDefined();
     }
   });
 });

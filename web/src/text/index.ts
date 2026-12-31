@@ -1,11 +1,25 @@
+import { useEffect, useSyncExternalStore } from 'react';
 import { useMe } from '../db';
-import { type Language, phoneLanguage, type Texts, texts } from './texts';
+import { isLanguage } from './languages';
+import {
+  fetchLanguage,
+  isThere,
+  type Language,
+  onNewWords,
+  phoneLanguage,
+  type Texts,
+  wordsOf,
+} from './texts';
 
 export {
+  aboutOf,
+  descriptionOf,
+  fetchLanguage,
   type Language,
   nameOf,
+  noteOf,
   type Texts,
-  workoutDescription,
+  wordsOf,
 } from './texts';
 
 const KEY = 'physiocoach-language';
@@ -15,11 +29,13 @@ const KEY = 'physiocoach-language';
  * moment, and until then no screen should flash in the phone's own language.
  */
 let last = kept();
+/** The one that is on the screen: its words are there. */
+let shown: Language = 'en';
 
 function kept(): Language | undefined {
   try {
     const language = localStorage.getItem(KEY);
-    if (language === 'en' || language === 'ml') return language;
+    if (isLanguage(language)) return language;
   } catch {
     // Some browsers keep nothing. Then it is that of the phone, for a moment.
   }
@@ -35,13 +51,28 @@ function keep(language: Language): void {
   }
 }
 
+/** The one in which the app opens. */
+export const firstLanguage = (): Language => last ?? phoneLanguage();
+
+/**
+ * The language of the screens: the one that somebody has chosen, on this phone or on another one with the
+ * same account. Until its words are there, the app goes on in the one of before.
+ */
 export function useLanguage(): Language {
-  const language = useMe()?.language;
-  if (language && language !== last) keep(language);
-  return language ?? last ?? phoneLanguage();
+  const chosen = useMe()?.language;
+  const wanted = isLanguage(chosen) ? chosen : firstLanguage();
+  const isHere = useSyncExternalStore(onNewWords, () => isThere(wanted));
+  useEffect(() => {
+    if (!isHere) void fetchLanguage(wanted);
+  }, [isHere, wanted]);
+  if (isHere) {
+    shown = wanted;
+    if (wanted === chosen && wanted !== last) keep(wanted);
+  }
+  return shown;
 }
 
 /** The screen texts in the user's language: `const text = useText(); … {text.title_me}` */
 export function useText(): Texts {
-  return texts[useLanguage()];
+  return wordsOf(useLanguage()).screens;
 }

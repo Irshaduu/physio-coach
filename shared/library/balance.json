@@ -5,26 +5,16 @@
       "id": "59987ec9-03c6-54cf-9a6d-304d66b9a28c",
       "slug": "stand-on-one-leg",
       "name": "Stand on one leg",
-      "name_ml": "ഒറ്റക്കാലിൽ നിൽക്കൽ",
       "also": "Single leg stand",
       "description": "Stand next to a chair or a wall. Lift one foot off the floor and stand on the other leg. Hold on lightly if you need to.",
-      "description_ml": "കസേരയുടെയോ ചുമരിന്റെയോ അടുത്ത് നിൽക്കുക. ഒരു പാദം നിലത്തുനിന്ന് ഉയർത്തി മറ്റേ കാലിൽ നിൽക്കുക. വേണമെങ്കിൽ ചെറുതായി പിടിക്കാം.",
       "steps": [
         "Stand tall next to a firm chair or a wall.",
         "Lift one foot a little off the floor.",
         "Look at a point in front of you. Hold it.",
         "Put the foot down again."
       ],
-      "steps_ml": [
-        "ഉറപ്പുള്ള കസേരയുടെയോ ചുമരിന്റെയോ അടുത്ത് നിവർന്നു നിൽക്കുക.",
-        "ഒരു പാദം നിലത്തുനിന്ന് ചെറുതായി ഉയർത്തുക.",
-        "മുന്നിൽ ഒരിടത്തേക്ക് തന്നെ നോക്കി അങ്ങനെ നിൽക്കുക.",
-        "പാദം വീണ്ടും താഴെ വെക്കുക."
-      ],
       "feel": "Your ankle, your hip and your balance work.",
-      "feel_ml": "കണങ്കാലിനും ഇടുപ്പിനും ബാലൻസിനും വ്യായാമം കിട്ടും.",
       "careful": "Stay close to something firm. Start with one hand on it.",
-      "careful_ml": "പിടിക്കാൻ ഉറപ്പുള്ള എന്തെങ്കിലും അടുത്തു വേണം. ആദ്യം ഒരു കൈകൊണ്ട് പിടിച്ച് തുടങ്ങുക.",
       "needs": ["chair"],
       "sided": true,
       "suggested": {
@@ -38,26 +28,16 @@
       "id": "6af1478f-d707-5770-84be-d3fd5578e5a5",
       "slug": "tandem-stand",
       "name": "One foot in front of the other",
-      "name_ml": "ഒരു പാദത്തിനു മുന്നിൽ മറ്റേ പാദം",
       "also": "Tandem stand",
       "description": "Stand with one hand on a wall. Put one foot right in front of the other, so that the heel touches the toes. Hold it.",
-      "description_ml": "ഒരു കൈ ചുമരിൽ വെച്ച് നിൽക്കുക. ഒരു പാദത്തിനു തൊട്ടുമുന്നിൽ മറ്റേ പാദം വെക്കുക. ഉപ്പൂറ്റി കാൽവിരലിൽ മുട്ടണം. അങ്ങനെ നിൽക്കുക.",
       "steps": [
         "Stand tall, with one hand on a wall or a chair.",
         "Put one foot right in front of the other. The heel touches the toes.",
         "Look straight ahead. Hold it.",
         "Step back to a normal stand."
       ],
-      "steps_ml": [
-        "ഒരു കൈ ചുമരിലോ കസേരയിലോ വെച്ച് നിവർന്നു നിൽക്കുക.",
-        "ഒരു പാദത്തിനു തൊട്ടുമുന്നിൽ മറ്റേ പാദം വെക്കുക. ഉപ്പൂറ്റി കാൽവിരലിൽ മുട്ടണം.",
-        "നേരെ മുന്നോട്ട് നോക്കുക. അങ്ങനെ നിൽക്കുക.",
-        "വീണ്ടും സാധാരണ പോലെ നിൽക്കുക."
-      ],
       "feel": "Your balance works.",
-      "feel_ml": "ബാലൻസിന് വ്യായാമം കിട്ടും.",
       "careful": "Stay close to something firm. When it is easy, take your hand away.",
-      "careful_ml": "പിടിക്കാൻ ഉറപ്പുള്ള എന്തെങ്കിലും അടുത്തു വേണം. എളുപ്പമായാൽ പിടിക്കാതെ നിൽക്കാം.",
       "needs": ["wall"],
       "sided": true,
       "suggested": {
@@ -71,26 +51,16 @@
       "id": "6eda3714-a076-5cf9-bf6a-7e3aeddc5db3",
       "slug": "march-on-the-spot",
       "name": "March on the spot",
-      "name_ml": "നിന്നിടത്തു നിന്ന് മാർച്ച്",
       "also": "Standing march",
       "description": "Stand tall next to a chair. Lift one knee, then the other one, like slow marching.",
-      "description_ml": "കസേരയുടെ അടുത്ത് നിവർന്നു നിൽക്കുക. പതുക്കെ മാർച്ച് ചെയ്യുന്നതുപോലെ ഒരു മുട്ട് ഉയർത്തുക, പിന്നെ മറ്റേ മുട്ട്.",
       "steps": [
         "Stand tall. Hold a chair with one hand if you need to.",
         "Lift one knee, up to the height of your hip or lower.",
         "Put the foot down, and lift the other knee.",
         "Go on slowly and with control."
       ],
-      "steps_ml": [
-        "നിവർന്നു നിൽക്കുക. വേണമെങ്കിൽ ഒരു കൈകൊണ്ട് കസേരയിൽ പിടിക്കാം.",
-        "ഒരു മുട്ട് ഇടുപ്പിന്റെ ഉയരം വരെ ഉയർത്തുക. അതിലും താഴെ ആയാലും മതി.",
-        "പാദം താഴെ വെച്ച് മറ്റേ മുട്ട് ഉയർത്തുക.",
-        "ധൃതിയില്ലാതെ, ശ്രദ്ധിച്ച് തുടരുക."
-      ],
       "feel": "Your hips, your legs and your balance work.",
-      "feel_ml": "ഇടുപ്പിനും കാലുകൾക്കും ബാലൻസിനും വ്യായാമം കിട്ടും.",
       "careful": "Go slowly. A slow march is harder and safer than a fast one.",
-      "careful_ml": "പതുക്കെ ചെയ്യുക. അതാണ് കൂടുതൽ ഗുണകരവും സുരക്ഷിതവും.",
       "needs": ["chair"],
       "sided": false,
       "moves": "back",
@@ -105,26 +75,16 @@
       "id": "69b123c3-f01a-5ee0-b05c-54107724246c",
       "slug": "side-steps",
       "name": "Steps to the side",
-      "name_ml": "വശത്തേക്ക് ചുവടുവെക്കൽ",
       "also": "Side stepping",
       "description": "Stand tall near a wall or a table. Take one step to the side and bring the other foot next to it. Then step back to the other side.",
-      "description_ml": "ചുമരിന്റെയോ മേശയുടെയോ അടുത്ത് നിവർന്നു നിൽക്കുക. ഒരു ചുവട് വശത്തേക്ക് വെച്ച് മറ്റേ പാദം അടുത്തേക്ക് കൊണ്ടുവരിക. പിന്നെ മറ്റേ വശത്തേക്ക് ചുവടുവെക്കുക.",
       "steps": [
         "Stand tall with your feet together. A wall or a table is near.",
         "Take one step to the side.",
         "Bring the other foot next to it.",
         "Then step back to the other side. Go on slowly."
       ],
-      "steps_ml": [
-        "പാദങ്ങൾ ചേർത്ത് നിവർന്നു നിൽക്കുക. ഒരു ചുമരോ മേശയോ അടുത്തു വേണം.",
-        "ഒരു ചുവട് വശത്തേക്ക് വെക്കുക.",
-        "മറ്റേ പാദം അതിനടുത്തേക്ക് കൊണ്ടുവരിക.",
-        "പിന്നെ മറ്റേ വശത്തേക്ക് തിരികെ ചുവടുവെക്കുക. പതുക്കെ തുടരുക."
-      ],
       "feel": "The sides of your hips and your balance work.",
-      "feel_ml": "ഇടുപ്പിന്റെ വശങ്ങൾക്കും ബാലൻസിനും വ്യായാമം കിട്ടും.",
       "careful": "First take away things that you could fall over. Do not cross your feet.",
-      "careful_ml": "തട്ടി വീഴാൻ സാധ്യതയുള്ള സാധനങ്ങൾ ആദ്യം മാറ്റുക. കാലുകൾ കുറുകെ വെക്കരുത്.",
       "needs": ["wall"],
       "sided": false,
       "moves": "back",
@@ -139,26 +99,16 @@
       "id": "b1c72221-8847-5d65-a3d1-c23c08435d2f",
       "slug": "heel-to-toe-walk",
       "name": "Walk heel to toe",
-      "name_ml": "വരയിലൂടെ നടക്കൽ",
       "also": "Tandem walk",
       "description": "Walk along a wall, as if you walk on a line. With each step, the heel touches the toes of the other foot.",
-      "description_ml": "ഒരു വരയിലൂടെ നടക്കുന്നതുപോലെ ചുമരിനോട് ചേർന്ന് നടക്കുക. ഓരോ ചുവടിലും ഉപ്പൂറ്റി മറ്റേ പാദത്തിന്റെ വിരലിൽ മുട്ടണം.",
       "steps": [
         "Stand next to a wall. Look straight ahead.",
         "Put one heel right in front of the toes of the other foot.",
         "Go on like this, step by step, as if on a line.",
         "At the end, put your feet side by side. Then turn slowly and walk back."
       ],
-      "steps_ml": [
-        "ചുമരിനടുത്ത് നിൽക്കുക. നേരെ മുന്നോട്ട് നോക്കുക.",
-        "ഒരു ഉപ്പൂറ്റി മറ്റേ പാദത്തിന്റെ വിരലുകൾക്കു തൊട്ടുമുന്നിൽ വെക്കുക.",
-        "ഒരു വരയിലൂടെ എന്നപോലെ ഓരോ ചുവടായി ഇങ്ങനെ തുടരുക.",
-        "അവസാനം പാദങ്ങൾ ചേർത്തു വെക്കുക. പിന്നെ പതുക്കെ തിരിഞ്ഞ് തിരികെ നടക്കുക."
-      ],
       "feel": "Your balance and your legs work.",
-      "feel_ml": "ബാലൻസിനും കാലുകൾക്കും വ്യായാമം കിട്ടും.",
       "careful": "At first, keep one hand on the wall.",
-      "careful_ml": "തുടക്കത്തിൽ ഒരു കൈ ചുമരിൽ വെക്കുക.",
       "needs": ["wall"],
       "sided": false,
       "moves": "round",
@@ -173,26 +123,16 @@
       "id": "a6e169c5-c0d6-5c9e-93cd-b72d1266a61a",
       "slug": "belly-breathing",
       "name": "Belly breathing",
-      "name_ml": "വയറുകൊണ്ട് ശ്വസിക്കൽ",
       "also": "Diaphragmatic breathing",
       "description": "Lie on your back with one hand on your belly. Breathe in through your nose, and let your belly rise. Breathe out slowly, and let it sink.",
-      "description_ml": "ഒരു കൈ വയറിൽ വെച്ച് മലർന്നു കിടക്കുക. മൂക്കിലൂടെ ശ്വാസം എടുക്കുമ്പോൾ വയറ് ഉയരട്ടെ. പതുക്കെ ശ്വാസം വിടുമ്പോൾ വയറ് താഴട്ടെ.",
       "steps": [
         "Lie on your back with your knees bent. Put one hand on your belly and one on your chest.",
         "Breathe in through your nose. Your belly rises.",
         "Breathe out slowly through your mouth. Your belly sinks.",
         "The hand on your chest hardly moves."
       ],
-      "steps_ml": [
-        "മുട്ടുകൾ മടക്കി മലർന്നു കിടക്കുക. ഒരു കൈ വയറിലും മറ്റേ കൈ നെഞ്ചിലും വെക്കുക.",
-        "മൂക്കിലൂടെ ശ്വാസം എടുക്കുക. വയറ് ഉയരും.",
-        "വായിലൂടെ പതുക്കെ ശ്വാസം വിടുക. വയറ് താഴും.",
-        "നെഞ്ചിലെ കൈ അധികം അനങ്ങരുത്."
-      ],
       "feel": "You feel calm. Your belly moves up and down.",
-      "feel_ml": "മനസ്സ് ശാന്തമാകും. വയറ് ഉയരുകയും താഴുകയും ചെയ്യും.",
       "careful": "If you feel dizzy, stop and breathe normally.",
-      "careful_ml": "തലകറക്കം തോന്നിയാൽ നിർത്തി സാധാരണ പോലെ ശ്വസിക്കുക.",
       "needs": ["mat"],
       "sided": false,
       "moves": "back",

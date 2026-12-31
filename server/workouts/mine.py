@@ -47,8 +47,6 @@ def described(workouts: QuerySet[Workout], user: User) -> list[schemas.Workout]:
                 "mine": w.owner_id == user.pk,
                 "name": w.name,
                 "description": w.description,
-                "name_ml": w.name_ml,
-                "description_ml": w.description_ml,
                 "body_part": w.body_part_id,
                 "photo_url": (
                     f"/api/workouts/{w.pk}/photo?v={w.photo_version}"

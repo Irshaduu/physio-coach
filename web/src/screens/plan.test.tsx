@@ -4,7 +4,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
 import { addReady, goOnAsGuest, openPhone, readList, saveMe } from '../db';
 import { EXERCISES } from '../library';
-import { ml } from '../text/ml';
+import { nameOf } from '../text';
+import { screens as ml } from '../text/ml/screens';
 import { waits } from './test-run';
 import { address, open, own, ready, tap } from './test-tools';
 
@@ -165,7 +166,8 @@ describe('a card', () => {
     await act(() => saveMe({ language: 'ml' }));
     open('/plan');
     expect(await screen.findByRole('heading', { name: ml.my_plan })).toBeDefined();
-    expect(await card(chin.name_ml)).toBeDefined();
+    expect(nameOf(chin, 'ml')).not.toBe(chin.name);
+    expect(await card(nameOf(chin, 'ml'))).toBeDefined();
   });
 });
 

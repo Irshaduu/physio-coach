@@ -1,7 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { StrictMode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { lines } from '../voice/lines';
+import { coach as english } from '../text/en/coach';
+import { words as malayalam } from '../text/ml';
 import {
   coach,
   countTo,
@@ -16,6 +17,8 @@ import {
   show,
   speaker,
 } from './test-phone';
+
+const { lines } = english;
 
 describe('starting', () => {
   it('unlocks the voice in the tap itself', async () => {
@@ -38,7 +41,7 @@ describe('starting', () => {
     await waitFor(() => expect(running).toEqual(['running', 'running']));
     act(() => void coach.startSession());
     await pass(50);
-    expect((await said()).filter((text) => text.includes(lines.safety.en))).toHaveLength(1);
+    expect((await said()).filter((text) => text.includes(lines.safety))).toHaveLength(1);
     expect(speaker.unlock).toHaveBeenCalledTimes(1);
   });
 
@@ -203,7 +206,7 @@ describe('what somebody has chosen', () => {
     await db.saveWorkout({ ...curl, both_sides: true });
     const screen = await press(coach.startSession);
     expect(await until(screen, 'switch')).toMatchObject({ item: 0, side: 2, done: 2 });
-    expect((await said()).at(-1)).toBe(lines.other_side.en);
+    expect((await said()).at(-1)).toBe(lines.other_side);
     act(() => coach.pause());
     await waitFor(() =>
       expect(screen.current.open).toMatchObject({ done: [2, 0], cue: { side: 2 } }),
@@ -225,7 +228,7 @@ describe('what somebody has chosen', () => {
     expect(vi.mocked(loadSounds).mock.lastCall).toMatchObject(['ml', [{ name: 'Curl' }, {}]]);
     expect(screen.current.run?.state.status).toBe('running');
     await until(screen, 'relax');
-    expect((await said()).at(-1)).toBe(lines.relax.ml);
+    expect((await said()).at(-1)).toBe(malayalam.coach.lines.relax);
   });
 
   it('its sounds are fetched again until all of them are there, and at once with internet', async () => {
@@ -270,7 +273,7 @@ describe('what somebody has chosen', () => {
     await db.moveWorkout(pump?.id as string, -1);
     const screen = await press(coach.startSession);
     expect(await until(screen, 'hold')).toMatchObject({
-      say: [{ say: 'phrase', phrase: { en: lines.go.en } }],
+      say: [{ say: 'phrase', phrase: 'go' }],
     });
     expect(screen.current.run?.items[0]).toMatchObject({ name: pump?.name, moves: 'back' });
   });
@@ -295,11 +298,12 @@ it('says and shows ready-made exercises in the user’s language', async () => {
   await db.deleteWorkout('id-Curl');
   await db.deleteWorkout('id-Stretch');
   const ready = db.READY[0] as (typeof db.READY)[number];
+  const words = Object.values(malayalam.library.exercises)[0];
   await db.addReady([ready.id]);
   renderHook(() => coach.useVoice());
   const screen = await press(coach.startSession);
-  await waitFor(() => expect(screen.current.run?.items[0]?.name).toBe(ready.name_ml));
-  await waitFor(async () => expect((await said())[1]).toContain(ready.description_ml));
+  await waitFor(() => expect(screen.current.run?.items[0]?.name).toBe(words?.name));
+  await waitFor(async () => expect((await said())[1]).toContain(words?.description));
   await act(() => db.saveMe({ language: 'en' }));
   await waitFor(() => expect(screen.current.run?.items[0]?.name).toBe(ready.name));
 });
@@ -313,9 +317,9 @@ describe('kind words', () => {
     await press(coach.startSession);
     const starts = (await said()).filter((text) => /Exercise 1|Stop if/.test(text));
     expect(starts).toEqual([
-      `${lines.introduction.en} ${lines.safety.en}`,
-      `Exercise 1. ${lines.own.en}`,
-      `Hi, Jessie here. Let's begin. Exercise 1. ${lines.own.en}`,
+      `${lines.introduction} ${lines.safety}`,
+      `Exercise 1. ${lines.own}`,
+      `Hi, Jessie here. Let's begin. Exercise 1. ${lines.own}`,
     ]);
   });
 
@@ -323,11 +327,11 @@ describe('kind words', () => {
     const screen = await press(coach.startSession);
     await countTo(screen, 3);
     act(() => coach.pause());
-    expect((await said()).filter((text) => text.includes(lines.again.en))).toEqual([]);
+    expect((await said()).filter((text) => text.includes(lines.again))).toEqual([]);
     act(() => void coach.continueSession());
     await waitFor(() => expect(screen.current.run?.cue).toMatchObject({ phase: 'ready', rep: 3 }));
     expect(speaker.say.mock.lastCall?.[0]).toMatchObject([
-      { say: 'phrase', phrase: { en: lines.again.en } },
+      { say: 'phrase', phrase: 'again' },
       { say: 'nothing', seconds: 3 },
       { say: 'time', n: 3 },
     ]);

@@ -7,7 +7,7 @@ import { SCENES } from '../figure/scenes';
 import { useText } from '../text';
 import { Button } from '../ui/button';
 import { GoogleButton, useGoogle } from '../ui/google-button';
-import { LanguageButton } from '../ui/language-button';
+import { LanguageNames } from '../ui/language-button';
 import { Brand } from '../ui/logo';
 import { NotSaved } from '../ui/not-saved';
 import { Title } from '../ui/screen';
@@ -28,7 +28,7 @@ export function FirstScreen() {
         <NotSaved className="mb-2 rounded-small leading-tight" />
         <div className="flex items-center justify-between gap-3">
           <Brand word="max-[20rem]:sr-only low:sr-only" />
-          <LanguageButton className="-mr-2 px-2 text-green" />
+          <LanguageNames />
         </div>
       </div>
       <Preview />

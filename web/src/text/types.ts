@@ -1,0 +1,60 @@
+/** What each language has: a folder beside this file. English says which texts there are. */
+import type { coach } from './en/coach';
+import type { screens } from './en/screens';
+
+/** Every text on the screens. */
+export type Texts = typeof screens;
+
+export type LineName = keyof typeof coach.lines;
+/** When the coach says one of several kind words. */
+export type Moment = keyof typeof coach.packs;
+
+/** All that the coach says besides the exercises. What each part is for stands in en/coach.ts. */
+export type CoachWords = {
+  voice: string;
+  lines: Record<LineName, string>;
+  packs: Record<Moment, string[]>;
+  counts: string;
+  time: (n: number) => string;
+  exercise: (n: number) => string;
+};
+
+export type Privacy = { title: string; parts: [name: string, words: string][]; ask: string };
+
+/** For looking for an exercise. */
+export type SearchWords = {
+  /** Other everyday words, and those from the hospital, with the one that the library uses. */
+  same: Record<string, string>;
+  /** That it hurts, and "exercise": such words help to find nothing. */
+  idle: string;
+  /** What a word may have at its end that is not in the library: "squats". Several with a | between them. */
+  ends: string;
+  /** Where words change: the same letters for all the ways to write one. */
+  plain?: (text: string) => string;
+  /** Takes away what is written in one word with what hurts. */
+  typed?: (text: string) => string;
+};
+
+export type ExerciseWords = {
+  name: string;
+  /** Short, because the coach says it. */
+  description: string;
+  steps: string[];
+  feel: string;
+  careful: string;
+};
+
+/** The ready-made exercises, by their slugs. English has them in shared/library. */
+export type LibraryWords = {
+  body_parts: Record<string, string>;
+  sets: Record<string, { name: string; note: string }>;
+  exercises: Record<string, ExerciseWords>;
+};
+
+export type LanguageFile = {
+  screens: Texts;
+  coach: CoachWords;
+  privacy: Privacy;
+  search: SearchWords;
+  library: LibraryWords;
+};

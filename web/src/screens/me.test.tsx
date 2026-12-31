@@ -2,13 +2,13 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Me } from '../api/types';
 import * as phone from '../db';
-import { ml } from '../text/ml';
+import { screens as ml } from '../text/ml/screens';
 import { updateNow, useUpdateWaiting } from '../update';
 import { address, open, tap, type } from './test-tools';
 
 vi.mock('../update');
 /** What is different from a new guest on this phone. */
-const changed = vi.hoisted((): { me: Partial<Me>; problems: { id: number; text: string }[] } => ({
+const changed = vi.hoisted((): { me: Partial<Me>; problems: phone.SendingProblem[] } => ({
   me: {},
   problems: [],
 }));
@@ -140,11 +140,14 @@ describe('news', () => {
   });
 
   it('shows what was refused, until it was read', async () => {
-    changed.problems = [{ id: 7, text: 'Your plan could not be saved online.' }];
+    changed.problems = [{ id: 7, kind: 'photo', name: 'Wrist curl' }];
     open('/me');
-    expect(await screen.findByText('Your plan could not be saved online.')).toBeDefined();
+    const words = 'The photo of "Wrist curl" could not be saved online.';
+    expect(await screen.findByText(words)).toBeDefined();
     await tap('OK');
     expect(phone.dismissProblem).toHaveBeenCalledWith(7);
+    await phone.saveMe({ language: 'ml' });
+    expect(await screen.findByText(ml.problem_photo('Wrist curl'))).toBeDefined();
   });
 
   it('says that changes wait, but not in the first moment', async () => {

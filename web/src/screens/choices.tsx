@@ -1,22 +1,27 @@
 /** What can be chosen in Me about the app itself. */
-import { saveMe } from '../db';
 import { useLanguage, useText } from '../text';
+import { ALL, LANGUAGES } from '../text/languages';
 import { chooseTheme, type Theme, useTheme } from '../theme';
 import { Choice } from '../ui/choice';
-import { LANGUAGES } from '../ui/language-button';
+import { useChooseLanguage } from '../ui/language-button';
 
 export function LanguageChoice() {
+  const text = useText();
+  const { choose, failed } = useChooseLanguage();
   return (
-    <Choice
-      label={useText().language}
-      value={useLanguage()}
-      options={(['en', 'ml'] as const).map((value) => ({
-        value,
-        name: LANGUAGES[value],
-        lang: value,
-      }))}
-      onChange={(language) => void saveMe({ language })}
-    />
+    <div>
+      <Choice
+        label={text.language}
+        value={useLanguage()}
+        options={ALL.map((value) => ({ value, name: LANGUAGES[value].name, lang: value }))}
+        onChange={(language) => void choose(language)}
+      />
+      {failed && (
+        <p role="alert" className="mt-2 text-coral">
+          {text.error_no_internet}
+        </p>
+      )}
+    </div>
   );
 }
 

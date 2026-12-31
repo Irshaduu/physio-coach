@@ -1,3 +1,4 @@
+import type { Me } from '../api/types';
 import { newId, newSecret } from '../id';
 import { phoneLanguage } from '../text/texts';
 import { LIMITS, tidy } from './limits';
@@ -31,7 +32,7 @@ export async function goOnAsGuest(): Promise<void> {
 
 export async function saveMe(choice: {
   name?: string;
-  language?: 'en' | 'ml';
+  language?: Me['language'];
   daily_goal?: 1 | 2 | 3;
 }): Promise<void> {
   const change = { ...choice };

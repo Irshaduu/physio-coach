@@ -24,7 +24,7 @@ The first version knew only my nine exercises. This one is for everybody: 100 ex
 - **Hands-free.** One tap, then no touch until the end. The screen stays on, and the colour of the light says from across the room what to do.
 - **One button.** Start, Pause and Continue are the same button at the same place. In a pause you can add an exercise, take one out or change its numbers, and the session goes on with the new plan.
 - **One side, then the other.** The coach says when to change, and mirrors the picture.
-- **Simple words.** Short steps, where you should feel it, and what to be careful about, in English that people of any country understand, and in Malayalam. One tap changes the language, also in a pause.
+- **Simple words.** Short steps, where you should feel it, and what to be careful about, in English that people of any country understand, and in Malayalam. The language can be changed at any time, also in a pause.
 - **Without internet.** Everything is on the phone first. What you did is sent when the phone is online again, exactly once.
 - **Without an account.** Nobody has to sign up. With Google or a username your plan and your progress are on all your phones, and you can do that later, too.
 - **Private.** No email, no tracking, no ads. Photos are seen by their owner only, and the place and time are taken out of them.
@@ -64,7 +64,8 @@ The code of the first load is under 240 KB, a quarter of it the 100 exercises. I
 | `web/` | The app: React 19, TypeScript, Vite, Tailwind CSS, Dexie |
 | `web/src/figure/` | The coach: joints, skeleton, outline, and the poses of every exercise |
 | `server/` | The API: Django 6 with Django Ninja, PostgreSQL |
-| `shared/library/` | The texts of the 100 exercises in both languages, read by the app and the server |
+| `web/src/text/` | One folder for each language: the screens, everything the coach says, the exercises |
+| `shared/library/` | The 100 exercises in English, read by the app and the server |
 | `e2e/` | Tests of the whole app in a real browser: lost answers, a server that is down, two phones, two tabs |
 
 Every push runs the server's tests on SQLite and PostgreSQL, and the whole app in Chromium and in WebKit, the iPhone's engine, with an accessibility check of every screen in the dark and the light look.

@@ -1,0 +1,31 @@
+import type { SearchWords } from '../types';
+
+export const search: SearchWords = {
+  same: {
+    abs: 'belly',
+    acl: 'knee',
+    arthritis: 'stiff',
+    bottom: 'buttock',
+    bum: 'buttock',
+    calves: 'calf',
+    carpal: 'wrist',
+    core: 'belly',
+    dumbbell: 'weight',
+    fall: 'balance',
+    feet: 'foot',
+    groin: 'inner thigh',
+    headache: 'neck',
+    meniscus: 'knee',
+    operation: 'surgery',
+    posture: 'upper back',
+    rotator: 'shoulder',
+    sciatica: 'lower back',
+    shin: 'front of your lower leg',
+    spine: 'back',
+    stomach: 'belly',
+    tummy: 'belly',
+    walking: 'walk',
+  },
+  idle: 'pain painful sore hurt ache aching exercise',
+  ends: 's',
+};

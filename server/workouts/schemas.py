@@ -30,8 +30,6 @@ class Workout(Schema):
     mine: bool
     name: str
     description: str
-    name_ml: str
-    description_ml: str
     body_part: str | None
     photo_url: str | None
     suggested: Numbers | None  # ready-made ones only

@@ -1614,10 +1614,7 @@
       "type": "boolean"
      },
      "language": {
-      "enum": [
-       "en",
-       "ml"
-      ],
+      "pattern": "^[a-z]{2}$",
       "title": "Language",
       "type": "string"
      },
@@ -1703,10 +1700,7 @@
       "type": "string"
      },
      "language": {
-      "enum": [
-       "en",
-       "ml"
-      ],
+      "pattern": "^[a-z]{2}$",
       "title": "Language",
       "type": "string"
      }
@@ -1723,10 +1717,7 @@
     "description": "Who it is stands in a cookie, see accounts/google.py.",
     "properties": {
      "language": {
-      "enum": [
-       "en",
-       "ml"
-      ],
+      "pattern": "^[a-z]{2}$",
       "title": "Language",
       "type": "string"
      }
@@ -1799,10 +1790,7 @@
      "language": {
       "anyOf": [
        {
-        "enum": [
-         "en",
-         "ml"
-        ],
+        "pattern": "^[a-z]{2}$",
         "type": "string"
        },
        {
@@ -2032,14 +2020,6 @@
       "title": "Description",
       "type": "string"
      },
-     "name_ml": {
-      "title": "Name Ml",
-      "type": "string"
-     },
-     "description_ml": {
-      "title": "Description Ml",
-      "type": "string"
-     },
      "body_part": {
       "anyOf": [
        {
@@ -2078,8 +2058,6 @@
      "mine",
      "name",
      "description",
-     "name_ml",
-     "description_ml",
      "body_part",
      "photo_url",
      "suggested"

@@ -21,9 +21,9 @@ import {
   secondsLeft,
 } from '../engine';
 import { newId } from '../id';
-import { type Language, phoneLanguage } from '../text/texts';
+import type { Language } from '../text/texts';
 import { createVoice } from '../voice';
-import { lineFor, lines } from '../voice/lines';
+import { lineFor } from '../voice/lines';
 import { keepAwake } from './awake';
 import { endedSession } from './ended';
 import { followPlan } from './follow';
@@ -57,7 +57,7 @@ const clock: Clock = {
   },
 };
 
-let language: Language = phoneLanguage();
+let language: Language = 'en'; // until the screens say which one
 const voice = createVoice(() => ({ language, items: live?.run.items ?? [] }));
 
 /** The coach speaks the language that the screens show. */
@@ -204,7 +204,7 @@ function play(run: Run, how: 'new' | 'again' | 'skip') {
 
 /** Said first after a break, with a moment to get back into the position. */
 function againAt(cue: Cue | undefined): Line[] {
-  const again: Line = { say: 'phrase', phrase: lines.again };
+  const again: Line = { say: 'phrase', phrase: 'again' };
   return cue?.phase === 'ready' ? [again, { say: 'nothing', seconds: GET_READY }] : [again];
 }
 

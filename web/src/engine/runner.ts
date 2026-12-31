@@ -1,4 +1,3 @@
-import { lines } from '../voice/lines';
 import { skipFrom } from './cues';
 import type { Cue, Line, Runner, RunnerOptions, RunState } from './types';
 
@@ -119,7 +118,7 @@ export function createRunner({ cues, clock, speaker, onChange }: RunnerOptions):
       goBackTo = state.index;
       cancelGoBack = clock.after(GO_BACK_FOR, () => change({ can_go_back: false }));
       const isRest = cues[state.index]?.phase === 'break'; // the exercise before it is done
-      const before: Line[] = isRest ? [] : [{ say: 'phrase', phrase: lines.skipped }];
+      const before: Line[] = isRest ? [] : [{ say: 'phrase', phrase: 'skipped' }];
       enter(skipFrom(cues, state.index), { can_go_back: true }, before);
     },
     goBack() {

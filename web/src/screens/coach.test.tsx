@@ -3,7 +3,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
 import { openPhone } from '../db';
 import { buildCues } from '../engine';
-import { lines, type Phrase, packs } from '../voice/lines';
+import { coach as english } from '../text/en/coach';
+import type { Phrase } from '../voice/lines';
 import { run, two } from './test-run';
 import { address, open, tap } from './test-tools';
 
@@ -53,30 +54,30 @@ describe('during a session', () => {
   });
 
   const say = (phrase: Phrase) => [{ say: 'phrase', phrase, shown: true } as const];
-  const half = packs.half[0] as Phrase;
-  const over = packs.over[0] as Phrase;
+  const half = english.packs.half[0] as string;
+  const over = english.packs.over[0] as string;
 
   it('shows the kind word before a time, and after an exercise', () => {
-    run({ phase: 'ready', second: 0, say: say(half) });
+    run({ phase: 'ready', second: 0, say: say('half 0') });
     const ready = open('/go');
-    expect(screen.getByText(half.en)).toBeDefined();
+    expect(screen.getByText(half)).toBeDefined();
     ready.unmount();
-    run({ phase: 'relax', second: 0, of: 0, say: say(over) });
+    run({ phase: 'relax', second: 0, of: 0, say: say('over 0') });
     open('/go');
     expect(screen.getByText('Relax')).toBeDefined();
-    expect(screen.getByText(over.en)).toBeDefined();
+    expect(screen.getByText(over)).toBeDefined();
   });
 
   it('leaves out the side at the end, where the last word needs the room', () => {
     const items = two({ both_sides: true });
-    run({ phase: 'relax', second: 0, of: 0, say: say(over) }, {}, { items });
+    run({ phase: 'relax', second: 0, of: 0, say: say('over 0') }, {}, { items });
     open('/go');
-    expect(screen.getByText(over.en)).toBeDefined();
+    expect(screen.getByText(over)).toBeDefined();
     expect(screen.getByText(/first side/).className).toContain('hidden');
   });
 
   it('does not say a word twice where there is no rest', () => {
-    run({ phase: 'relax', second: 0, of: 0, say: [{ say: 'phrase', phrase: lines.relax }] });
+    run({ phase: 'relax', second: 0, of: 0, say: [{ say: 'phrase', phrase: 'relax' }] });
     open('/go');
     expect(screen.getAllByText('Relax')).toHaveLength(1);
   });

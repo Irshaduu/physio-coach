@@ -1,8 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { READY } from '../db';
+import { words as en } from '../text/en';
+import { words as ml } from '../text/ml';
+import { fetchLanguage } from '../text/texts';
 import * as clips from './clips';
 import { textOf } from './index';
-import { lines } from './lines';
 import { FakeAudio, HOLD, mp3, player, TWO, time, voice, words } from './test-phone';
 
 vi.mock('./clips', { spy: true });
@@ -92,29 +94,31 @@ describe('silence', () => {
   it('ends the time to read as well', async () => {
     vi.mocked(clips.soundOf).mockRejectedValue(new Error('no internet'));
     const coach = voice();
-    const said = coach.say([{ say: 'phrase', phrase: lines.safety }]);
+    const said = coach.say([{ say: 'phrase', phrase: 'safety' }]);
     await vi.advanceTimersByTimeAsync(2000);
     coach.silence();
     expect(await time(said)).toBe(0);
   });
 });
 
-it('knows what each line says, in both languages', () => {
+it('knows what each line says, in every language', async () => {
+  await fetchLanguage('ml');
   const quad = READY[0] as (typeof READY)[number];
+  const [english, malayalam] = [en, ml].map((each) => Object.values(each.library.exercises)[0]);
   const mine = { workout_id: 'mine', name: 'Curl', description: 'Slowly', body_part: null };
   const items = [{ ...mine, reps: 1, hold_seconds: 1, rest_seconds: 0 }];
   const says = (line: Parameters<typeof textOf>[0]) =>
     (['en', 'ml'] as const).map((language) => textOf(line, { language, items }));
-  expect(says({ say: 'phrase', phrase: lines.hold })).toEqual(['Hold.', 'പിടിക്കൂ.']);
+  expect(says({ say: 'phrase', phrase: 'hold' })).toEqual(['Hold.', 'പിടിക്കൂ.']);
   expect(says({ say: 'exercise', n: 2 })).toEqual(['Exercise 2.', 'വ്യായാമം 2.']);
-  expect(says({ say: 'exercise', n: 21 })).toEqual([lines.next.en, lines.next.ml]);
+  expect(says({ say: 'exercise', n: 21 })).toEqual([en.coach.lines.next, ml.coach.lines.next]);
   expect(says({ say: 'time', n: 7 })).toEqual(['Number 7.', 'ഏഴാമത്തേത്.']);
   expect(says({ say: 'count', n: 7 })).toEqual(['Seven', 'ഏഴ്']);
   expect(says({ say: 'count', n: 120 })).toEqual(['One twenty', 'നൂറ്റിയിരുപത്']);
-  expect(says({ say: 'name', workout_id: quad.id })).toEqual([quad.name, quad.name_ml]);
+  expect(says({ say: 'name', workout_id: quad.id })).toEqual([english?.name, malayalam?.name]);
   expect(says({ say: 'description', workout_id: quad.id })).toEqual([
-    quad.description,
-    quad.description_ml,
+    english?.description,
+    malayalam?.description,
   ]);
   expect(says({ say: 'name', workout_id: 'mine' })).toEqual(['Curl', 'Curl']); // for the screen
 });

@@ -4,7 +4,7 @@ import { App } from './app';
 import { addReady, goOnAsGuest, openPhone, readList, saveMe } from './db';
 import { putSetting } from './db/schema';
 import { address, backKey, open, own, ready, tap, type } from './screens/test-tools';
-import { ml } from './text/ml';
+import { screens as ml } from './text/ml/screens';
 
 const chin = ready('chin-tuck');
 

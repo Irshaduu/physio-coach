@@ -8,7 +8,7 @@ import { itemsOf, stepsOf } from './steps';
 const BREAK = 10;
 const entry = (name: string, more: Partial<ListEntry> = {}): ListEntry => ({
   workout: {
-    ...{ id: name, name, description: '', name_ml: '', description_ml: '' },
+    ...{ id: name, name, description: '' },
     ...{ body_part: null, photo_url: null, mine: true, suggested: null },
   },
   ...{ reps: 4, hold_seconds: 3, rest_seconds: 2, both_sides: false, photo: null },

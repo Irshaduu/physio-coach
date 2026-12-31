@@ -61,6 +61,7 @@ export default defineConfig(({ mode }) => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,woff2}', 'library/*.svg', 'icons/icon-192.png'],
+          clientsClaim: true, // from the first visit on, before the page is opened again
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/(api|admin|static)\//],
           cleanupOutdatedCaches: true,

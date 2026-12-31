@@ -2,8 +2,8 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { type ListEntry, useList, useSettings } from '../db';
 import { type Cue, type Item, type RunState, secondsLeft } from '../engine';
-import { type Language, useLanguage } from '../text';
-import { loadSounds, textOf } from '../voice';
+import { descriptionOf, type Language, nameOf, useLanguage } from '../text';
+import { loadSounds } from '../voice';
 import { followPlan } from './follow';
 import { getView, getWaiting, look, pause, speakIn, subscribe } from './session';
 import { itemsOf as itemsOfList, stepsOf } from './steps';
@@ -34,11 +34,10 @@ let watching = 0; // how many places show the session
 
 /** Names and descriptions in the language of the screens. */
 function named(items: Item[], language: Language): Item[] {
-  const words = { language, items };
   return items.map((item) => ({
     ...item,
-    name: textOf({ say: 'name', workout_id: item.workout_id }, words),
-    description: textOf({ say: 'description', workout_id: item.workout_id }, words),
+    name: nameOf({ ...item, id: item.workout_id }, language),
+    description: descriptionOf({ ...item, id: item.workout_id }, language),
   }));
 }
 

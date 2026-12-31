@@ -6,10 +6,9 @@ import { afterEach, beforeEach, vi } from 'vitest';
 import type { Line } from '../engine';
 import * as clips from './clips';
 import { createVoice } from './index';
-import { lines } from './lines';
 import type { Words } from './text';
 
-export const HOLD: Line[] = [{ say: 'phrase', phrase: lines.hold }];
+export const HOLD: Line[] = [{ say: 'phrase', phrase: 'hold' }];
 export const TWO: Line[] = [
   { say: 'exercise', n: 3 },
   { say: 'time', n: 1 },

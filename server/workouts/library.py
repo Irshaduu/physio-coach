@@ -20,7 +20,6 @@ class Numbers(TypedDict):
 class Part(TypedDict):
     id: str
     name: str
-    name_ml: str
     position: int
 
 
@@ -31,10 +30,8 @@ class ReadyMade(TypedDict):
     slug: str  # also the name of its picture
     body_part: str
     name: str
-    name_ml: str
     also: str  # what a physiotherapist calls it, such as "Quad set"
     description: str
-    description_ml: str
     suggested: Numbers
 
 
@@ -86,9 +83,7 @@ def load_library() -> None:
                 id=workout["id"],
                 body_part_id=workout["body_part"],
                 name=workout["name"],
-                name_ml=workout["name_ml"],
                 description=workout["description"],
-                description_ml=workout["description_ml"],
                 static_photo=f"/library/{workout['slug']}.svg",
                 **{f"suggested_{key}": value for key, value in workout["suggested"].items()},
             )

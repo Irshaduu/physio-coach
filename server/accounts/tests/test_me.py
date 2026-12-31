@@ -26,7 +26,11 @@ def test_a_name_can_be_taken_away(signed_in: Phone):
     assert signed_in.ask("PATCH", "/me", {"name": ""}).json()["name"] == ""
 
 
-@pytest.mark.parametrize("wrong", [{"name": "x" * 61}, {"language": "de"}, {"daily_goal": 4}])
+def test_a_language_that_only_a_newer_phone_knows(signed_in: Phone):
+    assert signed_in.ask("PATCH", "/me", {"language": "hi"}).json()["language"] == "hi"
+
+
+@pytest.mark.parametrize("wrong", [{"name": "x" * 61}, {"language": "de-AT"}, {"daily_goal": 4}])
 def test_bad_input(signed_in: Phone, wrong: dict[str, Any]):
     answer = signed_in.ask("PATCH", "/me", wrong)
     assert (problem(answer), answer.json()["field"]) == ((422, "invalid"), next(iter(wrong)))

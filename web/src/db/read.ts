@@ -1,9 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Me, SessionTotal, Workout } from '../api/types';
-import { nameOf, phoneLanguage, texts } from '../text/texts';
 import { READY, staticAddress } from './library';
 import { photoAddresses } from './photos';
-import { answers, db, getSetting, type ProblemRow } from './schema';
+import { answers, type Change, db, getSetting } from './schema';
 import type { ListEntry } from './types';
 
 // Screens update by themselves when a table changes. undefined always means: still reading.
@@ -61,18 +60,17 @@ export function useIsNew(): boolean | undefined {
   });
 }
 
+/** Something that the server refused, and the workout that it is about. */
+export type SendingProblem = { id: number; kind: Change['kind']; name: string };
+
 /** What the server does not have yet, and what it refused. */
-export function useSending(): { waiting: number; problems: { id: number; text: string }[] } {
-  const sending = useLiveQuery(async () => {
-    const language = (await getSetting('me'))?.language ?? phoneLanguage();
-    return {
-      waiting: await db.outbox.count(),
-      problems: (await db.problems.filter((row) => !row.read).toArray()).map((row) => ({
-        id: row.seq,
-        text: problemText(row, texts[language]),
-      })),
-    };
-  });
+export function useSending(): { waiting: number; problems: SendingProblem[] } {
+  const sending = useLiveQuery(async () => ({
+    waiting: await db.outbox.count(),
+    problems: (await db.problems.filter((row) => !row.read).toArray()).map(
+      ({ seq, change, name }) => ({ id: seq, kind: change.kind, name }),
+    ),
+  }));
   return sending ?? { waiting: 0, problems: [] };
 }
 
@@ -80,10 +78,9 @@ export function useSending(): { waiting: number; problems: { id: number; text: s
 export function useUndo(): { id: string; name: string; mine: boolean } | null {
   const undo = useLiveQuery(async () => {
     const workout = await db.workouts.filter((each) => !!each.deleted_at).first();
-    const language = (await getSetting('me'))?.language ?? phoneLanguage();
     if (!workout) return null;
     const { id, mine } = workout;
-    return { id, name: nameOf(newest(workout), language), mine };
+    return { id, name: newest(workout).name, mine };
   });
   return undo ?? null;
 }
@@ -133,11 +130,4 @@ export async function readList(): Promise<ListEntry[]> {
       : staticAddress(workout.photo_url);
     return [{ workout, ...numbers, both_sides, photo }];
   });
-}
-
-function problemText({ change, name }: ProblemRow, text: (typeof texts)['en']): string {
-  if (change.kind.startsWith('workout')) return text.problem_workout(name);
-  if (change.kind.startsWith('photo')) return text.problem_photo(name);
-  if (change.kind === 'list') return text.problem_list;
-  return change.kind === 'me' ? text.problem_me : text.problem_session;
 }

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react';
 import { undoDelete, useUndo } from '../db';
-import { useText } from '../text';
+import { nameOf, useLanguage, useText } from '../text';
 import { Words } from './words';
 
 /** For the six seconds in which a deleted workout can come back. */
@@ -9,8 +9,9 @@ export function UndoMessage() {
   return <div role="status">{gone && <Gone key={gone.id} {...gone} />}</div>;
 }
 
-function Gone({ id, name, mine }: { id: string; name: string; mine: boolean }) {
+function Gone({ mine, ...workout }: { id: string; name: string; mine: boolean }) {
   const text = useText();
+  const name = nameOf(workout, useLanguage());
   const undo = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
     const button = undo.current;
@@ -28,7 +29,7 @@ function Gone({ id, name, mine }: { id: string; name: string; mine: boolean }) {
       <button
         ref={undo}
         type="button"
-        onClick={() => void undoDelete(id)}
+        onClick={() => void undoDelete(workout.id)}
         className="min-h-12 flex-none rounded-small px-3 font-semibold underline underline-offset-4"
       >
         <Words>{text.undo}</Words>

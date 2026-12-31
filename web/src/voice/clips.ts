@@ -1,17 +1,8 @@
 /** The recorded sounds that come with the app. scripts/make-voice.py makes them. */
 import { READY } from '../db';
 import type { Item } from '../engine';
-import { type Language, nameOf, workoutDescription } from '../text/texts';
-import {
-  counts,
-  exerciseText,
-  lines,
-  type Phrase,
-  packs,
-  sentences,
-  timeText,
-  VOICES,
-} from './lines';
+import { descriptionOf, type Language, nameOf, wordsOf } from '../text/texts';
+import { counts, exerciseText, PHRASES, phraseText, sentences } from './lines';
 import { within } from './playing';
 
 const FOLDER = `${import.meta.env.BASE_URL}voice/`;
@@ -29,7 +20,7 @@ const USUAL = { exercises: 5, times: 10 };
 const known = new Map<string, Promise<Blob | null>>();
 let wanted: string[] = [];
 let loading: Promise<boolean> | null = null;
-let tidied: Promise<void> | undefined;
+const tidied = new Map<Language, Promise<void>>();
 
 /**
  * The file is named after its voice and what it says, so a changed text can never play its old
@@ -37,7 +28,7 @@ let tidied: Promise<void> | undefined;
  */
 export function clipFile(text: string, language: Language): string {
   let value = 0x811c9dc5;
-  for (const byte of new TextEncoder().encode(`${VOICES[language]}: ${text}`)) {
+  for (const byte of new TextEncoder().encode(`${wordsOf(language).coach.voice}: ${text}`)) {
     value = Math.imul(value ^ byte, 0x01000193) >>> 0;
   }
   return `${language}/${value.toString(16).padStart(8, '0')}.mp3`;
@@ -45,9 +36,9 @@ export function clipFile(text: string, language: Language): string {
 
 /** Everything that has a file. */
 export const spoken = (language: Language): string[] => [
-  ...counts(language),
-  ...sentences(language),
-  ...READY.flatMap((each) => [nameOf(each, language), workoutDescription(each, language)]),
+  ...counts(wordsOf(language).coach),
+  ...sentences(wordsOf(language).coach),
+  ...READY.flatMap((each) => [nameOf(each, language), descriptionOf(each, language)]),
 ];
 
 /**
@@ -72,18 +63,18 @@ function fileOf(file: string): Promise<Blob | null> {
 export function neededFor(language: Language, items: Item[]): string[] {
   const exercises = items.length || USUAL.exercises;
   const times = Math.max(...items.map(({ reps }) => reps), items.length ? 1 : USUAL.times);
-  const upTo = (most: number, text: typeof timeText) =>
-    Array.from({ length: most }, (_, index) => text(index + 1, language));
-  const phrases: Phrase[] = [...Object.values(lines), ...Object.values(packs).flat()];
+  const { coach } = wordsOf(language);
+  const upTo = (most: number, text: (n: number) => string) =>
+    Array.from({ length: most }, (_, index) => text(index + 1));
   const mine = new Set(items.map(({ workout_id }) => workout_id));
   return [
-    ...phrases.map((phrase) => phrase[language]),
-    ...counts(language),
-    ...upTo(exercises, exerciseText),
-    ...upTo(times, timeText),
+    ...PHRASES.map((phrase) => phraseText(phrase, coach)),
+    ...counts(coach),
+    ...upTo(exercises, (n) => exerciseText(n, coach)),
+    ...upTo(times, coach.time),
     ...READY.filter(({ id }) => mine.has(id)).flatMap((each) => [
       nameOf(each, language),
-      workoutDescription(each, language),
+      descriptionOf(each, language),
     ]),
   ];
 }
@@ -95,15 +86,16 @@ export function neededFor(language: Language, items: Item[]): string[] {
 export function loadSounds(language: Language, items: Item[]): Promise<boolean> {
   wanted = neededFor(language, items).map((text) => clipFile(text, language));
   // One that is going on goes on with what is wanted now.
-  loading ??= loadAll().finally(() => {
+  loading ??= loadAll(language).finally(() => {
     loading = null;
   });
   return loading;
 }
 
-async function loadAll(): Promise<boolean> {
-  tidied ??= within(TO_READ, tidyUp(), undefined);
-  await tidied;
+async function loadAll(language: Language): Promise<boolean> {
+  const tidy = tidied.get(language) ?? within(TO_READ, tidyUp(language), undefined);
+  tidied.set(language, tidy);
+  await tidy;
   const all = await Promise.all(Array.from({ length: AT_ONCE }, loadNext));
   return all.every(Boolean);
 }
@@ -118,16 +110,18 @@ async function loadNext(): Promise<boolean> {
   }
 }
 
-/** Throws away what an older version of the app has left on the phone. */
-async function tidyUp(): Promise<void> {
+/**
+ * Throws away what an older version of the app has left on the phone. Those of another language wait until
+ * it is chosen again: the app does not know its words now.
+ */
+async function tidyUp(language: Language): Promise<void> {
   try {
     await caches.delete(OLD);
     const cache = await caches.open(KEPT);
-    const files = new Set(
-      (['en', 'ml'] as const).flatMap((each) => spoken(each).map((text) => clipFile(text, each))),
-    );
+    const files = new Set(spoken(language).map((text) => clipFile(text, language)));
     for (const { url } of await cache.keys()) {
-      if (!files.has(url.split('/').slice(-2).join('/'))) await cache.delete(url);
+      const file = url.split('/').slice(-2).join('/');
+      if (file.startsWith(`${language}/`) && !files.has(file)) await cache.delete(url);
     }
   } catch {
     // Without https there is no such place on the phone.

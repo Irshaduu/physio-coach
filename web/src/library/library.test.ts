@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Numbers } from '../api/types';
 import { LIMITS } from '../db/limits';
-import { en } from '../text/en';
+import { screens as en } from '../text/en/screens';
 import {
   BODY_PARTS,
   EXERCISES,
@@ -18,7 +18,6 @@ const wrong = (isRight: (exercise: Exercise) => boolean) =>
   EXERCISES.filter((exercise) => !isRight(exercise)).map(({ slug }) => slug);
 const twice = (all: string[]) => all.filter((each, index) => all.indexOf(each) !== index);
 const isText = (text: string) => text.trim().length > 0 && text === text.trim();
-const isMalayalam = (text: string) => isText(text) && /[\u0d00-\u0d7f]/.test(text);
 const fits = (numbers: Numbers) =>
   (['reps', 'hold_seconds', 'rest_seconds'] as const).every((key) => {
     const { min, max } = LIMITS[key];
@@ -85,9 +84,7 @@ describe('the parts of the body', () => {
     expect(BODY_PARTS.map(({ position }) => position)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     const used = new Set(EXERCISES.map(({ body_part }) => body_part));
     expect([...used].sort()).toEqual(BODY_PARTS.map(({ id }) => id).sort());
-    expect(BODY_PARTS.every(({ name, name_ml }) => isText(name) && isMalayalam(name_ml))).toBe(
-      true,
-    );
+    expect(BODY_PARTS.every(({ name }) => isText(name))).toBe(true);
   });
 });
 
@@ -105,29 +102,5 @@ describe('the ready sets', () => {
     expect(SETS.every(({ name, note }) => isText(name) && isText(note))).toBe(true);
     const parts = new Set(SETS.map(({ body_part }) => body_part));
     expect([...parts].sort()).toEqual(BODY_PARTS.map(({ id }) => id).sort());
-  });
-});
-
-describe('in Malayalam', () => {
-  it('nothing is missing, and the coach can say it in one breath', () => {
-    const texts = ({ name_ml, description_ml, feel_ml, careful_ml, steps_ml }: Exercise) => [
-      name_ml,
-      description_ml,
-      feel_ml,
-      careful_ml,
-      ...steps_ml,
-    ];
-    expect(wrong((exercise) => texts(exercise).every(isMalayalam))).toEqual([]);
-    expect(wrong(({ steps, steps_ml }) => steps_ml.length === steps.length)).toEqual([]);
-    expect(wrong(({ name_ml }) => name_ml.length <= LIMITS.name)).toEqual([]);
-    expect(wrong(({ description_ml }) => description_ml.length <= LIMITS.description)).toEqual([]);
-    expect(twice(EXERCISES.map(({ name_ml }) => name_ml))).toEqual([]);
-  });
-
-  it('the ready sets have a name and a note, too', () => {
-    const without = SETS.filter(
-      ({ name_ml, note_ml }) => !isMalayalam(name_ml) || !isMalayalam(note_ml),
-    );
-    expect(without.map(({ id }) => id)).toEqual([]);
   });
 });

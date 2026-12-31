@@ -2,6 +2,7 @@
 import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as phone from '../db';
+import { screens as ml } from '../text/ml/screens';
 import { leaveTo } from '../ui/leave';
 import { address, open, own, tap } from './test-tools';
 
@@ -27,6 +28,7 @@ describe('the button', () => {
   it('leaves for Google, in the language of the screens', async () => {
     await phone.saveMe({ language: 'ml' });
     open();
+    await screen.findByRole('button', { name: ml.no_account }); // Google's is the same in every language
     await tap('Continue with Google');
     await waitFor(() =>
       expect(leaveTo).toHaveBeenCalledExactlyOnceWith('/api/auth/google/start?language=ml'),

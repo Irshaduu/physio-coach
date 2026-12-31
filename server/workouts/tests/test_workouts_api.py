@@ -37,8 +37,6 @@ def test_a_new_workout(signed_in: Phone, new_id: uuid.UUID):
         "mine": True,
         "name": "Wrist curl",
         "description": "Slowly.\nTwice a day.",
-        "name_ml": "",
-        "description_ml": "",
         "body_part": None,
         "photo_url": None,
         "suggested": None,

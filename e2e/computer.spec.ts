@@ -1,7 +1,7 @@
 import { devices, expect, type Locator, type Page } from '@playwright/test';
 import { settled, whatIsWrong } from './checks';
 import { test } from './helpers';
-import { type Language, NAMES, texts, wordOf } from './phone';
+import { ALL, type Language, NAMES, texts, wordOf } from './phone';
 import { openState, STATES } from './states';
 
 test.use({
@@ -64,7 +64,7 @@ for (const [width, height, bar] of [
     }) => {
       test.setTimeout(90_000);
       const problems: string[] = [];
-      for (const language of ['en', 'ml'] satisfies Language[]) {
+      for (const language of ALL) {
         const text = texts[language];
         for (const name of SCREENS) {
           const context = await browser.newContext({ baseURL });
@@ -115,16 +115,16 @@ for (const [width, height, bar] of [
       await expect(bar).toBeVisible(); // on a phone only on the main screens
     });
 
-    test('the bar at the side changes the language on every screen, with one click', async ({
-      page,
-    }) => {
+    test('the bar at the side changes the language on every screen', async ({ page }) => {
       await open(page, 'progress');
       const bar = page.getByRole('navigation');
-      await bar.getByRole('button', { name: 'മലയാളം' }).click();
+      await bar.getByRole('button', { name: 'Language: English' }).click();
+      await page.getByRole('button', { name: 'മലയാളം' }).click();
       await expect(page.locator('html')).toHaveAttribute('lang', 'ml');
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(texts.ml.title_progress);
       await page.clock.runFor(1000); // two clicks at once are one
-      await bar.getByRole('button', { name: 'English' }).click();
+      await bar.getByRole('button', { name: 'ഭാഷ: മലയാളം' }).click();
+      await page.getByRole('button', { name: 'English' }).click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(texts.en.title_progress);
     });
   });

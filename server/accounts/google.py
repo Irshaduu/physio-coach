@@ -11,6 +11,7 @@ No script of Google's runs in the app, and Google hears nothing before somebody 
 
 import json
 import logging
+import re
 import secrets
 import time
 from base64 import urlsafe_b64decode, urlsafe_b64encode
@@ -51,6 +52,7 @@ def go(request: HttpRequest) -> HttpResponse:
         return _back_to_the_app("google_refused")
     trip = {name: secrets.token_urlsafe(32) for name in ("state", "nonce", "verifier")}
     challenge = urlsafe_b64encode(sha256(trip["verifier"].encode()).digest())
+    language = request.GET.get("language", "")
     query = {
         "client_id": settings.GOOGLE_CLIENT_ID,
         "redirect_uri": _return_address(request),
@@ -61,7 +63,7 @@ def go(request: HttpRequest) -> HttpResponse:
         "code_challenge": challenge.decode().rstrip("="),
         "code_challenge_method": "S256",
         "prompt": "select_account",  # a family shares its phone
-        "hl": "ml" if request.GET.get("language") == "ml" else "en",
+        "hl": language if re.fullmatch("[a-z]{2}", language) else "en",
     }
     answer = HttpResponseRedirect(f"{ASK}?{urlencode(query)}")
     _keep(answer, TRIP, trip, "Lax")  # it has to come along when Google sends the browser back

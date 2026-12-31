@@ -11,27 +11,18 @@ import neck from '../../../shared/library/neck.json';
 import shoulder from '../../../shared/library/shoulder.json';
 import upperBack from '../../../shared/library/upper-back.json';
 import type { Numbers } from '../api/types';
+import type { ExerciseWords } from '../text/types';
 
 /** While the seconds count: there and back, round and round, or once, slowly. Otherwise it is held. */
 export type Moves = 'back' | 'round' | 'slow';
 
-export type Exercise = {
+/** With its texts in English. Those of the other languages are in src/text. */
+export type Exercise = ExerciseWords & {
   id: string;
   slug: string;
   body_part: string;
-  name: string;
-  name_ml: string;
   /** What physiotherapists call it. */
   also: string;
-  /** Short, because the coach says it. */
-  description: string;
-  description_ml: string;
-  steps: string[];
-  steps_ml: string[];
-  feel: string;
-  feel_ml: string;
-  careful: string;
-  careful_ml: string;
   needs: Need[];
   /** Done with one side and then with the other. */
   sided: boolean;
@@ -54,16 +45,14 @@ type Need =
   | 'wall'
   | 'weight';
 
-export type BodyPart = { id: string; name: string; name_ml: string; position: number };
+export type BodyPart = { id: string; name: string; position: number };
 
 /** Exercises that go well together. */
 export type ExerciseSet = {
   id: string;
   body_part: string;
   name: string;
-  name_ml: string;
   note: string;
-  note_ml: string;
   /** Their slugs, in order. */
   workouts: string[];
 };

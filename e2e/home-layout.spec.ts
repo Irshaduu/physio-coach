@@ -4,22 +4,12 @@ import { WITH_GOOGLE } from '../web/src/text/names';
 import { nameOf } from '../web/src/text/texts';
 import { holdClock, resize, SIZES, whatIsWrong } from './checks';
 import { test } from './helpers';
-import {
-  coach,
-  exercise,
-  type Language,
-  NAMES,
-  phase,
-  phone,
-  run,
-  type State,
-  texts,
-} from './phone';
+import { ALL, coach, exercise, NAMES, phase, phone, run, type State, texts } from './phone';
 import { openState, STATES } from './states';
 
 test.use({ viewport: { width: 360, height: 640 }, timezoneId: 'UTC', serviceWorkers: 'block' });
 
-for (const language of ['en', 'ml'] satisfies Language[]) {
+for (const language of ALL) {
   test(`the first page shows everything at once, on every screen: ${language}`, async ({
     page,
   }) => {
@@ -51,7 +41,9 @@ test('Malayalam in a pause: the session goes on in it, where it was', async ({ p
     ready: ['chin-tuck'],
   });
   await page.getByRole('button', { name: en.pause }).click();
-  await page.locator('main').getByRole('button', { name: 'മലയാളം' }).click();
+  await page.locator('main').getByRole('button', { name: 'Language: English' }).click();
+  await page.getByRole('button', { name: 'മലയാളം' }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: ml.paused })).toBeVisible();
   await page.clock.runFor(20_000); // nothing goes on
   await page.getByRole('button', { name: ml.continue }).click();
@@ -67,7 +59,7 @@ test('Malayalam in a pause: the session goes on in it, where it was', async ({ p
 const isUpright = ([width, height]: readonly [number, number]) =>
   height > width && !(width >= 992 && height >= 480);
 
-for (const language of ['en', 'ml'] satisfies Language[]) {
+for (const language of ALL) {
   test(`Start, Pause and Continue are at the same place, and nothing scrolls: ${language}`, async ({
     page,
   }) => {
@@ -147,7 +139,7 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
 
 /** The message is there for six seconds only, so nobody may have to look for it. */
 for (const name of ['home undo', 'home empty undo', 'plan undo', 'exercise undo']) {
-  for (const language of ['en', 'ml'] satisfies Language[]) {
+  for (const language of ALL) {
     test(`Undo is in sight on every screen: ${name}, ${language}`, async ({ page }) => {
       const { undo } = texts[language];
       await openState(page, language, STATES.find((each) => each.name === name) as State);

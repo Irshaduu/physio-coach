@@ -5,26 +5,16 @@
       "id": "777501d2-4e39-5a5b-bb19-89f133b9133f",
       "slug": "pelvic-tilt",
       "name": "Flatten your back",
-      "name_ml": "നടുവ് നിലത്തേക്ക് അമർത്തൽ",
       "also": "Pelvic tilt",
       "description": "Lie on your back with your knees bent. Pull your belly in and press your lower back flat to the floor.",
-      "description_ml": "മുട്ടുകൾ മടക്കി മലർന്നു കിടക്കുക. വയറ് ഉള്ളിലേക്ക് വലിച്ച് നടുവ് നിലത്തോട് ചേർത്ത് അമർത്തുക.",
       "steps": [
         "Lie on your back with your knees bent and your feet flat.",
         "Pull your belly in gently.",
         "Press your lower back flat to the floor.",
         "Hold it and breathe, then let go."
       ],
-      "steps_ml": [
-        "മുട്ടുകൾ മടക്കി, പാദങ്ങൾ നിലത്തു വെച്ച് മലർന്നു കിടക്കുക.",
-        "വയറ് പതുക്കെ ഉള്ളിലേക്ക് വലിക്കുക.",
-        "നടുവ് നിലത്തോട് ചേർത്ത് അമർത്തുക.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ അയച്ചിടുക."
-      ],
       "feel": "Your belly muscles work. Your lower back gets loose.",
-      "feel_ml": "വയറിലെ പേശികൾ മുറുകും. നടുവിന് അയവ് വരും.",
       "careful": "Do not hold your breath. Do not push with your feet.",
-      "careful_ml": "ശ്വാസം പിടിച്ചു വെക്കരുത്. പാദങ്ങൾ കൊണ്ട് തള്ളരുത്.",
       "needs": ["mat"],
       "sided": false,
       "suggested": {
@@ -38,26 +28,16 @@
       "id": "af6bcc2e-b4d1-5165-ad2c-e866c627cfe8",
       "slug": "knee-to-chest",
       "name": "One knee to your chest",
-      "name_ml": "ഒരു മുട്ട് നെഞ്ചിലേക്ക്",
       "also": "Single knee to chest stretch",
       "description": "Lie on your back with your knees bent. Take one knee with both hands and pull it gently to your chest.",
-      "description_ml": "മുട്ടുകൾ മടക്കി മലർന്നു കിടക്കുക. ഒരു മുട്ട് രണ്ട് കൈകൊണ്ടും പിടിച്ച് പതുക്കെ നെഞ്ചിലേക്ക് വലിക്കുക.",
       "steps": [
         "Lie on your back with your knees bent and your feet flat.",
         "Take one knee with both hands.",
         "Pull it gently to your chest. The other foot stays on the floor.",
         "Hold it and breathe, then lower the leg."
       ],
-      "steps_ml": [
-        "മുട്ടുകൾ മടക്കി, പാദങ്ങൾ നിലത്തു വെച്ച് മലർന്നു കിടക്കുക.",
-        "ഒരു മുട്ട് രണ്ട് കൈകൊണ്ടും പിടിക്കുക.",
-        "അത് പതുക്കെ നെഞ്ചിലേക്ക് വലിക്കുക. മറ്റേ പാദം നിലത്തുതന്നെ ഇരിക്കണം.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ കാൽ താഴ്ത്തുക."
-      ],
       "feel": "A stretch in your lower back and your buttock.",
-      "feel_ml": "നടുവിലും നിതംബത്തിലും ഒരു വലിച്ചിൽ.",
       "careful": "Not after a hip replacement, unless your physiotherapist says yes. Hold behind the thigh if your knee hurts.",
-      "careful_ml": "ഇടുപ്പ് മാറ്റിവെച്ചവർ ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം ചെയ്യുക. മുട്ടിന് വേദനയുണ്ടെങ്കിൽ തുടയുടെ പിന്നിൽ പിടിക്കുക.",
       "needs": ["mat"],
       "sided": true,
       "suggested": {
@@ -71,26 +51,16 @@
       "id": "e6dbb8c8-882f-519b-b7ce-a1375159cbe9",
       "slug": "knees-to-chest",
       "name": "Both knees to your chest",
-      "name_ml": "രണ്ട് മുട്ടും നെഞ്ചിലേക്ക്",
       "also": "Double knee to chest stretch",
       "description": "Lie on your back. Bring one knee to your chest, then the other one. Hold both and pull them gently to you.",
-      "description_ml": "മലർന്നു കിടക്കുക. ആദ്യം ഒരു മുട്ടും പിന്നെ മറ്റേ മുട്ടും നെഞ്ചിലേക്ക് കൊണ്ടുവരിക. രണ്ടും പിടിച്ച് പതുക്കെ അടുത്തേക്ക് വലിക്കുക.",
       "steps": [
         "Lie on your back with your knees bent.",
         "Bring one knee to your chest, and then the other one.",
         "Hold them with your hands and pull them gently to you.",
         "Hold it and breathe. Lower one leg after the other."
       ],
-      "steps_ml": [
-        "മുട്ടുകൾ മടക്കി മലർന്നു കിടക്കുക.",
-        "ആദ്യം ഒരു മുട്ടും പിന്നെ മറ്റേ മുട്ടും നെഞ്ചിലേക്ക് കൊണ്ടുവരിക.",
-        "രണ്ടും കൈകൾ കൊണ്ട് പിടിച്ച് പതുക്കെ അടുത്തേക്ക് വലിക്കുക.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ കാലുകൾ ഓരോന്നായി താഴ്ത്തുക."
-      ],
       "feel": "A stretch in your lower back.",
-      "feel_ml": "നടുവിൽ ഒരു വലിച്ചിൽ.",
       "careful": "Your head stays on the floor. Do not do it after a hip replacement, or if your bones are thin (osteoporosis), unless your physiotherapist says yes.",
-      "careful_ml": "തല നിലത്തുതന്നെ ഇരിക്കണം. ഇടുപ്പ് മാറ്റിവെച്ചവരും എല്ലിന് ബലക്കുറവ് (ഓസ്റ്റിയോപൊറോസിസ്) ഉള്ളവരും ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം ചെയ്യുക.",
       "needs": ["mat"],
       "sided": false,
       "suggested": {
@@ -104,26 +74,16 @@
       "id": "d3b2b238-8739-50f1-8427-0fb8e47fa37f",
       "slug": "knee-rolls",
       "name": "Roll your knees to the side",
-      "name_ml": "മുട്ടുകൾ വശങ്ങളിലേക്ക് ചെരിക്കൽ",
       "also": "Lower trunk rotation",
       "description": "Lie on your back with your knees bent and together. Let both knees roll slowly to one side, then to the other side.",
-      "description_ml": "മുട്ടുകൾ മടക്കി ചേർത്തു വെച്ച് മലർന്നു കിടക്കുക. രണ്ട് മുട്ടും പതുക്കെ ഒരു വശത്തേക്ക് ചെരിക്കുക, പിന്നെ മറ്റേ വശത്തേക്ക്.",
       "steps": [
         "Lie on your back, knees bent and together. Your arms lie out to the sides.",
         "Let both knees roll slowly to one side.",
         "Bring them back, and let them roll to the other side.",
         "Your shoulders stay on the floor."
       ],
-      "steps_ml": [
-        "മുട്ടുകൾ മടക്കി ചേർത്തു വെച്ച് മലർന്നു കിടക്കുക. കൈകൾ വശങ്ങളിലേക്ക് നീട്ടി വെക്കുക.",
-        "രണ്ട് മുട്ടും പതുക്കെ ഒരു വശത്തേക്ക് ചെരിക്കുക.",
-        "തിരികെ കൊണ്ടുവന്ന് മറ്റേ വശത്തേക്ക് ചെരിക്കുക.",
-        "തോളുകൾ നിലത്തുതന്നെ ഇരിക്കണം."
-      ],
       "feel": "A soft stretch in your lower back and at your sides.",
-      "feel_ml": "നടുവിലും വശങ്ങളിലും നേരിയ വലിച്ചിൽ.",
       "careful": "Roll only as far as it feels good. Not after a hip replacement or a back operation, unless your physiotherapist says yes.",
-      "careful_ml": "ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്നത്ര മാത്രം ചെരിക്കുക. ഇടുപ്പ് മാറ്റിവെച്ചവരും നട്ടെല്ലിനോ നടുവിനോ ഓപ്പറേഷൻ കഴിഞ്ഞവരും ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം ചെയ്യുക.",
       "needs": ["mat"],
       "sided": false,
       "moves": "back",
@@ -138,26 +98,16 @@
       "id": "36a9a2e9-d38a-52b0-a26f-e94a7ac58c01",
       "slug": "bridge",
       "name": "Bridge",
-      "name_ml": "പാലം പോലെ അരക്കെട്ട് ഉയർത്തൽ",
       "also": "Hip bridge (glute bridge)",
       "description": "Lie on your back with your knees bent. Squeeze your buttocks and lift your hips, until your body makes a straight line from shoulders to knees.",
-      "description_ml": "മുട്ടുകൾ മടക്കി മലർന്നു കിടക്കുക. നിതംബം മുറുക്കി അരക്കെട്ട് ഉയർത്തുക. തോൾ മുതൽ മുട്ട് വരെ ശരീരം ഒരേ വരയിൽ വരണം.",
       "steps": [
         "Lie on your back with your knees bent and your feet flat.",
         "Squeeze your buttocks.",
         "Lift your hips until shoulders, hips and knees make a line.",
         "Hold it and breathe, then lower your hips slowly."
       ],
-      "steps_ml": [
-        "മുട്ടുകൾ മടക്കി, പാദങ്ങൾ നിലത്തു വെച്ച് മലർന്നു കിടക്കുക.",
-        "നിതംബം മുറുക്കിപ്പിടിക്കുക.",
-        "തോളും അരക്കെട്ടും മുട്ടും ഒരേ വരയിൽ വരുന്നതു വരെ അരക്കെട്ട് ഉയർത്തുക.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ അരക്കെട്ട് പതുക്കെ താഴ്ത്തുക."
-      ],
       "feel": "Your buttocks and the back of your thighs work.",
-      "feel_ml": "നിതംബത്തിലെയും തുടയുടെ പിൻഭാഗത്തെയും പേശികൾ മുറുകും.",
       "careful": "Do not lift so high that your back bends. Do not hold your breath.",
-      "careful_ml": "നടുവ് വളയുന്നത്ര ഉയർത്തരുത്. ശ്വാസം പിടിച്ചു വെക്കരുത്.",
       "needs": ["mat"],
       "sided": false,
       "suggested": {
@@ -171,26 +121,16 @@
       "id": "6b5f3e0e-543d-575b-8add-e5d79ff6fe53",
       "slug": "bird-dog",
       "name": "Bird dog",
-      "name_ml": "മുട്ടുകുത്തി കൈയും കാലും നീട്ടൽ",
       "also": "Opposite arm and leg lift",
       "description": "Kneel on your hands and knees. Stretch one arm to the front and the opposite leg to the back. Keep your back still, like a table.",
-      "description_ml": "കൈകളും മുട്ടുകളും നിലത്തു കുത്തി നിൽക്കുക. ഒരു കൈ മുന്നോട്ടും എതിർവശത്തെ കാൽ പിന്നോട്ടും നീട്ടുക. പുറം ഒരു മേശ പോലെ അനങ്ങാതെ പിടിക്കുക.",
       "steps": [
         "Kneel on your hands and knees. Keep your back flat.",
         "Stretch one leg back, and the opposite arm to the front.",
         "Hold it. Your back does not move.",
         "Come back slowly."
       ],
-      "steps_ml": [
-        "കൈകളും മുട്ടുകളും നിലത്തു കുത്തി നിൽക്കുക. പുറം നിരപ്പായിരിക്കണം.",
-        "ഒരു കാൽ പിന്നോട്ടും എതിർവശത്തെ കൈ മുന്നോട്ടും നീട്ടുക.",
-        "അങ്ങനെ പിടിക്കുക. പുറം അനങ്ങരുത്.",
-        "പതുക്കെ തിരികെ വരിക."
-      ],
       "feel": "Your back, your belly and your buttock work together.",
-      "feel_ml": "പുറത്തെയും വയറിലെയും നിതംബത്തിലെയും പേശികൾ ഒരുമിച്ച് മുറുകും.",
       "careful": "Do not lift the leg higher than your back. If it is hard, lift only the leg at first. After a knee replacement, ask before you kneel.",
-      "careful_ml": "കാൽ പുറത്തിന്റെ നിരപ്പിനു മുകളിലേക്ക് ഉയർത്തരുത്. ബുദ്ധിമുട്ടാണെങ്കിൽ ആദ്യം കാൽ മാത്രം നീട്ടുക. മുട്ട് മാറ്റിവെച്ചവർ മുട്ടുകുത്തുന്നതിനു മുമ്പ് ഡോക്ടറോട് ചോദിക്കുക.",
       "needs": ["mat"],
       "sided": true,
       "suggested": {
@@ -204,26 +144,16 @@
       "id": "8de68fa7-60d6-573a-9e7c-41ac469b4360",
       "slug": "press-up-back",
       "name": "Press your chest up",
-      "name_ml": "കമിഴ്ന്നു കിടന്ന് നെഞ്ച് ഉയർത്തൽ",
       "also": "Prone press-up",
       "description": "Lie on your front with your hands beside your shoulders. Press your chest up with your arms. Your hips stay on the floor.",
-      "description_ml": "കൈകൾ തോളിനടുത്തു വെച്ച് കമിഴ്ന്നു കിടക്കുക. കൈകൾ ഊന്നി നെഞ്ച് ഉയർത്തുക. ഇടുപ്പ് നിലത്തുതന്നെ ഇരിക്കണം.",
       "steps": [
         "Lie on your front. Put your hands beside your shoulders.",
         "Press your chest up slowly with your arms.",
         "Your hips stay on the floor. Your back is loose.",
         "Hold it, then go down slowly."
       ],
-      "steps_ml": [
-        "കമിഴ്ന്നു കിടക്കുക. കൈകൾ തോളിനടുത്തു വെക്കുക.",
-        "കൈകൾ ഊന്നി നെഞ്ച് പതുക്കെ ഉയർത്തുക.",
-        "ഇടുപ്പ് നിലത്തുതന്നെ ഇരിക്കണം. നടുവ് അയച്ചിടുക.",
-        "അങ്ങനെ പിടിക്കുക. പിന്നെ പതുക്കെ താഴേക്ക് വരിക."
-      ],
       "feel": "Your lower back bends back. You feel a light pressure there.",
-      "feel_ml": "നടുവ് പിന്നോട്ട് വളയും. അവിടെ ചെറുതായി അമരുന്നതുപോലെ തോന്നും.",
       "careful": "Stop if pain goes down into your leg.",
-      "careful_ml": "വേദന കാലിലേക്ക് ഇറങ്ങിയാൽ നിർത്തുക.",
       "needs": ["mat"],
       "sided": false,
       "suggested": {
@@ -237,26 +167,16 @@
       "id": "3e2e9023-54df-52d0-9c8d-fc940463555e",
       "slug": "child-pose",
       "name": "Child's pose",
-      "name_ml": "മുട്ടുകുത്തി മുന്നോട്ട് കുനിയൽ",
       "also": "Kneeling back stretch",
       "description": "Kneel and sit back on your heels. Bend forward and stretch your arms out on the floor in front of you.",
-      "description_ml": "മുട്ടുകുത്തി ഉപ്പൂറ്റിയിൽ ഇരിക്കുക. മുന്നോട്ട് കുനിഞ്ഞ് കൈകൾ നിലത്തു നീട്ടി വെക്കുക.",
       "steps": [
         "Kneel on your hands and knees.",
         "Sit back slowly, towards your heels.",
         "Let your arms stretch out in front of you, and your head sink.",
         "Hold it and breathe deeply."
       ],
-      "steps_ml": [
-        "കൈകളും മുട്ടുകളും നിലത്തു കുത്തി നിൽക്കുക.",
-        "പതുക്കെ പിന്നോട്ട് നീങ്ങി ഉപ്പൂറ്റിയിലേക്ക് ഇരിക്കുക.",
-        "കൈകൾ മുന്നോട്ട് നീട്ടുക, തല താഴ്ന്നു കിടക്കട്ടെ.",
-        "അങ്ങനെ ഇരുന്ന് ദീർഘമായി ശ്വസിക്കുക."
-      ],
       "feel": "A long stretch in your back and under your arms.",
-      "feel_ml": "പുറം മുഴുവനും കക്ഷത്തിനു താഴെയും ഒരു വലിച്ചിൽ.",
       "careful": "Put a pillow on your heels if your knees or your ankles hurt. After a hip or knee replacement, or if your bones are thin (osteoporosis), ask your physiotherapist first.",
-      "careful_ml": "മുട്ടിനോ കണങ്കാലിനോ വേദനയുണ്ടെങ്കിൽ ഉപ്പൂറ്റിയിൽ തലയണ വെക്കുക. ഇടുപ്പോ മുട്ടോ മാറ്റിവെച്ചവരും എല്ലിന് ബലക്കുറവ് (ഓസ്റ്റിയോപൊറോസിസ്) ഉള്ളവരും ആദ്യം ഫിസിയോതെറാപ്പിസ്റ്റിനോട് ചോദിക്കുക.",
       "needs": ["mat"],
       "sided": false,
       "suggested": {
@@ -270,26 +190,16 @@
       "id": "bcd6525e-13a9-5830-84b0-efaffae57c13",
       "slug": "dead-bug",
       "name": "Lower one arm and one leg",
-      "name_ml": "മലർന്നു കിടന്ന് കൈയും കാലും താഴ്ത്തൽ",
       "also": "Dead bug",
       "description": "Lie on your back, arms up, knees over your hips. Lower one arm back and stretch the opposite leg. Your back stays flat on the floor.",
-      "description_ml": "മലർന്നു കിടന്ന് കൈകൾ മുകളിലേക്ക് ഉയർത്തുക. മുട്ടുകൾ മടക്കി ഇടുപ്പിനു നേരെ മുകളിൽ പിടിക്കുക. ഒരു കൈ തലയ്ക്കു പിന്നിലേക്ക് താഴ്ത്തുക, എതിർവശത്തെ കാൽ നീട്ടുക. നടുവ് നിലത്തോട് ചേർന്നിരിക്കണം.",
       "steps": [
         "Lie on your back. Arms point to the ceiling, knees are over your hips.",
         "Press your lower back flat to the floor.",
         "Lower one arm back, and stretch the opposite leg out over the floor.",
         "Hold it, then come back."
       ],
-      "steps_ml": [
-        "മലർന്നു കിടക്കുക. കൈകൾ മുകളിലേക്ക് ഉയർത്തുക. മുട്ടുകൾ മടക്കി ഇടുപ്പിനു നേരെ മുകളിൽ പിടിക്കുക.",
-        "നടുവ് നിലത്തോട് ചേർത്ത് അമർത്തുക.",
-        "ഒരു കൈ തലയ്ക്കു പിന്നിലേക്ക് താഴ്ത്തുക. എതിർവശത്തെ കാൽ നിലത്തു തൊടാതെ നീട്ടുക.",
-        "അങ്ങനെ പിടിക്കുക. പിന്നെ തിരികെ കൊണ്ടുവരിക."
-      ],
       "feel": "Your belly muscles work.",
-      "feel_ml": "വയറിലെ പേശികൾ മുറുകും.",
       "careful": "If your back lifts up, do not lower the leg so far.",
-      "careful_ml": "നടുവ് നിലത്തുനിന്ന് പൊങ്ങുന്നുണ്ടെങ്കിൽ കാൽ അത്ര താഴ്ത്തേണ്ട.",
       "needs": ["mat"],
       "sided": true,
       "suggested": {
@@ -303,26 +213,16 @@
       "id": "2d05021d-23ff-51d0-9443-992727e54cc8",
       "slug": "side-plank",
       "name": "Side plank on your knees",
-      "name_ml": "ചെരിഞ്ഞു കിടന്ന് അരക്കെട്ട് ഉയർത്തൽ",
       "also": "Side bridge",
       "description": "Lie on your side with your knees bent. Lean on your forearm. Lift your hips, so that your body makes a line from head to knees.",
-      "description_ml": "മുട്ടുകൾ മടക്കി ഒരു വശം ചെരിഞ്ഞു കിടക്കുക. കൈമുട്ടും കൈത്തണ്ടയും ഊന്നി അരക്കെട്ട് ഉയർത്തുക. തല മുതൽ മുട്ട് വരെ ശരീരം ഒരേ വരയിൽ വരണം.",
       "steps": [
         "Lie on your side with your knees bent. Lean on your forearm.",
         "Your elbow is under your shoulder.",
         "Lift your hips off the floor.",
         "Hold a straight line from your head to your knees. Breathe."
       ],
-      "steps_ml": [
-        "മുട്ടുകൾ മടക്കി ഒരു വശം ചെരിഞ്ഞു കിടക്കുക. കൈമുട്ടും കൈത്തണ്ടയും നിലത്ത് ഊന്നുക.",
-        "കൈമുട്ട് തോളിനു നേരെ താഴെ വരണം.",
-        "അരക്കെട്ട് നിലത്തുനിന്ന് ഉയർത്തുക.",
-        "തല മുതൽ മുട്ട് വരെ ശരീരം ഒരേ വരയിൽ പിടിച്ച് ശ്വസിക്കുക."
-      ],
       "feel": "The side of your belly works.",
-      "feel_ml": "വയറിന്റെ വശത്തെ പേശികൾ മുറുകും.",
       "careful": "Do not do this exercise if the shoulder that you lean on hurts.",
-      "careful_ml": "ഭാരം താങ്ങുന്ന തോളിന് വേദനയുണ്ടെങ്കിൽ ഇത് ചെയ്യരുത്.",
       "needs": ["mat"],
       "sided": true,
       "suggested": {
@@ -336,26 +236,16 @@
       "id": "5b954de0-ea55-5c18-8c8d-4a86939f46b9",
       "slug": "plank",
       "name": "Plank on your forearms",
-      "name_ml": "കൈമുട്ട് ഊന്നിയുള്ള പ്ലാങ്ക്",
       "also": "Front plank",
       "description": "Lie on your front and lean on your forearms. Lift your body, so that it makes a straight line from head to heels.",
-      "description_ml": "കമിഴ്ന്നു കിടന്ന് കൈമുട്ടുകളും കൈത്തണ്ടകളും നിലത്ത് ഊന്നുക. തല മുതൽ ഉപ്പൂറ്റി വരെ ഒരേ വരയിൽ വരുന്ന വിധത്തിൽ ശരീരം ഉയർത്തുക.",
       "steps": [
         "Lie on your front. Put your elbows under your shoulders.",
         "Put your toes on the floor and lift your body.",
         "Make a straight line from your head to your heels.",
         "Hold it and keep breathing."
       ],
-      "steps_ml": [
-        "കമിഴ്ന്നു കിടക്കുക. കൈമുട്ടുകൾ തോളിനു താഴെ വെക്കുക.",
-        "കാൽവിരലുകൾ നിലത്തു കുത്തി ശരീരം ഉയർത്തുക.",
-        "തല മുതൽ ഉപ്പൂറ്റി വരെ ശരീരം ഒരേ വരയിൽ പിടിക്കുക.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിച്ചുകൊണ്ടിരിക്കുക."
-      ],
       "feel": "Your belly, your back and your shoulders work.",
-      "feel_ml": "വയറിലെയും പുറത്തെയും തോളിലെയും പേശികൾ മുറുകും.",
       "careful": "Do not let your back hang down. It is easier with your knees on the floor.",
-      "careful_ml": "നടുവ് താഴേക്ക് തൂങ്ങരുത്. മുട്ടുകൾ നിലത്തു കുത്തിയാൽ എളുപ്പമാകും.",
       "needs": ["mat"],
       "sided": false,
       "suggested": {
@@ -369,26 +259,16 @@
       "id": "2bdcf828-d818-5004-8a1c-538fadddd79c",
       "slug": "standing-back-bend",
       "name": "Bend back while standing",
-      "name_ml": "നിന്നുകൊണ്ട് പിന്നോട്ട് വളയൽ",
       "also": "Standing back extension",
       "description": "Stand with your hands on your lower back. Bend slowly back over your hands. Keep your knees straight.",
-      "description_ml": "കൈകൾ നടുവിൽ വെച്ച് നിൽക്കുക. കൈകൾ കൊണ്ട് നടുവ് താങ്ങി പതുക്കെ പിന്നോട്ട് വളയുക. മുട്ടുകൾ മടക്കരുത്.",
       "steps": [
         "Stand with your feet apart. Put your hands on your lower back.",
         "Bend slowly back over your hands.",
         "Your knees stay straight.",
         "Hold it for a moment, then come up again."
       ],
-      "steps_ml": [
-        "കാലുകൾ അകറ്റി നിൽക്കുക. കൈകൾ നടുവിൽ വെക്കുക.",
-        "കൈകൾ കൊണ്ട് നടുവ് താങ്ങി പതുക്കെ പിന്നോട്ട് വളയുക.",
-        "മുട്ടുകൾ നിവർന്നുതന്നെ ഇരിക്കണം.",
-        "ഒരു നിമിഷം അങ്ങനെ നിൽക്കുക. പിന്നെ നേരെ നിൽക്കുക."
-      ],
       "feel": "Your lower back bends back. You feel a light pressure there.",
-      "feel_ml": "നടുവ് പിന്നോട്ട് വളയും. അവിടെ ചെറുതായി അമരുന്നതുപോലെ തോന്നും.",
       "careful": "Stand near a wall if you feel unsteady. Stop if pain goes down into your leg.",
-      "careful_ml": "ബാലൻസ് കുറവാണെങ്കിൽ ചുമരിനടുത്ത് നിൽക്കുക. വേദന കാലിലേക്ക് ഇറങ്ങിയാൽ നിർത്തുക.",
       "needs": [],
       "sided": false,
       "suggested": {

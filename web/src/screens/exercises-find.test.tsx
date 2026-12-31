@@ -1,16 +1,9 @@
 /** Finding exercises: on the map of the body, in the row of parts, and by searching. */
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { addReady, goOnAsGuest, openPhone, readList } from '../db';
-import {
-  BODY_PARTS,
-  type BodyPart,
-  EXERCISES,
-  type Exercise,
-  type ExerciseSet,
-  SETS,
-} from '../library';
-import { ml } from '../text/ml';
+import { addReady, goOnAsGuest, openPhone, readList, saveMe } from '../db';
+import { BODY_PARTS, EXERCISES, type Exercise, type ExerciseSet, SETS } from '../library';
+import { nameOf } from '../text';
 import {
   address,
   backKey,
@@ -156,21 +149,29 @@ describe('a part of the body', () => {
 
 describe('searching', () => {
   const towels = EXERCISES.filter(({ needs }) => needs.includes('towel'));
-  const neck = BODY_PARTS[0] as BodyPart;
 
   it.each([
     ['its name', chin.name, [chin]],
     ['what physiotherapists call it', chin.also, [chin]],
     ['a thing that it needs', 'towel', towels],
-    ['a thing, in Malayalam', ml.need.towel, towels],
     ['a part of the body', 'neck', ofPart('neck')],
-    ['a part of the body, in Malayalam', neck.name_ml, ofPart('neck')],
   ])('finds an exercise by %s', async (_, words, wanted) => {
     open('/exercises?part=hip');
     await type('Search', ` ${words} `);
     await waitFor(() => expect(cards()).toEqual(expect.arrayContaining(names(wanted))));
     expect(cards().length).toBeLessThan(EXERCISES.length / 2);
     expect(screen.getByText(new RegExp(`^${cards().length} exercises?$`))).toBeDefined();
+  });
+
+  it('finds an exercise by a word of the language of the app, and still by an English one', async () => {
+    await saveMe({ language: 'ml' });
+    open('/exercises');
+    for (const word of ['തോർത്ത്', 'towel']) {
+      fireEvent.change(await screen.findByLabelText('തിരയാം'), { target: { value: word } });
+      const wanted = towels.map((each) => nameOf(each, 'ml'));
+      await waitFor(() => expect(cards()).toEqual(expect.arrayContaining(wanted)));
+      expect(cards().length).toBeLessThan(EXERCISES.length / 2);
+    }
   });
 
   it('shows the ready sets first when somebody looks for a part of the body', async () => {

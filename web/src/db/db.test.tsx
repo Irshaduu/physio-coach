@@ -50,10 +50,15 @@ describe('a new person', () => {
     expect(await getSetting('me')).toMatchObject({ is_guest: true, daily_goal: 1, language: 'en' });
   });
 
-  it('starts in Malayalam when the phone is in Malayalam', async () => {
-    vi.spyOn(navigator, 'language', 'get').mockReturnValue('ml-IN');
+  it.each([
+    ['ml', ['ml-IN', 'en-IN']],
+    ['ml', ['ta-IN', 'ml', 'en']], // the first one that the app has
+    ['en', ['en-IN', 'ml-IN']],
+    ['en', ['de-AT']],
+  ])('starts in %s when the phone speaks %j', async (language, languages) => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(languages);
     await openPhone();
-    expect((await getSetting('me'))?.language).toBe('ml');
+    expect((await getSetting('me'))?.language).toBe(language);
   });
 });
 

@@ -2,12 +2,23 @@ import { expect, type Page } from '@playwright/test';
 import type { Numbers } from '../web/src/api/types';
 import { db } from '../web/src/db/schema';
 import { EXERCISES, type Exercise, picturePath } from '../web/src/library';
+import { words as en } from '../web/src/text/en';
+import { ALL, type Language } from '../web/src/text/languages';
+import { words as ml } from '../web/src/text/ml';
 import { WITH_GOOGLE } from '../web/src/text/names';
-import { type Language, type Texts, texts } from '../web/src/text/texts';
+import { learn, type Texts } from '../web/src/text/texts';
+import type { LanguageFile } from '../web/src/text/types';
 
 /** A phone filled for the tests of single screens, and the coach on it. */
 
-export { type Language, texts };
+/** The tests have the words of all languages at once. The compiler says when one is missing here. */
+const FILES: Record<Language, LanguageFile> = { en, ml };
+for (const language of ALL) learn(language, FILES[language]);
+const of = <T>(what: (file: LanguageFile, language: Language) => T) =>
+  Object.fromEntries(ALL.map((each) => [each, what(FILES[each], each)])) as Record<Language, T>;
+
+export { ALL, type Language };
+export const texts = of(({ screens }) => screens);
 export type Tools = { page: Page; text: Texts; language: Language };
 type Word =
   { [Key in keyof Texts]: Texts[Key] extends string ? Key : never }[keyof Texts] | 'with_google';
@@ -23,14 +34,13 @@ export type State = {
 };
 
 /** The longest step that is still allowed as a name. */
-const LONG_NAME = EXERCISES.flatMap(({ steps_ml }) => steps_ml)
-  .filter((step) => step.length <= 80)
-  .reduce((longest, step) => (step.length > longest.length ? step : longest));
+const longName = ({ library }: LanguageFile) =>
+  Object.values(library.exercises)
+    .flatMap(({ steps }) => steps)
+    .filter((step) => step.length <= 80)
+    .reduce((longest, step) => (step.length > longest.length ? step : longest));
 /** What somebody called their own exercises: a short name and a long one. */
-export const NAMES = {
-  en: ['Wrist curl', 'Straighten both knees slowly while sitting on the edge of the bed'],
-  ml: [texts.ml.name_example, LONG_NAME],
-};
+export const NAMES = of((file) => [file.screens.name_example, longName(file)]);
 export const ME = {
   id: 0,
   username: null as string | null,
@@ -128,8 +138,6 @@ export async function phone(
     name,
     description: texts[language].how_example,
     mine: true,
-    name_ml: '',
-    description_ml: '',
     body_part: index ? 'knee' : null,
     photo_url: null,
     suggested: null,
@@ -171,6 +179,8 @@ export async function phone(
   await page.addInitScript(fill, { version: db.verno * 10, tables: TABLES, rows });
   await page.addInitScript(googleIsOn);
   await page.goto(address);
+  // Only the tables know the language here. The app reads them, and then it gets the words.
+  await expect(page.locator('html')).toHaveAttribute('lang', language);
   await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
 }
 

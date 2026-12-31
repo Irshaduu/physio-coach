@@ -1,8 +1,8 @@
-import { lines } from '../voice/lines';
-import type { Texts } from './texts';
+import type { Texts } from '../types';
+import { coach } from './coach';
 
 /** Every text on the screen, in Malayalam. */
-export const ml: Texts = {
+export const screens: Texts = {
   tab_home: 'Home',
   tab_exercises: 'വ്യായാമം',
   tab_progress: 'Progress',
@@ -235,7 +235,7 @@ export const ml: Texts = {
   look_light: 'Light',
   look_auto: 'Auto',
   about: 'ആപ്പിനെയും സ്വകാര്യതയെയും കുറിച്ച്',
-  about_safety: lines.safety.ml, // the coach says the same
+  about_safety: coach.lines.safety, // the coach says the same
   about_more: 'സ്വകാര്യതയെക്കുറിച്ച് എല്ലാം',
   account: 'അക്കൗണ്ട്',
   signed_in_as: (name) => `അക്കൗണ്ട്: ${name}`,
@@ -295,4 +295,8 @@ export const ml: Texts = {
   try_again: 'വീണ്ടും ശ്രമിക്കാം',
   broken: 'എന്തോ പിശക് പറ്റി',
   broken_more: 'നിങ്ങളുടെ വ്യായാമങ്ങളും പുരോഗതിയും സുരക്ഷിതമാണ്.',
+
+  // Only on the page for trying out the app, which has no server
+  review: 'പരിശോധനയ്ക്ക് മാത്രം. എല്ലാം ഈ ഫോണിൽ തന്നെ. ഇവിടെ സൈൻ ഇൻ പ്രവർത്തിക്കില്ല.',
+  no_server: 'ഈ പരിശോധനാ പതിപ്പിൽ ഇത് പ്രവർത്തിക്കില്ല.',
 };

@@ -5,26 +5,16 @@
       "id": "e6a9e18a-f48e-5769-962b-1a14d475d1e0",
       "slug": "shoulder-blade-squeeze",
       "name": "Squeeze your shoulder blades",
-      "name_ml": "തോൾപ്പലകകൾ അടുപ്പിക്കൽ",
       "also": "Scapular squeeze",
       "description": "Sit or stand tall. Pull your shoulder blades back and together, as if you hold a pencil between them.",
-      "description_ml": "നിവർന്ന് ഇരിക്കുകയോ നിൽക്കുകയോ ചെയ്യുക. തോൾപ്പലകകൾ പിന്നോട്ട് വലിച്ച് തമ്മിൽ അടുപ്പിക്കുക, ഇടയിൽ ഒരു പെൻസിൽ ഇറുക്കിപ്പിടിക്കുന്നതുപോലെ.",
       "steps": [
         "Sit or stand tall. Let your arms hang.",
         "Pull your shoulder blades back and together.",
         "Hold it. Keep your shoulders low and breathe.",
         "Let go slowly."
       ],
-      "steps_ml": [
-        "നിവർന്ന് ഇരിക്കുക, അല്ലെങ്കിൽ നിൽക്കുക. കൈകൾ തൂക്കിയിടുക.",
-        "തോൾപ്പലകകൾ പിന്നോട്ട് വലിച്ച് തമ്മിൽ അടുപ്പിക്കുക.",
-        "അങ്ങനെ പിടിക്കുക. തോളുകൾ പൊക്കാതെ ശ്വസിക്കുക.",
-        "പതുക്കെ അയച്ചിടുക."
-      ],
       "feel": "The muscles between your shoulder blades work.",
-      "feel_ml": "തോൾപ്പലകകൾക്കിടയിലെ പേശികൾ മുറുകും.",
       "careful": "Do not lift your shoulders to your ears.",
-      "careful_ml": "തോളുകൾ ചെവിയുടെ അടുത്തേക്ക് പൊക്കരുത്.",
       "needs": [],
       "sided": false,
       "suggested": {
@@ -38,26 +28,16 @@
       "id": "735fb7cf-6b43-569a-81b3-bfc875c5f3cd",
       "slug": "cat-cow",
       "name": "Cat and cow",
-      "name_ml": "പൂച്ചയും പശുവും",
       "also": "Back flexion and extension",
       "description": "Kneel on your hands and knees. Make your back round like an angry cat. Then let your belly sink and look ahead. Go on slowly.",
-      "description_ml": "കൈകളും മുട്ടുകളും നിലത്തു കുത്തി നിൽക്കുക. ദേഷ്യം വന്ന പൂച്ചയെപ്പോലെ പുറം മുകളിലേക്ക് വളയ്ക്കുക. പിന്നെ വയറ് താഴ്ത്തി മുന്നോട്ട് നോക്കുക. പതുക്കെ തുടരുക.",
       "steps": [
         "Kneel on your hands and knees. Hands under the shoulders, knees under the hips.",
         "Push your back up and make it round. Let your head hang.",
         "Then let your belly sink slowly and look ahead.",
         "Go on slowly, and breathe calmly."
       ],
-      "steps_ml": [
-        "കൈകളും മുട്ടുകളും നിലത്തു കുത്തി നിൽക്കുക. കൈകൾ തോളിനു താഴെയും മുട്ടുകൾ ഇടുപ്പിനു താഴെയും വരണം.",
-        "പുറം മുകളിലേക്ക് തള്ളി വളയ്ക്കുക. തല തൂക്കിയിടുക.",
-        "പിന്നെ വയറ് പതുക്കെ താഴ്ത്തി മുന്നോട്ട് നോക്കുക.",
-        "ശാന്തമായി ശ്വസിച്ചുകൊണ്ട് പതുക്കെ തുടരുക."
-      ],
       "feel": "Your whole back moves and gets loose.",
-      "feel_ml": "പുറം മുഴുവൻ ചലിക്കും, അയവ് വരും.",
       "careful": "Move only as far as it feels good. Put a pillow under sore knees. After a knee replacement, ask before you kneel.",
-      "careful_ml": "ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്നത്ര മാത്രം വളയ്ക്കുക. മുട്ടിന് വേദനയുണ്ടെങ്കിൽ അടിയിൽ തലയണ വെക്കുക. മുട്ട് മാറ്റിവെച്ചവർ മുട്ടുകുത്തുന്നതിനു മുമ്പ് ഡോക്ടറോട് ചോദിക്കുക.",
       "needs": ["mat"],
       "sided": false,
       "moves": "back",
@@ -72,26 +52,16 @@
       "id": "b19d3c9f-e5aa-5e7c-90a2-9824b4cd2e30",
       "slug": "open-book",
       "name": "Open book",
-      "name_ml": "പുസ്തകം പോലെ തുറക്കൽ",
       "also": "Thoracic rotation, lying on the side",
       "description": "Lie on your side with your knees bent and your arms in front of you. Lift the top arm and open it to the other side, like a book.",
-      "description_ml": "മുട്ടുകൾ മടക്കി, കൈകൾ മുന്നിൽ വെച്ച് ഒരു വശം ചെരിഞ്ഞു കിടക്കുക. മുകളിലെ കൈ ഉയർത്തി, പുസ്തകം തുറക്കുന്നതുപോലെ മറ്റേ വശത്തേക്ക് കൊണ്ടുപോകുക.",
       "steps": [
         "Lie on your side, knees bent, with a pillow under your head. Both arms lie in front of you, palms together.",
         "Lift the top arm and open it slowly to the other side.",
         "Your eyes follow your hand. Your knees stay together.",
         "Hold it and breathe, then close the book."
       ],
-      "steps_ml": [
-        "മുട്ടുകൾ മടക്കി, തലയ്ക്കടിയിൽ തലയണ വെച്ച് ഒരു വശം ചെരിഞ്ഞു കിടക്കുക. രണ്ട് കൈയും മുന്നിൽ, ഉള്ളങ്കൈകൾ ചേർത്തു വെക്കുക.",
-        "മുകളിലെ കൈ ഉയർത്തി പതുക്കെ മറ്റേ വശത്തേക്ക് കൊണ്ടുപോകുക.",
-        "നോട്ടം കൈയുടെ കൂടെ പോകട്ടെ. മുട്ടുകൾ ചേർന്നുതന്നെ ഇരിക്കണം.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ പുസ്തകം അടയ്ക്കുന്നതുപോലെ കൈ തിരികെ കൊണ്ടുവരിക."
-      ],
       "feel": "A stretch over your chest and in your upper back.",
-      "feel_ml": "നെഞ്ചിലും പുറത്തിന്റെ മുകൾഭാഗത്തും ഒരു വലിച്ചിൽ.",
       "careful": "Your knees stay on the floor. The arm does not have to touch the floor.",
-      "careful_ml": "മുട്ടുകൾ നിലത്തുനിന്ന് ഉയരരുത്. കൈ നിലത്ത് തൊടണമെന്നില്ല.",
       "needs": ["mat", "cushion"],
       "sided": true,
       "suggested": {
@@ -105,26 +75,16 @@
       "id": "b469abff-41a2-5284-9c09-bd6549de7062",
       "slug": "thread-the-needle",
       "name": "Thread the needle",
-      "name_ml": "സൂചിയിൽ നൂൽ കോർക്കും പോലെ",
       "also": "Thoracic rotation, kneeling",
       "description": "Kneel on your hands and knees. Slide one arm under your body to the other side, until your shoulder comes near the floor.",
-      "description_ml": "കൈകളും മുട്ടുകളും നിലത്തു കുത്തി നിൽക്കുക. ഒരു കൈ ശരീരത്തിനടിയിലൂടെ മറ്റേ വശത്തേക്ക് നീക്കുക. ആ തോൾ നിലത്തിനടുത്ത് എത്തണം.",
       "steps": [
         "Kneel on your hands and knees.",
         "Slide one arm under your body to the other side, palm up.",
         "Let that shoulder and your head sink towards the floor.",
         "Hold it and breathe, then come back."
       ],
-      "steps_ml": [
-        "കൈകളും മുട്ടുകളും നിലത്തു കുത്തി നിൽക്കുക.",
-        "ഒരു കൈ മലർത്തി ശരീരത്തിനടിയിലൂടെ മറ്റേ വശത്തേക്ക് നീക്കുക.",
-        "ആ തോളും തലയും നിലത്തേക്ക് താഴട്ടെ.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക. പിന്നെ തിരികെ വരിക."
-      ],
       "feel": "A stretch between your shoulder blades and in your shoulder.",
-      "feel_ml": "തോൾപ്പലകകൾക്കിടയിലും തോളിലും ഒരു വലിച്ചിൽ.",
       "careful": "Do not put weight on your neck. If your bones are thin (osteoporosis), or after a knee replacement, ask your physiotherapist first.",
-      "careful_ml": "കഴുത്തിൽ ഭാരം കൊടുക്കരുത്. എല്ലിന് ബലക്കുറവ് (ഓസ്റ്റിയോപൊറോസിസ്) ഉള്ളവരും മുട്ട് മാറ്റിവെച്ചവരും ആദ്യം ഫിസിയോതെറാപ്പിസ്റ്റിനോട് ചോദിക്കുക.",
       "needs": ["mat"],
       "sided": true,
       "suggested": {
@@ -138,26 +98,16 @@
       "id": "66b0bda5-0249-5ab4-b8bf-0dc09aefbf69",
       "slug": "doorway-stretch",
       "name": "Chest stretch in a doorway",
-      "name_ml": "വാതിൽക്കൽ നിന്ന് നെഞ്ച് സ്ട്രെച്ച്",
       "also": "Pectoral stretch (chest muscle)",
       "description": "Stand in a doorway. Put your forearms on both sides of the frame, elbows at shoulder height. Step forward until you feel a stretch.",
-      "description_ml": "തുറന്ന വാതിൽക്കൽ നിൽക്കുക. കൈമുട്ടുകൾ തോളിന്റെ ഉയരത്തിലാക്കി കൈത്തണ്ടകൾ കട്ടിളയുടെ രണ്ട് വശത്തും വെക്കുക. വലിച്ചിൽ തോന്നുന്നതു വരെ ഒരു കാൽ പതുക്കെ മുന്നോട്ട് വെക്കുക.",
       "steps": [
         "Stand in an open doorway.",
         "Put both forearms on the frame, with your elbows at the height of your shoulders.",
         "Take a small step forward with one foot.",
         "Hold it when you feel a stretch. Breathe."
       ],
-      "steps_ml": [
-        "തുറന്ന വാതിൽക്കൽ നിൽക്കുക.",
-        "രണ്ട് കൈത്തണ്ടയും കട്ടിളയിൽ വെക്കുക. കൈമുട്ടുകൾ തോളിന്റെ ഉയരത്തിൽ വരണം.",
-        "ഒരു കാൽ ചെറിയൊരു ചുവട് മുന്നോട്ട് വെക്കുക.",
-        "വലിച്ചിൽ തോന്നുമ്പോൾ അങ്ങനെ നിന്ന് ശ്വസിക്കുക."
-      ],
       "feel": "A stretch across your chest and at the front of your shoulders.",
-      "feel_ml": "നെഞ്ചിലും തോളിന്റെ മുൻഭാഗത്തും ഒരു വലിച്ചിൽ.",
       "careful": "Do not arch your lower back. If a shoulder hurts, put your arms lower. If a shoulder has slipped out of place before, ask first.",
-      "careful_ml": "നടുവ് വളയ്ക്കരുത്. തോളിന് വേദനയുണ്ടെങ്കിൽ കൈകൾ കുറച്ചു താഴ്ത്തി വെക്കുക. മുമ്പ് തോളിന്റെ കുഴ തെറ്റിയിട്ടുണ്ടെങ്കിൽ ആദ്യം ഡോക്ടറോട് ചോദിക്കുക.",
       "needs": ["door"],
       "sided": false,
       "suggested": {
@@ -171,26 +121,16 @@
       "id": "8b21343d-722d-5a65-a810-ee8e02ce31c1",
       "slug": "chair-back-bend",
       "name": "Bend back over a chair",
-      "name_ml": "കസേരയിൽ ഇരുന്ന് പിന്നോട്ട് വളയൽ",
       "also": "Thoracic extension over a chair",
       "description": "Sit on a chair with your hands behind your head. Bend your upper back slowly back over the top of the chair.",
-      "description_ml": "കൈകൾ തലയ്ക്കു പിന്നിൽ വെച്ച് കസേരയിൽ ഇരിക്കുക. കസേരയുടെ ചാരുന്ന ഭാഗത്തിനു മുകളിലൂടെ പുറത്തിന്റെ മുകൾഭാഗം പതുക്കെ പിന്നോട്ട് വളയ്ക്കുക.",
       "steps": [
         "Sit well back on a firm chair. Put your hands behind your head.",
         "Bend your upper back slowly back, over the top of the chair.",
         "Look up a little. Your lower back does not move.",
         "Hold it, then come up again."
       ],
-      "steps_ml": [
-        "ഉറപ്പുള്ള കസേരയിൽ നന്നായി പിന്നോട്ട് ചേർന്നിരിക്കുക. കൈകൾ തലയ്ക്കു പിന്നിൽ വെക്കുക.",
-        "കസേരയുടെ ചാരുന്ന ഭാഗത്തിനു മുകളിലൂടെ പുറത്തിന്റെ മുകൾഭാഗം പതുക്കെ പിന്നോട്ട് വളയ്ക്കുക.",
-        "ചെറുതായി മുകളിലേക്ക് നോക്കുക. നടുവ് അനങ്ങരുത്.",
-        "അങ്ങനെ പിടിക്കുക. പിന്നെ വീണ്ടും നിവർന്നിരിക്കുക."
-      ],
       "feel": "A stretch at the front of your chest. Your upper back moves.",
-      "feel_ml": "നെഞ്ചിന്റെ മുൻഭാഗത്ത് ഒരു വലിച്ചിൽ. പുറത്തിന്റെ മുകൾഭാഗം ചലിക്കും.",
       "careful": "Use a firm chair without wheels. Do not pull on your neck. Stop if you feel dizzy.",
-      "careful_ml": "ചക്രമില്ലാത്ത, ഉറപ്പുള്ള കസേര എടുക്കുക. കഴുത്തിൽ പിടിച്ചു വലിക്കരുത്. തലകറക്കം തോന്നിയാൽ നിർത്തുക.",
       "needs": ["chair"],
       "sided": false,
       "suggested": {
@@ -204,26 +144,16 @@
       "id": "8f8b76cc-52f6-5f7d-9273-1175b7266bb7",
       "slug": "wall-slide",
       "name": "Slide your arms up the wall",
-      "name_ml": "കൈകൾ ചുമരിലൂടെ മുകളിലേക്ക്",
       "also": "Wall angel",
       "description": "Stand with your back to a wall. Lift your bent arms to the sides, so that they touch the wall. Slide them up, then down.",
-      "description_ml": "ചുമരിൽ ചാരി നിൽക്കുക. കൈമുട്ടുകൾ മടക്കി കൈകൾ വശങ്ങളിലേക്ക് ഉയർത്തി ചുമരിൽ മുട്ടിക്കുക. കൈകൾ ചുമരിലൂടെ പതുക്കെ മുകളിലേക്കും പിന്നെ താഴേക്കും നീക്കുക.",
       "steps": [
         "Stand with your back and your head against a wall.",
         "Lift your arms to the sides, elbows bent, the backs of your hands on the wall.",
         "Slide your arms slowly up the wall.",
         "Hold it, then slide them down again."
       ],
-      "steps_ml": [
-        "പുറവും തലയും ചുമരിൽ ചേർത്ത് നിൽക്കുക.",
-        "കൈമുട്ടുകൾ മടക്കി കൈകൾ വശങ്ങളിലേക്ക് ഉയർത്തുക. കൈകളുടെ പുറംഭാഗം ചുമരിൽ മുട്ടണം.",
-        "കൈകൾ ചുമരിലൂടെ പതുക്കെ മുകളിലേക്ക് നീക്കുക.",
-        "അങ്ങനെ പിടിക്കുക. പിന്നെ താഴേക്ക് നീക്കുക."
-      ],
       "feel": "The muscles around your shoulder blades work. Your chest opens.",
-      "feel_ml": "തോൾപ്പലകകൾക്കു ചുറ്റുമുള്ള പേശികൾ മുറുകും. നെഞ്ച് വിരിയും.",
       "careful": "Your lower back stays near the wall. It is fine if your head or your hands do not touch the wall.",
-      "careful_ml": "നടുവ് ചുമരിനോട് ചേർന്നിരിക്കണം. തലയോ കൈകളോ ചുമരിൽ മുട്ടിയില്ലെങ്കിലും സാരമില്ല.",
       "needs": ["wall"],
       "sided": false,
       "suggested": {
@@ -237,26 +167,16 @@
       "id": "e34da5ec-c4b2-558e-abeb-bbd742771e79",
       "slug": "band-row",
       "name": "Pull a band to your belly, both arms",
-      "name_ml": "ബാൻഡ് പിന്നോട്ട് വലിക്കൽ",
       "also": "Row with a band",
       "description": "Tie a band to the handle of a closed door in front of you. Hold both ends. Pull your elbows back until your hands reach your belly.",
-      "description_ml": "മുന്നിലുള്ള അടച്ച വാതിലിന്റെ പിടിയിൽ ബാൻഡ് കെട്ടി രണ്ട് അറ്റവും പിടിക്കുക. കൈകൾ വയറിനടുത്ത് എത്തുന്നതു വരെ കൈമുട്ടുകൾ പിന്നോട്ട് വലിക്കുക.",
       "steps": [
         "Tie the middle of a band to the handle of a closed door. Stand in front of it.",
         "Hold one end in each hand, with your arms in front of you.",
         "Pull your elbows back, close to your body.",
         "Squeeze your shoulder blades. Hold it, then let your hands go forward again slowly. Keep hold of the band."
       ],
-      "steps_ml": [
-        "അടച്ച വാതിലിന്റെ പിടിയിൽ ബാൻഡിന്റെ നടുഭാഗം കെട്ടുക. അതിനു മുന്നിൽ നിൽക്കുക.",
-        "കൈകൾ മുന്നോട്ട് നീട്ടി ഓരോ കൈയിലും ഓരോ അറ്റം പിടിക്കുക.",
-        "കൈമുട്ടുകൾ ശരീരത്തോട് ചേർത്ത് പിന്നോട്ട് വലിക്കുക.",
-        "തോൾപ്പലകകൾ അടുപ്പിക്കുക. അങ്ങനെ പിടിക്കുക, പിന്നെ ബാൻഡ് വിടാതെ കൈകൾ പതുക്കെ മുന്നോട്ട് കൊണ്ടുപോകുക."
-      ],
       "feel": "The muscles between your shoulder blades and at the back of your shoulders work.",
-      "feel_ml": "തോൾപ്പലകകൾക്കിടയിലെയും തോളിന്റെ പിൻഭാഗത്തെയും പേശികൾ മുറുകും.",
       "careful": "Check that the band is tied well and that the door cannot open. Do not lean back.",
-      "careful_ml": "ബാൻഡ് നന്നായി കെട്ടിയിട്ടുണ്ടെന്നും വാതിൽ തുറന്നു വരില്ലെന്നും ഉറപ്പാക്കുക. പിന്നോട്ട് ചായരുത്.",
       "needs": ["band", "door"],
       "sided": false,
       "suggested": {

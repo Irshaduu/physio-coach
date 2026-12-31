@@ -73,8 +73,6 @@ def test_only_mine_and_what_is_in_my_list(signed_in: Phone, user: User, other: U
         "mine": False,
         "name": "Press your knee down",
         "description": quad_set["description"],
-        "name_ml": quad_set["name_ml"],
-        "description_ml": quad_set["description_ml"],
         "body_part": "knee",
         "photo_url": "/library/quad-set.svg",
         "suggested": {"reps": 10, "hold_seconds": 5, "rest_seconds": 3, "both_sides": True},

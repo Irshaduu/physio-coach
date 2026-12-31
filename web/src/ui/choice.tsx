@@ -33,7 +33,7 @@ export function Choice<T extends string | number>(props: ChoiceProps<T>) {
               onChange={() => onChange(option.value)}
               className="sr-only"
             />
-            <Words>{option.name}</Words>
+            {option.lang ? option.name : <Words>{option.name}</Words>}
           </label>
         ))}
       </div>

@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { descriptionOf } from '../web/src/text/texts';
 import { coach, exercise, paused, phase, phone, run, type State } from './phone';
 
 const ONCE = { reps: 1 }; // of each side, so that the second one comes soon
@@ -19,8 +20,7 @@ export const SESSION_STATES: State[] = [
     name: 'session explains, ready-made',
     main: ['stop', 'pause'],
     open: async (at) => {
-      const { description, description_ml } = exercise('assisted-knee-extension');
-      const words = at.language === 'ml' ? description_ml : description;
+      const words = descriptionOf(exercise('assisted-knee-extension'), at.language);
       await coach(at, phase(at.page, words), { ready: ['assisted-knee-extension'] });
     },
   },

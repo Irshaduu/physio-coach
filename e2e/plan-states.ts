@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { SETS } from '../web/src/library';
+import { nameOf } from '../web/src/text/texts';
 import { exercise, id, paused, phone, type State, TEN, type Tools } from './phone';
 
 /** Every state on the way to a session: the first page, Home, My plan and the exercises. */
@@ -121,7 +122,7 @@ export const PLAN_STATES: State[] = [
   { name: 'exercises found', open: (at) => search(at, at.text.need.towel) },
   {
     name: 'exercises found, with sets',
-    open: (at) => search(at, at.language === 'ml' ? 'കാൽമുട്ട്' : 'knee'),
+    open: (at) => search(at, nameOf({ id: 'knee', name: '' }, at.language)),
   },
   { name: 'exercises, nothing found', open: (at) => search(at, 'xyz') },
   {

@@ -1,4 +1,5 @@
-import { COUNTED, lineFor, lines, type Moment, type Phrase } from '../voice/lines';
+import { coach as english } from '../text/en/coach';
+import { COUNTED, lineFor, type Moment, type Phrase, phraseText } from '../voice/lines';
 import type { Cue, CueOptions, Item, Line } from './types';
 
 const WORDS_A_SECOND = 2.5;
@@ -15,7 +16,7 @@ const phrase = (what: Phrase): Line => ({ say: 'phrase', phrase: what });
 const shown = (what: Phrase): Line => ({ say: 'phrase', phrase: what, shown: true });
 /** What the coach says about an exercise. Of somebody's own one there is no sound. */
 const nameOf = ({ workout_id, own }: Item): Line =>
-  own ? phrase(lines.own) : { say: 'name', workout_id };
+  own ? phrase('own') : { say: 'name', workout_id };
 
 /** Gives the next kind word for a moment. */
 type Pack = (moment: Moment) => Phrase;
@@ -31,7 +32,7 @@ export function buildCues(items: Item[], options: CueOptions): Cue[] {
   };
   const isFirst = options.session === 0;
   // A step of its own: the first exercise's name and description are still to be read after it.
-  const hello = [shown(lines.introduction), phrase(lines.safety)];
+  const hello = [shown('introduction'), phrase('safety')];
   if (isFirst) cues.push(spoken('intro', 0, 0, 0, hello));
   for (const [index, item] of items.entries()) {
     if (index > 0) addBreak(cues, item, index, options.breakSeconds);
@@ -94,13 +95,13 @@ function addRep(cues: Cue[], { item, index, nth, isEnd }: Rep, pack: Pack) {
 
   const ready: Line[] = [{ say: 'time', n: rep }];
   if (rep === reps && reps >= LAST_FROM) {
-    ready[0] = shown(isLast ? lines.last_one : lines.last_on_side);
+    ready[0] = shown(isLast ? 'last_one' : 'last_on_side');
   } else if (reps >= HALF_FROM && rep === Math.floor(reps / 2) + 1) {
     ready.unshift(shown(pack('half')));
   }
   cues.push({ ...spoken('ready', index, rep, 0, ready), side, done: nth - 1 });
 
-  const go = moves === 'slow' ? lines.slowly : moves ? lines.go : lines.hold;
+  const go = moves === 'slow' ? 'slowly' : moves ? 'go' : 'hold';
   cues.push({ ...spoken('hold', index, rep, hold_seconds, [phrase(go)]), side, done: nth - 1 });
   for (let second = 1; second <= hold_seconds; second++) {
     const say: Line[] = COUNTED.includes(second) ? [{ say: 'count', n: second }] : [];
@@ -109,7 +110,7 @@ function addRep(cues: Cue[], { item, index, nth, isEnd }: Rep, pack: Pack) {
     cues.push({ ...timed('hold', index, rep, second, hold_seconds), say, counts, side, done });
   }
 
-  const relax = [phrase(lines.relax)];
+  const relax = [phrase('relax')];
   if (isLast && !isEnd) relax.push(shown(pack('over')));
   cues.push({ ...spoken('relax', index, rep, rest, relax), ...at });
   for (let second = rest; second >= 1; second--) {
@@ -119,7 +120,7 @@ function addRep(cues: Cue[], { item, index, nth, isEnd }: Rep, pack: Pack) {
 
 function addSwitch(cues: Cue[], item: Item, index: number) {
   const at = { side: 2, done: item.reps } as const;
-  const say = [phrase(lines.other_side)];
+  const say = [phrase('other_side')];
   cues.push({ ...spoken('switch', index, 0, SWITCH_SECONDS, say), ...at });
   for (let second = SWITCH_SECONDS; second >= 1; second--) {
     cues.push({ ...timed('switch', index, 0, second, SWITCH_SECONDS), ...at });
@@ -127,7 +128,7 @@ function addSwitch(cues: Cue[], item: Item, index: number) {
 }
 
 function addBreak(cues: Cue[], next: Item, index: number, seconds: number) {
-  cues.push(spoken('break', index, 0, seconds, [phrase(lines.next), nameOf(next)]));
+  cues.push(spoken('break', index, 0, seconds, [phrase('next'), nameOf(next)]));
   for (let second = seconds; second >= 1; second--) {
     cues.push(timed('break', index, 0, second, seconds));
   }
@@ -144,7 +145,7 @@ function timed(phase: Cue['phase'], item: number, rep: number, second: number, o
 }
 
 function words(line: Line): number {
-  if (line.say === 'phrase') return line.phrase.en.split(' ').length;
+  if (line.say === 'phrase') return phraseText(line.phrase, english).split(' ').length;
   if (line.say === 'name') return WORDS_IN_A_NAME;
   if (line.say === 'description') return WORDS_IN_A_DESCRIPTION;
   return line.say === 'nothing' ? line.seconds * WORDS_A_SECOND : 2;

@@ -38,7 +38,7 @@ function asha() {
   const person = server.add('asha');
   const id = newId();
   person.workouts.set(id, {
-    ...{ id, mine: true, name: 'Hers', description: '', name_ml: '', description_ml: '' },
+    ...{ id, mine: true, name: 'Hers', description: '' },
     ...{ body_part: null, photo_url: null, suggested: null },
   });
   person.list.push({ workout_id: id, ...STARTING_NUMBERS });

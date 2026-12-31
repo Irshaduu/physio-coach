@@ -5,26 +5,16 @@
       "id": "fbf4d943-b4c8-5e72-828f-5457cc9cb31f",
       "slug": "elbow-bend",
       "name": "Bend and straighten your elbow",
-      "name_ml": "കൈമുട്ട് മടക്കി നിവർത്തൽ",
       "also": "Elbow flexion and extension",
       "description": "Bend your elbow and bring your hand to your shoulder. Hold it. Then straighten your arm as far as it feels good.",
-      "description_ml": "കൈമുട്ട് മടക്കി കൈപ്പത്തി തോളിനടുത്തേക്ക് കൊണ്ടുവരിക. അങ്ങനെ പിടിക്കുക. പിന്നെ ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്നത്ര കൈ നിവർത്തുക.",
       "steps": [
         "Sit or stand. Let your arm hang down, palm to the front.",
         "Bend your elbow and bring your hand to your shoulder.",
         "Hold it.",
         "Straighten your arm slowly, as far as it goes."
       ],
-      "steps_ml": [
-        "ഇരിക്കുകയോ നിൽക്കുകയോ ചെയ്യുക. ഉള്ളങ്കൈ മുന്നോട്ടാക്കി കൈ തൂക്കിയിടുക.",
-        "കൈമുട്ട് മടക്കി കൈപ്പത്തി തോളിനടുത്തേക്ക് കൊണ്ടുവരിക.",
-        "അങ്ങനെ പിടിക്കുക.",
-        "കൈ പതുക്കെ നിവർത്തുക, പറ്റുന്നിടത്തോളം മാത്രം."
-      ],
       "feel": "Your elbow gets loose. You feel a light stretch at the end.",
-      "feel_ml": "കൈമുട്ടിന് അയവ് വരും. അവസാനം നേരിയ വലിച്ചിൽ തോന്നും.",
       "careful": "Do not push with the other hand. Go only as far as it feels good.",
-      "careful_ml": "മറ്റേ കൈകൊണ്ട് തള്ളരുത്. ബുദ്ധിമുട്ടില്ലാതെ പറ്റുന്നത്ര മാത്രം മതി.",
       "needs": [],
       "sided": true,
       "suggested": {
@@ -38,26 +28,16 @@
       "id": "2278dcb4-65c6-50da-aaa5-1e03c6275c64",
       "slug": "palm-up-down",
       "name": "Turn your palm up and down",
-      "name_ml": "കൈപ്പത്തി മലർത്തലും കമിഴ്ത്തലും",
       "also": "Forearm rotation",
       "description": "Keep your elbow at your side, bent. Turn your palm up to the ceiling and hold it. Then turn it down to the floor.",
-      "description_ml": "കൈമുട്ട് മടക്കി ശരീരത്തോട് ചേർത്തു വെക്കുക. കൈപ്പത്തി മലർത്തി അങ്ങനെ പിടിക്കുക. പിന്നെ കമിഴ്ത്തുക.",
       "steps": [
         "Bend your elbow and keep it at your side. Your palm faces down.",
         "Turn your palm up to the ceiling.",
         "Hold it.",
         "Turn your palm down again."
       ],
-      "steps_ml": [
-        "കൈമുട്ട് മടക്കി ശരീരത്തോട് ചേർത്തു വെക്കുക. കൈപ്പത്തി കമിഴ്ന്നിരിക്കട്ടെ.",
-        "കൈപ്പത്തി മലർത്തുക.",
-        "അങ്ങനെ പിടിക്കുക.",
-        "കൈപ്പത്തി വീണ്ടും കമിഴ്ത്തുക."
-      ],
       "feel": "A light stretch in your forearm.",
-      "feel_ml": "കൈത്തണ്ടയിൽ നേരിയ വലിച്ചിൽ.",
       "careful": "Only the forearm turns. The elbow stays at your side.",
-      "careful_ml": "കൈത്തണ്ട മാത്രം തിരിഞ്ഞാൽ മതി. കൈമുട്ട് ശരീരത്തോട് ചേർന്നിരിക്കണം.",
       "needs": [],
       "sided": true,
       "suggested": {
@@ -71,26 +51,16 @@
       "id": "c097f99f-1eee-5585-8ec2-57f5de4bcec1",
       "slug": "biceps-curl",
       "name": "Biceps curl",
-      "name_ml": "ഭാരം പിടിച്ച് കൈമുട്ട് മടക്കൽ",
       "also": "Elbow flexion with a weight",
       "description": "Hold a small weight, such as a small water bottle. Bend your elbow slowly and lift it. Then lower it slowly.",
-      "description_ml": "വെള്ളം നിറച്ച ചെറിയൊരു കുപ്പിയോ മറ്റോ കൈയിൽ പിടിക്കുക. കൈമുട്ട് പതുക്കെ മടക്കി അത് ഉയർത്തുക. പിന്നെ പതുക്കെ താഴ്ത്തുക.",
       "steps": [
         "Stand or sit. Hold a small weight, palm to the front.",
         "Bend your elbow and lift the weight to your shoulder.",
         "Hold it for a moment.",
         "Lower it slowly until your arm is straight."
       ],
-      "steps_ml": [
-        "നിൽക്കുകയോ ഇരിക്കുകയോ ചെയ്യുക. ഉള്ളങ്കൈ മുന്നോട്ടാക്കി ചെറിയൊരു ഭാരം പിടിക്കുക.",
-        "കൈമുട്ട് മടക്കി ഭാരം തോളിനടുത്തേക്ക് ഉയർത്തുക.",
-        "ഒരു നിമിഷം അങ്ങനെ പിടിക്കുക.",
-        "കൈ നിവരുന്നതു വരെ പതുക്കെ താഴ്ത്തുക."
-      ],
       "feel": "The front of your upper arm works.",
-      "feel_ml": "തോളിനും കൈമുട്ടിനും ഇടയിൽ, മുൻഭാഗത്തെ പേശി മുറുകും.",
       "careful": "The elbow stays at your side. Start with half a kilo.",
-      "careful_ml": "കൈമുട്ട് ശരീരത്തോട് ചേർന്നിരിക്കണം. അര കിലോയിൽ തുടങ്ങുക.",
       "needs": ["weight"],
       "sided": true,
       "suggested": {
@@ -104,26 +74,16 @@
       "id": "fdc9da80-2a75-5620-8870-fb21628c781e",
       "slug": "arm-over-head",
       "name": "Straighten your arm over your head",
-      "name_ml": "കൈ തലയ്ക്കു മുകളിലേക്ക് നിവർത്തൽ",
       "also": "Triceps extension",
       "description": "Hold a small weight behind your head, with your elbow up. Straighten your arm to the ceiling. Then lower it slowly.",
-      "description_ml": "ഒരു കൈയിൽ ചെറിയൊരു ഭാരം പിടിച്ച് തലയ്ക്കു പിന്നിലേക്ക് കൊണ്ടുവരിക. കൈമുട്ട് മുകളിലായിരിക്കണം. കൈ മുകളിലേക്ക് നിവർത്തുക. പിന്നെ പതുക്കെ താഴ്ത്തുക.",
       "steps": [
         "Sit tall with a small weight in one hand. Lift that arm and bend the elbow, so that the weight is behind your head.",
         "Hold that elbow with your other hand.",
         "Straighten your arm up to the ceiling.",
         "Hold it for a moment, then lower it slowly."
       ],
-      "steps_ml": [
-        "ഒരു കൈയിൽ ചെറിയ ഭാരം പിടിച്ച് നിവർന്നിരിക്കുക. ആ കൈ ഉയർത്തി കൈമുട്ട് മടക്കുക. ഭാരം തലയ്ക്കു പിന്നിൽ വരണം.",
-        "മറ്റേ കൈകൊണ്ട് ആ കൈമുട്ട് പിടിക്കുക.",
-        "കൈ മുകളിലേക്ക് നിവർത്തുക.",
-        "ഒരു നിമിഷം അങ്ങനെ പിടിക്കുക. പിന്നെ പതുക്കെ താഴ്ത്തുക."
-      ],
       "feel": "The back of your upper arm works.",
-      "feel_ml": "തോളിനും കൈമുട്ടിനും ഇടയിൽ, പിൻഭാഗത്തെ പേശി മുറുകും.",
       "careful": "Start with half a kilo and hold it well. Do not do this exercise if your shoulder hurts when the arm is up.",
-      "careful_ml": "അര കിലോയിൽ തുടങ്ങുക, ഭാരം മുറുകെ പിടിക്കുക. കൈ ഉയർത്തുമ്പോൾ തോൾ വേദനിക്കുന്നുണ്ടെങ്കിൽ ഇത് ചെയ്യരുത്.",
       "needs": ["weight", "chair"],
       "sided": true,
       "suggested": {
@@ -137,26 +97,16 @@
       "id": "2fbd7471-62c1-544f-bc44-4fec3b0ab5ed",
       "slug": "slow-wrist-lower",
       "name": "Lower a weight slowly",
-      "name_ml": "ഭാരം പതുക്കെ താഴ്ത്തൽ",
       "also": "Eccentric wrist extension",
       "description": "Lay your forearm on a table, palm down, the hand over the edge. Lift the hand with the help of the other one. Then lower it slowly, on its own.",
-      "description_ml": "കൈത്തണ്ട മേശയിൽ കമിഴ്ത്തി വെക്കുക. കൈപ്പത്തി മേശയുടെ അരികിനു പുറത്തു വരണം. മറ്റേ കൈയുടെ സഹായത്തോടെ കൈപ്പത്തി ഉയർത്തുക. പിന്നെ സഹായമില്ലാതെ പതുക്കെ താഴ്ത്തുക.",
       "steps": [
         "Sit at a table. Lay your forearm on it, palm down. The hand with a small weight is over the edge.",
         "Lift that hand with the help of your other hand.",
         "Take the other hand away.",
         "Lower the weight slowly while the voice counts."
       ],
-      "steps_ml": [
-        "മേശയ്ക്കടുത്ത് ഇരിക്കുക. കൈത്തണ്ട മേശയിൽ കമിഴ്ത്തി വെക്കുക. ചെറിയ ഭാരം പിടിച്ച കൈപ്പത്തി അരികിനു പുറത്തു വരണം.",
-        "മറ്റേ കൈയുടെ സഹായത്തോടെ ആ കൈപ്പത്തി ഉയർത്തുക.",
-        "മറ്റേ കൈ മാറ്റുക.",
-        "എണ്ണുന്നതിനൊപ്പം ഭാരം പതുക്കെ താഴ്ത്തുക."
-      ],
       "feel": "The top of your forearm works, up to the elbow.",
-      "feel_ml": "കൈത്തണ്ടയുടെ മുകൾഭാഗത്തെ പേശികൾ കൈമുട്ട് വരെ മുറുകും.",
       "careful": "At first, do it without a weight. A light ache is fine. If it hurts more the next day, do less.",
-      "careful_ml": "ആദ്യം ഭാരമില്ലാതെ ചെയ്യുക. ചെറിയ വേദന സാരമില്ല. പിറ്റേന്ന് വേദന കൂടിയാൽ കുറച്ചു മാത്രം ചെയ്യുക.",
       "needs": ["weight", "table", "chair"],
       "sided": true,
       "moves": "slow",
@@ -171,26 +121,16 @@
       "id": "0d51ed20-5c21-56a4-851a-efb2045983f1",
       "slug": "towel-twist",
       "name": "Twist a towel",
-      "name_ml": "തോർത്ത് പിഴിയൽ",
       "also": "Towel wringing",
       "description": "Hold a rolled towel with both hands in front of you. Twist it, as if you press water out of it. Hold it, then change the direction.",
-      "description_ml": "ചുരുട്ടിയ തോർത്ത് രണ്ട് കൈകൊണ്ടും മുന്നിൽ പിടിക്കുക. വെള്ളം പിഴിഞ്ഞു കളയുന്നതുപോലെ പിരിച്ച് അങ്ങനെ പിടിക്കുക. അടുത്ത തവണ മറ്റേ ദിശയിലേക്ക് പിരിക്കുക.",
       "steps": [
         "Hold a rolled towel with both hands in front of you.",
         "Turn one hand forward and the other one back.",
         "Hold the twist.",
         "Let go. Next time, twist the other way."
       ],
-      "steps_ml": [
-        "ചുരുട്ടിയ തോർത്ത് രണ്ട് കൈകൊണ്ടും മുന്നിൽ പിടിക്കുക.",
-        "ഒരു കൈ മുന്നോട്ടും മറ്റേ കൈ പിന്നോട്ടും തിരിക്കുക.",
-        "പിരിച്ചത് അങ്ങനെ പിടിക്കുക.",
-        "അയച്ചിടുക. അടുത്ത തവണ മറ്റേ ദിശയിലേക്ക് പിരിക്കുക."
-      ],
       "feel": "Your forearms and your grip work.",
-      "feel_ml": "കൈത്തണ്ടയിലെയും കൈപ്പത്തിയിലെയും പേശികൾ മുറുകും.",
       "careful": "If your elbow is sore, wait until the pain is almost gone. Start with a light twist.",
-      "careful_ml": "കൈമുട്ടിന് വേദനയുണ്ടെങ്കിൽ അത് മിക്കവാറും മാറിയ ശേഷം മാത്രം ചെയ്യുക. ആദ്യം ചെറുതായി പിരിച്ചാൽ മതി.",
       "needs": ["towel"],
       "sided": false,
       "suggested": {

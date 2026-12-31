@@ -2,7 +2,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { addReady, openPhone, saveMe } from '../db';
-import { ml } from '../text/ml';
+import { screens as ml } from '../text/ml/screens';
 import { address, open, own, ready, tap } from './test-tools';
 
 const TITLE = 'Your physio exercises, counted out loud';

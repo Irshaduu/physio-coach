@@ -1,10 +1,9 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import { EXERCISES } from '../web/src/library';
-import { nameOf } from '../web/src/text/texts';
-import { lines, type Phrase, packs } from '../web/src/voice/lines';
+import { nameOf, wordsOf } from '../web/src/text/texts';
 import { holdClock, resize, SIZES } from './checks';
 import { test } from './helpers';
-import { coach, exercise, type Language, phase, run, texts } from './phone';
+import { ALL, coach, exercise, phase, run, texts } from './phone';
 
 test.use({ viewport: { width: 360, height: 640 }, timezoneId: 'UTC', serviceWorkers: 'block' });
 
@@ -72,16 +71,14 @@ const look = (page: Page) =>
     };
   });
 
-/** The longest kind words that can stand on the screen before a time, and after an exercise. */
-const longest = (all: Phrase[], language: Language) =>
-  all.reduce((most, { [language]: line }) => (line.length > most.length ? line : most), '');
-const BEFORE = [...packs.half, lines.last_one, lines.last_on_side];
+const longest = (all: string[]) =>
+  all.reduce((most, each) => (each.length > most.length ? each : most));
 
 const meet = (one: Box, other: Box) =>
   Math.min(one.right, other.right) > Math.max(one.left, other.left) &&
   Math.min(one.bottom, other.bottom) > Math.max(one.top, other.top);
 
-for (const language of ['en', 'ml'] satisfies Language[]) {
+for (const language of ALL) {
   test(`on every screen all is in sight, and nothing lies on the coach: ${language}`, async ({
     page,
   }) => {
@@ -156,22 +153,18 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
     await run(page, phase(page, text.other_side, 3));
     await check('other side');
     /** Shows the longest kind words of this moment instead of those that came. */
-    const kind = async (words: Locator, all: Phrase[]) => {
+    const kind = async (words: Locator, all: string[]) => {
       await run(page, async () => !!(await words.count()), 250);
-      await words.evaluate(
-        (words, longest) => {
-          words.textContent = longest;
-        },
-        longest(all, language),
-      );
+      await words.evaluate((words, longest) => {
+        words.textContent = longest;
+      }, longest(all));
     };
-    await kind(page.locator('main span.text-violet'), BEFORE);
+    const { lines, packs } = wordsOf(language).coach;
+    const before = [...packs.half, lines.last_one, lines.last_on_side];
+    await kind(page.locator('main span.text-violet'), before);
     await check('a kind word');
     await time(10);
-    await kind(
-      page.getByText(new RegExp(`^(${packs.over.map((each) => each[language]).join('|')})$`)),
-      packs.over,
-    );
+    await kind(page.getByText(new RegExp(`^(${packs.over.join('|')})$`)), packs.over);
     await check('the end');
     await run(page, phase(page, text.rest, 28));
     await check('rest');
@@ -179,7 +172,7 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
   });
 }
 
-for (const language of ['en', 'ml'] satisfies Language[]) {
+for (const language of ALL) {
   test(`every ready-made name fits on every screen, also with "Next": ${language}`, async ({
     page,
   }) => {
@@ -216,6 +209,30 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
         return wrong;
       }, names);
       problems.push(...found.map((name) => `${width} x ${height}: ${name}`));
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+for (const language of ALL) {
+  test(`in the very first session the whole safety line is in sight, on every screen: ${language}`, async ({
+    page,
+  }) => {
+    const text = texts[language];
+    await page.clock.install();
+    const safety = page.getByText(text.about_safety);
+    await coach({ page, text, language }, async () => (await safety.count()) > 0, {
+      ready: ['side-lying-leg-raise'],
+    });
+    await holdClock(page);
+    const problems: string[] = [];
+    for (const [width, height] of SIZES) {
+      await resize(page, width, height);
+      const hidden = await safety.evaluate((line) => {
+        const { bottom } = (line.parentElement as Element).getBoundingClientRect();
+        return Math.round(line.getBoundingClientRect().bottom - bottom);
+      });
+      if (hidden > 0) problems.push(`${width} x ${height}: ${hidden} px are below`);
     }
     expect(problems).toEqual([]);
   });

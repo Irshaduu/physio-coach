@@ -5,26 +5,16 @@
       "id": "122f5359-569e-55ab-9004-543cec4d5beb",
       "slug": "ankle-pump",
       "name": "Move your feet up and down",
-      "name_ml": "പാദം മേലോട്ടും താഴോട്ടും",
       "also": "Ankle pumps",
       "description": "Lie or sit with your legs straight. Pull your toes up to you, then push them away. Go on in a calm rhythm.",
-      "description_ml": "കാലുകൾ നിവർത്തി കിടക്കുകയോ ഇരിക്കുകയോ ചെയ്യുക. പാദങ്ങൾ നിങ്ങളുടെ നേരെ മടക്കുക, പിന്നെ അകലേക്ക് നീട്ടുക. ധൃതിയില്ലാതെ, ഒരേ താളത്തിൽ തുടരുക.",
       "steps": [
         "Lie on your back or sit, with your legs straight.",
         "Pull your toes up towards you.",
         "Push them away, as if you press a pedal.",
         "Go on in a calm rhythm."
       ],
-      "steps_ml": [
-        "കാലുകൾ നിവർത്തി മലർന്നു കിടക്കുക, അല്ലെങ്കിൽ ഇരിക്കുക.",
-        "പാദങ്ങൾ നിങ്ങളുടെ നേരെ മടക്കുക.",
-        "പിന്നെ പെഡൽ ചവിട്ടുന്നതുപോലെ അകലേക്ക് നീട്ടുക.",
-        "ധൃതിയില്ലാതെ, ഒരേ താളത്തിൽ തുടരുക."
-      ],
       "feel": "Your lower legs work like a pump. This helps the blood to flow.",
-      "feel_ml": "കാൽവണ്ണ ഒരു പമ്പ് പോലെ പ്രവർത്തിക്കും. രക്തയോട്ടത്തിന് ഇത് നല്ലതാണ്.",
       "careful": "If one calf is swollen and sore, do not start. See a doctor the same day. If your chest hurts or breathing is hard, call an ambulance.",
-      "careful_ml": "ഒരു കാൽവണ്ണയിൽ നീരും വേദനയും ഉണ്ടെങ്കിൽ തുടങ്ങരുത്. അന്നുതന്നെ ഡോക്ടറെ കാണുക. നെഞ്ചുവേദനയോ ശ്വാസംമുട്ടലോ ഉണ്ടെങ്കിൽ ആംബുലൻസ് വിളിക്കുക.",
       "needs": ["mat"],
       "sided": false,
       "moves": "back",
@@ -39,26 +29,16 @@
       "id": "1fcd6981-0657-51aa-9140-4cd4b3d6212f",
       "slug": "ankle-circles",
       "name": "Ankle circles",
-      "name_ml": "പാദം വട്ടത്തിൽ കറക്കൽ",
       "also": "Ankle rotation",
       "description": "Sit on a chair and lift one foot a little. Make slow circles with your foot, as large as you can. Then change the direction.",
-      "description_ml": "കസേരയിൽ ഇരുന്ന് ഒരു കാൽ ചെറുതായി ഉയർത്തുക. പാദം പതുക്കെ, പറ്റുന്നത്ര വലിയ വട്ടത്തിൽ കറക്കുക. പിന്നെ ദിശ മാറ്റുക.",
       "steps": [
         "Sit on a chair and lift one foot a little.",
         "Make slow circles with your foot.",
         "Only the foot moves, not the leg.",
         "After half of the time, circle the other way."
       ],
-      "steps_ml": [
-        "കസേരയിൽ ഇരുന്ന് ഒരു കാൽ ചെറുതായി ഉയർത്തുക.",
-        "പാദം പതുക്കെ വട്ടത്തിൽ കറക്കുക.",
-        "പാദം മാത്രം അനങ്ങിയാൽ മതി, കാൽ അനങ്ങരുത്.",
-        "പകുതി സമയം കഴിഞ്ഞാൽ മറ്റേ ദിശയിലേക്ക് കറക്കുക."
-      ],
       "feel": "Your ankle gets loose.",
-      "feel_ml": "കണങ്കാലിന് അയവ് വരും.",
       "careful": "Move slowly. It may click a little, but it must not hurt.",
-      "careful_ml": "പതുക്കെ കറക്കുക. ചെറിയ ശബ്ദം കേട്ടാൽ സാരമില്ല, പക്ഷേ വേദന വരരുത്.",
       "needs": ["chair"],
       "sided": true,
       "moves": "round",
@@ -73,26 +53,16 @@
       "id": "9edefad8-0da4-529a-a785-a35c21556fcd",
       "slug": "calf-stretch",
       "name": "Calf stretch at the wall",
-      "name_ml": "ചുമരിൽ പിടിച്ച് കാൽവണ്ണ സ്ട്രെച്ച്",
       "also": "Gastrocnemius stretch",
       "description": "Put your hands on a wall and one leg behind you, with a straight knee. Lean forward. The back heel stays on the floor.",
-      "description_ml": "കൈകൾ ചുമരിൽ വെക്കുക. ഒരു കാൽ മുട്ട് മടക്കാതെ പിന്നോട്ട് വെച്ച്, ചുമരിലേക്ക് ചായുക. പിന്നിലെ ഉപ്പൂറ്റി നിലത്തുതന്നെ ഇരിക്കണം.",
       "steps": [
         "Stand in front of a wall and put your hands on it.",
         "Put one leg back. That knee is straight.",
         "Bend the front knee and lean to the wall. The back heel stays on the floor.",
         "Hold it and breathe."
       ],
-      "steps_ml": [
-        "ചുമരിനു മുന്നിൽ നിന്ന് കൈകൾ അതിൽ വെക്കുക.",
-        "ഒരു കാൽ പിന്നോട്ട് വെക്കുക. ആ മുട്ട് നിവർന്നിരിക്കണം.",
-        "മുന്നിലെ മുട്ട് മടക്കി ചുമരിലേക്ക് ചായുക. പിന്നിലെ ഉപ്പൂറ്റി നിലത്തുതന്നെ ഇരിക്കണം.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക."
-      ],
       "feel": "A stretch in the calf of the back leg.",
-      "feel_ml": "പിന്നിലെ കാലിന്റെ കാൽവണ്ണയിൽ ഒരു വലിച്ചിൽ.",
       "careful": "The toes of the back foot point straight ahead. It must not hurt at the back of the heel.",
-      "careful_ml": "പിന്നിലെ കാൽവിരലുകൾ നേരെ മുന്നോട്ടായിരിക്കണം. ഉപ്പൂറ്റിയുടെ പിൻഭാഗത്ത് വേദന വരരുത്.",
       "needs": ["wall"],
       "sided": true,
       "suggested": {
@@ -106,26 +76,16 @@
       "id": "873f6170-df5e-5bec-ae5a-d657d267ee8a",
       "slug": "calf-stretch-bent",
       "name": "Calf stretch, knee bent",
-      "name_ml": "മുട്ട് മടക്കി കാൽവണ്ണ സ്ട്രെച്ച്",
       "also": "Soleus stretch",
       "description": "Put your hands on a wall and one foot half a step behind you. Bend both knees slowly. The back heel stays on the floor.",
-      "description_ml": "കൈകൾ ചുമരിൽ വെക്കുക. ഒരു പാദം അര ചുവട് പിന്നോട്ട് വെക്കുക. രണ്ട് മുട്ടും പതുക്കെ മടക്കുക. പിന്നിലെ ഉപ്പൂറ്റി നിലത്തുതന്നെ ഇരിക്കണം.",
       "steps": [
         "Stand in front of a wall and put your hands on it.",
         "Put one foot back, only half a step.",
         "Bend both knees slowly. The back heel stays on the floor.",
         "Hold it and breathe."
       ],
-      "steps_ml": [
-        "ചുമരിനു മുന്നിൽ നിന്ന് കൈകൾ അതിൽ വെക്കുക.",
-        "ഒരു പാദം അര ചുവട് മാത്രം പിന്നോട്ട് വെക്കുക.",
-        "രണ്ട് മുട്ടും പതുക്കെ മടക്കുക. പിന്നിലെ ഉപ്പൂറ്റി നിലത്തുതന്നെ ഇരിക്കണം.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക."
-      ],
       "feel": "A stretch low in your calf, near the heel.",
-      "feel_ml": "കാൽവണ്ണയുടെ താഴെ, ഉപ്പൂറ്റിക്കടുത്ത് ഒരു വലിച്ചിൽ.",
       "careful": "Go slowly. The back heel must not lift up.",
-      "careful_ml": "പതുക്കെ ചെയ്യുക. പിന്നിലെ ഉപ്പൂറ്റി ഉയരരുത്.",
       "needs": ["wall"],
       "sided": true,
       "suggested": {
@@ -139,26 +99,16 @@
       "id": "8f36b6d8-82f5-562a-9f27-031c64f556de",
       "slug": "towel-calf-stretch",
       "name": "Calf stretch with a towel",
-      "name_ml": "ഇരുന്ന് കാൽവണ്ണ സ്ട്രെച്ച്",
       "also": "Seated calf stretch",
       "description": "Sit on the floor with one leg straight. Put a towel around your foot. Pull your toes gently towards you.",
-      "description_ml": "ഒരു കാൽ നിവർത്തി നിലത്തിരിക്കുക. പാദത്തിൽ തോർത്ത് ചുറ്റിപ്പിടിക്കുക. തോർത്ത് പതുക്കെ നിങ്ങളുടെ നേരെ വലിക്കുക.",
       "steps": [
         "Sit on the floor or on a bed, one leg straight.",
         "Put a towel around the ball of that foot.",
         "Pull the towel gently towards you. The knee stays straight.",
         "Hold it and breathe."
       ],
-      "steps_ml": [
-        "ഒരു കാൽ നിവർത്തി നിലത്തോ കട്ടിലിലോ ഇരിക്കുക.",
-        "ആ പാദത്തിന്റെ മുൻഭാഗത്ത് തോർത്ത് ചുറ്റിപ്പിടിക്കുക.",
-        "തോർത്ത് പതുക്കെ നിങ്ങളുടെ നേരെ വലിക്കുക. മുട്ട് മടങ്ങരുത്.",
-        "അങ്ങനെ പിടിച്ച് ശ്വസിക്കുക."
-      ],
       "feel": "A stretch in your calf.",
-      "feel_ml": "കാൽവണ്ണയിൽ ഒരു വലിച്ചിൽ.",
       "careful": "Sit tall. Do not pull with your back.",
-      "careful_ml": "നിവർന്നിരിക്കുക. പിന്നോട്ട് ചാഞ്ഞ് വലിക്കരുത്.",
       "needs": ["towel", "mat"],
       "sided": true,
       "suggested": {
@@ -172,26 +122,16 @@
       "id": "ebb4aaa3-3464-5640-8cfb-eaba3a17a175",
       "slug": "heel-raise",
       "name": "Stand on your toes",
-      "name_ml": "കാൽവിരലിൽ ഉയർന്നു നിൽക്കൽ",
       "also": "Heel raise (calf raise)",
       "description": "Stand and hold a chair. Lift both heels and stand on your toes. Then lower your heels slowly.",
-      "description_ml": "കസേരയിൽ പിടിച്ചു നിൽക്കുക. രണ്ട് ഉപ്പൂറ്റിയും ഉയർത്തി കാൽവിരലുകളിൽ നിൽക്കുക. പിന്നെ ഉപ്പൂറ്റികൾ പതുക്കെ താഴ്ത്തുക.",
       "steps": [
         "Stand behind a firm chair and hold it.",
         "Lift both heels, until you stand on your toes.",
         "Hold it for a moment.",
         "Lower your heels slowly."
       ],
-      "steps_ml": [
-        "ഉറപ്പുള്ള കസേരയുടെ പിന്നിൽ, അതിൽ പിടിച്ചു നിൽക്കുക.",
-        "രണ്ട് ഉപ്പൂറ്റിയും ഉയർത്തി കാൽവിരലുകളിൽ നിൽക്കുക.",
-        "ഒരു നിമിഷം അങ്ങനെ നിൽക്കുക.",
-        "ഉപ്പൂറ്റികൾ പതുക്കെ താഴ്ത്തുക."
-      ],
       "feel": "Your calves work.",
-      "feel_ml": "കാൽവണ്ണയിലെ പേശികൾ മുറുകും.",
       "careful": "Lower your heels slowly, do not drop them.",
-      "careful_ml": "ഉപ്പൂറ്റികൾ പതുക്കെ താഴ്ത്തുക, പെട്ടെന്ന് താഴെ ഇടരുത്.",
       "needs": ["chair"],
       "sided": false,
       "suggested": {
@@ -205,26 +145,16 @@
       "id": "114d28c5-8834-5ae5-90f7-932c48463573",
       "slug": "heel-drop",
       "name": "Lower your heels from a step",
-      "name_ml": "പടിയിൽ നിന്ന് ഉപ്പൂറ്റി താഴ്ത്തൽ",
       "also": "Eccentric heel drop",
       "description": "Hold a rail. Stand on a step with the front half of your feet. Go up on your toes. Then lower your heels slowly, a little below the step.",
-      "description_ml": "കൈവരിയിൽ പിടിച്ച്, പാദത്തിന്റെ മുൻഭാഗം മാത്രം പടിയിൽ വെച്ച് നിൽക്കുക. കാൽവിരലുകളിൽ ഉയർന്ന ശേഷം ഉപ്പൂറ്റികൾ പതുക്കെ, പടിയുടെ നിരപ്പിന് അൽപ്പം താഴെ വരെ താഴ്ത്തുക.",
       "steps": [
         "Stand on a step with the front half of your feet. Hold a rail.",
         "Go up on your toes.",
         "Lower your heels slowly, a little below the step, while the voice counts.",
         "Come up again with the help of your hands."
       ],
-      "steps_ml": [
-        "പാദത്തിന്റെ മുൻഭാഗം മാത്രം പടിയിൽ വെച്ച് നിൽക്കുക. കൈവരിയിൽ പിടിക്കുക.",
-        "കാൽവിരലുകളിൽ ഉയർന്നു നിൽക്കുക.",
-        "എണ്ണുന്നതിനൊപ്പം ഉപ്പൂറ്റികൾ പതുക്കെ, പടിയുടെ നിരപ്പിന് അൽപ്പം താഴെ വരെ താഴ്ത്തുക.",
-        "കൈകളുടെ സഹായത്തോടെ വീണ്ടും ഉയർന്നു നിൽക്കുക."
-      ],
       "feel": "Your calves work and stretch.",
-      "feel_ml": "കാൽവണ്ണയിലെ പേശികൾ മുറുകും, വലിയും.",
       "careful": "Always hold on. Let a physiotherapist show it to you first. Do not do it if the pain is low, right at the heel bone.",
-      "careful_ml": "എപ്പോഴും കൈവരിയിൽ പിടിക്കുക. ആദ്യം ഒരു ഫിസിയോതെറാപ്പിസ്റ്റ് കാണിച്ചു തരട്ടെ. വേദന താഴെ, ഉപ്പൂറ്റിയുടെ എല്ലിലാണെങ്കിൽ ഇത് ചെയ്യരുത്.",
       "needs": ["step"],
       "sided": false,
       "moves": "slow",
@@ -239,26 +169,16 @@
       "id": "a6db08c6-43fa-552e-9e9f-db71a1733499",
       "slug": "toe-raise",
       "name": "Lift your toes",
-      "name_ml": "കാൽവിരലുകൾ ഉയർത്തൽ",
       "also": "Toe raise",
       "description": "Sit on a chair with both feet flat. Lift your toes and the front of your feet. Your heels stay on the floor.",
-      "description_ml": "രണ്ട് പാദവും നിലത്തു വെച്ച് കസേരയിൽ ഇരിക്കുക. കാൽവിരലുകളും പാദത്തിന്റെ മുൻഭാഗവും ഉയർത്തുക. ഉപ്പൂറ്റികൾ നിലത്തുതന്നെ ഇരിക്കണം.",
       "steps": [
         "Sit tall on a chair. Both feet are flat on the floor.",
         "Lift the front of your feet as high as you can.",
         "Your heels stay on the floor. Hold it.",
         "Lower your feet slowly."
       ],
-      "steps_ml": [
-        "കസേരയിൽ നിവർന്നിരിക്കുക. രണ്ട് പാദവും നിലത്ത് പതിഞ്ഞിരിക്കണം.",
-        "പാദത്തിന്റെ മുൻഭാഗം പറ്റുന്നത്ര ഉയർത്തുക.",
-        "ഉപ്പൂറ്റികൾ നിലത്തുതന്നെ ഇരിക്കണം. അങ്ങനെ പിടിക്കുക.",
-        "പാദങ്ങൾ പതുക്കെ താഴ്ത്തുക."
-      ],
       "feel": "The front of your lower legs works.",
-      "feel_ml": "മുട്ടിനു താഴെ, കാലിന്റെ മുൻഭാഗത്തെ പേശികൾ മുറുകും.",
       "careful": "Later you can do it standing, with your hands on a chair.",
-      "careful_ml": "ശീലമായാൽ കസേരയിൽ പിടിച്ച് നിന്നുകൊണ്ടും ചെയ്യാം.",
       "needs": ["chair"],
       "sided": false,
       "suggested": {
@@ -272,26 +192,16 @@
       "id": "5d35cf61-aeb6-53f3-88ad-40f342268d81",
       "slug": "towel-curl",
       "name": "Pull a towel with your toes",
-      "name_ml": "കാൽകൊണ്ട് തോർത്ത് വലിക്കൽ",
       "also": "Towel curl",
       "description": "Sit on a chair with one foot on a towel. Curl your toes and pull the towel towards you. Then open your toes.",
-      "description_ml": "ഒരു പാദം തോർത്തിനു മുകളിൽ വെച്ച് കസേരയിൽ ഇരിക്കുക. കാൽവിരലുകൾ മടക്കി തോർത്ത് നിങ്ങളുടെ അടുത്തേക്ക് വലിക്കുക. പിന്നെ വിരലുകൾ നിവർത്തുക.",
       "steps": [
         "Sit on a chair. Put a small towel on the floor under one foot.",
         "Curl your toes and pull the towel towards you.",
         "Your heel stays on the floor. Hold it.",
         "Open your toes again."
       ],
-      "steps_ml": [
-        "കസേരയിൽ ഇരിക്കുക. ചെറിയൊരു തോർത്ത് നിലത്തു വിരിച്ച് അതിൽ ഒരു പാദം വെക്കുക.",
-        "കാൽവിരലുകൾ മടക്കി തോർത്ത് നിങ്ങളുടെ അടുത്തേക്ക് വലിക്കുക.",
-        "ഉപ്പൂറ്റി നിലത്തുതന്നെ ഇരിക്കണം. അങ്ങനെ പിടിക്കുക.",
-        "വിരലുകൾ വീണ്ടും നിവർത്തുക."
-      ],
       "feel": "The small muscles in the sole of your foot work.",
-      "feel_ml": "ഉള്ളങ്കാലിലെ ചെറിയ പേശികൾ മുറുകും.",
       "careful": "You may get a cramp. Then stop and stretch your toes.",
-      "careful_ml": "പാദത്തിൽ കോച്ചിപ്പിടിത്തം വന്നേക്കാം. അപ്പോൾ നിർത്തി കാൽവിരലുകൾ നിവർത്തുക.",
       "needs": ["towel", "chair"],
       "sided": true,
       "suggested": {
@@ -305,26 +215,16 @@
       "id": "08e25160-b770-5b88-93c0-2e08dfe665b8",
       "slug": "foot-roll",
       "name": "Roll your foot on a ball",
-      "name_ml": "പാദം പന്തിനു മുകളിൽ ഉരുട്ടൽ",
       "also": "Plantar fascia release (sole massage)",
       "description": "Sit on a chair with one foot on a small ball or a plastic bottle. Roll it slowly forward and back under your foot.",
-      "description_ml": "ഒരു പാദം ചെറിയ പന്തിലോ പ്ലാസ്റ്റിക് കുപ്പിയിലോ വെച്ച് കസേരയിൽ ഇരിക്കുക. പാദത്തിനടിയിൽ അത് പതുക്കെ മുന്നോട്ടും പിന്നോട്ടും ഉരുട്ടുക.",
       "steps": [
         "Sit on a chair. Put one foot on a small ball or a plastic bottle.",
         "Press down a little.",
         "Roll it slowly from the heel to the toes and back.",
         "Go on slowly."
       ],
-      "steps_ml": [
-        "കസേരയിൽ ഇരിക്കുക. ഒരു പാദം ചെറിയ പന്തിലോ പ്ലാസ്റ്റിക് കുപ്പിയിലോ വെക്കുക.",
-        "ചെറുതായി അമർത്തുക.",
-        "ഉപ്പൂറ്റി മുതൽ കാൽവിരൽ വരെയും തിരിച്ചും പതുക്കെ ഉരുട്ടുക.",
-        "പതുക്കെ തുടരുക."
-      ],
       "feel": "A soft massage under your foot.",
-      "feel_ml": "ഉള്ളങ്കാലിൽ മൃദുവായി മസാജ് ചെയ്യുന്നതുപോലെ തോന്നും.",
       "careful": "Do not stand on the ball. If you have diabetes or a numb foot, ask first.",
-      "careful_ml": "പന്തിൽ കയറി നിൽക്കരുത്. പ്രമേഹമോ പാദത്തിൽ മരവിപ്പോ ഉണ്ടെങ്കിൽ ആദ്യം ഡോക്ടറോട് ചോദിക്കുക.",
       "needs": ["ball", "chair"],
       "sided": true,
       "moves": "back",
@@ -339,26 +239,16 @@
       "id": "ac2d5e38-2c64-576c-857d-1a1f1520b42e",
       "slug": "sole-stretch",
       "name": "Stretch the sole of your foot",
-      "name_ml": "ഉള്ളങ്കാലിന്റെ സ്ട്രെച്ച്",
       "also": "Plantar fascia stretch",
       "description": "Sit and lay one foot over your other knee. Pull your toes back towards your shin with your hand.",
-      "description_ml": "ഇരുന്ന് ഒരു പാദം മറ്റേ മുട്ടിനു മുകളിൽ വെക്കുക. കാൽവിരലുകൾ കൈകൊണ്ട് പിടിച്ച് പതുക്കെ കണങ്കാലിന്റെ നേരെ വലിക്കുക.",
       "steps": [
         "Sit on a chair. Lay one foot over your other knee.",
         "Take your toes with your hand.",
         "Pull them gently back, towards your shin.",
         "Hold it, then let go."
       ],
-      "steps_ml": [
-        "കസേരയിൽ ഇരിക്കുക. ഒരു പാദം മറ്റേ മുട്ടിനു മുകളിൽ വെക്കുക.",
-        "കാൽവിരലുകൾ കൈകൊണ്ട് പിടിക്കുക.",
-        "വിരലുകൾ പതുക്കെ കണങ്കാലിന്റെ നേരെ വലിക്കുക.",
-        "അങ്ങനെ പിടിക്കുക. പിന്നെ അയച്ചിടുക."
-      ],
       "feel": "A stretch under your foot, near the heel.",
-      "feel_ml": "ഉള്ളങ്കാലിൽ, ഉപ്പൂറ്റിക്കടുത്ത് ഒരു വലിച്ചിൽ.",
       "careful": "This one is good before your first steps in the morning. Not after a hip or knee replacement, unless your physiotherapist says yes.",
-      "careful_ml": "രാവിലെ എഴുന്നേറ്റ് നടന്നു തുടങ്ങുന്നതിനു മുമ്പ് ഇത് ചെയ്യുന്നത് നല്ലതാണ്. ഇടുപ്പോ മുട്ടോ മാറ്റിവെച്ചവർ ഫിസിയോതെറാപ്പിസ്റ്റ് പറഞ്ഞാൽ മാത്രം ചെയ്യുക.",
       "needs": ["chair"],
       "sided": true,
       "suggested": {
@@ -372,26 +262,16 @@
       "id": "e48e6895-4309-5074-9e86-030749cc6380",
       "slug": "band-foot-push",
       "name": "Push your foot against a band",
-      "name_ml": "പാദം കൊണ്ട് ബാൻഡ് തള്ളൽ",
       "also": "Ankle plantar flexion with a band",
       "description": "Sit with one leg straight and a band around your foot. Push your foot away from you, as if you press a pedal.",
-      "description_ml": "ഒരു കാൽ നിവർത്തി ഇരിക്കുക. പാദത്തിൽ ബാൻഡ് ചുറ്റിപ്പിടിക്കുക. പെഡൽ ചവിട്ടുന്നതുപോലെ പാദം അകലേക്ക് തള്ളുക.",
       "steps": [
         "Sit on the floor, one leg straight. Put a band around the ball of that foot.",
         "Hold both ends with your hands.",
         "Push the foot away from you against the band. Hold it.",
         "Let it come back slowly."
       ],
-      "steps_ml": [
-        "ഒരു കാൽ നിവർത്തി നിലത്തിരിക്കുക. ആ പാദത്തിന്റെ മുൻഭാഗത്ത് ബാൻഡ് ചുറ്റുക.",
-        "രണ്ട് അറ്റവും കൈകൾ കൊണ്ട് പിടിക്കുക.",
-        "പാദം കൊണ്ട് ബാൻഡ് അകലേക്ക് തള്ളുക. അങ്ങനെ പിടിക്കുക.",
-        "പാദം പതുക്കെ തിരികെ വരട്ടെ."
-      ],
       "feel": "Your calf works.",
-      "feel_ml": "കാൽവണ്ണയിലെ പേശികൾ മുറുകും.",
       "careful": "Hold the band well, so that it does not slip off.",
-      "careful_ml": "തെന്നിപ്പോകാതെ ബാൻഡ് നന്നായി പിടിക്കുക.",
       "needs": ["band", "mat"],
       "sided": true,
       "suggested": {

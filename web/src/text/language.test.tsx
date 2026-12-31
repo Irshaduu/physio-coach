@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { openPhone, saveMe } from '../db';
 import { useText } from '.';
-import { ml } from './ml';
+import { screens as ml } from './ml/screens';
 
 afterEach(() => localStorage.clear());
 

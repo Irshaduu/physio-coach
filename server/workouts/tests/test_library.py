@@ -3,7 +3,6 @@
 import json
 import re
 import uuid
-from collections.abc import Iterator, Mapping
 from datetime import timedelta
 from typing import Any
 
@@ -74,8 +73,6 @@ def test_a_workout_fits(workout: dict[str, Any]):
     """SQLite takes a text of any length. PostgreSQL does not, and then nothing goes online."""
     assert 1 <= len(workout["name"].strip()) <= NAME_LENGTH
     assert 1 <= len(workout["description"].strip()) <= DESCRIPTION_LENGTH
-    assert len(workout["name_ml"]) <= NAME_LENGTH
-    assert len(workout["description_ml"]) <= DESCRIPTION_LENGTH
     assert Numbers(**workout["suggested"]).model_dump() == workout["suggested"]  # all, in range
     assert workout["sided"] or not workout["suggested"]["both_sides"]
 
@@ -147,22 +144,3 @@ def test_nobody_can_keep_an_id_of_the_library(user: User):
     load_library()
     one = Workout.objects.get(pk=QUAD_SET)
     assert (one.owner, one.name) == (None, "Press your knee down")
-
-
-# --- Malayalam ---
-
-
-def not_in_malayalam(entry: Mapping[str, Any]) -> Iterator[str]:
-    """Which of its texts are missing, such as "quad-set: steps_ml". Every step needs its own."""
-    for key in entry:
-        if key.endswith("_ml"):
-            one = isinstance(entry[key], str)
-            said = [entry[key]] if one else entry[key]
-            needed = 1 if one else len(entry[key.removesuffix("_ml")])
-            if len(said) != needed or not all(re.search("[\u0d00-\u0d7f]", each) for each in said):
-                yield f"{entry.get('slug', entry['id'])}: {key}"
-
-
-def test_every_text_is_there_in_malayalam():
-    everything = [*library()["body_parts"], *library()["sets"], *WORKOUTS]
-    assert [text for entry in everything for text in not_in_malayalam(entry)] == []

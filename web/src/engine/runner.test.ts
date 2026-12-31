@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { lines, packs } from '../voice/lines';
 import { buildCues, createRunner, type Item, type Line, type Phase, type RunState } from '.';
 
 /** A clock that stands still until a test moves it. */
@@ -147,7 +146,7 @@ describe('counting', () => {
     runner.start();
     await clock.pass(20 * 15_000 + 60_000 + 10_000);
     expect(last()).toMatchObject({ status: 'finished', done: [20, 2], index: cues.length - 1 });
-    expect(said.at(-1)).toEqual([{ say: 'phrase', phrase: packs.end[0] }]);
+    expect(said.at(-1)).toEqual([{ say: 'phrase', phrase: 'end 0' }]);
     expect(clock.waiting()).toBe(0);
   });
 });
@@ -201,11 +200,9 @@ describe('skip and go back', () => {
   });
 
   it('says something first when it is asked to, and then the step', () => {
-    runner.start({ index: find('ready', 6), done: [5, 0] }, [
-      { say: 'phrase', phrase: lines.again },
-    ]);
+    runner.start({ index: find('ready', 6), done: [5, 0] }, [{ say: 'phrase', phrase: 'again' }]);
     expect(said.at(-1)).toEqual([
-      { say: 'phrase', phrase: lines.again },
+      { say: 'phrase', phrase: 'again' },
       { say: 'time', n: 6 },
     ]);
   });
@@ -213,7 +210,7 @@ describe('skip and go back', () => {
   it('has a kind word for a workout that was left out', () => {
     from(find('ready', 6), [5, 0]);
     runner.skip();
-    expect(said.at(-1)).toEqual([{ say: 'phrase', phrase: lines.skipped }, ...(cue()?.say ?? [])]);
+    expect(said.at(-1)).toEqual([{ say: 'phrase', phrase: 'skipped' }, ...(cue()?.say ?? [])]);
   });
 
   it('goes back to the step before the skip', async () => {

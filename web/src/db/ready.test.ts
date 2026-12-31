@@ -26,7 +26,7 @@ it('have the texts and the picture of this app, also when the phone keeps older 
   await addReady([chin.id]);
   await db.workouts.update(chin.id, { name: 'Old name', photo_url: '/library/old.webp' });
   expect(await readList()).toMatchObject([
-    { workout: { name: chin.name, name_ml: chin.name_ml }, photo: '/library/chin-tuck.svg' },
+    { workout: { name: chin.name }, photo: '/library/chin-tuck.svg' },
   ]);
 });
 

@@ -58,9 +58,10 @@ describe('a phone without room', () => {
     waits(null);
     vi.mocked(coach.useListMinutes).mockReturnValue(5);
     const home = open();
-    const buttons = await screen.findAllByRole('button', { name: 'മലയാളം' });
-    fill();
+    const buttons = await screen.findAllByRole('button', { name: 'Language: English' });
     fireEvent.click(buttons.at(-1) as Element);
+    fill();
+    await tap('മലയാളം');
     const once = async () => {
       const [message, ...more] = await screen.findAllByRole('alert');
       expect(message?.textContent).toMatch(/may be full/);

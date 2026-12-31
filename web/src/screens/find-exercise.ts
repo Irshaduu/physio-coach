@@ -1,130 +1,97 @@
 import { BODY_PARTS, EXERCISES, type Exercise, SETS } from '../library';
-import { texts } from '../text/texts';
+import { aboutOf, type Language, nameOf, noteOf, wordsOf } from '../text/texts';
 
-/** Malayalam words change at their end. Without these signs വിരൽ is found in വിരലുകൾ. */
-const ENDS: Record<string, string> = { ൽ: 'ല', ൾ: 'ള', ൻ: 'ന', ർ: 'ര', ൺ: 'ണ' };
+/** Everything that somebody might type for an exercise. */
+type Entry = { exercise: Exercise; part: string; names: string; more: string };
+type Index = {
+  entries: Entry[];
+  /** The names of the parts of the body. */
+  parts: Map<string, string>;
+  /** The words to look for, of all that somebody has typed. */
+  read: (typed: string) => string[];
+};
+const made = new Map<Language, Index>();
 
-function plain(words: string): string {
-  const letters = words.toLowerCase().normalize('NFC');
-  return letters
-    .replaceAll('അരക്കെട്ട', 'ഇടുപ്പ') // the library has two words for the hips, and each finds both
-    .replace(/[ൽൾൻർൺ\u0d4d\u0d02\u200c\u200d]/g, (sign) => ENDS[sign] ?? '');
+/** For the language of the screens, and always for English: many people know those words, too. */
+function indexOf(language: Language): Index {
+  const index = made.get(language) ?? makeIndex([...new Set<Language>(['en', language])]);
+  made.set(language, index);
+  return index;
 }
 
-const partNames = new Map(BODY_PARTS.map(({ id, name, name_ml }) => [id, `${name} ${name_ml}`]));
+function makeIndex(languages: Language[]): Index {
+  const search = languages.map((each) => wordsOf(each).search);
+  const plain = (words: string) =>
+    search.reduce((all, { plain }) => plain?.(all) ?? all, words.toLowerCase().normalize('NFC'));
+  const inAll = (text: (language: Language) => string) => plain(languages.map(text).join(' '));
 
-/** What the sets of an exercise are good for: "Also for tennis elbow". */
-function goodFor({ slug }: Exercise): string {
-  const sets = SETS.filter(({ workouts }) => workouts.includes(slug));
-  return sets
-    .flatMap(({ name, name_ml, note, note_ml }) => [name, name_ml, ...firstLines(note, note_ml)])
-    .join(' ');
-}
+  const parts = new Map(BODY_PARTS.map((part) => [part.id, inAll((each) => nameOf(part, each))]));
+  /** What the sets of an exercise are good for: "Also for tennis elbow". */
+  const goodFor = ({ slug }: Exercise, language: Language) =>
+    SETS.filter(({ workouts }) => workouts.includes(slug))
+      .map((set) => `${nameOf(set, language)} ${noteOf(set, language).split('.')[0]}`)
+      .join(' ');
+  const needed = ({ needs }: Exercise, language: Language) =>
+    needs.map((need) => wordsOf(language).screens.need[need]).join(' ');
+  const entries = EXERCISES.map((exercise) => ({
+    exercise,
+    part: parts.get(exercise.body_part) ?? '',
+    names: inAll((each) => `${nameOf(exercise, each)} ${exercise.also}`),
+    more: inAll((each) =>
+      [aboutOf(exercise, each).feel, needed(exercise, each), goodFor(exercise, each)].join(' '),
+    ),
+  }));
 
-const firstLines = (...notes: string[]) => notes.map((note) => note.split('.')[0]);
-
-/** Everything that somebody might type for it, in both languages. */
-const all = EXERCISES.map((exercise) => {
-  const needs = exercise.needs.map((need) => `${texts.en.need[need]} ${texts.ml.need[need]}`);
-  const names = [exercise.name, exercise.name_ml, exercise.also].join(' ');
-  const { feel, feel_ml } = exercise;
-  const more = [feel, feel_ml, ...needs, goodFor(exercise)].join(' ');
-  const part = partNames.get(exercise.body_part) ?? '';
-  return { exercise, part: plain(part), names: plain(names), more: plain(more) };
-});
-const everything = all.map(({ part, names, more }) => `${part} ${names} ${more}`).join(' ');
-
-/** Other everyday words, and those from the hospital, with the one that the library uses. */
-const SAME = plainPairs({
-  abs: 'belly',
-  acl: 'knee',
-  arthritis: 'stiff',
-  bottom: 'buttock',
-  bum: 'buttock',
-  calves: 'calf',
-  carpal: 'wrist',
-  core: 'belly',
-  dumbbell: 'weight',
-  fall: 'balance',
-  feet: 'foot',
-  groin: 'inner thigh',
-  headache: 'neck',
-  meniscus: 'knee',
-  operation: 'surgery',
-  posture: 'upper back',
-  rotator: 'shoulder',
-  sciatica: 'lower back',
-  shin: 'front of your lower leg',
-  spine: 'back',
-  stomach: 'belly',
-  tummy: 'belly',
-  walking: 'walk',
-  എണീക്കൽ: 'എഴുന്നേൽക്ക',
-  എണീക്കുക: 'എഴുന്നേൽക്ക',
-  എഴുന്നേൽക്കുക: 'എഴുന്നേൽക്ക',
-  കുതികാൽ: 'ഉപ്പൂറ്റി',
-  ടവൽ: 'തോർത്ത്',
-  നടക്കുക: 'നടക്ക',
-  നടത്തം: 'നടക്ക',
-  നട്ടെല്ല്: 'പുറം',
-  പെരുവിരൽ: 'കാൽവിരൽ',
-  ഭിത്തി: 'ചുമര്',
-  മടമ്പ്: 'ഉപ്പൂറ്റി',
-  മതിൽ: 'ചുമര്',
-  മുട്ട്: 'കാൽമുട്ട്',
-  മുതുക്: 'പുറം',
-  ശ്വാസം: 'ശ്വസന',
-  സർജറി: 'ഓപ്പറേഷൻ',
-});
-
-function plainPairs(words: Record<string, string>): Map<string, string> {
-  return new Map(Object.entries(words).map(([typed, used]) => [plain(typed), plain(used)]));
-}
-
-/** "Squats" is found where "squat" is. And തോളു is what stays of തോളുവേദന; only നടു ends so by itself. */
-function known(typed: string): string {
-  const one = typed.replace(/(.{3,})[sു]$/, '$1');
-  return SAME.get(typed) ?? SAME.get(one) ?? one;
-}
-
-/** People look for "knee pain". Only what hurts helps to find something, not that it hurts. */
-const HURTS = new Set(
-  plain('pain painful sore hurt ache aching exercise വ്യായാമം വ്യായാമങ്ങൾ').split(' '),
-);
-
-function wordsOf(typed: string): string[] {
-  const words = plain(typed)
-    .replace(/വേദന\S*/g, ' ') // written as one word with what hurts
-    .split(/\s+/)
-    .filter(Boolean)
-    .map(known);
-  // A word that no exercise has does not count either, as long as another one does.
-  const useful = words.filter((word) => everything.includes(word) && !HURTS.has(word));
-  return useful.length ? useful : words;
+  const everything = entries.map(({ part, names, more }) => `${part} ${names} ${more}`).join(' ');
+  const same = new Map(
+    search.flatMap(({ same }) =>
+      Object.entries(same).map(([typed, used]) => [plain(typed), plain(used)] as const),
+    ),
+  );
+  const end = new RegExp(`(.{3,})(?:${search.map(({ ends }) => ends).join('|')})$`);
+  /** "Squats" is found where "squat" is. */
+  const known = (typed: string) => {
+    const one = typed.replace(end, '$1');
+    return same.get(typed) ?? same.get(one) ?? one;
+  };
+  // People look for "knee pain". Only what hurts helps to find something, not that it hurts.
+  const idle = new Set(search.flatMap(({ idle }) => plain(idle).split(' ')));
+  const read = (typed: string) => {
+    const words = search
+      .reduce((all, { typed }) => typed?.(all) ?? all, plain(typed))
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(known);
+    // A word that no exercise has does not count either, as long as another one does.
+    const useful = words.filter((word) => everything.includes(word) && !idle.has(word));
+    return useful.length ? useful : words;
+  };
+  return { entries, parts, read };
 }
 
 /**
  * All words must be there. First come those for the part of the body, then those with a fitting
  * name, then the others: whoever types "knee" has a knee that hurts.
  */
-export function find(typed: string): Exercise[] {
-  const words = wordsOf(typed);
+export function find(typed: string, language: Language): Exercise[] {
+  const { entries, read } = indexOf(language);
+  const words = read(typed);
   if (!words.length) return [];
   const has = (text: string) => words.every((word) => text.includes(word));
   const found = [
-    ...all.filter(({ part }) => has(part)),
-    ...all.filter(({ names }) => has(names)),
-    ...all.filter(({ part, names, more }) => has(`${part} ${names} ${more}`)),
+    ...entries.filter(({ part }) => has(part)),
+    ...entries.filter(({ names }) => has(names)),
+    ...entries.filter(({ part, names, more }) => has(`${part} ${names} ${more}`)),
   ];
   return [...new Set(found)].map(({ exercise }) => exercise);
 }
 
 /** The parts of the body that somebody looks for: "back" is two of them, and "towel" is none. */
-export function partsFor(typed: string): string[] {
-  const words = wordsOf(typed);
+export function partsFor(typed: string, language: Language): string[] {
+  const { parts, read } = indexOf(language);
+  const words = read(typed);
   if (!words.length) return [];
-  return [...partNames].flatMap(([id, names]) => {
-    const all = plain(names);
-    return words.every((word) => all.includes(word)) ? [id] : [];
-  });
+  return [...parts].flatMap(([id, names]) =>
+    words.every((word) => names.includes(word)) ? [id] : [],
+  );
 }

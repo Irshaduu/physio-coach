@@ -1,10 +1,10 @@
 import { expect, type Page } from '@playwright/test';
 import { BODY_PARTS, EXERCISES, type Exercise } from '../web/src/library';
-import { nameOf } from '../web/src/text/texts';
+import { aboutOf, nameOf } from '../web/src/text/texts';
 import { firstLetter } from '../web/src/ui/first-letter';
 import { largeText, resize, settled, whatIsWrong } from './checks';
 import { create, newName, openApp, test } from './helpers';
-import { coach, type Language, NAMES, phase, phone, run, texts } from './phone';
+import { ALL, coach, type Language, NAMES, phase, phone, run, texts } from './phone';
 import { openState, STATES } from './states';
 
 const { ml } = texts;
@@ -108,7 +108,7 @@ test('the first letter of a Malayalam name is all on its stage, however low that
   }
 });
 
-for (const language of ['en', 'ml'] satisfies Language[]) {
+for (const language of ALL) {
   test(`the example for how to do it can be read to its end: ${language}`, async ({ page }) => {
     await open(page, 'own, new', language);
     for (const width of [320, 360, 390]) {
@@ -120,7 +120,7 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
   });
 }
 
-for (const language of ['en', 'ml'] satisfies Language[]) {
+for (const language of ALL) {
   test(`every exercise has its whole name on its card, on every phone: ${language}`, async ({
     page,
   }) => {
@@ -146,14 +146,13 @@ for (const language of ['en', 'ml'] satisfies Language[]) {
 const longest = (text: (exercise: Exercise) => string) =>
   EXERCISES.reduce((most, each) => (text(each).length > text(most).length ? each : most));
 
-for (const language of ['en', 'ml'] satisfies Language[]) {
+for (const language of ALL) {
   test(`every warning is in sight at once, before the exercise and in the rest: ${language}`, async ({
     page,
   }) => {
     const text = texts[language];
-    const inMalayalam = language === 'ml';
-    const wordsOf = (each: Exercise) => (inMalayalam ? each.description_ml : each.description);
-    const warningOf = (each: Exercise) => (inMalayalam ? each.careful_ml : each.careful);
+    const wordsOf = (each: Exercise) => aboutOf(each, language).description;
+    const warningOf = (each: Exercise) => aboutOf(each, language).careful;
     const [first, second] = [longest(wordsOf), longest(warningOf)];
     await page.clock.install();
     const words = page.getByText(wordsOf(first), { exact: true });

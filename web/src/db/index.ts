@@ -14,6 +14,7 @@ export {
   readList,
   readMe,
   readSettings,
+  type SendingProblem,
   useFinishedOnce,
   useHasSessions,
   useIsNew,

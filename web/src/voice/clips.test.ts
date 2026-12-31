@@ -2,10 +2,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIMITS, READY } from '../db';
 import type { Item } from '../engine';
-import { COACH } from '../text/names';
-import { counts, lines, MOST_TIMES, type Phrase, packs, timeText } from './lines';
+import { coach as english } from '../text/en/coach';
+import { ALL } from '../text/languages';
+import { counts, MOST_TIMES } from './lines';
 
-const LANGUAGES = ['en', 'ml'] as const;
+const { lines } = english;
 const folder = (language: string) => `public/voice/${language}`;
 
 const item = (workout_id: string, reps = 3): Item => ({
@@ -32,7 +33,9 @@ async function phone({ cache = true, internet = true } = {}) {
   });
   vi.stubGlobal('fetch', asked);
   const clips = await import('./clips');
-  return { ...clips, kept, store, places, asked };
+  const { fetchLanguage, wordsOf } = await import('../text/texts');
+  await Promise.all(ALL.map(fetchLanguage));
+  return { ...clips, wordsOf, kept, store, places, asked };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -40,7 +43,7 @@ afterEach(() => vi.unstubAllGlobals());
 /** The seconds in an MP3 of ours: each of its pieces is 24 ms long and has 120 bytes. */
 const secondsOf = (path: string) => (readFileSync(path).length / 120) * 0.024;
 
-describe.each(LANGUAGES)('the sounds: %s', (language) => {
+describe.each(ALL)('the sounds: %s', (language) => {
   it('are there for every text, with none left over', async () => {
     const { spoken, clipFile } = await phone();
     const texts = spoken(language);
@@ -52,8 +55,8 @@ describe.each(LANGUAGES)('the sounds: %s', (language) => {
   });
 
   it('of the seconds fit into their second, with room for a slow phone', async () => {
-    const { clipFile } = await phone();
-    const long = counts(language)
+    const { clipFile, wordsOf } = await phone();
+    const long = counts(wordsOf(language).coach)
       .map((text) => [text, secondsOf(`public/voice/${clipFile(text, language)}`)] as const)
       .filter(([, seconds]) => seconds > 0.9 || seconds < 0.3);
     expect(long).toEqual([]);
@@ -73,7 +76,7 @@ describe.each(LANGUAGES)('the sounds: %s', (language) => {
 
 describe('keeping them on the phone', () => {
   const hold = async (clips: Awaited<ReturnType<typeof phone>>) =>
-    (await clips.soundOf(lines.hold.en, 'en'))?.text();
+    (await clips.soundOf(lines.hold, 'en'))?.text();
 
   it('gets each file once, and then works without internet', async () => {
     const clips = await phone();
@@ -83,19 +86,20 @@ describe('keeping them on the phone', () => {
     expect([...clips.kept.keys()].sort()).toEqual(files.sort());
     clips.asked.mockRejectedValue(new TypeError('no internet'));
     await clips.loadSounds('en', []);
-    expect(await hold(clips)).toContain(clips.clipFile(lines.hold.en, 'en'));
+    expect(await hold(clips)).toContain(clips.clipFile(lines.hold, 'en'));
     expect(clips.asked).toHaveBeenCalledTimes(files.length);
   });
 
   it('has what the first session needs, before anybody has chosen an exercise', async () => {
-    const { loadSounds, clipFile, kept } = await phone();
+    const { loadSounds, clipFile, kept, wordsOf } = await phone();
     await loadSounds('ml', []);
     const has = (text: string) => kept.has(`/voice/${clipFile(text, 'ml')}`);
-    expect(['വ്യായാമം 5.', 'പത്താമത്തേത്.', 'ഇരുപത്', lines.safety.ml].map(has)).toEqual(
+    const { coach, names } = wordsOf('ml');
+    expect(['വ്യായാമം 5.', 'പത്താമത്തേത്.', 'ഇരുപത്', coach.lines.safety].map(has)).toEqual(
       Array(4).fill(true),
     );
     expect(has('പതിനൊന്നാമത്തേത്.')).toBe(false);
-    expect(has(quad.name_ml)).toBe(false);
+    expect(has(names.get(quad.id) ?? '')).toBe(false);
   });
 
   it('gets what this plan needs and no more, also when it changes meanwhile', async () => {
@@ -112,11 +116,15 @@ describe('keeping them on the phone', () => {
     expect(has(READY[2]?.name ?? '')).toBe(false);
   });
 
-  it('forgets the files of old texts, and all of the old voice', async () => {
+  it('forgets the files of old texts, each language when it is used, and all of the old voice', async () => {
     const { loadSounds, kept, places } = await phone();
-    kept.set('/voice/en/00000000.mp3', new Response('old'));
+    const old = ['en', 'ml'].map((language) => `/voice/${language}/00000000.mp3`);
+    for (const file of old) kept.set(file, new Response('old'));
+    const areThere = () => old.map((file) => kept.has(file));
     await loadSounds('en', []);
-    expect(kept.has('/voice/en/00000000.mp3')).toBe(false);
+    expect(areThere()).toEqual([false, true]);
+    await loadSounds('ml', []);
+    expect(areThere()).toEqual([false, false]);
     expect(places.delete).toHaveBeenCalledWith('physiocoach-voice-1');
   });
 
@@ -162,16 +170,16 @@ describe('keeping them on the phone', () => {
 
   it('gets all the others when the host no longer has one of them', async () => {
     const clips = await phone();
-    const gone = clips.clipFile(lines.go.en, 'en');
+    const gone = clips.clipFile(lines.go, 'en');
     const has = clips.asked.getMockImplementation() as (address: string) => Promise<Response>;
     clips.asked.mockImplementation(async (address) =>
       address.endsWith(gone) ? new Response('', { status: 404 }) : has(address),
     );
     await clips.loadSounds('en', []);
     expect(clips.kept.size).toBe(new Set(clips.neededFor('en', [])).size - 1);
-    expect(await clips.soundOf(lines.go.en, 'en')).toBeNull();
+    expect(await clips.soundOf(lines.go, 'en')).toBeNull();
     clips.asked.mockImplementation(has);
-    expect(await clips.soundOf(lines.go.en, 'en')).not.toBeNull(); // asked again
+    expect(await clips.soundOf(lines.go, 'en')).not.toBeNull(); // asked again
   });
 
   it.each([
@@ -192,53 +200,11 @@ describe('keeping them on the phone', () => {
     clips.asked.mockResolvedValue(
       new Response('<html>', { headers: { 'Content-Type': 'text/html' } }),
     );
-    expect(await clips.soundOf(lines.hold.en, 'en')).toBeNull();
+    expect(await clips.soundOf(lines.hold, 'en')).toBeNull();
     expect(clips.kept.size).toBe(0);
   });
 });
 
-describe('the lines', () => {
-  const kind: Phrase[] = Object.values(packs).flat();
-
-  it('never tell anybody to go on in spite of pain or tiredness', () => {
-    const wrong =
-      /pain|hurt|burn|discomfort|push|quit|give up|keep going|don't stop|strong|വേദന|നിർത്തരുത്|വിടരുത്|വിട്ടുകൊടുക്ക/i;
-    expect(kind.filter(({ en, ml }) => wrong.test(`${en} ${ml}`))).toEqual([]);
-  });
-
-  it('never praise what the app cannot see, and never promise that something heals', () => {
-    const wrong = /form|control|perfect|exactly|heal|recover|energy|knee|സുഖമാക|(?<!ബുദ്ധി)മുട്ട/i;
-    expect(kind.filter(({ en, ml }) => wrong.test(`${en} ${ml}`))).toEqual([]);
-  });
-
-  it('have the name of the coach in two sentences only: another name needs no more new sounds', () => {
-    const named = [...Object.values<Phrase>(lines), ...kind].filter(({ en }) =>
-      en.includes(COACH.en),
-    );
-    expect(named).toEqual([lines.introduction, packs.start[3]]);
-    for (const { ml } of named) expect(ml).toContain(COACH.ml);
-  });
-
-  it('are whole sentences, and different ones', () => {
-    for (const language of LANGUAGES) {
-      const all = [...Object.values<Phrase>(lines), ...kind].map((line) => line[language]);
-      expect(all.filter((text) => !/[.!?]$/.test(text))).toEqual([]);
-      expect(new Set(all).size).toBe(all.length);
-    }
-  });
-
-  it('count every time that somebody can choose', () => {
-    expect(MOST_TIMES).toBe(LIMITS.reps.max);
-  });
-
-  it('join the numbers in Malayalam as people say them', () => {
-    const said = (...times: number[]) => times.map((n) => timeText(n, 'ml')).join(' ');
-    expect(said(1, 2, 3, 10, 20)).toBe('ഒന്നാമത്തേത്. രണ്ടാമത്തേത്. മൂന്നാമത്തേത്. പത്താമത്തേത്. ഇരുപതാമത്തേത്.');
-    expect(said(21, 22, 23, 24, 25)).toBe(
-      'ഇരുപത്തൊന്നാമത്തേത്. ഇരുപത്തിരണ്ടാമത്തേത്. ഇരുപത്തിമൂന്നാമത്തേത്. ഇരുപത്തിനാലാമത്തേത്. ഇരുപത്തഞ്ചാമത്തേത്.',
-    );
-    expect(said(36, 37, 48, 49, 50)).toBe(
-      'മുപ്പത്താറാമത്തേത്. മുപ്പത്തേഴാമത്തേത്. നാൽപ്പത്തെട്ടാമത്തേത്. നാൽപ്പത്തൊമ്പതാമത്തേത്. അമ്പതാമത്തേത്.',
-    );
-  });
+it('counts every time that somebody can choose', () => {
+  expect(MOST_TIMES).toBe(LIMITS.reps.max);
 });

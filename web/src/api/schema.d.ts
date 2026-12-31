@@ -320,11 +320,8 @@ export interface components {
             is_demo: boolean;
             /** Has Google */
             has_google: boolean;
-            /**
-             * Language
-             * @enum {string}
-             */
-            language: "en" | "ml";
+            /** Language */
+            language: string;
             /**
              * Daily Goal
              * @enum {integer}
@@ -352,22 +349,16 @@ export interface components {
             id: string;
             /** Secret */
             secret: string;
-            /**
-             * Language
-             * @enum {string}
-             */
-            language: "en" | "ml";
+            /** Language */
+            language: string;
         };
         /**
          * GoogleIn
          * @description Who it is stands in a cookie, see accounts/google.py.
          */
         GoogleIn: {
-            /**
-             * Language
-             * @enum {string}
-             */
-            language: "en" | "ml";
+            /** Language */
+            language: string;
         };
         /** SaveIn */
         SaveIn: {
@@ -391,7 +382,7 @@ export interface components {
             /** Name */
             name?: string | null;
             /** Language */
-            language?: ("en" | "ml") | null;
+            language?: string | null;
             /** Daily Goal */
             daily_goal?: (1 | 2 | 3) | null;
         };
@@ -494,10 +485,6 @@ export interface components {
             name: string;
             /** Description */
             description: string;
-            /** Name Ml */
-            name_ml: string;
-            /** Description Ml */
-            description_ml: string;
             /** Body Part */
             body_part: string | null;
             /** Photo Url */

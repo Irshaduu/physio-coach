@@ -51,3 +51,15 @@ def test_the_version_before_goes_on_until_the_new_one_is_online(at: Callable[[st
     mine = workouts.create(id=uuid.uuid4(), owner=user, name="Wrist curl")
     mine.list_items.create(user=user, position=1, reps=20, hold_seconds=10, rest_seconds=5)
     assert ListItem.objects.get().both_sides is False
+
+
+def test_the_texts_of_other_languages_leave_and_there_is_a_way_back(at: Callable[[str], Any]):
+    now = at("0004_other_languages_leave")
+    user = now.get_model("accounts", "User").objects.create(username="asha")
+    mine = now.get_model("workouts", "Workout").objects.create(
+        id=uuid.uuid4(), owner=user, name="Wrist curl"
+    )
+    then = at("0003_no_voice_table")
+    old = then.get_model("workouts", "Workout").objects.get(pk=mine.pk)
+    assert (old.name, old.name_ml, old.description_ml) == ("Wrist curl", "", "")
+    assert set(then.get_model("workouts", "BodyPart").objects.values_list("name_ml")) == {("",)}

@@ -1,8 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { EXERCISES } from '../library';
-import { find, partsFor } from './find-exercise';
+import { fetchLanguage, type Language } from '../text/texts';
+import { find as findIn, partsFor as partsIn } from './find-exercise';
 
-const found = (words: string) => find(words).map(({ slug }) => slug);
+/** In the app in Malayalam, where English words are found as well. */
+const find = (words: string, language: Language = 'ml') => findIn(words, language);
+const found = (words: string, language?: Language) => find(words, language).map(({ slug }) => slug);
+
+beforeAll(async () => {
+  await fetchLanguage('ml');
+});
 
 describe('finding an exercise', () => {
   it('knows its name, and the name that physiotherapists use', () => {
@@ -88,6 +95,12 @@ describe('finding an exercise', () => {
     expect(found(words)).toContain(slug);
   });
 
+  it('finds the same with English words, whatever the language of the app', () => {
+    for (const words of ['towel', 'tennis elbow', 'knee pain', 'squats', 'sciatica']) {
+      expect(found(words, 'en'), words).toEqual(found(words));
+    }
+  });
+
   it('finds nothing for words that no exercise has, and for no words', () => {
     expect(found('swimming')).toEqual([]);
     expect(found('  ')).toEqual([]);
@@ -102,5 +115,5 @@ it.each([
   ['towel', []],
   ['  ', []],
 ])('"%s" is about %j', (typed, parts) => {
-  expect(partsFor(typed)).toEqual(parts);
+  expect(partsIn(typed, 'ml')).toEqual(parts);
 });

@@ -255,8 +255,8 @@ function EveryPart({ mine, onChoose }: { mine: Set<string>; onChoose: (part: str
 function Found({ words, mine }: { words: string; mine: Set<string> }) {
   const text = useText();
   const language = useLanguage();
-  const found = useMemo(() => find(words), [words]);
-  const parts = partsFor(words);
+  const found = useMemo(() => find(words, language), [words, language]);
+  const parts = partsFor(words, language);
   const sets = SETS.filter(({ body_part }) => parts.includes(body_part));
   return (
     <>

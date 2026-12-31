@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { useLanguage } from '../text';
-import { LANGUAGES } from './language-button';
+import { LANGUAGES } from '../text/languages';
 
 const LATIN = /[A-Za-z](?:[\w.,'& -]*\w)?/g;
 
@@ -9,7 +9,7 @@ const LATIN = /[A-Za-z](?:[\w.,'& -]*\w)?/g;
  * and say so: a screen reader would spell them, or read them with the wrong voice.
  */
 export function Words({ children: text }: { children: string }) {
-  const isLatin = LANGUAGES[useLanguage()].match(LATIN);
+  const isLatin = LANGUAGES[useLanguage()].name.match(LATIN);
   const english = isLatin ? [] : [...text.matchAll(LATIN)];
   if (!english.length) return text;
   if (english[0]?.[0] === text) return <span lang="en">{text}</span>;

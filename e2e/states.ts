@@ -6,7 +6,7 @@ import { PLAN_STATES } from './plan-states';
 import { SESSION_STATES } from './session-states';
 
 /**
- * Every state of every screen, each reached from an empty phone, in both languages. The first word
+ * Every state of every screen, each reached from an empty phone, in every language. The first word
  * of a name is the screen.
  */
 export const STATES: State[] = [

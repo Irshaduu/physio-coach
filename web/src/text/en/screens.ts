@@ -1,9 +1,9 @@
-import { lines } from '../voice/lines';
+import { coach } from './coach';
 
 type Numbers = { reps: number; hold_seconds: number; both_sides?: boolean; moves?: string };
 
-/** Every text on the screen, in English. ml.ts has the same keys, or the build fails. */
-export const en = {
+/** Every text on the screen, in English. The other languages have the same keys, or the build fails. */
+export const screens = {
   tab_home: 'Home',
   tab_exercises: 'Exercises',
   tab_progress: 'Progress',
@@ -241,7 +241,7 @@ export const en = {
   look_light: 'Light',
   look_auto: 'Auto',
   about: 'About and privacy',
-  about_safety: lines.safety.en, // the coach says the same
+  about_safety: coach.lines.safety, // the coach says the same
   about_more: 'All about privacy',
   account: 'Account',
   signed_in_as: (name: string) => `Signed in as ${name}`,
@@ -305,4 +305,8 @@ export const en = {
   try_again: 'Try again',
   broken: 'Something went wrong',
   broken_more: 'Your exercises and your progress are safe.',
+
+  // Only on the page for trying out the app, which has no server
+  review: 'For review. Everything stays on this phone. Signing in does not work here.',
+  no_server: 'This does not work in the review version.',
 };

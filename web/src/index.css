@@ -57,7 +57,7 @@
   --text-3xl: min(2.125rem, 9.6vw); /* 34, Hold and Relax */
   --text-4xl: min(2.75rem, 11.5vw); /* 44, the first words of the app */
   /* What to do now, and its seconds: to be read from across the room. Side by side they are as
-     large as the longest word in both languages allows, with 5 % to spare: letters are not equally
+     large as the longest word in any language allows, with 5 % to spare: letters are not equally
      wide on every phone. `session` has other sizes for a wide screen. */
   --text-word: min(2.375rem, 8.6vw); /* 38: Hold, Relax, Other side */
   --text-word-long: min(1.625rem, 5.7vw); /* Keep moving; in English there is room for more */

@@ -5,7 +5,8 @@ import { deleteWorkout, type ListEntry, saveWorkout, useWorkout } from '../db';
 import { Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
 import { BODY_PARTS, type Exercise, exerciseOf, type Moves } from '../library';
-import { type Language, nameOf, useLanguage, useText } from '../text';
+import { aboutOf, nameOf, useLanguage, useText } from '../text';
+import type { ExerciseWords } from '../text/types';
 import { Button, ButtonLink, RoundButton } from '../ui/button';
 import { Icon, type IconName } from '../ui/icon';
 import { Back, InnerFoot, Screen, Title, useBack } from '../ui/screen';
@@ -33,7 +34,7 @@ export function ExerciseScreen() {
 
 function OneExercise({ exercise }: { exercise: Exercise }) {
   const text = useText();
-  const language = useLanguage();
+  const about = aboutOf(exercise, useLanguage());
   const entry = useWorkout(exercise.id);
   const amount = useAmount(exercise, entry);
   const scene = SCENES[exercise.slug];
@@ -56,10 +57,10 @@ function OneExercise({ exercise }: { exercise: Exercise }) {
           </span>
         </div>
         <div className="grid grid-cols-1 gap-6 desk:col-start-2 desk:row-span-3 desk:row-start-1 desk:pb-12">
-          <Names exercise={exercise} language={language} />
+          <Names exercise={exercise} />
           {amount && <Short amount={amount.now} moves={exercise.moves} />}
-          <Steps exercise={exercise} ml={language === 'ml'} />
-          <Facts exercise={exercise} ml={language === 'ml'} />
+          <Steps steps={about.steps} />
+          <Facts exercise={exercise} about={about} />
         </div>
         {amount && (
           <section id={HOW_MUCH} className="scroll-mt-6">
@@ -80,8 +81,9 @@ function OneExercise({ exercise }: { exercise: Exercise }) {
   );
 }
 
-function Names({ exercise, language }: { exercise: Exercise; language: Language }) {
+function Names({ exercise }: { exercise: Exercise }) {
   const text = useText();
+  const language = useLanguage();
   const part = BODY_PARTS.find(({ id }) => id === exercise.body_part);
   return (
     <header>
@@ -118,9 +120,8 @@ function Short({ amount, moves }: { amount: Amount; moves?: Moves }) {
   );
 }
 
-function Steps({ exercise, ml }: { exercise: Exercise; ml: boolean }) {
+function Steps({ steps }: { steps: string[] }) {
   const text = useText();
-  const steps = ml && exercise.steps_ml.length ? exercise.steps_ml : exercise.steps;
   return (
     <section>
       <h2 className="mb-3">{text.how_to}</h2>
@@ -141,16 +142,16 @@ function Steps({ exercise, ml }: { exercise: Exercise; ml: boolean }) {
   );
 }
 
-function Facts({ exercise, ml }: { exercise: Exercise; ml: boolean }) {
+function Facts({ exercise, about }: { exercise: Exercise; about: ExerciseWords }) {
   const text = useText();
   return (
     <div>
       <dl className="grid grid-cols-1 gap-3">
         <Fact icon="care" colour="text-amber" name={text.careful}>
-          {(ml && exercise.careful_ml) || exercise.careful}
+          {about.careful}
         </Fact>
         <Fact icon="heart" colour="text-coral" name={text.feel}>
-          {(ml && exercise.feel_ml) || exercise.feel}
+          {about.feel}
         </Fact>
         <Fact icon="need" colour="text-sky" name={text.needs}>
           {exercise.needs.map((need) => text.need[need]).join(', ') || text.need_nothing}

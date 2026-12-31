@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { exercisesOf, SETS } from '../library';
-import { lines, type Phrase, packs } from '../voice/lines';
+import { PHRASES } from '../voice/lines';
 import {
   buildCues,
   type Cue,
@@ -25,16 +25,10 @@ const item = (name: string, more: Partial<Item> = {}): Item => ({
 const PLAIN = 144;
 const options: CueOptions = { breakSeconds: 60, session: PLAIN };
 
-const NAMES = new Map<Phrase, string>([
-  ...Object.entries<Phrase>(lines).map(([id, line]) => [line, id] as const),
-  ...Object.entries<Phrase[]>(packs).flatMap(([moment, pack]) =>
-    pack.map((line, index) => [line, `${moment} ${index}`] as const),
-  ),
-]);
 const words = (say: Line[]) =>
   say
     .map((line) => {
-      if (line.say === 'phrase') return NAMES.get(line.phrase) + (line.shown ? '!' : '');
+      if (line.say === 'phrase') return line.phrase + (line.shown ? '!' : '');
       if (line.say === 'nothing') return `${line.seconds} s of nothing`;
       if ('workout_id' in line) return `${line.say} of ${line.workout_id}`;
       return line.say === 'count' ? line.n : `${line.say} ${line.n}`;
@@ -203,7 +197,7 @@ describe('kind words', () => {
   const heard = (items: Item[], session: number) =>
     buildCues(items, { ...options, session })
       .flatMap(({ say }) => say)
-      .flatMap((line) => (line.say === 'phrase' ? (NAMES.get(line.phrase) ?? '') : []))
+      .flatMap((line) => (line.say === 'phrase' ? line.phrase : []))
       .filter((name) => / \d/.test(name));
 
   it('never come twice in one session, with every ready set', () => {
@@ -223,9 +217,7 @@ describe('kind words', () => {
       expect(now[0]).not.toBe(all[index + 1]?.[0]); // the first words
       expect(now.at(-1)).not.toBe(all[index + 1]?.at(-1)); // the last ones
     }
-    const every = Object.entries(packs).flatMap(([moment, pack]) =>
-      moment === 'early' ? [] : pack.map((_, index) => `${moment} ${index}`),
-    );
+    const every = PHRASES.filter((each) => / \d/.test(each) && !each.startsWith('early'));
     expect(new Set(all.flat())).toEqual(new Set(every));
   });
 

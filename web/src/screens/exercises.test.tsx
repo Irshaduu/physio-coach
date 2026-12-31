@@ -3,17 +3,10 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
 import { addReady, openPhone, readList, saveMe } from '../db';
-import {
-  BODY_PARTS,
-  type BodyPart,
-  EXERCISES,
-  type Exercise,
-  type ExerciseSet,
-  exercisesOf,
-  SETS,
-} from '../library';
-import { en } from '../text/en';
-import { ml } from '../text/ml';
+import { EXERCISES, type Exercise, type ExerciseSet, exercisesOf, SETS } from '../library';
+import { nameOf } from '../text';
+import { screens as en } from '../text/en/screens';
+import { screens as ml } from '../text/ml/screens';
 import { shown } from './test-figure';
 import { waits } from './test-run';
 import { address, cards, open, planned, ready, session, tap, under } from './test-tools';
@@ -201,9 +194,8 @@ it('leads to my own exercise from the top', async () => {
 it('speaks Malayalam', async () => {
   await saveMe({ language: 'ml' });
   open('/exercises?part=neck');
-  const neck = BODY_PARTS[0] as BodyPart;
   expect(await screen.findByRole('heading', { name: ml.tab_exercises })).toBeDefined();
   const count = ofPart('neck').length;
-  expect(screen.getByRole('heading', { name: `${neck.name_ml} ${count}` })).toBeDefined();
-  expect(cards()).toEqual(ofPart('neck').map(({ name, name_ml }) => name_ml || name));
+  expect(screen.getByRole('heading', { name: `കഴുത്ത് ${count}` })).toBeDefined();
+  expect(cards()).toEqual(ofPart('neck').map((each) => nameOf(each, 'ml')));
 });

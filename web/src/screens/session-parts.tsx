@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { type Item, repsOf } from '../engine';
 import { exerciseOf } from '../library';
-import { useLanguage, useText } from '../text';
+import { aboutOf, useLanguage, useText } from '../text';
 import { Icon, type IconName } from '../ui/icon';
 import { Words } from '../ui/words';
 
@@ -53,14 +53,14 @@ export function SessionBar({ items, done, at }: SessionBarProps) {
 /** What to watch out for with a ready-made exercise. The coach does not read this aloud. */
 export function Careful({ id }: { id: string }) {
   const exercise = exerciseOf(id);
-  const ml = useLanguage() === 'ml';
+  const language = useLanguage();
   if (!exercise) return null;
   return (
     <p className="flex gap-2 text-ink">
       <span className="pt-0.5 text-amber">
         <Icon name="care" size={20} />
       </span>
-      {(ml && exercise.careful_ml) || exercise.careful}
+      {aboutOf(exercise, language).careful}
     </p>
   );
 }

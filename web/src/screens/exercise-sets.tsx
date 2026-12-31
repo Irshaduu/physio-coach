@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { staticAddress } from '../db';
 import { type ExerciseSet, exercisesOf, picturePath } from '../library';
-import { type Language, nameOf, type Texts } from '../text';
+import { type Language, nameOf, noteOf, type Texts } from '../text';
 import { Icon } from '../ui/icon';
 import { Picture } from '../ui/stage';
 import { addToPlan } from './chosen';
@@ -40,7 +40,6 @@ function SetCard({ set, mine, text, language }: Omit<SetsProps, 'sets'> & { set:
   const missing = exercises.filter(({ id }) => !mine.has(id));
   const goHome = useGoHome({ stays: true });
   const [taken, setTaken] = useState(false);
-  const ml = language === 'ml';
   const name = nameOf(set, language);
   /** One tap: the exercises are in the plan, and Home is there with Start. */
   const take = () => {
@@ -77,7 +76,7 @@ function SetCard({ set, mine, text, language }: Omit<SetsProps, 'sets'> & { set:
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div className="flex-1">
           <h3 className="text-lg leading-snug font-medium">{name}</h3>
-          <p className="text-sm text-soft">{ml ? set.note_ml || set.note : set.note}</p>
+          <p className="text-sm text-soft">{noteOf(set, language)}</p>
         </div>
         <button
           type="button"

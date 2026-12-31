@@ -1,11 +1,10 @@
-import { useLanguage } from '../text';
-import { privacy } from '../text/privacy';
+import { useLanguage, wordsOf } from '../text';
 import { Screen } from '../ui/screen';
 import { Words } from '../ui/words';
 
 /** Has an address of its own: Google asks for one, and people may want to read it before anything else. */
 export function PrivacyScreen() {
-  const { title, parts, ask } = privacy[useLanguage()];
+  const { title, parts, ask } = wordsOf(useLanguage()).privacy;
   return (
     <Screen back title={title}>
       {parts.map(([name, words]) => (

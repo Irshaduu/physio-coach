@@ -99,7 +99,11 @@ def test_the_way_there():
     assert (asked["client_id"], asked["response_type"], asked["hl"]) == (CLIENT_ID, "code", "ml")
     assert asked["scope"] == "openid profile"  # no email
     assert asked["prompt"] == "select_account"  # a family shares its phone
-    assert go(phone, "?language=xx")["hl"] == "en"
+    assert [go(phone, words)["hl"] for words in ("?language=id", "", "?language=<b>")] == [
+        "id",
+        "en",
+        "en",
+    ]
     assert SECRET not in str(asked)
 
 

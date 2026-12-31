@@ -4,11 +4,11 @@ import { continueSession, goBack, pause, type RunView, skip, useRun } from '../c
 import type { Cue, Phase } from '../engine';
 import type { Act } from '../figure/living';
 import { exerciseOf } from '../library';
-import { type Language, useLanguage, useText } from '../text';
+import { type Language, useLanguage, useText, wordsOf } from '../text';
 import { NotSaved } from '../ui/not-saved';
 import { Title } from '../ui/screen';
 import { useLeave } from '../ui/use-leave';
-import { lines } from '../voice/lines';
+import { phraseText } from '../voice/lines';
 import { ExerciseStage } from './exercise-stage';
 import { finishOf } from './finished';
 import { useGoHome } from './go-home';
@@ -73,7 +73,11 @@ const litOf = ({ phase, second, of, wait }: Cue) =>
 
 /** The kind word of this step, if it has one: at the very beginning, before a time, or after an exercise. */
 function kindWordOf({ say }: Cue, language: Language): string | undefined {
-  for (const line of say) if (line.say === 'phrase' && line.shown) return line.phrase[language];
+  for (const line of say) {
+    if (line.say === 'phrase' && line.shown) {
+      return phraseText(line.phrase, wordsOf(language).coach);
+    }
+  }
 }
 
 type CoachProps = {
@@ -119,7 +123,7 @@ function Coach({ run, isGone }: CoachProps) {
   const kindWord = asks ? undefined : kindWordOf(cue, language);
   const light = asks ? null : LIGHTS[cue.phase];
   const explains = cue.phase === 'intro';
-  const isSafety = cue.say.some((each) => each.say === 'phrase' && each.phrase === lines.safety);
+  const isSafety = cue.say.some((each) => each.say === 'phrase' && each.phrase === 'safety');
   const isOwn = !exerciseOf(item.workout_id); // a name that somebody typed can be very long
 
   return (
@@ -166,7 +170,7 @@ function Coach({ run, isGone }: CoachProps) {
             // Where it is tight, the words about what to watch out for are more important.
             <div className="not-roomy:hidden">
               {kindWord ? (
-                <p className="font-medium text-violet">{kindWord}</p>
+                <p className="font-medium text-violet short:hidden">{kindWord}</p>
               ) : (
                 <Times item={item} cue={cue} />
               )}
