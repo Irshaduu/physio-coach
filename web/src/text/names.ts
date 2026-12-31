@@ -6,3 +6,9 @@ export const NAMES = ['PhysioCoach', 'Google', 'GitHub'];
 
 /** The words on Google's button, whatever the app speaks. */
 export const WITH_GOOGLE = 'Continue with Google';
+
+/**
+ * What the coach is called, in the letters of each language. This is the only place: after a change here
+ * run scripts/make-voice.py, which makes new sounds of the two sentences that have the name in them.
+ */
+export const COACH = { en: 'Jessie', ml: 'ജെസ്സി' };

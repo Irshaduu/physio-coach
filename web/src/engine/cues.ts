@@ -29,14 +29,14 @@ export function buildCues(items: Item[], options: CueOptions): Cue[] {
     uses.set(moment, use + 1);
     return lineFor(moment, options.session, use);
   };
-  const hello = phrase(pack('start'));
   const isFirst = options.session === 0;
   // A step of its own: the first exercise's name and description are still to be read after it.
-  if (isFirst) cues.push(spoken('intro', 0, 0, 0, [hello, phrase(lines.safety)]));
+  const hello = [shown(lines.introduction), phrase(lines.safety)];
+  if (isFirst) cues.push(spoken('intro', 0, 0, 0, hello));
   for (const [index, item] of items.entries()) {
     if (index > 0) addBreak(cues, item, index, options.breakSeconds);
     const about = intro(item, index);
-    if (!index && !isFirst) about.say.unshift(hello);
+    if (!index && !isFirst) about.say.unshift(phrase(pack('start')));
     cues.push(about);
     const isEnd = index === items.length - 1;
     for (let nth = 1; nth <= repsOf(item); nth++) {

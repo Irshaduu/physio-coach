@@ -4,8 +4,10 @@
  * src/text.
  *
  * No line may tell people to go on in spite of pain or tiredness, praise what the app cannot see, or
- * promise that something heals.
+ * promise that something heals. The coach is the voice of the app: she never sounds like a doctor or a
+ * physiotherapist, or as if she could see somebody.
  */
+import { COACH } from '../text/names.ts';
 import type { Language } from '../text/texts';
 
 export type Phrase = Record<Language, string>;
@@ -14,6 +16,11 @@ export type Phrase = Record<Language, string>;
 export const VOICES: Phrase = { en: 'kokoro heart', ml: 'google' };
 
 export const lines = {
+  /** Before the very first session. Said every day it would soon be too much. */
+  introduction: {
+    en: `Hi, I'm ${COACH.en}, your coach. I'll be with you today, from the first exercise to the last.`,
+    ml: `ഹായ്, ഞാൻ ${COACH.ml}, നിങ്ങളുടെ കോച്ച്. ഇന്ന് ആദ്യത്തെ വ്യായാമം മുതൽ അവസാനത്തേതു വരെ ഞാൻ കൂടെയുണ്ടാകും.`,
+  },
   hold: { en: 'Hold.', ml: 'പിടിക്കൂ.' },
   go: { en: 'Keep moving.', ml: 'പതുക്കെ തുടരൂ.' },
   slowly: { en: 'Slowly.', ml: 'പതുക്കെ.' },
@@ -43,6 +50,7 @@ export const packs = {
     { en: "Good to see you. Let's begin.", ml: 'കണ്ടതിൽ സന്തോഷം. നമുക്ക് തുടങ്ങാം.' },
     { en: 'Take your time. I am with you.', ml: 'ധൃതി വേണ്ട. ഞാൻ കൂടെയുണ്ട്.' },
     { en: "Let's start slowly.", ml: 'പതുക്കെ തുടങ്ങാം.' },
+    { en: `Hi, ${COACH.en} here. Let's begin.`, ml: `ഹായ്, ${COACH.ml}യാണ്. നമുക്ക് തുടങ്ങാം.` },
   ],
   /** When half of the times are done. */
   half: [

@@ -60,7 +60,7 @@ export type Run = {
   started_at: string;
   utc_offset_minutes: number;
   items: Item[];
-  nth: number; // how many sessions there were before; the first one, 0, begins with the safety line
+  nth: number; // how many sessions there were before; in the first one, 0, the coach introduces herself
   break_seconds: number; // the rest between two exercises
   index: number;
   done: number[];
@@ -69,7 +69,10 @@ export type Run = {
 
 export type CueOptions = {
   breakSeconds: number;
-  /** How many there were before. The first one begins with the safety line, each has other kind words. */
+  /**
+   * How many there were before. In the first one the coach introduces herself and gives the safety line,
+   * and each has other kind words.
+   */
   session: number;
 };
 

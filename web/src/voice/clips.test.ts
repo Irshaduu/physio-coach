@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LIMITS, READY } from '../db';
 import type { Item } from '../engine';
+import { COACH } from '../text/names';
 import { counts, lines, MOST_TIMES, type Phrase, packs, timeText } from './lines';
 
 const LANGUAGES = ['en', 'ml'] as const;
@@ -208,6 +209,14 @@ describe('the lines', () => {
   it('never praise what the app cannot see, and never promise that something heals', () => {
     const wrong = /form|control|perfect|exactly|heal|recover|energy|knee|സുഖമാക|(?<!ബുദ്ധി)മുട്ട/i;
     expect(kind.filter(({ en, ml }) => wrong.test(`${en} ${ml}`))).toEqual([]);
+  });
+
+  it('have the name of the coach in two sentences only: another name needs no more new sounds', () => {
+    const named = [...Object.values<Phrase>(lines), ...kind].filter(({ en }) =>
+      en.includes(COACH.en),
+    );
+    expect(named).toEqual([lines.introduction, packs.start[3]]);
+    for (const { ml } of named) expect(ml).toContain(COACH.ml);
   });
 
   it('are whole sentences, and different ones', () => {

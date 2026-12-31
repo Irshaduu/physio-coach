@@ -71,7 +71,7 @@ const DOWN: Phase[] = ['relax', 'switch', 'break'];
 const litOf = ({ phase, second, of, wait }: Cue) =>
   DOWN.includes(phase) && wait === 'voice' ? of : second;
 
-/** The kind word of this step, if it has one: before a time, or after an exercise. */
+/** The kind word of this step, if it has one: at the very beginning, before a time, or after an exercise. */
 function kindWordOf({ say }: Cue, language: Language): string | undefined {
   for (const line of say) if (line.say === 'phrase' && line.shown) return line.phrase[language];
 }
@@ -165,7 +165,11 @@ function Coach({ run, isGone }: CoachProps) {
           {explains && (
             // Where it is tight, the words about what to watch out for are more important.
             <div className="not-roomy:hidden">
-              <Times item={item} cue={cue} />
+              {kindWord ? (
+                <p className="font-medium text-violet">{kindWord}</p>
+              ) : (
+                <Times item={item} cue={cue} />
+              )}
             </div>
           )}
           {isSafety ? (

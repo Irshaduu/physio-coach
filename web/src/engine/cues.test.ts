@@ -87,9 +87,9 @@ describe('the steps of a session', () => {
     ]);
   });
 
-  it('begin with the safety line only in the very first session', () => {
+  it('begin with her name and the safety line only in the very first session', () => {
     const first = buildCues(example, { ...options, session: 0 });
-    expect(words(first[0]?.say ?? [])).toBe('start 0, safety');
+    expect(words(first[0]?.say ?? [])).toBe('introduction!, safety');
     expect(words(first[1]?.say ?? [])).toMatch(/^exercise 1, name/);
     expect(first).toHaveLength(buildCues(example, options).length + 1);
     expect(first[skipFrom(first, 0)]).toMatchObject({ phase: 'intro', item: 1 });

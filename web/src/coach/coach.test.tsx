@@ -305,7 +305,7 @@ it('says and shows ready-made exercises in the user’s language', async () => {
 });
 
 describe('kind words', () => {
-  it('begin every session, and the next one has others', async () => {
+  it('begin every session: the coach introduces herself once, and then says hello', async () => {
     const screen = await press(coach.startSession);
     await countTo(screen, 2);
     act(end);
@@ -313,9 +313,9 @@ describe('kind words', () => {
     await press(coach.startSession);
     const starts = (await said()).filter((text) => /Exercise 1|Stop if/.test(text));
     expect(starts).toEqual([
-      `Good to see you. Let's begin. ${lines.safety.en}`,
+      `${lines.introduction.en} ${lines.safety.en}`,
       `Exercise 1. ${lines.own.en}`,
-      `Take your time. I am with you. Exercise 1. ${lines.own.en}`,
+      `Hi, Jessie here. Let's begin. Exercise 1. ${lines.own.en}`,
     ]);
   });
 

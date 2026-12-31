@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
 import { openPhone } from '../db';
+import { buildCues } from '../engine';
 import { lines, type Phrase, packs } from '../voice/lines';
 import { run, two } from './test-run';
 import { address, open, tap } from './test-tools';
@@ -42,11 +43,11 @@ describe('during a session', () => {
     expect(screen.queryByText('Slowly up, slowly down.')).toBeNull();
   });
 
-  it('shows the safety line while it is said', () => {
-    const say = [{ say: 'phrase', phrase: lines.safety } as const];
-    const items = two({ description: 'Slowly up.' });
-    run({ phase: 'intro', rep: 0, second: 0, say }, {}, { items });
+  it('shows how the coach introduces herself, and the safety line', () => {
+    const [cue] = buildCues(two({ description: 'Slowly up.' }), { breakSeconds: 30, session: 0 });
+    run({ ...cue, item: 1 }, {}, { items: two({ description: 'Slowly up.' }) });
     open('/go');
+    expect(screen.getByText(/^Hi, I'm Jessie/)).toBeDefined();
     expect(screen.getByText(/^Stop if you feel sharp pain/)).toBeDefined();
     expect(screen.queryByText('Slowly up.')).toBeNull();
   });
