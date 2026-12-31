@@ -4,6 +4,8 @@
 
 **Your home exercise guide. Jessie takes you through each physiotherapy exercise, counts out loud, and tells you when to rest.**
 
+**Open it: [physio-jessie.vercel.app](https://physio-jessie.vercel.app)**, or look at it [with ten days of sample progress](https://physio-jessie.vercel.app/demo). It is free.
+
 <img src="docs/hero.webp" width="1000" alt="Physio Jessie on a laptop, with a map of the body, ready sets and exercises for the knee, and on a phone during a session: the coach lifts a leg on a wide stage with a light for each second, below it Hold, a large 3, and 3 of 10, first side">
 
 100 exercises for ten parts of the body, or your own. In English, Malayalam and Indonesian. It works on a phone and on a laptop, without internet and without signing up.
@@ -59,7 +61,7 @@ Five decisions, and why:
 4. **The voice is recorded, not made on the phone.** The voices of phones sound different everywhere, stop in the middle of a word, and many have no Malayalam. So every sentence is a small sound file, always from the same person, and the sounds of your plan are on the phone before you press Start. English is spoken by [Kokoro](https://github.com/hexgrad/kokoro), an open model, Malayalam and Indonesian by a voice of [ElevenLabs](https://elevenlabs.io). Those sounds belong to this app; please do not use them for anything else. A counted second is never longer than 0.8 seconds, and a test measures each one. Should a sound be missing, there is a soft tone and the text, and the count goes on.
 5. **Jessie's answers are written, not made up by an AI.** People tell her what is wrong with their body. So she only says what was compared with public medical pages, warning signs always come first, and what somebody types never leaves the phone. She understands everyday words in three languages, Malayalam also in Latin letters ("muttu vedana"), and forgives a wrong letter. What she does not know, she says.
 
-The code of the first load is under 240 KB, a quarter of it the 100 exercises. It is made for free plans: nothing is asked while nothing waits, and a whole session is a single request.
+The code of the first load is under 240 KB, a quarter of it the 100 exercises. The app and its server run at Vercel, the database at Neon, both in Singapore, and all of it is made for free plans: nothing is asked while nothing waits, and a whole session is a single request.
 
 | Folder | What is in it |
 |---|---|

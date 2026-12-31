@@ -89,6 +89,10 @@ English comes with the app and stands in where something is missing. The words o
 - What everybody says in English while speaking their own language stays English: Pause, Skip, Home. So does "Jessie here", in every language. Somebody who grew up with the language chooses these words, and `languages.test.ts` has the list. Explanations, warnings and everything the coach says are always in the language of the person. Google's button and all names are the same in every language.
 - One more language: a folder like `id/`, its line in `languages.ts` and in `index.html`, a file in `scripts/voice/`, then `uv run scripts/make-voice.py <language>`. The compiler and the tests say what is missing. Before people use it, somebody who speaks it has to read it.
 
+### Online
+
+`vercel.json` and `build.sh` say how the host builds everything from this repository: the app as plain files, the server as one function. A push to `main` builds the real app. A push to any other branch builds a test copy, locked, with a database of its own. The build also changes the tables of its database, while the version before still runs: a migration must leave there what that one reads, and may take it away only with the next version. `.env.example` has the names of the settings, only the host has their values.
+
 ## Commands
 
 From the top folder. No settings are needed on a developer's machine.
