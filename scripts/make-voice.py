@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.12,<3.14"
-# dependencies = ["gtts==2.5.4", "numpy==2.6.0", "sherpa-onnx==2.0.4"]
+# dependencies = ["numpy==2.6.0", "sherpa-onnx==2.0.4"]
 # ///
 """Makes the coach's voice: one folder with sound files for each language, in web/public/voice.
 
@@ -11,7 +11,8 @@
 Run it after changing a line in web/src/text/<language>/coach.ts, or the name or description of
 an exercise: in shared/library/ in English, in web/src/text/<language>/library/ in the others. A
 file is named after its voice and what it says (see web/src/voice/clips.ts), so only new texts are
-made, and files that nothing uses any more are deleted. It needs ffmpeg, Node and the internet.
+made, and files that nothing uses any more are deleted. It needs ffmpeg, Node and the internet, and
+for new Malayalam and Indonesian texts a paid key.
 
 Who speaks stands in scripts/voice, one file for each language, such as ml.py. One more language is
 one more file there, with a function `speak`. The name of the voice stands in its coach.ts.

@@ -59,7 +59,7 @@ A new exercise, or a change of one:
 
 ### The voice
 
-Everything the coach says is a recorded sound that comes with the app, one voice for each language, never the phone's own. The `coach.ts` of a language has the texts and the name of the voice, `scripts/make-voice.py` makes `web/public/voice/<language>/`, and a file is named after its voice and its text. Who speaks stands in `scripts/voice/`, one file for each language. A second of a hold must fit into its second: at most 0.8 s, a test measures every file. The sounds of the plan are fetched before anybody presses Start. When one is missing there is a soft tone and the text on the screen, and the count goes on.
+Everything the coach says is a recorded sound that comes with the app, one voice for each language, never the phone's own. The `coach.ts` of a language has the texts and the name of the voice, `scripts/make-voice.py` makes `web/public/voice/<language>/`, and a file is named after its voice and its text. Who speaks stands in `scripts/voice/`, one file for each language: English is an open model that runs here, Malayalam and Indonesian are one woman of ElevenLabs. Those two need a paid key for a month, so change their lines all at once. A second of a hold must fit into its second: at most 0.8 s, a test measures every file. The sounds of the plan are fetched before anybody presses Start. When one is missing there is a soft tone and the text on the screen, and the count goes on.
 
 In the very first session she introduces herself. Her name stands in `web/src/text/names.ts` and nowhere else. After changing it, run `make-voice.py`: two sentences of each language have it.
 

@@ -1,5 +1,6 @@
-"""The Indonesian voice: Google's translator, until there is a better one."""
+"""The Indonesian voice: "Sarah" of ElevenLabs, with the model that costs half."""
 
-from voice.google import speaks
+from voice.elevenlabs import Voice
 
-speak = speaks("id", speed=1.2)  # 4 syllables a second, where the others have 5
+VOICE = Voice("id", "eleven_v4_turbo", numbered=r"\d+\.$|^Yang (pertama|ke[a-z ]+)\.$")
+speak = VOICE.speak

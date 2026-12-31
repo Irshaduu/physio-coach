@@ -19,7 +19,7 @@ function word(n: number): string {
 
 /** Everything that the coach says besides the exercises, in Malayalam. */
 export const coach: CoachWords = {
-  voice: 'google',
+  voice: 'elevenlabs sarah',
   lines: {
     introduction: `ഹായ്, ഞാൻ ${COACH.ml}, നിങ്ങളുടെ കോച്ച്. ഇന്ന് ആദ്യത്തെ വ്യായാമം മുതൽ അവസാനത്തേതു വരെ ഞാൻ കൂടെയുണ്ടാകും.`,
     hold: 'പിടിക്കൂ.',

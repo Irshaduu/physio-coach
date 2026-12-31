@@ -13,7 +13,7 @@ function words(n: number): string {
 
 /** Everything that the coach says besides the exercises, in Indonesian. */
 export const coach: CoachWords = {
-  voice: 'google',
+  voice: 'elevenlabs sarah',
   lines: {
     introduction: `Halo, saya ${COACH.en}, pelatih Anda. Hari ini saya akan menemani Anda berlatih, dari awal sampai akhir.`,
     hold: 'Tahan.',
