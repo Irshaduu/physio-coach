@@ -2,7 +2,7 @@
 import { READY } from '../db';
 import type { Item } from '../engine';
 import { descriptionOf, type Language, nameOf, wordsOf } from '../text/texts';
-import { counts, exerciseText, PHRASES, phraseText, sentences } from './lines';
+import { COUNTED, counts, countText, exerciseText, PHRASES, phraseText, sentences } from './lines';
 import { within } from './playing';
 
 const FOLDER = `${import.meta.env.BASE_URL}voice/`;
@@ -14,7 +14,7 @@ const AT_ONCE = 6;
 const TYPE = 'audio/mpeg';
 
 /** For somebody who has no plan yet. */
-const USUAL = { exercises: 5, times: 10 };
+const USUAL = { exercises: 5, times: 10, seconds: 20 };
 
 /** What was read once stays in memory: a session needs the same few sounds again and again. */
 const known = new Map<string, Promise<Blob | null>>();
@@ -62,16 +62,21 @@ function fileOf(file: string): Promise<Blob | null> {
 /** What the coach says in a session with these exercises, the first things first. */
 export function neededFor(language: Language, items: Item[]): string[] {
   const exercises = items.length || USUAL.exercises;
-  const times = Math.max(...items.map(({ reps }) => reps), items.length ? 1 : USUAL.times);
+  const most = (what: 'reps' | 'hold_seconds', usual: number) =>
+    items.length ? Math.max(...items.map((item) => item[what])) : usual;
+  const seconds = most('hold_seconds', USUAL.seconds);
+  const hasOwn = items.some(({ own }) => own);
   const { coach } = wordsOf(language);
-  const upTo = (most: number, text: (n: number) => string) =>
-    Array.from({ length: most }, (_, index) => text(index + 1));
+  const upTo = (last: number, text: (n: number) => string) =>
+    Array.from({ length: last }, (_, index) => text(index + 1));
   const mine = new Set(items.map(({ workout_id }) => workout_id));
   return [
-    ...PHRASES.map((phrase) => phraseText(phrase, coach)),
-    ...counts(coach),
+    ...PHRASES.filter((phrase) => phrase !== 'own' || hasOwn).map((each) =>
+      phraseText(each, coach),
+    ),
+    ...COUNTED.filter((n) => n <= seconds).map((n) => countText(n, coach)),
     ...upTo(exercises, (n) => exerciseText(n, coach)),
-    ...upTo(times, coach.time),
+    ...upTo(most('reps', USUAL.times), coach.time),
     ...READY.filter(({ id }) => mine.has(id)).flatMap((each) => [
       nameOf(each, language),
       descriptionOf(each, language),

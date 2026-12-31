@@ -116,6 +116,18 @@ describe('keeping them on the phone', () => {
     expect(has(READY[2]?.name ?? '')).toBe(false);
   });
 
+  it('gets the seconds up to the longest hold, and the words about an own exercise if there is one', async () => {
+    const { neededFor } = await phone();
+    const has = (items: Item[], ...texts: string[]) => {
+      const needed = neededFor('en', items);
+      return texts.map((text) => needed.includes(text));
+    };
+    const [short, long] = [item(quad.id), { ...item(heel.id), hold_seconds: 40 }];
+    expect(has([short], 'Five', 'Six', lines.own)).toEqual([true, false, false]);
+    expect(has([short, long], 'Twenty', 'Forty', 'Fifty')).toEqual([true, true, false]);
+    expect(has([{ ...item('mine'), own: true }], lines.own)).toEqual([true]);
+  });
+
   it('forgets the files of old texts, each language when it is used, and all of the old voice', async () => {
     const { loadSounds, kept, places } = await phone();
     const old = ['en', 'ml'].map((language) => `/voice/${language}/00000000.mp3`);
