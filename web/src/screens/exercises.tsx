@@ -4,7 +4,7 @@ import { useOpenSession } from '../coach';
 import { type ListEntry, useHasSessions, useList, useUndo } from '../db';
 import { BODY_PARTS, type BodyPart, EXERCISES, type Exercise, SETS } from '../library';
 import { nameOf, useLanguage, useText } from '../text';
-import { Button } from '../ui/button';
+import { Button, SmallLink } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { Icon } from '../ui/icon';
 import { Screen } from '../ui/screen';
@@ -93,14 +93,10 @@ export function ExercisesScreen() {
         </>
       }
       side={
-        <Link
-          to="/new"
-          aria-label={text.welcome_own}
-          className="flex min-h-12 flex-none items-center gap-2 rounded-full bg-raised px-4 font-medium outline outline-line -outline-offset-1"
-        >
-          <Icon name="plus" size={18} />
+        <SmallLink to="/new" aria-label={text.welcome_own}>
+          <Icon name="plus" size={16} />
           {text.own_short}
-        </Link>
+        </SmallLink>
       }
     >
       <div className="grid grid-cols-1 gap-6 desk:grid-cols-[21rem_minmax(0,1fr)] desk:items-start desk:gap-8">

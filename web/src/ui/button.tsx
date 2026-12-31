@@ -45,6 +45,19 @@ export function ButtonLink({
   );
 }
 
+/** Beside a title or a name. It looks small, and is as easy to press as every other one. */
+export function SmallLink({ className = '', children, ...props }: LinkProps) {
+  return (
+    <Link {...props} className="flex min-h-12 flex-none items-center rounded-full">
+      <span
+        className={`flex min-h-9 items-center gap-1.5 rounded-full bg-raised px-3.5 text-sm font-medium outline outline-line -outline-offset-1 ${className}`}
+      >
+        {children}
+      </span>
+    </Link>
+  );
+}
+
 type RoundButtonProps = Omit<ComponentProps<'button'>, 'aria-label'> & {
   icon: IconName;
   /** What it does, for screen readers and as a hint under the mouse. */

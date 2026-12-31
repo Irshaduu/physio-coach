@@ -11,6 +11,7 @@ import {
 import { type ListEntry, useIsNew, useList, useMe, useSessions } from '../db';
 import { days, GOOD, streak } from '../progress';
 import { useLanguage, useText } from '../text';
+import { SmallLink } from '../ui/button';
 import { Icon } from '../ui/icon';
 import { LanguageButton } from '../ui/language-button';
 import { NotSaved } from '../ui/not-saved';
@@ -233,16 +234,13 @@ function Now({ name, isOwn, more, isListed, hasPlan, children }: NowProps) {
           </p>
         </div>
         {hasPlan && (
-          <Link
-            to="/plan"
-            className="flex min-h-12 flex-none items-center gap-2 rounded-full bg-raised px-4 font-medium outline outline-line -outline-offset-1 max-[23rem]:px-3"
-          >
+          <SmallLink to="/plan" className="max-[23rem]:px-3">
             {/* Where it is tight, the name needs the room more. */}
             <span className="low:hidden short:max-[23rem]:hidden">
-              <Icon name="edit" size={18} />
+              <Icon name="edit" size={16} />
             </span>
             {text.my_plan}
-          </Link>
+          </SmallLink>
         )}
       </div>
       <div className="fades grid max-h-32 min-h-0 content-start gap-1.5 overflow-y-auto leading-snug text-soft empty:hidden short:hidden sideways:hidden desk:not-tall:hidden">

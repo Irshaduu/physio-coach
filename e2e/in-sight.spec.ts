@@ -16,8 +16,13 @@ async function expectInSight(what: Locator) {
 async function expectOneLine(button: Locator) {
   const lines = await button.evaluate((element) => {
     const words = document.createRange();
-    words.selectNodeContents(element.lastChild ?? element);
-    return new Set([...words.getClientRects()].map((line) => Math.round(line.top))).size;
+    const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+    const tops = new Set<number>();
+    while (texts.nextNode()) {
+      words.selectNodeContents(texts.currentNode);
+      for (const { top } of words.getClientRects()) tops.add(Math.round(top));
+    }
+    return tops.size;
   });
   expect(lines).toBe(1);
 }

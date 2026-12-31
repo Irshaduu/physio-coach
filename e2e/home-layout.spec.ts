@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { EXERCISES } from '../web/src/library';
+import { EXERCISES, SETS } from '../web/src/library';
 import { WITH_GOOGLE } from '../web/src/text/names';
 import { nameOf } from '../web/src/text/texts';
 import { holdClock, resize, SIZES, whatIsWrong } from './checks';
@@ -134,6 +134,28 @@ for (const language of ALL) {
     await expect(page.getByRole('heading', { name: text.paused })).toBeVisible();
     await check('in a pause', text.continue);
     expect(problems).toEqual([]);
+  });
+}
+
+for (const language of ALL) {
+  test(`on a laptop a whole ready set is in sight, before Start and in a pause: ${language}`, async ({
+    page,
+  }) => {
+    const text = texts[language];
+    const [set] = SETS.filter(({ body_part }) => body_part === 'neck');
+    const hidden = async () => {
+      await resize(page, 1280, 720);
+      return page.locator('main ol').evaluate((list) => list.scrollHeight - list.clientHeight);
+    };
+    await page.clock.install();
+    await phone({ page, text, language }, '/', { ready: set?.workouts, days: [1, 2, 3] });
+    await expect(page.locator('main ol li')).toHaveCount(5);
+    expect(await hidden()).toBe(0);
+    await page.getByRole('button', { name: text.start, exact: true }).click();
+    await run(page, phase(page, text.relax, 3));
+    await page.getByRole('button', { name: text.pause, exact: true }).click();
+    await expect(page.getByRole('heading', { name: text.paused })).toBeVisible();
+    expect(await hidden()).toBe(0);
   });
 }
 

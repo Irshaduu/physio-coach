@@ -11,7 +11,7 @@ import { useOpenSession } from '../coach';
 import { deleteWorkout, type ListEntry, moveWorkout, useList } from '../db';
 import { exerciseOf } from '../library';
 import { nameOf, type Texts, useLanguage, useText } from '../text';
-import { Button } from '../ui/button';
+import { Button, SmallLink } from '../ui/button';
 import { Icon, type IconName } from '../ui/icon';
 import { Screen, useBack } from '../ui/screen';
 import { UndoMessage } from '../ui/undo-message';
@@ -41,14 +41,10 @@ export function PlanScreen() {
       wide
       title={text.my_plan}
       side={
-        <Link
-          to="/exercises"
-          aria-label={text.add_exercise}
-          className="flex min-h-12 flex-none items-center gap-2 rounded-full bg-raised px-4 font-medium text-green outline outline-line -outline-offset-1"
-        >
-          <Icon name="plus" size={18} />
+        <SmallLink to="/exercises" aria-label={text.add_exercise} className="text-green">
+          <Icon name="plus" size={16} />
           {text.add}
-        </Link>
+        </SmallLink>
       }
       foot={
         // On a computer, too, the cards fade away behind it.

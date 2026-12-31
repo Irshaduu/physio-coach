@@ -67,10 +67,12 @@ export function HomePlan({ list, open, now }: HomePlanProps) {
           to="/exercises"
           state={FROM_HOME}
           aria-label={text.add_exercise}
-          className="grid h-13.5 w-18 flex-none content-center justify-items-center gap-0.5 rounded-small border-[1.5px] border-strong border-dashed text-tab leading-none font-medium text-green desk:flex desk:w-full desk:items-center desk:justify-center desk:gap-2 desk:text-base"
+          className="flex min-h-12 min-w-14 flex-none items-stretch rounded-small desk:-mt-1.5 desk:items-center desk:self-center desk:rounded-full"
         >
-          <Icon name="plus" size={20} />
-          {text.add}
+          <span className="grid flex-1 content-center justify-items-center gap-0.5 rounded-small bg-raised px-1 text-tab leading-none font-medium text-green outline outline-line -outline-offset-1 desk:flex desk:min-h-9 desk:items-center desk:gap-1.5 desk:rounded-full desk:px-3.5 desk:text-sm">
+            <Icon name="plus" size={16} />
+            {text.add}
+          </span>
         </Link>
       </div>
     </section>
@@ -102,7 +104,7 @@ function Tile({ entry, name, isNow, isDone }: TileProps) {
         }
         className="relative block overflow-hidden rounded-small after:pointer-events-none after:absolute after:inset-0 after:rounded-small after:outline-2 after:outline-line after:-outline-offset-2 aria-[current=step]:after:outline-green desk:flex desk:items-center desk:gap-4 desk:bg-card desk:pr-4"
       >
-        <PlanPicture entry={entry} className="w-18 desk:w-22" />
+        <PlanPicture entry={entry} className="w-18 desk:w-20" />
         <span className="sr-only min-w-0 flex-1 leading-tight desk:not-sr-only">
           <strong
             className={`block font-medium wrap-anywhere ${workout.mine ? 'desk:line-clamp-2' : ''}`}
