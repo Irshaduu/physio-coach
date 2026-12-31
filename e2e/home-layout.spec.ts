@@ -143,6 +143,7 @@ for (const name of ['home undo', 'home empty undo', 'plan undo', 'exercise undo'
     test(`Undo is in sight on every screen: ${name}, ${language}`, async ({ page }) => {
       const { undo } = texts[language];
       await openState(page, language, STATES.find((each) => each.name === name) as State);
+      await holdClock(page);
       const problems: string[] = [];
       for (const [width, height] of SIZES) {
         await resize(page, width, height);

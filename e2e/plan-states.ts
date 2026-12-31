@@ -14,7 +14,7 @@ export const PLAN_STATES: State[] = [
   { name: 'home empty', main: ['welcome_choose', 'welcome_own'], open: (at) => phone(at, '/') },
   {
     name: 'home empty undo',
-    main: ['welcome_choose', 'undo'],
+    main: ['welcome_choose', 'undo'], // the message is on the page before for a moment, too
     open: async (at) => {
       await phone(at, `/workouts/${id(1)}`, { mine: 1 });
       await at.page.getByRole('button', { name: at.text.delete_workout }).click();
