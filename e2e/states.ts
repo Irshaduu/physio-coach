@@ -1,5 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { ACCOUNT_STATES } from './account-states';
+import { holdClock } from './checks';
 import { photo } from './helpers';
 import { hour, id, type Language, many, phone, type State, TEN, texts, wordOf } from './phone';
 import { PLAN_STATES } from './plan-states';
@@ -83,4 +84,6 @@ export async function openState(page: Page, language: Language, state: State): P
     const control = page.getByRole('button', { name });
     await expect(control.or(page.getByRole('link', { name })).first()).toBeVisible();
   }
+  // The message with Undo stays for six seconds: a slow computer needs longer to look at it.
+  if (state.main?.includes('undo')) await holdClock(page);
 }

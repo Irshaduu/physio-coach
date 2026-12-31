@@ -14,7 +14,7 @@ export const PLAN_STATES: State[] = [
   { name: 'home empty', main: ['welcome_choose', 'welcome_own'], open: (at) => phone(at, '/') },
   {
     name: 'home empty undo',
-    main: ['undo', 'welcome_choose'],
+    main: ['welcome_choose', 'undo'],
     open: async (at) => {
       await phone(at, `/workouts/${id(1)}`, { mine: 1 });
       await at.page.getByRole('button', { name: at.text.delete_workout }).click();
@@ -33,7 +33,7 @@ export const PLAN_STATES: State[] = [
   },
   {
     name: 'home undo',
-    main: ['undo', 'start'],
+    main: ['start', 'undo'],
     open: async (at) => {
       await phone(at, '/', { mine: 2, ready: 2 });
       await at.page.locator(`main a[href="/workouts/${id(2)}"]`).click();
@@ -72,7 +72,7 @@ export const PLAN_STATES: State[] = [
   },
   {
     name: 'plan undo',
-    main: ['undo', 'close'],
+    main: ['close', 'undo'],
     open: async (at) => {
       await phone(at, '/plan', { mine: 2, ready: 2 });
       await at.page
@@ -150,7 +150,7 @@ export const PLAN_STATES: State[] = [
   },
   {
     name: 'exercise undo',
-    main: ['undo', 'add_to_plan'],
+    main: ['add_to_plan', 'undo'],
     open: async (at) => {
       await phone(at, `/exercises/${exercise('quad-set').id}`, { ready: ['quad-set'] });
       await at.page.getByRole('button', { name: at.text.take_off }).click();
