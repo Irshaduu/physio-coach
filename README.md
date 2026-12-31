@@ -2,7 +2,7 @@
 
 [![Checks](https://github.com/Irshaduu/physio-coach/actions/workflows/checks.yml/badge.svg)](https://github.com/Irshaduu/physio-coach/actions/workflows/checks.yml)
 
-**Your home exercise guide. Jessie shows each physiotherapy exercise, counts out loud, and tells you when to rest.**
+**Your home exercise guide. Jessie takes you through each physiotherapy exercise, counts out loud, and tells you when to rest.**
 
 <img src="docs/hero.webp" width="1000" alt="Physio Jessie on a laptop, with a map of the body, ready sets and exercises for the knee, and on a phone during a session: the coach lifts a leg on a wide stage with a light for each second, below it Hold, a large 3, and 3 of 10, first side">
 

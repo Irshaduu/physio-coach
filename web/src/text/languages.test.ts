@@ -18,8 +18,9 @@ const IN_ENGLISH: Partial<Record<Language, string[]>> = {
   ml: [
     ...['Home', 'Progress', 'Profile', 'Privacy', 'Pause', 'Skip', 'Stop', 'OK', 'Back', 'Undo'],
     ...['Sign in', 'Sign out', 'Username', 'Password', 'Average', 'History', 'Update now'],
-    ...['Theme', 'Dark', 'Light', 'Auto'],
+    ...['Theme', 'Dark', 'Light', 'Auto', 'Jessie here'],
   ],
+  id: ['Jessie here'],
 };
 
 /** What no line may say: to go on in spite of pain or tiredness, or that something heals. */
@@ -70,6 +71,7 @@ describe.each(ALL)('the language %s', async (language) => {
       NAMES.some((name) => text.includes(name) && !mine.get(key)?.includes(name)),
     );
     expect(without).toEqual([]);
+    expect(screens.jessie_here).toBe(english.screens.jessie_here); // people know her by it
   });
 
   it('has different words for things that stand side by side', () => {

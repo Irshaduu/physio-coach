@@ -132,7 +132,7 @@ export const screens: Texts = {
     'ഓപ്പറേഷൻ കഴിഞ്ഞവരും പരിക്കു പറ്റിയവരും ഗർഭിണികളും, ഹൃദ്രോഗമോ എല്ലിന് ബലക്കുറവോ ഉള്ളവരും ആദ്യം ഡോക്ടറോടോ ഫിസിയോതെറാപ്പിസ്റ്റിനോടോ ചോദിക്കുക.',
 
   // Questions for the coach
-  jessie_here: `${COACH.ml} ഇവിടെ`,
+  jessie_here: `${COACH.en} here`,
   all_questions: 'എല്ലാ ചോദ്യങ്ങളും',
   shut: 'അടയ്ക്കുക',
 

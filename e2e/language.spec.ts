@@ -77,6 +77,7 @@ test('the coach answers without internet, also when nobody has asked before', as
   const card = page.getByRole('dialog');
   await expect(card.getByRole('heading')).toHaveText(answers.ml.body.pain.question);
   await expect(card.locator('a[href="/exercises?part=knee"]')).toBeVisible();
+  await expect(card.locator('img[src*="/jessie/"]').first()).toBeVisible(); // only when it has come
 });
 
 test.describe('on a bad line', () => {

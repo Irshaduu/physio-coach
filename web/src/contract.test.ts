@@ -1,5 +1,5 @@
 /** The phone app and the server agree on limits and exercises. */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { extname } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { LIMITS, READY, STARTING_NUMBERS } from './db';
@@ -44,6 +44,21 @@ describe('the ready-made exercises', () => {
     const kept = readFileSync('vite.config.ts', 'utf8').match(/globPatterns: \[(.*?)\]/s)?.[1];
     const kinds = new Set(READY.map(({ photo_url }) => extname(photo_url ?? '')));
     for (const kind of kinds) expect(kept).toContain(`'library/*${kind}'`);
+  });
+});
+
+describe('the folders with pictures and sounds', () => {
+  it('are known to the host: it keeps the files, and what is missing there is no page', () => {
+    const { rewrites, headers } = JSON.parse(readFileSync('../vercel.json', 'utf8'));
+    const { source: pages } = rewrites.at(-1);
+    const { source: kept } = headers.find(({ source }: { source: string }) =>
+      /library/.test(source),
+    );
+    const inPublic = readdirSync('public', { withFileTypes: true });
+    const folders = inPublic.filter((each) => each.isDirectory()).map(({ name }) => name);
+    expect(folders.filter((name) => !pages.includes(`${name}/`) || !kept.includes(name))).toEqual(
+      [],
+    );
   });
 });
 

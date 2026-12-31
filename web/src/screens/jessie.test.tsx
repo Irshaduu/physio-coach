@@ -61,6 +61,18 @@ describe('her card', () => {
     expect(card()).toBeNull();
   });
 
+  it('shows her when all of her has come, and never without her arm', async () => {
+    await call();
+    const [body, , arm] = (card() as HTMLElement).querySelectorAll('img');
+    if (!body || !arm) throw new Error('She is not there');
+    fireEvent.load(body);
+    expect(body.parentElement?.className).toContain('invisible');
+    expect(arm.className).not.toContain('wave'); // nobody would see it
+    fireEvent.load(arm);
+    expect(body.parentElement?.className).not.toContain('invisible');
+    expect(arm.className).toContain('wave');
+  });
+
   it('is not there while somebody exercises', async () => {
     await addReady([ready('plank').id]);
     open('/');
@@ -74,7 +86,7 @@ describe('her card', () => {
     const missing = vi.spyOn(LANGUAGES.id, 'ask').mockRejectedValue(new Error('No internet'));
     await saveMe({ language: 'id' });
     open('/progress');
-    await tap('Jessie di sini');
+    await tap('Jessie here');
     expect((await screen.findByRole('alert')).textContent).toContain('Tidak ada internet');
     missing.mockRestore();
     await tap('Coba lagi');

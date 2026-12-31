@@ -4,10 +4,10 @@ import { goOnAsGuest } from '../db';
 import { Living } from '../figure/living';
 import type { Scene } from '../figure/scene';
 import { SCENES } from '../figure/scenes';
-import { HELLO } from '../figure/scenes/cheer';
 import { useText } from '../text';
 import { Button } from '../ui/button';
 import { GoogleButton, useGoogle } from '../ui/google-button';
+import { Jessie } from '../ui/jessie-picture';
 import { LanguageNames } from '../ui/language-button';
 import { Brand } from '../ui/logo';
 import { NotSaved } from '../ui/not-saved';
@@ -87,7 +87,7 @@ const HOLD = 5;
 const RELAX = 3;
 const TIMES = 4; // then it rests: nothing runs for ever
 
-/** Jessie says who she is. Then she is at work, as in a real session: she holds, counts and lets go. */
+/** Jessie says who she is. Then the coach is at work, as in a real session: holds, counts and lets go. */
 function Preview() {
   const text = useText();
   const [step, setStep] = useState(-GREETS);
@@ -98,7 +98,7 @@ function Preview() {
   }, [step]);
   const greets = step < 0;
   const at = step % (HOLD + RELAX);
-  const holds = greets || (at > 0 && at <= HOLD); // the wave goes on
+  const holds = greets || (at > 0 && at <= HOLD);
   const second = holds ? at : at === 0 ? 1 : HOLD + RELAX + 1 - at;
   return (
     <div
@@ -110,13 +110,16 @@ function Preview() {
         of={holds ? HOLD : RELAX}
         className="min-h-0 flex-1 desk:aspect-4/3 desk:flex-initial"
       >
-        <Living
-          key={`${greets}`}
-          scene={greets ? HELLO : (SCENES['straight-leg-raise'] as Scene)}
-          act={holds ? 'hold' : 'rest'}
-          fills
-          className="size-full animate-in p-1.5"
-        />
+        {greets ? (
+          <Jessie className="absolute inset-x-0 bottom-0 mx-auto h-[min(100cqh,100cqw)]" />
+        ) : (
+          <Living
+            scene={SCENES['straight-leg-raise'] as Scene}
+            act={holds ? 'hold' : 'rest'}
+            fills
+            className="size-full animate-in p-1.5"
+          />
+        )}
       </SecondsFrame>
       <p className="flex items-center justify-between px-1 text-2xl leading-none font-semibold low:hidden tiny:portrait:hidden desk:text-4xl">
         <span>{greets ? text.jessie_hello : holds ? text.hold : text.relax}</span>

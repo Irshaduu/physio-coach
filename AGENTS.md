@@ -1,6 +1,6 @@
 # Physio Jessie
 
-An app for people doing physiotherapy at home. They choose from 100 exercises or make their own, press Start, and Jessie, the coach, shows each one and counts, in English, Malayalam or Indonesian. It works on a phone and on a laptop, also without internet.
+An app for people doing physiotherapy at home. They choose from 100 exercises or make their own, press Start, and a drawn coach shows each one while Jessie, the voice of the app, counts, in English, Malayalam or Indonesian. It works on a phone and on a laptop, also without internet.
 
 The name of the app stands in `web/src/text/names.ts`, and all screens, the page and the phone's home screen take it from there. Only this file, the README, `server/config/api.py` and the messages of the scripts write it themselves. The repository, and the tables on people's phones, keep the first name, PhysioCoach: with another one everybody would lose their plan.
 
@@ -25,6 +25,7 @@ This repository is public: no private notes, names, keys or patient data, also n
 - **Both sides**: all reps with one side, then all with the other. `reps` counts for each side, `target_reps` and `done_reps` of a session count both.
 - **Moves**: some exercises are not held, they go on while the seconds count: `back` and forth, `round` and round, or once, `slow`.
 - **First page**: Jessie says who she is and shows an exercise, and the page asks once how somebody wants to go on: with Google, without an account, or with a username. After that, and for everybody who has a plan, `/` is Home.
+- **Jessie**: the voice of the app, and its helper. She has a look of her own, everywhere the same. The drawn coaches only show the exercises.
 - **Jessie here**: her picture at the end of the bar, on every page that has the bar. A tap opens her card over the page: a greeting with four short choices and one field, or one answer. The app finds the answer itself. **All questions** is a page behind it, for who likes to read.
 - **Guest**: everybody without an account. Becomes a real account later, and nothing is lost.
 
@@ -70,7 +71,7 @@ In the very first session she introduces herself. Her name stands in `web/src/te
 
 `screens/jessie.tsx` is her button and the card, `screens/talk.tsx` what stands in it. Most people do not like to read, so there is one thing at a time: the greeting, or one answer. An answer about the app is one or two sentences, and the rest waits in `more` behind a button. An answer about the body is there at once, all of it.
 
-She waves in `figure/scenes/cheer.ts`, with a headset, so that everybody sees a digital helper. `npm run draw` makes the picture for her button.
+How she looks: a figure made in 3D, with a human face and the white arms of a robot, so that everybody sees a digital helper. The model is not in this repository, only its pictures, in `web/public/jessie/`. `body`, `arm` and `shut` (her eyes in a blink) are layers of one picture, and `ui/jessie-picture.tsx` knows where they lie: whoever changes one makes all of them again. They wave and blink with `transform` and `opacity`, a few times, then she is still.
 
 She is no AI, and says so. People tell her what is wrong with their body, and a wrong answer would be worse than "I do not know that". So she only says what stands in the `ask.ts` of the language, and nothing that somebody types leaves the phone. `screens/answers.ts` looks which answer has the most of the typed words, and `find-exercise.ts` finds exercises, as in the search.
 
@@ -85,7 +86,7 @@ She is no AI, and says so. People tell her what is wrong with their body, and a 
 
 English comes with the app and stands in where something is missing. The words of another language are a file of their own, so nobody waits for one that they do not speak. So are the answers to questions with the page about privacy, also in English, and what shows the answers (`screens/later.ts`): most people never ask. The service worker keeps them all. The first load is close to its limit (`npm run check:size`), so what only a few people need belongs there, too.
 
-- What everybody says in English while speaking their own language stays English: Pause, Skip, Home. Somebody who grew up with the language chooses these words, and `languages.test.ts` has the list. Explanations, warnings and everything the coach says are always in the language of the person. Google's button and all names are the same in every language.
+- What everybody says in English while speaking their own language stays English: Pause, Skip, Home. So does "Jessie here", in every language. Somebody who grew up with the language chooses these words, and `languages.test.ts` has the list. Explanations, warnings and everything the coach says are always in the language of the person. Google's button and all names are the same in every language.
 - One more language: a folder like `id/`, its line in `languages.ts` and in `index.html`, a file in `scripts/voice/`, then `uv run scripts/make-voice.py <language>`. The compiler and the tests say what is missing. Before people use it, somebody who speaks it has to read it.
 
 ## Commands

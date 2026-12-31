@@ -134,7 +134,7 @@ export const screens: Texts = {
     'Setelah operasi atau cedera, saat hamil, atau jika ada masalah jantung atau tulang keropos, tanyakan dulu kepada dokter atau fisioterapis Anda.',
 
   // Questions for the coach
-  jessie_here: `${COACH.en} di sini`,
+  jessie_here: `${COACH.en} here`,
   all_questions: 'Semua pertanyaan',
   shut: 'Tutup',
 

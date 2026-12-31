@@ -24,7 +24,8 @@ for (const language of ALL) {
       const wrong = await page.evaluate(whatIsWrong, { short: [], main });
       const { high, coach } = await page.evaluate(() => ({
         high: document.documentElement.scrollHeight,
-        coach: document.querySelector('main canvas')?.getBoundingClientRect().height ?? 0,
+        // First Jessie, who greets, and after some seconds the coach.
+        coach: document.querySelector('main .stage :is(img, canvas)')?.clientHeight ?? 0,
       }));
       if (high > height) wrong.push(`the page is ${high} high`);
       if (coach < 60) wrong.push(`the coach is only ${coach} high`);

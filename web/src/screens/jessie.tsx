@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router';
-import { staticAddress } from '../db';
-import { Living } from '../figure/living';
-import { HELLO } from '../figure/scenes/cheer';
 import { useLanguage, useText } from '../text';
 import { RoundButton } from '../ui/button';
 import { useDialog } from '../ui/dialog';
+import { Jessie, JessieFace } from '../ui/jessie-picture';
+import { Words } from '../ui/words';
 import type { Reply } from './answers';
 import { fetchHelp, WhenThere } from './when-there';
 
@@ -28,17 +27,10 @@ export function JessieButton({ className }: { className: string }) {
         onClick={() => setCard({ on: key, reply: null })}
         className={`flex flex-none items-center transition-transform duration-200 ease-out active:scale-90 ${className}`}
       >
-        {/* Her hand and her hair look out of the frame, and out of the bar: there they take no tap. */}
-        <span className="pointer-events-none relative block aspect-[11/13] w-(--face) flex-none p-0.5 pt-0">
-          <span className="stage absolute inset-x-0 bottom-0 aspect-square rounded-full border-2 border-go" />
-          <img
-            src={staticAddress('/library/jessie.svg') ?? ''}
-            alt=""
-            draggable={false}
-            className="relative size-full rounded-b-full object-cover"
-          />
+        <JessieFace />
+        <span className="max-[21.5rem]:sr-only">
+          <Words>{text.jessie_here}</Words>
         </span>
-        <span className="max-[21.5rem]:sr-only">{text.jessie_here}</span>
       </button>
       {card?.on === key && (
         <JessieCard
@@ -73,11 +65,7 @@ function JessieCard({ reply, onReply, onClose }: JessieCardProps) {
       className="jessie group"
     >
       {/* She comes up from behind her card. */}
-      <Living
-        scene={HELLO}
-        act="show"
-        className="pointer-events-none ml-2 aspect-4/3 h-28 flex-none animate-rise not-tall:group-has-data-reply:h-20 short:h-20 short:group-has-data-reply:hidden tiny:hidden group-data-typing:hidden"
-      />
+      <Jessie className="relative h-36 flex-none self-center max-[22rem]:h-24 tall:h-44 not-tall:group-has-data-reply:h-24 short:h-20 short:group-has-data-reply:hidden tiny:hidden group-data-typing:hidden" />
       <div className="surface relative flex min-h-0 flex-col gap-(--gap) p-(--pad) [--gap:14px] [--pad:20px] max-[22rem]:[--pad:16px]">
         <WhenThere>
           {({ Talk }, language) => <Talk language={language} reply={reply} onReply={onReply} />}

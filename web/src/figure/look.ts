@@ -53,5 +53,4 @@ export const THINGS = {
   band: tone('#ff6f91', '#d64a6d', '#9e2f4c'),
   ball: tone('#5fd0f7', '#36a3cc', '#23769a'),
   wall: tone('#cfe6dc', '#a9c9bb', '#7da392'),
-  green: tone('#3ee6a8', '#23b683', '#0f6a4b'),
 };

@@ -70,7 +70,7 @@ export function Talk({ language, reply, onReply }: TalkProps) {
       <Field language={language} onAsk={(words) => show(replyTo(words, language))} />
       {!reply && (
         <div className="-my-2 flex flex-wrap items-center justify-between gap-x-3">
-          <p className="flex-1 text-sm leading-snug text-soft">{page.note}</p>
+          <p className="flex-[1_1_11rem] text-sm leading-snug text-soft">{page.note}</p>
           <Link
             to="/ask"
             className="-mx-2 flex min-h-12 items-center rounded-full px-2 font-medium text-green"

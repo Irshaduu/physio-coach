@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
 import hosting from '../vercel.json' with { type: 'json' };
 import { APP, COACH } from './src/text/names.ts';
 
-const ABOUT = `Your home exercise guide. ${COACH.en} shows each physiotherapy exercise and counts for you.`;
+const ABOUT = `Your home exercise guide. ${COACH.en} takes you through each physiotherapy exercise and counts for you.`;
 
 // The server has to see the address the browser sees, or it refuses every write.
 const proxy = {
@@ -66,7 +66,12 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          globPatterns: ['**/*.{js,css,html,woff2}', 'library/*.svg', 'icons/icon-192.png'],
+          globPatterns: [
+            '**/*.{js,css,html,woff2}',
+            'library/*.svg',
+            'jessie/*.webp',
+            'icons/icon-192.png',
+          ],
           clientsClaim: true, // from the first visit on, before the page is opened again
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/(api|admin|static)\//],
