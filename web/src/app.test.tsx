@@ -263,6 +263,24 @@ describe('when the server asks for the password again', () => {
     await tap('Me', 'link');
     expect(await screen.findByLabelText('My name')).toBeDefined();
   });
+
+  it.each(['/sign-in', '/google'])(
+    'does not ask again who is signing in already, at %s',
+    async (at) => {
+      await own('Wrist curl');
+      window.history.replaceState(null, '', at);
+      render(<App />);
+      const signIn = await screen.findByRole('heading', { name: 'Sign in' });
+      // The server says it in the middle of signing in, and that it is over is heard a moment too late.
+      await act(() => putSetting('signed_out', true));
+      await act(() => new Promise((done) => setTimeout(done, 50)));
+      await tap(at === '/google' ? 'Go to Home' : 'Back', at === '/google' ? 'link' : 'button');
+      expect(await screen.findByRole('button', { name: 'Start' })).toBeDefined();
+      await act(() => new Promise((done) => setTimeout(done, 50))); // it had its chance
+      expect(signIn.isConnected).toBe(false);
+      expect(window.location.pathname).toBe('/');
+    },
+  );
 });
 
 it('says which language the page has', async () => {

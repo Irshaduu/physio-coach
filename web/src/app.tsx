@@ -58,22 +58,27 @@ function Voice() {
   return null;
 }
 
+/** Here somebody is signing in already. */
+const SIGN_IN = ['/sign-in', '/google'];
+
 /**
  * The server wants the password again. Opens Sign in once; whoever goes back can use the app, and
- * what they do waits on the phone. Never in the middle of something.
+ * what they do waits on the phone. Never in the middle of something. Who is signing in has been
+ * asked, too: that they are in is heard here a moment later, when Home may be open already.
  */
 function OpenSignIn() {
   const needed = useNeedsSignIn();
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const asked = useRef(false);
+  const isThere = SIGN_IN.includes(pathname);
   const busy = !TABS.includes(pathname); // a workout, or a half-filled form
   useEffect(() => {
-    if (!needed) asked.current = false;
+    if (!needed || isThere) asked.current = needed;
     if (!needed || busy || asked.current) return;
     asked.current = true;
     navigate('/sign-in');
-  }, [needed, busy, navigate]);
+  }, [needed, isThere, busy, navigate]);
   return null;
 }
 
