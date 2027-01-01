@@ -27,7 +27,7 @@ export type RunView = {
   seconds_left: number;
 };
 
-const AFTER_THE_SCREEN = 1500; // the sounds are fetched a little later than the screen
+const AFTER_THE_SCREEN = 1500; // the sounds are fetched a little later than the first screen
 const AGAIN = 10_000; // when one of them did not come
 
 let watching = 0; // how many places show the session
@@ -73,7 +73,7 @@ export function useVoice(): void {
       clearTimeout(timer);
       if (!isThere && !isOver && navigator.onLine) timer = window.setTimeout(load, AGAIN);
     };
-    timer = window.setTimeout(load, AFTER_THE_SCREEN);
+    timer = window.setTimeout(load, AFTER_THE_SCREEN - performance.now());
     window.addEventListener('online', load);
     return () => {
       isOver = true;

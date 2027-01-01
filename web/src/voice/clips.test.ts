@@ -116,6 +116,42 @@ describe('keeping them on the phone', () => {
     expect(has(READY[2]?.name ?? '')).toBe(false);
   });
 
+  it('gets first what cannot wait, and the kind words for later at the end', async () => {
+    const { neededFor } = await phone();
+    const needed = neededFor('en', [item(quad.id)]);
+    const { own: _, ...now } = lines;
+    const first = [
+      ...[...Object.values(now), ...english.packs.start, 'One', 'Five', 'Exercise 1.', 'Number 3.'],
+      ...[quad.name, quad.description],
+    ];
+    const last = [...english.packs.half, ...english.packs.over, ...english.packs.end];
+    const places = (texts: string[]) => texts.map((text) => needed.indexOf(text));
+    expect(Math.min(...places(first))).toBe(0);
+    expect(Math.max(...places(first))).toBeLessThan(Math.min(...places(last)));
+  });
+
+  it('goes on with another language at once, and with all its strength', async () => {
+    const clips = await phone();
+    const has = clips.asked.getMockImplementation() as (address: string) => Promise<Response>;
+    let come = () => {};
+    const slow = new Promise<void>((go) => {
+      come = go;
+    });
+    // The last files in English hang, and then one of them gets lost.
+    clips.asked.mockImplementation(async (address) => {
+      if (!address.includes('/en/')) return has(address);
+      await slow;
+      throw new TypeError('lost');
+    });
+    const english = clips.loadSounds('en', []);
+    await vi.waitFor(() => expect(clips.asked).toHaveBeenCalled());
+    expect(await clips.loadSounds('ml', [])).toBe(true);
+    const all = new Set(clips.neededFor('ml', [])).size;
+    expect([...clips.kept.keys()].filter((file) => file.includes('/ml/'))).toHaveLength(all);
+    come();
+    await english;
+  });
+
   it('gets the seconds up to the longest hold, and the words about an own exercise if there is one', async () => {
     const { neededFor } = await phone();
     const has = (items: Item[], ...texts: string[]) => {
