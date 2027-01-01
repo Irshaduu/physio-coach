@@ -7,6 +7,7 @@ const WRITING = 300; // what somebody has just typed is on the phone by then
 
 let waiting = false;
 let wanted = false; // here, not in another tab
+let isLeftBehind = false; // another tab has taken it
 let app: ServiceWorkerRegistration | undefined;
 let asked = Date.now(); // the browser asks for a new version itself, but only when a page is opened
 const listeners = new Set<() => void>();
@@ -24,7 +25,9 @@ const update = registerSW({
   onNeedReload() {
     waiting = false;
     for (const tell of listeners) tell();
-    if (wanted) location.reload(); // another tab may be in the middle of a workout
+    if (wanted) return location.reload();
+    isLeftBehind = true;
+    comeUnseen(); // this tab may be in the middle of a session
   },
 });
 
@@ -35,7 +38,9 @@ const update = registerSW({
 function comeUnseen(): void {
   const isSeen = document.visibilityState === 'visible';
   const isFree = TABS.includes(location.pathname) && !document.querySelector('dialog[open]');
-  if (waiting && !isSeen && isFree) updateNow();
+  if (isSeen || !isFree) return;
+  if (isLeftBehind) location.reload();
+  else if (waiting) updateNow();
 }
 
 document.addEventListener('visibilitychange', () => {
