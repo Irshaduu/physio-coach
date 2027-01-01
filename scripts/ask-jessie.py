@@ -1,15 +1,14 @@
-"""Asks Jessie's AI all test messages, and prints what she says. Read it after changing her briefing.
+"""Asks Jessie's AI all test messages, and prints what she says. For after a change of her briefing.
 
     JESSIE_AI=<model> ANTHROPIC_API_KEY=<key> uv run scripts/ask-jessie.py          all 320
     JESSIE_AI=<model> ANTHROPIC_API_KEY=<key> uv run scripts/ask-jessie.py ml id    some files
     JESSIE_AI=<model> ANTHROPIC_API_KEY=<key> uv run scripts/ask-jessie.py w4-026   one message
 
-The messages are in server/jessie/tests/messages, one file for each way of writing. They are invented.
-Whoever wrote them did not know the briefing, so do not write it for them: read what is wrong, find
-the reason, and ask all again. All of them cost about two dollars.
+The messages are in server/jessie/tests/messages, one file for each way of writing. Whoever wrote
+them did not know the briefing, so do not write it for them: read what is wrong, find the reason,
+and ask all again. All of them cost about two dollars.
 """
 
-import json
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
