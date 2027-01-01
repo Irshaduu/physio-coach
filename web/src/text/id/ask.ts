@@ -18,7 +18,7 @@ export const ask: AskWords = {
   },
   ai: {
     note: 'Saya AI, bukan dokter atau fisioterapis. Saya bisa salah.',
-    first: `Satu hal dulu: saya ini AI.\nSaya bisa salah, dan saya bukan dokter.\nPertanyaan, program, dan progres Anda dikirim ke AI milik ${AI_COMPANY}, tanpa nama Anda. Tidak ada yang boleh disimpan.`,
+    first: `Satu hal dulu: saya ini AI.\nSaya bisa salah, dan saya bukan dokter.\nPertanyaan, program, dan progres Anda dikirim ke AI milik ${AI_COMPANY}, tanpa nama Anda. Di sana semuanya dihapus dalam 30 hari.`,
     yes: 'OK, usia saya 18 tahun ke atas',
     no: 'Jawaban siap pakai saja',
     other: 'Maksud saya bukan itu',

@@ -83,20 +83,20 @@ The ready answers: `screens/answers.ts` looks which one has the most of the type
 
 ### The AI
 
-People tell Jessie what is wrong with their body, and a wrong answer would be worse than none. So the AI is small, and never alone:
+People tell Jessie what is wrong with their body, and a wrong answer would be worse than none. So the AI is never alone:
 
 1. The phone looks for a danger first, with its own rules. What it finds is answered there, at once, and not sent.
 2. Before the first question leaves the phone, Jessie says what happens with it, and waits for an OK (`First` in `said.tsx`). The page about privacy has the way back.
 3. `screens/ask-ai.ts` sends the question with the talk before it, the plan and about ten numbers. The app counts, the AI only talks about it. Never who somebody is.
-4. `server/jessie/ai.py` asks the AI through Vercel's gateway. Only companies that keep nothing may answer, and when one is down, the gateway takes another one that runs the same model. No question and no answer is stored or logged, here neither.
+4. `server/jessie/ai.py` asks the AI at the company that makes it. They delete a question within 30 days and train no AI with it. Here no question and no answer is stored or logged.
 5. The AI fills in a small form (`Answer`): a danger that the rules have missed, a topic, exercises by their slug, and what she says. With a danger the app shows its own checked text. Below a word about pain it shows our text, too. An exercise that we do not have is left out.
 6. Without internet, above the limit of the day, or without an answer, there are the ready answers, and she says why.
 
-She has a character, and that is the point of her: she gives the reason and not the rule, she means this person and not anybody, and she never says no without something that they can do now. It stands in `server/jessie/briefing.md`, with a line of hers for each situation, because a small AI sounds like what it reads. All of it is in simple words, so that a physiotherapist can read it, too. Each general statement about the body there has a source (`NHS: knee pain, back pain, period pain, heatwave, exercise in pregnancy`; `MedlinePlus: muscle aches, avoiding exercise injuries`). After a change of it ask her all messages in `server/jessie/tests/messages/`, and read what she says: `scripts/ask-jessie.py`. That costs some cents, so GitHub does not do it. What she is told goes along with every question, so each word there has to earn its place. Of an exercise she hears only what she needs to choose well.
+She has a character, and that is the point of her: she gives the reason and not the rule, she means this person and not anybody, and she never says no without something that they can do now. It stands in `server/jessie/briefing.md`, with a line of hers for each situation, because an AI sounds like what it reads. All of it is in simple words, so that a physiotherapist can read it, too. Each general statement about the body there has a source (`NHS: knee pain, back pain, period pain, heatwave, exercise in pregnancy`; `MedlinePlus: muscle aches, avoiding exercise injuries`). After a change of it ask her all messages in `server/jessie/tests/messages/`, and read what she says: `scripts/ask-jessie.py`. That costs some cents, so GitHub does not do it. What she is told goes along with every question, so each word there has to earn its place. Of an exercise she hears only what she needs to choose well.
 
-Tried, and left out on purpose: a check of every number that she says (in 600 answers it found no wrong one, and threw a good one away), and Malayalam in Latin letters (who types it that way still likes to read it in its own).
+Tried, and left out on purpose: a check of every number that she says (in 600 answers it found no wrong one, and threw a good one away), Malayalam in Latin letters (who types it that way still likes to read it in its own), and more thinking before an answer (slower, and no better). A small AI with the same briefing was much cheaper, but made four times as many mistakes, and its answers could have been for anybody.
 
-`JESSIE_AI` names the model, such as `company/model`. Empty, there is no AI: that is the switch, here and on the host. On the host each request brings a key for the gateway along. Another company needs its name in `AI_COMPANY` (`web/src/text/names.ts`) as well.
+`JESSIE_AI` names the model, `ANTHROPIC_API_KEY` is the key for it, and only the host has it. Without both there is no AI: that is the switch, here and on the host. Another company needs its own way of asking in `ai.py`, its name in `AI_COMPANY` (`web/src/text/names.ts`), and its rules in the texts about privacy.
 
 ### The languages
 

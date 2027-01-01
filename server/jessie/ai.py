@@ -1,8 +1,7 @@
 """Asks the AI, and believes only what has been checked.
 
-The question goes through Vercel's AI Gateway to a company that runs the model. Each request says
-that nobody may keep it or learn from it. Nothing of it is kept or logged here either. When one
-company is down, the gateway takes another one that runs the same model and keeps nothing.
+The question goes to the company whose AI it is, without a name. They delete it within 30 days and
+train no AI with it. Nothing of it is kept or logged here.
 """
 
 import json
@@ -24,7 +23,8 @@ from workouts.library import library
 
 log = logging.getLogger(__name__)
 
-ADDRESS = "https://ai-gateway.vercel.sh/v1/chat/completions"
+ADDRESS = "https://api.anthropic.com/v1/messages"
+VERSION = "2026-10-21"  # of their API
 ENOUGH_SECONDS = 13  # for all tries together. The phone waits for fifteen
 TRIES = 2
 MOST_EXERCISES = 3
@@ -33,16 +33,14 @@ LONGEST = 600  # letters. She is asked for 50 words
 SLUGS = {each["slug"] for each in library()["workouts"]}
 PARTS = {each["id"] for each in library()["body_parts"]}
 
-Message = dict[str, Any]
 
-
-def think(question: Question, key: str) -> Answer:
+def think(question: Question) -> Answer:
     """Her answer. `Refused`: there is none now, and the phone goes on with its own."""
-    messages = _talk(question)
+    asked = _asked(question)
     began = time.monotonic()
     for _ in range(TRIES):
         left = ENOUGH_SECONDS - (time.monotonic() - began)
-        answer = _read(_ask(messages, key, left)) if left > 1 else None
+        answer = _read(_ask(asked, left)) if left > 1 else None
         if answer:
             return answer
     raise resting()
@@ -52,44 +50,42 @@ def resting() -> Refused:
     return Refused(503, "resting", "Jessie cannot think right now.")
 
 
-def _talk(question: Question) -> list[Message]:
-    before: list[Message] = []
+def _asked(question: Question) -> dict[str, Any]:
+    talk = []
     for each in question.before:
-        before += [
+        talk += [
             {"role": "user", "content": each.words},
             {"role": "assistant", "content": each.answer.model_dump_json()},
         ]
-    kept = {"type": "ephemeral"}  # a second question soon after it costs less
-    return [
-        {
-            "role": "system",
-            "content": [{"type": "text", "text": briefing(), "cache_control": kept}],
-        },
-        {"role": "system", "content": about(question)},
-        *before,
-        {"role": "user", "content": question.words},
-    ]
-
-
-def _ask(messages: list[Message], key: str, seconds: float) -> str:
-    body = {
+    return {
         "model": settings.JESSIE_AI,
-        "messages": messages,
-        "max_completion_tokens": 2000,  # with what it thinks. Far more than she ever needs
-        "reasoning_effort": "low",
-        "response_format": {
-            "type": "json_schema",
-            "json_schema": {"name": "answer", "strict": True, "schema": _shape()},
-        },
-        "providerOptions": {"gateway": {"zeroDataRetention": True, "disallowPromptTraining": True}},
+        "max_tokens": 2000,  # with what it thinks. Far more than she ever needs
+        "system": [
+            # They remember it for five minutes: a second question until then costs an eighth.
+            {"type": "text", "text": briefing(), "cache_control": {"type": "ephemeral"}},
+            {"type": "text", "text": about(question)},
+        ],
+        "messages": [*talk, {"role": "user", "content": question.words}],
+        # Thinking harder was slower, cost more, and brought nothing.
+        "output_config": {"effort": "low", "format": {"type": "json_schema", "schema": _shape()}},
     }
-    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+
+
+def _ask(asked: dict[str, Any], seconds: float) -> str:
+    headers = {
+        "x-api-key": settings.ANTHROPIC_API_KEY,
+        "anthropic-version": VERSION,
+        "content-type": "application/json",
+    }
     try:
-        question = Request(ADDRESS, json.dumps(body).encode(), headers)
-        with urlopen(question, timeout=seconds) as answer:  # noqa: S310
-            return str(json.load(answer)["choices"][0]["message"]["content"])
+        request = Request(ADDRESS, json.dumps(asked).encode(), headers)
+        with urlopen(request, timeout=seconds) as answer:  # noqa: S310
+            said = json.load(answer)
+        if said["stop_reason"] == "end_turn":  # else it is cut short, or the AI did not want to
+            return str([each["text"] for each in said["content"] if each["type"] == "text"][-1])
+        log.warning("The AI stopped: %s", said["stop_reason"])
     except HTTPError as error:
-        log.warning("The AI gateway said %s", error.code)
+        log.warning("The AI said %s", error.code)
     except (OSError, HTTPException, ValueError, LookupError, TypeError) as error:
         log.warning("The AI did not answer: %s", type(error).__name__)
     return ""

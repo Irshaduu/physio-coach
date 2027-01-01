@@ -18,7 +18,7 @@ export const privacy: Privacy = {
     ],
     [
       `What you ask ${COACH.en}`,
-      `When you tap a question, nothing leaves your phone. When you type one, an AI of the company ${AI_COMPANY} can answer, but only after your OK. Then your question, those before it in the same talk, your plan with the names of your own exercises, and the numbers of your sessions go to our server, and from there through Vercel to ${AI_COMPANY}, or to another large company that runs the same AI. Your name does not go along, so please do not type it either. All of them have promised to keep nothing of it and to train no AI with it. We do not keep it either, we only count the questions. The AI is for adults.`,
+      `When you tap a question, nothing leaves your phone. When you type one, an AI of the company ${AI_COMPANY} can answer, but only after your OK. Then your question, those before it in the same talk, your plan with the names of your own exercises, and the numbers of your sessions go to our server, and from there to ${AI_COMPANY}. Your name does not go along, so please do not type it either. ${AI_COMPANY} deletes it within 30 days and trains no AI with it. Only what looks like misuse may be kept longer there. We keep nothing of it, we only count the questions. The AI is for adults.`,
       'ai',
     ],
     [
