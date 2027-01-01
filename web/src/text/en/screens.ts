@@ -198,10 +198,8 @@ export const screens = {
   done: 'Done',
 
   // Home screen
-  home_screen: 'Put the app on my home screen',
-  home_screen_iphone: 'Put the app on your home screen',
-  home_screen_iphone_how:
-    'In Safari, tap Share, then "Add to Home Screen". Open the app there and sign in once.',
+  install: 'Install app',
+  install_apple: (device: string) => `Add to ${device}`,
 
   // Progress
   today: 'Today',

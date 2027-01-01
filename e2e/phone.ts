@@ -224,6 +224,11 @@ export async function run(page: Page, until: () => Promise<boolean>, step = 800)
   }
   throw new Error('The coach never came there');
 }
+
+/** What Chrome says where the app can be installed. */
+export const canInstall = ({ page }: Tools) =>
+  page.evaluate(() => void window.dispatchEvent(new Event('beforeinstallprompt')));
+
 export const phase = (page: Page, word: string, second?: number) => async () =>
   (await page.getByText(word, { exact: true }).count()) > 0 &&
   (!second || (await page.getByText(String(second), { exact: true }).count()) > 0);

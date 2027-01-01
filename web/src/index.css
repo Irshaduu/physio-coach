@@ -84,6 +84,7 @@
   --animate-wave: wave 0.9s ease-in-out 0.5s 5;
   --animate-blink: blink 2.6s 1.2s 3;
   --animate-think: think 1.2s ease-in-out infinite;
+  --animate-shine: shine 1.2s ease-in-out 1.2s 2;
 
   --font-sans: "Lexend", "Anek Malayalam", system-ui, sans-serif;
 }
@@ -200,6 +201,20 @@
   box-shadow: var(--shadow-card);
   outline: 1px solid var(--color-line);
   outline-offset: -1px;
+}
+
+/* Small, and still easy to find. */
+@utility shines {
+  position: relative;
+  overflow: hidden;
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+    background: linear-gradient(105deg, transparent 38%, #ffffff66 50%, transparent 62%);
+    transform: translateX(-100%);
+    animation: var(--animate-shine);
+  }
 }
 
 @utility stage {
@@ -580,6 +595,13 @@
   }
   35% {
     opacity: 1;
+  }
+}
+
+/* A light runs over a button, twice. */
+@keyframes shine {
+  to {
+    transform: translateX(100%);
   }
 }
 

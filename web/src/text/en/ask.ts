@@ -52,6 +52,16 @@ export const ask = {
     use: 'Let the AI answer me',
     stop: 'Do not use the AI any more',
   },
+  /** How the app gets on the home screen of an iPhone. */
+  apple: {
+    title: 'Take me with you!',
+    plan: 'Then I am one tap away, and your plan comes along.',
+    sign_in: 'Then I am one tap away. Sign in there once.',
+    share: 'Tap "Share" in the bar of the browser.',
+    share_behind: 'Tap the three dots, then "Share".',
+    add: 'Scroll down to "Add to Home Screen".',
+    done: 'Tap "Add". That is all!',
+  },
   body: {
     pain: {
       question: 'It hurts. What should I do?',
@@ -174,7 +184,7 @@ export const ask = {
     home_screen: {
       question: 'Can I put the app on my home screen?',
       answer:
-        'Yes. On Android, do one session to the end: then there is a button for it in "Me". On an iPhone, make an account first: then "Me" shows you how.',
+        'Yes, and your plan comes along. The small button at the top of "Me" does it. If it is not there, open the app in Chrome, or on an iPhone in Safari.',
       words:
         'home+screen install download app+store play+store playstore icon shortcut desktop apk iphone+version android ipad real+app logo website on+my+pc bookmark',
     },

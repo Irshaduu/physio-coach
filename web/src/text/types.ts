@@ -29,6 +29,7 @@ type Answers<Group> = Record<keyof Group, Answer>;
 export type AskWords = {
   page: Record<keyof typeof ask.page, string>;
   ai: Record<keyof typeof ask.ai, string>;
+  apple: Record<keyof typeof ask.apple, string>;
   short: Record<keyof typeof ask.short, string>;
   body: Answers<typeof ask.body>;
   app: Answers<typeof ask.app>;

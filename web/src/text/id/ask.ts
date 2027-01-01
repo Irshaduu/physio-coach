@@ -38,6 +38,15 @@ export const ask: AskWords = {
     change: 'Ubah program',
     sound: 'Tidak ada suara',
   },
+  apple: {
+    title: 'Ajak saya ikut!',
+    plan: 'Setelah itu saya hanya satu ketukan jauhnya, dan program Anda ikut terbawa.',
+    sign_in: 'Setelah itu saya hanya satu ketukan jauhnya. Masuklah satu kali di sana.',
+    share: 'Ketuk "Bagikan" di bilah browser.',
+    share_behind: 'Ketuk tiga titik, lalu "Bagikan".',
+    add: 'Gulir ke bawah, lalu ketuk "Tambah ke Layar Utama".',
+    done: 'Ketuk "Tambah". Selesai!',
+  },
   body: {
     pain: {
       question: 'Terasa nyeri. Apa yang harus saya lakukan?',
@@ -161,7 +170,7 @@ export const ask: AskWords = {
     home_screen: {
       question: 'Bisakah aplikasi ini dipasang di layar utama?',
       answer:
-        'Bisa. Di Android, selesaikan satu sesi sampai akhir, lalu tombolnya ada di Profil. Di iPhone, buat akun dulu, lalu caranya ada di Profil.',
+        'Bisa, dan program Anda ikut terbawa. Ketuk tombol kecil di bagian atas Profil. Jika tombolnya tidak ada, buka aplikasi di Chrome, atau di Safari pada iPhone.',
       words:
         'layar+utama pasang unduh instal donlot download donwload playstore play+store app+store aplikasi+store layar+depan ikon iphone+bisa lewat+chrome memori+penuh memasang+aplikasi tablet',
     },

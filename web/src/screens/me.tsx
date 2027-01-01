@@ -6,7 +6,7 @@ import { useText } from '../text';
 import { ButtonLink } from '../ui/button';
 import { Choice } from '../ui/choice';
 import { FIELD } from '../ui/field';
-import { HomeScreenOffer } from '../ui/home-screen';
+import { InstallButton } from '../ui/home-screen';
 import { Icon, type IconName } from '../ui/icon';
 import { Screen } from '../ui/screen';
 import { LanguageChoice, LookChoice } from './choices';
@@ -17,7 +17,7 @@ export function MeScreen() {
   const text = useText();
   const me = useMe();
   return (
-    <Screen tabbed wide title={text.title_me}>
+    <Screen tabbed wide title={text.title_me} side={<InstallButton className="-my-2" />}>
       {me && (
         <div className="grid grid-cols-1 gap-5 desk:grid-cols-2 desk:items-start desk:gap-7">
           <div className="grid grid-cols-1 gap-5 desk:gap-7">
@@ -26,7 +26,6 @@ export function MeScreen() {
             <Group icon="phone" name={text.the_app}>
               <LanguageChoice />
               <LookChoice />
-              <HomeScreenOffer />
             </Group>
             <Group icon="me" name={text.you}>
               <NameField me={me} />

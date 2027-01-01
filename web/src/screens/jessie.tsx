@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { useLocation } from 'react-router';
 import { useLanguage, useText } from '../text';
-import { RoundButton } from '../ui/button';
-import { useDialog } from '../ui/dialog';
-import { Jessie, JessieFace } from '../ui/jessie-picture';
+import { JessieCard } from '../ui/jessie-card';
+import { JessieFace } from '../ui/jessie-picture';
 import { Words } from '../ui/words';
 import type { Said } from './ask-ai';
 import { fetchHelp, WhenThere } from './when-there';
@@ -36,45 +35,13 @@ export function JessieButton({ className }: { className: string }) {
           <Words>{text.jessie_here}</Words>
         </span>
       </button>
-      {isOpen && <JessieCard talk={talk} onTalk={setTalk} onClose={() => setOn(undefined)} />}
+      {isOpen && (
+        <JessieCard name={text.jessie_here} onClose={() => setOn(undefined)}>
+          <WhenThere>
+            {({ Talk }, language) => <Talk language={language} talk={talk} onTalk={setTalk} />}
+          </WhenThere>
+        </JessieCard>
+      )}
     </>
-  );
-}
-
-type JessieCardProps = {
-  talk: Said[];
-  onTalk: (change: (talk: Said[]) => Said[]) => void;
-  onClose: () => void;
-};
-
-function JessieCard({ talk, onTalk, onClose }: JessieCardProps) {
-  const text = useText();
-  const dialog = useDialog();
-  return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: a tap beside the card; for a keyboard there is Escape
-    <dialog
-      ref={dialog}
-      aria-label={text.jessie_here}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => event.target === event.currentTarget && onClose()}
-      className="jessie group"
-    >
-      {/* She comes up from behind her card. */}
-      <Jessie className="relative h-36 flex-none self-center max-[22rem]:h-24 tall:h-44 not-tall:group-has-data-reply:h-24 short:h-20 short:group-has-data-reply:hidden tiny:hidden group-data-typing:hidden" />
-      <div className="surface relative flex min-h-0 flex-col gap-(--gap) p-(--pad) [--gap:14px] [--pad:20px] max-[22rem]:[--pad:16px]">
-        <WhenThere>
-          {({ Talk }, language) => <Talk language={language} talk={talk} onTalk={onTalk} />}
-        </WhenThere>
-        <RoundButton
-          icon="shut"
-          name={text.shut}
-          onClick={onClose}
-          className="absolute top-(--pad) right-(--pad)"
-        />
-      </div>
-    </dialog>
   );
 }

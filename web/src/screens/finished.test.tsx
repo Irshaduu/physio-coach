@@ -73,14 +73,13 @@ it('offers a guest an account, and nobody else', async () => {
   expect(screen.queryByRole('link', { name: 'Make an account' })).toBeNull();
 });
 
-it('offers the home screen on Android after a finished session', async () => {
-  await session(0, 20);
+it('has the button that installs the app, where the browser can do it', async () => {
   const prompt = vi.fn(async () => {});
   finish(20);
   act(() => {
     window.dispatchEvent(Object.assign(new Event('beforeinstallprompt'), { prompt }));
   });
-  await tap('Put the app on my home screen');
+  await tap('Install app');
   expect(prompt).toHaveBeenCalledOnce();
-  expect(screen.queryByRole('button', { name: 'Put the app on my home screen' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Install app' })).toBeNull();
 });

@@ -29,6 +29,7 @@ The first version knew only my nine exercises. This one is for everybody: 100 ex
 - **Simple words.** Short steps, where you should feel it, and what to be careful about, in English that people of any country understand, in Malayalam and in Indonesian. The language can be changed at any time, also in a pause.
 - **Jessie is here.** A tap on her picture, and you can talk with her in your own words, in three languages, Malayalam also in Latin letters. She knows your plan and how your week was, gives the reason and not the rule, and says when it is time for a doctor. She is an AI, and tells you so.
 - **Without internet.** Everything is on the phone first, also the answers to what people ask most. What you did is sent when the phone is online again, exactly once.
+- **Like an app.** One small button puts it on the home screen of an iPhone, an Android phone or a laptop. New versions come by themselves, and never during a session.
 - **Without an account.** Nobody has to sign up. With Google or a username your plan and your progress are on all your phones, and you can do that later, too.
 - **Private.** No email, no tracking, no ads. Photos are seen by their owner only, and the place and time are taken out of them. What you write to Jessie goes to an AI company only after you have said OK, and without your name.
 

@@ -12,6 +12,7 @@ import { type ListEntry, useIsNew, useList, useMe, useSessions } from '../db';
 import { days, GOOD, streak } from '../progress';
 import { useLanguage, useText } from '../text';
 import { SmallLink } from '../ui/button';
+import { InstallButton, useInstall } from '../ui/home-screen';
 import { Icon } from '../ui/icon';
 import { LanguageButton } from '../ui/language-button';
 import { NotSaved } from '../ui/not-saved';
@@ -133,6 +134,9 @@ function Head({ list }: { list: ListEntry[] }) {
   const { day, goal, inARow } = useDays();
   const isDone = !!day && day.parts >= goal && day.score >= GOOD; // one of 200 times is no tick
   const greeting = useGreeting();
+  // For who has just come, in the place of the greeting: so there is nothing more to look at.
+  const way = useInstall();
+  const isNewcomer = (useSessions()?.length ?? 0) < 3;
   return (
     <div className="[grid-area:head]">
       <NotSaved className={`mb-2 rounded-small leading-tight ${BESIDE_PLAN}`} />
@@ -149,6 +153,8 @@ function Head({ list }: { list: ListEntry[] }) {
               ? text.sessions_today(day.parts, goal)
               : text.day_score(text.today, day.score)}
           </p>
+        ) : way && isNewcomer ? (
+          <InstallButton className="mr-auto low:hidden" />
         ) : (
           <p className="min-w-0 flex-[1_1_5.5rem] leading-tight text-soft low:hidden">
             <Words>{greeting}</Words>
