@@ -13,6 +13,7 @@ from config.settings import SERVER
 
 DESCRIPTION: dict[str, Any] = json.loads(json.dumps(api.get_openapi_schema(path_prefix="/api/")))
 OPEN = {"/api/health", "/api/csrf", "/api/auth/guest", "/api/auth/google", "/api/auth/sign-in"}
+OPEN |= {"/api/jessie"}
 OPEN |= {"/api/demo"}
 ADDRESSES = [(method, path) for path, methods in DESCRIPTION["paths"].items() for method in methods]
 

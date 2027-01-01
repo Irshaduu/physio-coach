@@ -9,7 +9,7 @@ from urllib.error import HTTPError, URLError
 import pytest
 
 from accounts.models import Counter, User
-from conftest import Phone, phone_of, problem
+from conftest import Phone, problem
 from jessie import ai, api
 from jessie.briefing import briefing
 from jessie.schemas import Topic
@@ -192,21 +192,21 @@ def test_switched_off(signed_in: Phone, there: Company, settings: Any, missing: 
     assert not Counter.objects.exists()
 
 
-def test_a_day_has_its_limits(
-    user: User, other: User, guest: User, monkeypatch: pytest.MonkeyPatch, there: Company
-):
-    for name, most in (("OF_ONE_PERSON", 2), ("FROM_ONE_ADDRESS", 3), ("OF_ALL", 4)):
-        monkeypatch.setattr(api, name, most)
+def test_who_only_asks_needs_no_account(there: Company):
+    assert ask(Phone()).status_code == 200
+    assert not User.objects.exists()
 
-    def asks(who: User, times: int, place: str) -> list[int]:
-        phone = phone_of(who)
-        phone.defaults["HTTP_X_FORWARDED_FOR"] = place
-        return [ask(phone).status_code for _ in range(times)]
 
-    assert asks(user, 3, "192.0.2.1") == [200, 200, 429]  # one person
-    assert asks(other, 2, "192.0.2.1") == [200, 429]  # one address
-    assert asks(guest, 2, "192.0.2.2") == [200, 429]  # everybody
-    assert len(there.asked) == 4
+def test_a_day_has_its_limits(monkeypatch: pytest.MonkeyPatch, there: Company):
+    monkeypatch.setattr(api, "FROM_ONE_ADDRESS", 2)
+    monkeypatch.setattr(api, "OF_ALL", 3)
+
+    def asks(times: int, place: str) -> list[int]:
+        return [ask(Phone(HTTP_X_FORWARDED_FOR=place)).status_code for _ in range(times)]
+
+    assert asks(3, "192.0.2.1") == [200, 200, 429]  # one address
+    assert asks(2, "192.0.2.2") == [200, 429]  # everybody
+    assert len(there.asked) == 3
 
 
 def test_nobody_can_make_a_question_expensive(signed_in: Phone, there: Company):

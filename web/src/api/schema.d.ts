@@ -303,6 +303,9 @@ export interface paths {
         /**
          * Ask Jessie
          * @description Her answer to what somebody has typed. 503: there is no AI now, or it does not answer.
+         *
+         *     Who only asks needs no account, also none as a guest. So the first answer comes sooner, and
+         *     there is less to keep.
          */
         post: operations["ask_jessie"];
         delete?: never;

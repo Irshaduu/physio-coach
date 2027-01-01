@@ -1624,7 +1624,7 @@
       }
      }
     },
-    "description": "Her answer to what somebody has typed. 503: there is no AI now, or it does not answer.",
+    "description": "Her answer to what somebody has typed. 503: there is no AI now, or it does not answer.\n\nWho only asks needs no account, also none as a guest. So the first answer comes sooner, and\nthere is less to keep.",
     "tags": [
      "jessie"
     ],
@@ -1637,12 +1637,7 @@
       }
      },
      "required": true
-    },
-    "security": [
-     {
-      "SessionAuth": []
-     }
-    ]
+    }
    }
   }
  },

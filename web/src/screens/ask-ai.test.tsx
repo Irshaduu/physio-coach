@@ -199,7 +199,7 @@ describe('without an answer', () => {
   it.each([
     [no(429, 'too_many'), 'enough'],
     [no(503, 'resting'), 'resting'],
-    [no(401, 'signed_out'), 'resting'],
+    [no(422, 'invalid'), 'resting'],
     [no(0, 'no_internet'), 'offline'],
   ] as const)('of the AI she has a ready one, and says why: %o', async (answer, why) => {
     await call();

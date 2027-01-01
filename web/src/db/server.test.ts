@@ -235,14 +235,10 @@ describe('asking Jessie', () => {
   const question = { language: 'en', words: 'hello', before: [], plan: [], counted: null };
   const answer = { alarm: 'none', topic: 'none', part: 'none', exercises: [], say: 'Hi!' };
 
-  it('works for somebody the server has never met, while other things are sent', async () => {
+  it('works for somebody the server has never met, and leaves nobody there', async () => {
     server.answers.jessie = answer;
-    await sync();
-    const [said] = await Promise.all([askJessie(question), add('Mine')]);
-    expect(said).toEqual({ ok: true, data: answer });
-    await sync();
-    expect(server.people).toHaveLength(1);
-    expect(server.people[0]?.workouts.size).toBe(1);
+    expect(await askJessie(question)).toEqual({ ok: true, data: answer });
+    expect(server.people).toEqual([]);
   });
 
   it('says why there is none', async () => {
@@ -251,10 +247,11 @@ describe('asking Jessie', () => {
     expect(await askJessie(question)).toMatchObject({ ok: false, code: 'no_internet' });
   });
 
-  it('does not ask for a password in the middle of a talk', async () => {
+  it('goes on when the server has let go of somebody, without asking for a password', async () => {
+    server.answers.jessie = answer;
     await saveProgress('ravi', 'right');
     server.signedIn = null;
-    expect(await askJessie(question)).toMatchObject({ ok: false, code: 'signed_out' });
+    expect(await askJessie(question)).toEqual({ ok: true, data: answer });
     expect(await getSetting('signed_out')).toBeUndefined();
   });
 });

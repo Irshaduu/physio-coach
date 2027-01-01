@@ -102,9 +102,9 @@ export async function startDemo(): Promise<Outcome> {
   });
 }
 
-/** What the AI says as Jessie. Nobody waits for it but her card, so other things are sent meanwhile. */
+/** What the AI says as Jessie. Who only asks needs no account, so the server makes no guest for it. */
 export async function askJessie(question: Question): Promise<Answer<HerAnswer>> {
-  return askAsGuest('POST', '/jessie', question, () => locked(introduce));
+  return ask('POST', '/jessie', question);
 }
 
 export async function leaveDemo(): Promise<Outcome> {
@@ -188,15 +188,10 @@ async function sendFirst(known: Sent = 'sent'): Promise<Outcome | null> {
 }
 
 /** For a guest the server does not know yet, or not any more. */
-async function askAsGuest<T>(
-  method: string,
-  path: string,
-  body?: object,
-  sayWho = introduce,
-): Promise<Answer<T>> {
+async function askAsGuest<T>(method: string, path: string, body?: object): Promise<Answer<T>> {
   const answer = await ask<T>(method, path, body);
   if (answer.ok || !isSignedOut(answer) || !(await getSetting('me'))?.is_guest) return answer;
-  return (await sayWho()) === 'sent' ? ask<T>(method, path, body) : answer;
+  return (await introduce()) === 'sent' ? ask<T>(method, path, body) : answer;
 }
 
 /** The server has let go of this person. The phone does the same, and starts as a new guest. */

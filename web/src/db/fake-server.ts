@@ -95,6 +95,9 @@ export class FakeServer {
       this.signedIn.me.is_demo = true;
       return json(200, this.signedIn.me);
     }
+    if (question === 'POST /jessie') {
+      return this.answers.jessie ? json(200, this.answers.jessie) : problem(503, 'resting');
+    }
     if (!this.signedIn) return problem(401, 'signed_out');
     return this.mine(this.signedIn, question, path, body);
   }
@@ -145,9 +148,6 @@ export class FakeServer {
       if (question === 'DELETE /me') this.people = this.people.filter((each) => each !== person);
       this.signedIn = null;
       return nothing();
-    }
-    if (question === 'POST /jessie') {
-      return this.answers.jessie ? json(200, this.answers.jessie) : problem(503, 'resting');
     }
     if (question === 'PATCH /me') return json(200, Object.assign(person.me, body));
     if (question === 'PUT /list') {
