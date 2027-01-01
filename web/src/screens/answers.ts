@@ -29,6 +29,7 @@ export type Reply = {
 
 /** With these nobody should exercise: they are answered first, and alone. */
 export const SERIOUS: Topic[] = ['despair', 'urgent', 'doctor'];
+export const isAlarm = ({ topics }: Reply) => topics.some((topic) => SERIOUS.includes(topic));
 const MOST = 2; // answers at once, or nobody reads them
 
 export function answerTo(topic: Topic, language: Language) {
@@ -118,7 +119,8 @@ export function topicsFor(typed: string, language: Language): Topic[] {
 
 export function replyTo(typed: string, language: Language): Reply {
   const topics = topicsFor(typed, language);
-  if (topics.some((topic) => SERIOUS.includes(topic))) return { topics, parts: [], exercises: [] };
+  const alone = { topics, parts: [], exercises: [] };
+  if (isAlarm(alone)) return alone;
   const named = partsNamed(typed, language);
   const isOnlyThat = partsFor(typed, language).length > 0;
   return {

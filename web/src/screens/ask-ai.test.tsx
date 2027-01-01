@@ -5,6 +5,8 @@ import type { Answer } from '../api/types';
 import * as phone from '../db';
 import { newId } from '../id';
 import { answersOf } from '../text/answers';
+import { replyTo } from './answers';
+import { askAi } from './ask-ai';
 import { address, open, own, ready, session, tap, type } from './test-tools';
 
 vi.mock('../figure/living', () => import('./test-figure'));
@@ -109,7 +111,7 @@ describe('before the first question leaves the phone', () => {
 });
 
 describe('a danger', () => {
-  it('that the app knows is answered here, at once, and not sent', async () => {
+  it('that the app knows is answered here before there is an OK, at once, and not sent', async () => {
     await call();
     await send('chest pain when I do the plank');
     await see('call an ambulance now');
@@ -125,6 +127,33 @@ describe('a danger', () => {
     await see('Good idea.');
     expect(heard()[0]?.words).toBe('we had a blackout last night');
     expect(card().textContent).not.toContain('ambulance');
+  });
+
+  it('is for the AI to see after an OK: it knows that a baby who fell asleep has not fallen', async () => {
+    await call();
+    await ask('hello');
+    await ask('my baby finally fell asleep', ok({ say: 'Then we whisper.' }));
+    await see('Then we whisper.');
+    expect(card().textContent).not.toContain('fall');
+  });
+
+  it('has our text, and nothing beside it, when the AI does not answer', async () => {
+    await call();
+    await ask('hello');
+    await ask('chest pain when I do the plank', no(0, 'no_internet'));
+    await see('call an ambulance now');
+    expect(card().textContent).not.toContain(answersOf('en').ai.offline);
+  });
+
+  it('does not wait long for the AI', async () => {
+    vi.useFakeTimers();
+    vi.mocked(phone.askJessie).mockReturnValue(new Promise(() => {}));
+    const me = { language: 'en', list: [], sessions: [], goal: 1, today: '2026-12-26' } as const;
+    const ready = replyTo('chest pain', 'en');
+    const answer = askAi('chest pain', [], { ...me, list: [], sessions: [] }, ready);
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(await answer).toBe(ready);
+    vi.useRealTimers();
   });
 
   it('that only the AI sees has our text, and nothing beside it', async () => {

@@ -74,7 +74,7 @@ In the very first session she introduces herself. Her name stands in `web/src/te
 
 How she looks: a figure made in 3D, with a human face and the white arms of a robot, so that everybody sees a digital helper. The model is not in this repository, only its pictures, in `web/public/jessie/`. `body`, `arm` and `shut` (her eyes in a blink) are layers of one picture, and `ui/jessie-picture.tsx` knows where they lie: whoever changes one makes all of them again. `button` is her head for the bar, and ends softly behind her name. The layers wave and blink with `transform` and `opacity`, a few times, then she is still.
 
-The ready answers: `screens/answers.ts` looks which one has the most of the typed words, and `find-exercise.ts` finds exercises, as in the search. They are for what somebody taps, for the dangers, and for every time when there is no AI.
+The ready answers: `screens/answers.ts` looks which one has the most of the typed words, and `find-exercise.ts` finds exercises, as in the search. They are for what somebody taps, and for every time when there is no AI.
 
 - Warning signs (`SERIOUS`) are answered first and alone. No exercise may ever stand beside them.
 - Every answer about the body needs a public source, like the exercises. What it says about the app has to be true: when a button moves, look here and in `briefing.md`.
@@ -85,8 +85,8 @@ The ready answers: `screens/answers.ts` looks which one has the most of the type
 
 People tell Jessie what is wrong with their body, and a wrong answer would be worse than none. So the AI is never alone:
 
-1. The phone looks for a danger first, with its own rules. What it finds is answered there, at once, and not sent.
-2. Before the first question leaves the phone, Jessie says what happens with it, and waits for an OK (`First` in `said.tsx`). The page about privacy has the way back.
+1. Before the first question leaves the phone, Jessie says what happens with it, and waits for an OK (`First` in `said.tsx`). The page about privacy has the way back.
+2. There are two nets for a danger. After the OK the AI looks for one first: it sees what no rule knows ("my coffee runs out of the corner of my mouth"), and it understands a joke, or a baby that "fell" asleep. Below it are the phone's own rules: before the OK, without an answer of the AI, and when it needs longer than four seconds.
 3. `screens/ask-ai.ts` sends the question with the talk before it, the plan and about ten numbers. The app counts, the AI only talks about it. Never who somebody is.
 4. `server/jessie/ai.py` asks the AI at the company that makes it. They delete a question within 30 days and train no AI with it. Here no question and no answer is stored or logged.
 5. The AI fills in a small form (`Answer`): a danger that the rules have missed, a topic, exercises by their slug, and what she says. With a danger the app shows its own checked text. Below a word about pain it shows our text, too. An exercise that we do not have is left out.

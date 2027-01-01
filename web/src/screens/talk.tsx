@@ -8,7 +8,7 @@ import { FIELD } from '../ui/field';
 import { Icon, type IconName } from '../ui/icon';
 import { useToday } from '../ui/use-today';
 import { Words } from '../ui/words';
-import { answerTo, replyTo, SERIOUS } from './answers';
+import { answerTo, isAlarm, replyTo } from './answers';
 import { askAi, hasAi, MOST, type Said } from './ask-ai';
 import { Exchange, inWords, textIn } from './said';
 
@@ -65,12 +65,14 @@ export function Talk({ language, talk, onTalk }: TalkProps) {
     onTalk((talk) => [...talk.filter(({ key }) => key !== said.key), said]);
     top.current?.focus(); // the button that had the focus is gone then
   };
-  /** The AI hears it only after an OK, and never what the app itself knows to be a danger. */
+  /**
+   * The AI hears it only after an OK. From then on it says whether there is a danger, because it
+   * understands a joke, and a baby that "fell" asleep. Until then the app goes by its own words.
+   */
   const ask = (said: Said, isOk = wantsAi) => {
     const ready = replyTo(said.words, language);
-    const isAlarm = !said.isHarmless && ready.topics.some((topic) => SERIOUS.includes(topic));
-    if (isAlarm || isOk === false || !hasAi()) return put({ ...said, reply: ready });
-    if (!isOk) return put({ ...said, reply: 'asks' });
+    if (isOk === false || !hasAi()) return put({ ...said, reply: ready });
+    if (!isOk) return put({ ...said, reply: isAlarm(ready) && !said.isHarmless ? ready : 'asks' });
     put({ ...said, reply: 'thinks' });
     const before = talk.filter(({ key }) => key !== said.key);
     void askAi(said.words, before, me, ready).then((reply) => {

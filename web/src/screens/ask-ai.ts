@@ -6,7 +6,7 @@ import { days, streak, summary } from '../progress';
 import { type Language, nameOf } from '../text';
 import { answersOf, groupsOf, type Topic } from '../text/answers';
 import { before } from '../text/dates';
-import { type Reply, SERIOUS } from './answers';
+import { isAlarm, type Reply } from './answers';
 
 /** One question, typed or tapped, and what she says. */
 export type Said = {
@@ -74,7 +74,12 @@ export function aboutMe({ language, list, sessions, goal, today }: Myself) {
 
 const day = (date: string) => Date.parse(date) / 86_400_000;
 
-/** Her answer. Without one the ready one stands, and says why. */
+const DANGER_WAITS = 4000;
+
+/**
+ * Her answer. Without one the ready one stands, and says why. When the app itself sees a danger in the
+ * words, nobody waits long for the AI, and the ready answer stands alone.
+ */
 export async function askAi(words: string, talk: Said[], me: Myself, ready: Reply): Promise<Reply> {
   const question: Question = {
     ...aboutMe(me),
@@ -87,18 +92,22 @@ export async function askAi(words: string, talk: Said[], me: Myself, ready: Repl
       )
       .slice(-MOST.before),
   };
-  const answer = await askJessie(question);
-  if (answer.ok) return read(answer.data, me.language);
+  const isDanger = isAlarm(ready);
+  const late = new Promise<null>((go) => isDanger && setTimeout(go, DANGER_WAITS, null));
+  const answer = await Promise.race([askJessie(question), late]);
+  if (answer?.ok) return read(answer.data, me.language);
+  if (!answer || isDanger) return ready;
   const why = { no_internet: 'offline', too_many: 'enough' } as const;
   return { ...ready, why: why[answer.code as keyof typeof why] ?? 'resting' };
 }
 
 /** As the server speaks of an answer. */
-function asSaid({ topics: [topic], parts, exercises, say = '', language = '' }: Reply): Answer {
-  const isAlarm = !!topic && SERIOUS.includes(topic);
+function asSaid(reply: Reply): Answer {
+  const { topics, parts, exercises, say = '', language = '' } = reply;
+  const [topic = 'none'] = topics;
   return {
-    alarm: isAlarm ? (topic as Answer['alarm']) : 'none',
-    topic: isAlarm || !topic ? 'none' : (topic as Answer['topic']),
+    alarm: isAlarm(reply) ? (topic as Answer['alarm']) : 'none',
+    topic: isAlarm(reply) ? 'none' : (topic as Answer['topic']),
     part: parts[0]?.id ?? 'none',
     exercises: exercises.slice(0, 3).map(({ slug }) => slug),
     language,

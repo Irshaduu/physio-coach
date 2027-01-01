@@ -8,7 +8,7 @@ import { Button, ButtonLink } from '../ui/button';
 import { Icon } from '../ui/icon';
 import { Picture } from '../ui/stage';
 import { Words } from '../ui/words';
-import { answerTo, type Reply, SERIOUS } from './answers';
+import { answerTo, isAlarm, type Reply } from './answers';
 import { hasAi, type Said } from './ask-ai';
 import { Cards } from './exercise-cards';
 import { Answer, Warns, Way } from './questions';
@@ -113,7 +113,7 @@ function Ready({ words, reply, language, onAsk, onHarmless }: ReadyProps) {
   const isFound = reply.parts.length + reply.exercises.length > 0;
   const [unknown = '', advice = ''] = page.none.split('\n');
   const title = topic ? answerTo(topic, language).question : isFound ? page.found : unknown;
-  const isAlarm = !!topic && SERIOUS.includes(topic);
+  const isDanger = isAlarm(reply);
   const isSure = reply.say !== undefined; // the AI has looked at it, too
   return (
     <>
@@ -122,7 +122,7 @@ function Ready({ words, reply, language, onAsk, onHarmless }: ReadyProps) {
           <Words>{ai[reply.why]}</Words>
         </p>
       )}
-      {(isAlarm || title !== words) && (
+      {(isDanger || title !== words) && (
         <h2 className="flex min-w-0 items-center gap-2 text-lg leading-snug wrap-anywhere max-[22rem]:text-base">
           {topic && <Warns topic={topic} />}
           <Words>{title}</Words>
@@ -140,7 +140,7 @@ function Ready({ words, reply, language, onAsk, onHarmless }: ReadyProps) {
         </>
       )}
       {other && <More onClick={() => onAsk(other)}>{answerTo(other, language).question}</More>}
-      {isAlarm && !isSure && hasAi() && wantsAi !== false && (
+      {isDanger && !isSure && hasAi() && wantsAi !== false && (
         <More onClick={onHarmless}>{ai.other}</More>
       )}
     </>
