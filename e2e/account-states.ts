@@ -12,6 +12,7 @@ import {
   refused,
   run,
   type State,
+  type Tools,
 } from './phone';
 
 /** Every state of Me, of the accounts, and of what comes back from Google. */
@@ -25,15 +26,13 @@ export const ACCOUNT_STATES: State[] = [
       await canInstall(at);
     },
   },
+  { name: 'me on an iPhone', main: ['install_iphone', 'title_account'], open: meOnIphone },
   {
     name: 'me, how an iPhone takes the app',
     main: ['shut'],
     open: async (at) => {
-      await at.page.addInitScript((userAgent) => {
-        Object.defineProperty(navigator, 'userAgent', { get: () => userAgent });
-      }, 'iPhone OS 18_6 Version/26.0 Safari');
-      await phone(at, '/me');
-      await at.page.getByRole('button', { name: at.text.install_apple('iPhone') }).click();
+      await meOnIphone(at);
+      await at.page.getByRole('button', { name: at.text.install_iphone }).click();
       await expect(at.page.getByText(answers[at.language].apple.done)).toBeVisible();
     },
   },
@@ -133,3 +132,10 @@ export const ACCOUNT_STATES: State[] = [
     },
   },
 ];
+
+async function meOnIphone(at: Tools): Promise<void> {
+  await at.page.addInitScript((userAgent) => {
+    Object.defineProperty(navigator, 'userAgent', { get: () => userAgent });
+  }, 'iPhone OS 18_6 Version/26.0 Safari');
+  await phone(at, '/me');
+}

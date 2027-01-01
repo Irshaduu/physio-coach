@@ -197,7 +197,8 @@ export const screens: Texts = {
 
   // Home screen
   install: 'Pasang aplikasi',
-  install_apple: (device) => `Tambah ke ${device}`,
+  install_iphone: 'Tambah ke iPhone',
+  install_ipad: 'Tambah ke iPad',
 
   // Progress
   today: 'Hari ini',

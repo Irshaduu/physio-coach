@@ -199,7 +199,8 @@ export const screens = {
 
   // Home screen
   install: 'Install app',
-  install_apple: (device: string) => `Add to ${device}`,
+  install_iphone: 'Add to iPhone',
+  install_ipad: 'Add to iPad',
 
   // Progress
   today: 'Today',

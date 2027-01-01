@@ -54,8 +54,10 @@ const isInstalled = () =>
     ? true
     : (window.matchMedia?.('(display-mode: standalone)').matches ?? false);
 
+const LABELS = { browser: 'install', iPhone: 'install_iphone', iPad: 'install_ipad' } as const;
+
 /** How this phone or computer takes the app, or nothing. */
-export function useInstall(): 'browser' | 'iPhone' | 'iPad' | undefined {
+export function useInstall(): keyof typeof LABELS | undefined {
   const me = useMe();
   const canAsk = !!usePrompt();
   if (!me || me.is_demo || isInstalled()) return;
@@ -71,6 +73,7 @@ export function InstallButton({ className = '' }: { className?: string }) {
   const [shows, setShows] = useState(false);
   if (!way) return null;
   const isApple = way !== 'browser';
+  const label = text[LABELS[way]];
   const press = () => {
     if (isApple) return setShows(true);
     void prompt?.prompt();
@@ -89,11 +92,11 @@ export function InstallButton({ className = '' }: { className?: string }) {
           <span className="grid size-6.5 flex-none place-items-center rounded-tick bg-ground">
             <Logo size={19} />
           </span>
-          <Words>{isApple ? text.install_apple(way) : text.install}</Words>
+          <Words>{label}</Words>
         </span>
       </button>
       {shows && isApple && (
-        <JessieCard name={text.install_apple(way)} onClose={() => setShows(false)}>
+        <JessieCard name={label} onClose={() => setShows(false)}>
           <WhenThere>
             {({ AppleSteps }, language) => (
               <AppleSteps language={language} takesPlan={takesPlan()} />
