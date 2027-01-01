@@ -10,27 +10,16 @@ export function PrivacyScreen() {
     <Screen back title={useText().privacy}>
       <WhenThere>
         {(_, language) => {
-          const { parts, ask } = privacyOf(language);
-          return (
-            <>
-              {parts.map(([name, words]) => (
-                <section key={name}>
-                  <h2 className="mb-1 text-lg">
-                    <Words>{name}</Words>
-                  </h2>
-                  <p className="text-soft">
-                    <Words>{words}</Words>
-                  </p>
-                </section>
-              ))}
-              <a
-                href="https://github.com/Irshaduu/physio-coach/issues"
-                className="flex min-h-12 items-center self-start font-medium text-green underline underline-offset-4"
-              >
-                {ask}
-              </a>
-            </>
-          );
+          return privacyOf(language).parts.map(([name, words]) => (
+            <section key={name}>
+              <h2 className="mb-1 text-lg">
+                <Words>{name}</Words>
+              </h2>
+              <p className="text-soft">
+                <Words>{words}</Words>
+              </p>
+            </section>
+          ));
         }}
       </WhenThere>
     </Screen>

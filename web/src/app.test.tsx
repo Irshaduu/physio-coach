@@ -35,6 +35,13 @@ describe('every address', () => {
   });
 });
 
+it('the page about privacy does not lead out of the app, to whoever made it', async () => {
+  open('/privacy');
+  expect(await screen.findByText(/Vercel/)).toBeDefined();
+  expect(document.querySelectorAll('a[href^="http"]')).toHaveLength(0);
+  expect(document.body.textContent).not.toMatch(/github/i);
+});
+
 describe('the four places', () => {
   it('are one tap away, and say which one is open', async () => {
     await openPhone();

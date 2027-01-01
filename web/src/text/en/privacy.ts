@@ -32,10 +32,5 @@ export const privacy: Privacy = {
       'How to delete everything',
       'With one button, at the bottom of "Me". Then everything is gone, on this phone and on our server, and cannot be brought back. Without an account, we also delete what is on our server when you have not opened the app for a year.',
     ],
-    [
-      'Questions',
-      'You can ask us on GitHub. Everybody can read what is written there, so please write nothing about your health.',
-    ],
   ],
-  ask: 'Ask a question',
 };
