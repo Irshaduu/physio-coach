@@ -3,6 +3,7 @@
 from typing import Literal
 
 from ninja import Field, Schema
+from pydantic import field_validator
 
 from accounts.schemas import DailyGoal, Language
 from config.text import Text
@@ -12,6 +13,7 @@ from workouts.schemas import Numbers
 
 WORDS_LENGTH = 500  # of one question
 MOST_BEFORE = 6  # earlier questions that come along, so that she knows what "the other one" is
+ANSWER_LENGTH = 1000  # of an earlier answer, with all its fields
 MOST_LINES = 30  # of the plan
 
 Alarm = Literal["urgent", "doctor", "despair", "none"]
@@ -46,7 +48,8 @@ class Answer(Schema):
     topic: Topic
     part: str  # of the body, or "none"
     exercises: list[str]  # their slugs
-    say: str  # empty with an alarm, and when a number in it was wrong: then the phone says it
+    language: str  # of what she says, such as "ml". She has to decide that before she writes
+    say: str  # empty with an alarm
 
 
 class Before(Schema):
@@ -54,6 +57,14 @@ class Before(Schema):
 
     words: Text = Field(max_length=WORDS_LENGTH)
     answer: Answer
+
+    @field_validator("answer")
+    @classmethod
+    def _as_short_as_hers(cls, answer: Answer) -> Answer:
+        """It goes to the AI again, and every word costs. So nobody can send us a whole book."""
+        if len(answer.model_dump_json()) > ANSWER_LENGTH:
+            raise ValueError("too long")
+        return answer
 
 
 class PlanLine(Numbers):

@@ -21,6 +21,8 @@ export type Reply = {
   exercises: Exercise[];
   /** The words of the AI, empty with a danger that it has seen. Not there: a ready answer. */
   say?: string;
+  /** Hers, such as "ml": she answers as somebody writes, whatever language the screens have. */
+  language?: string;
   /** Why it is only a ready one. */
   why?: 'offline' | 'enough' | 'resting';
 };

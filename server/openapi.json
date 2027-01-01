@@ -2353,6 +2353,10 @@
       "title": "Exercises",
       "type": "array"
      },
+     "language": {
+      "title": "Language",
+      "type": "string"
+     },
      "say": {
       "title": "Say",
       "type": "string"
@@ -2363,6 +2367,7 @@
      "topic",
      "part",
      "exercises",
+     "language",
      "say"
     ],
     "title": "Answer",

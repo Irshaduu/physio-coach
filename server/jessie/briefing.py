@@ -1,5 +1,6 @@
 """What the AI is told: who Jessie is (briefing.md), the exercises, and what the app has counted."""
 
+import re
 from functools import cache
 from pathlib import Path
 
@@ -16,20 +17,32 @@ def briefing() -> str:
 
 
 def _exercises() -> str:
-    lines = ["# The exercises of the app", "", "Short name: name. How it goes. What to watch."]
+    """What she needs to choose well: the name, how it begins, and who has to ask first. The rest
+    the app shows itself, after one tap. With all of it a question cost nearly twice as much."""
+    sets, workouts = library()["sets"], library()["workouts"]
+    strong = {
+        slug for each in sets if each["name"].startswith("Strong") for slug in each["workouts"]
+    }
+    lines = ["# The exercises", "", "Short name: name. How it begins. Who has to ask first."]
     for part in library()["body_parts"]:
-        lines += ["", f'## Part "{part["id"]}": {part["name"]}']
-        lines += [
-            f"- Ready set {each['name']!r}: {', '.join(each['workouts'])}. {each['note']}"
-            for each in library()["sets"]
-            if each["body_part"] == part["id"]
+        ready = [
+            f"{each['name']} ({each['note']})" for each in sets if each["body_part"] == part["id"]
         ]
-        lines += [
-            f"{each['slug']}: {each['name']}. {each['description']} {each['careful']}"
-            for each in library()["workouts"]
-            if each["body_part"] == part["id"]
-        ]
+        lines += ["", f'## "{part["id"]}": {part["name"]}', f"Ready sets: {' '.join(ready)}"]
+        for each in workouts:
+            if each["body_part"] == part["id"]:
+                begins, *_ = _sentences(each["description"])
+                about = [begins, *filter(ASK_FIRST.search, _sentences(each["careful"]))]
+                mark = ["Strong."] if each["slug"] in strong else []
+                lines.append(" ".join([f"{each['slug']}: {each['name']}.", *about, *mark]))
     return "\n".join(lines)
+
+
+ASK_FIRST = re.compile(r"\b(ask|doctor|operation|osteoporosis|physiotherapist|replacement)\b")
+
+
+def _sentences(text: str) -> list[str]:
+    return re.split(r"(?<=[.!?]) ", text)
 
 
 def about(question: Question) -> str:
@@ -48,12 +61,16 @@ def about(question: Question) -> str:
 def _plan(plan: list[PlanLine]) -> list[str]:
     if not plan:
         return ["The plan is empty: nothing has been chosen yet."]
-    return [f"The plan, {len(plan)} in this order:"] + [
+    lines = [
         f"{place}. {line.name}: {line.reps} times{' on each side' if line.both_sides else ''}, "
         f"{line.hold_seconds} s each, {line.rest_seconds} s rest."
         + (f" In the last 14 days {_share(line.done, line.wanted)}." if line.wanted else "")
         for place, line in enumerate(plan, 1)
     ]
+    shares = {line.name: line.done / line.wanted for line in plan if line.wanted}
+    if len(shares) > 1:
+        lines.append(f"Done least: {min(shares, key=lambda name: shares[name])}.")
+    return [f"The plan, {len(plan)} in this order:", *lines]
 
 
 def _share(done: int, wanted: int) -> str:
@@ -78,4 +95,4 @@ def _counted(counted: Counted | None) -> list[str]:
 
 
 def _days(days: int, average: int) -> str:
-    return f"{days} days with a session, {average}% done on average" if days else "no session"
+    return f"{days} days with a session, on these {average}% on average" if days else "no session"

@@ -28,7 +28,7 @@ type Answers<Group> = Record<keyof Group, Answer>;
 /** What people can ask the coach: about their body, and about the app. What it is for stands in en/ask.ts. */
 export type AskWords = {
   page: Record<keyof typeof ask.page, string>;
-  ai: Record<Exclude<keyof typeof ask.ai, 'counted'>, string> & Pick<typeof ask.ai, 'counted'>;
+  ai: Record<keyof typeof ask.ai, string>;
   short: Record<keyof typeof ask.short, string>;
   body: Answers<typeof ask.body>;
   app: Answers<typeof ask.app>;

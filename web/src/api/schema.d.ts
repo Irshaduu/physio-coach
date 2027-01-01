@@ -591,6 +591,8 @@ export interface components {
             part: string;
             /** Exercises */
             exercises: string[];
+            /** Language */
+            language: string;
             /** Say */
             say: string;
         };

@@ -40,18 +40,13 @@ export const ask = {
   /** When an AI answers what somebody types, after their OK. All the rest of this file works without one. */
   ai: {
     note: 'I am an AI, not a doctor or physiotherapist. I can be wrong.',
-    first: `One thing first: I am an AI.\nI can be wrong, and I am not a doctor.\nYour question, your plan and your progress go to the AI company ${AI_COMPANY}. It has promised to keep nothing of it.`,
+    first: `One thing first: I am an AI.\nI can be wrong, and I am not a doctor.\nYour question, your plan and your progress go to the AI of ${AI_COMPANY}, without your name. Nothing of it may be kept.`,
     yes: 'OK, I am 18 or older',
     no: 'Only ready answers',
     other: 'I meant something else',
     offline: 'Without internet I only have my ready answers.',
     enough: 'My AI answers for today are used up. Until tomorrow I only have my ready answers.',
     resting: 'The AI does not answer right now. I only have my ready answers.',
-    counted: (days: number, percent: number): string =>
-      days
-        ? `In the last 7 days you did your exercises on ${days} ${days === 1 ? 'day' : 'days'}, ${percent}% of them on average. Every day is in "Progress".`
-        : 'In the last 7 days there was no session. Every day before is in "Progress".',
-    not_counted: 'Nothing is counted yet. After your first session I can tell you more.',
     use: 'Let the AI answer me',
     stop: 'Do not use the AI any more',
   },

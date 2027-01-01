@@ -14,7 +14,10 @@ type Said = Awaited<ReturnType<typeof phone.askJessie>>;
 /** An answer of the AI, or none. */
 const ok = (answer: Partial<Answer>): Said => ({
   ok: true,
-  data: { alarm: 'none', topic: 'none', part: 'none', exercises: [], say: '', ...answer },
+  data: {
+    ...{ alarm: 'none', topic: 'none', part: 'none', exercises: [], language: 'en', say: '' },
+    ...answer,
+  },
 });
 const no = (status: number, code: Extract<Said, { ok: false }>['code']): Said => ({
   ...{ ok: false, status, code },
@@ -146,6 +149,13 @@ describe('her answer', () => {
     expect(newest()?.textContent).not.toContain(first);
   });
 
+  it('is in the language that somebody writes, and says so', async () => {
+    await call();
+    await ask('sheri', ok({ say: 'നാളെ കാണാം.', language: 'ml' }));
+    await see('നാളെ കാണാം.');
+    expect(newest()?.querySelector('[lang=ml]')?.textContent).toBe('നാളെ കാണാം.');
+  });
+
   it('can have exercises, to take with one tap', async () => {
     await call();
     await ask('something for my back', ok({ say: 'This one.', exercises: ['cat-cow'] }));
@@ -163,14 +173,6 @@ describe('her answer', () => {
     await ask('fewer times please', ok({ say: 'You can change that.', topic: 'change' }));
     await tap('My plan', 'link');
     expect(address()).toBe('/plan');
-  });
-
-  it('without words has the numbers that the app has counted', async () => {
-    await session(0, 20);
-    await session(1, 10);
-    await call();
-    await ask('how did I do', ok({ say: '' }));
-    await see('on 2 days, 75% of them on average');
   });
 
   it('comes also when the card is shut, and is there until somebody goes back', async () => {
@@ -250,14 +252,14 @@ describe('what the AI hears', () => {
         words: 'one for my knee',
         answer: {
           ...{ alarm: 'none', topic: 'none', part: 'none' },
-          ...{ exercises: ['quad-set'], say: 'This one.' },
+          ...{ exercises: ['quad-set'], language: 'en', say: 'This one.' },
         },
       },
       {
         words: 'how often',
         answer: {
           ...{ alarm: 'none', topic: 'often', part: 'none' },
-          ...{ exercises: [], say: 'Once a day.' },
+          ...{ exercises: [], language: 'en', say: 'Once a day.' },
         },
       },
     ]);

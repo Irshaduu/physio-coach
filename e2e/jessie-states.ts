@@ -16,7 +16,10 @@ const LONG: Record<Language, string> = {
   ml: 'അയ്യോ, എന്നും രാവിലെ പടി കയറുമ്പോൾ മുട്ട് വേദനിക്കുന്നത് കഷ്ടം തന്നെ. കുറച്ചു ദിവസം കൈവരിയിൽ പിടിച്ച് ഓരോ പടിയായി പതുക്കെ കയറൂ. ഇത് രണ്ടും കിടന്നുകൊണ്ട് ചെയ്യാം, അപ്പോൾ മുട്ടിന് ഭാരം വരില്ല, കാലിന് ബലവും കിട്ടും.',
   id: 'Aduh, tiap pagi naik tangga lalu lututnya protes, pasti tidak enak. Untuk beberapa hari, naiklah satu-satu sambil pegangan. Dua latihan ini dilakukan sambil berbaring, jadi lututnya bisa istirahat dan kakinya tetap kuat.',
 };
-const NOTHING = { alarm: 'none', topic: 'none', part: 'none', exercises: [], say: '' };
+const NOTHING = {
+  ...{ alarm: 'none', topic: 'none', part: 'none', exercises: [] },
+  ...{ language: 'en', say: '' },
+};
 
 /** Jessie's card, with each kind of answer, and the page with all questions. */
 export const JESSIE_STATES: State[] = [

@@ -17,7 +17,7 @@ export const privacy: Privacy = {
     ],
     [
       `Yang Anda tanyakan kepada ${COACH.en}`,
-      `Jika Anda mengetuk pertanyaan yang sudah tersedia, tidak ada yang keluar dari ponsel Anda. Jika Anda mengetik pertanyaan, AI dari perusahaan ${AI_COMPANY} bisa menjawab, tetapi hanya setelah Anda menekan OK. Saat itu pertanyaan Anda, pertanyaan sebelumnya dalam obrolan yang sama, program Anda beserta nama latihan buatan Anda, dan angka-angka sesi Anda dikirim ke server kami, lalu melalui Vercel ke ${AI_COMPANY}. Nama Anda tidak ikut dikirim. Kedua perusahaan berjanji tidak menyimpannya dan tidak melatih AI dengannya. Kami juga tidak menyimpannya, kami hanya menghitung jumlah pertanyaannya. AI ini untuk orang dewasa.`,
+      `Jika Anda mengetuk pertanyaan yang sudah tersedia, tidak ada yang keluar dari ponsel Anda. Jika Anda mengetik pertanyaan, AI dari perusahaan ${AI_COMPANY} bisa menjawab, tetapi hanya setelah Anda menekan OK. Saat itu pertanyaan Anda, pertanyaan sebelumnya dalam obrolan yang sama, program Anda beserta nama latihan buatan Anda, dan angka-angka sesi Anda dikirim ke server kami, lalu melalui Vercel ke ${AI_COMPANY}, atau ke perusahaan besar lain yang menjalankan AI yang sama. Nama Anda tidak ikut dikirim, jadi sebaiknya jangan mengetiknya juga. Semua perusahaan itu berjanji tidak menyimpannya dan tidak melatih AI dengannya. Kami juga tidak menyimpannya, kami hanya menghitung jumlah pertanyaannya. AI ini untuk orang dewasa.`,
       'ai',
     ],
     [

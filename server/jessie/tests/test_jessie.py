@@ -42,7 +42,8 @@ LINE = {
 
 
 def answer(say: str = "Good idea.", **more: Any) -> dict[str, Any]:
-    return {"alarm": "none", "topic": "none", "part": "none", "exercises": [], "say": say} | more
+    empty: dict[str, Any] = {"alarm": "none", "topic": "none", "part": "none", "exercises": []}
+    return empty | {"language": "en", "say": say} | more
 
 
 class Gateway:
@@ -80,18 +81,19 @@ def ask(phone: Phone, words: str = "what now", **more: Any) -> Any:
 
 def test_she_answers_and_nobody_keeps_the_question(signed_in: Phone, there: Gateway, user: User):
     there.says = [answer("Try this one.", exercises=["cat-cow"])]
-    said = ask(signed_in, "my back is stiff", plan=[LINE], counted=COUNTED)
+    plan = [LINE, LINE | {"name": "Bridge", "done": 3}]
+    said = ask(signed_in, "my back is stiff", plan=plan, counted=COUNTED)
     assert (said.status_code, said.json()) == (200, there.says[0])
     [body] = there.asked
     assert (body["model"], there.key) == ("company/model", "Bearer a made-up key")
     assert body["providerOptions"]["gateway"] == {
-        "only": ["company"],
         "zeroDataRetention": True,
         "disallowPromptTraining": True,
     }
     assert body["messages"][-1] == {"role": "user", "content": "my back is stiff"}
     about = body["messages"][1]["content"]
     assert "1. Cat and cow: 10 times, 5 s each, 8 s rest. In the last 14 days 45 of 60" in about
+    assert "Done least: Bridge." in about  # the app compares, the AI only talks about it
     assert "Days in a row: 6." in about
     # Who it is, the company never hears.
     assert not any(word in json.dumps(body) for word in (user.username, user.first_name))
@@ -119,7 +121,7 @@ def test_earlier_questions_come_along_in_their_order(signed_in: Phone, there: Ga
 
 def test_with_an_alarm_she_says_nothing_else(signed_in: Phone, there: Gateway):
     there.says = [answer("Just rest.", alarm="doctor", topic="pain", exercises=["quad-set"])]
-    assert ask(signed_in).json() == answer("", alarm="doctor")
+    assert ask(signed_in).json() == answer("", alarm="doctor", language="")
 
 
 def test_only_exercises_that_the_app_has(signed_in: Phone, there: Gateway):
@@ -135,36 +137,12 @@ def test_plain_words_only(signed_in: Phone, there: Gateway):
     assert ask(signed_in).json()["say"] == "Slowly, - and breathe."
 
 
-def test_malayalam_comes_in_the_letters_that_somebody_types(signed_in: Phone, there: Gateway):
-    there.says = [answer("സാരമില്ല, phone-ൽ ഉണ്ട്.")]
-    manglish = ["innale cheythilla, marannu poyi", "athu evide"]
-    before = [{"words": manglish[0], "answer": answer("saaramilla")}]
-    latin = "saaramilla, phone-il undu."
-    assert ask(signed_in, manglish[0]).json()["say"] == latin
-    assert ask(signed_in, "evide", before=before, language="ml").json()["say"] == latin
-    for words in ("ഇന്നലെ ചെയ്തില്ല", "ok"):
-        assert ask(signed_in, words, language="ml").json()["say"] == there.says[0]["say"]
-
-
-def test_a_number_that_nobody_has_told_her_is_asked_for_again(signed_in: Phone, there: Gateway):
-    there.says = [answer("You did 12 days in a row!"), answer("You did 6 days in a row!")]
-    assert ask(signed_in, counted=COUNTED).json()["say"] == "You did 6 days in a row!"
-    assert "12" in there.asked[1]["messages"][-1]["content"]
-
-
-def test_and_if_it_is_still_wrong_the_phone_says_the_numbers(signed_in: Phone, there: Gateway):
-    there.says = [answer("12 days!"), answer("13 days!")]
-    assert ask(signed_in, counted=COUNTED).json() == answer("")
-    assert len(there.asked) == 2
-
-
-def test_numbers_that_she_may_say(signed_in: Phone, there: Gateway):
-    """What the app has counted, what the person says, and the smallest ones."""
-    there.says = [answer("91%, 45 of 60, and 10 days in two weeks. A 5k on the 30th? One or 2.")]
-    said = ask(signed_in, "a 5k on the 30th, ok?", plan=[LINE], counted=COUNTED)
-    assert said.json()["say"] == there.says[0]["say"]
-    there.says = [answer("൬ ദിവസം")]  # 6, in the letters of Malayalam
-    assert ask(signed_in, counted=COUNTED).json()["say"] == "6 divasam"
+def test_she_gets_a_second_try(signed_in: Phone, there: Gateway):
+    """Something in between was broken for a moment, or that was no answer."""
+    for first in (HTTPError("", 502, "broken", Message(), None), "no answer"):
+        there.says = [first, answer("Here I am.")]
+        assert ask(signed_in).json()["say"] == "Here I am."
+    assert len(there.asked) == 4
 
 
 @pytest.mark.parametrize(
@@ -232,6 +210,13 @@ def test_a_day_has_its_limits(
     assert len(there.asked) == 4
 
 
+def test_nobody_can_make_a_question_expensive(signed_in: Phone, there: Gateway):
+    """What she has said before goes to the AI once more. It can only be as long as she talks."""
+    book = [{"words": "and then", "answer": answer("x" * 5000)}]
+    assert problem(ask(signed_in, before=book)) == (422, "invalid")
+    assert there.asked == []
+
+
 @pytest.mark.parametrize("words", ["", "   ", "x" * 501])
 def test_what_is_no_question(signed_in: Phone, there: Gateway, words: str):
     assert problem(ask(signed_in, words)) == (422, "invalid")
@@ -241,4 +226,8 @@ def test_what_is_no_question(signed_in: Phone, there: Gateway, words: str):
 def test_the_briefing_has_every_exercise_and_every_topic():
     told = briefing()
     assert all(f"\n{each['slug']}: {each['name']}." in told for each in library()["workouts"])
+    # Who has to ask first, she has to know, too. How it goes, the app shows.
+    assert "\nknee-rolls: Roll your knees to the side. Lie on your back" in told
+    assert "Not after a hip replacement or a back operation, unless" in told
+    assert "Roll only as far as it feels good" not in told
     assert all(f'"{topic}"' in told for topic in Topic.__args__)  # type: ignore[attr-defined]

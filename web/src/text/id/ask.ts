@@ -18,7 +18,7 @@ export const ask: AskWords = {
   },
   ai: {
     note: 'Saya AI, bukan dokter atau fisioterapis. Saya bisa salah.',
-    first: `Satu hal dulu: saya ini AI.\nSaya bisa salah, dan saya bukan dokter.\nPertanyaan, program, dan progres Anda dikirim ke perusahaan AI ${AI_COMPANY}. Mereka berjanji tidak menyimpan apa pun.`,
+    first: `Satu hal dulu: saya ini AI.\nSaya bisa salah, dan saya bukan dokter.\nPertanyaan, program, dan progres Anda dikirim ke AI milik ${AI_COMPANY}, tanpa nama Anda. Tidak ada yang boleh disimpan.`,
     yes: 'OK, usia saya 18 tahun ke atas',
     no: 'Jawaban siap pakai saja',
     other: 'Maksud saya bukan itu',
@@ -26,11 +26,6 @@ export const ask: AskWords = {
     enough:
       'Jawaban AI untuk hari ini sudah habis. Sampai besok saya hanya punya jawaban siap pakai.',
     resting: 'AI sedang tidak bisa menjawab. Saya hanya punya jawaban siap pakai.',
-    counted: (days, percent) =>
-      days
-        ? `Dalam 7 hari terakhir Anda berlatih ${days} hari, rata-rata ${percent}%. Setiap harinya ada di Progres.`
-        : 'Dalam 7 hari terakhir tidak ada sesi. Hari-hari sebelumnya ada di Progres.',
-    not_counted: 'Belum ada yang dihitung. Setelah sesi pertama, saya bisa bercerita lebih banyak.',
     use: 'Izinkan AI menjawab',
     stop: 'Jangan pakai AI lagi',
   },

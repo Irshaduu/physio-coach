@@ -85,7 +85,7 @@ function FromAi({ reply, language, seen }: FromAiProps) {
   const [checked] = textIn(reply);
   return (
     <>
-      <p className="tall:text-lg tall:leading-normal">
+      <p lang={reply.language} className="tall:text-lg tall:leading-normal">
         <Words>{reply.say ?? ''}</Words>
       </p>
       {checked && !seen.includes(checked) && (

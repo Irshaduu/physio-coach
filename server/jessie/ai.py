@@ -1,7 +1,8 @@
 """Asks the AI, and believes only what has been checked.
 
-The question goes through Vercel's AI Gateway to the company that runs the model. Each request says
-that neither of them may keep it or learn from it. Nothing of it is kept or logged here either.
+The question goes through Vercel's AI Gateway to a company that runs the model. Each request says
+that nobody may keep it or learn from it. Nothing of it is kept or logged here either. When one
+company is down, the gateway takes another one that runs the same model and keeps nothing.
 """
 
 import json
@@ -18,7 +19,6 @@ from pydantic import ValidationError
 
 from config.problems import Refused
 from jessie.briefing import about, briefing
-from jessie.letters import has_malayalam, in_latin
 from jessie.schemas import Answer, Question
 from workouts.library import library
 
@@ -40,22 +40,12 @@ def think(question: Question, key: str) -> Answer:
     """Her answer. `Refused`: there is none now, and the phone goes on with its own."""
     messages = _talk(question)
     began = time.monotonic()
-    answer = None
     for _ in range(TRIES):
         left = ENOUGH_SECONDS - (time.monotonic() - began)
-        answer = _read(_ask(messages, key, left)) if left > 1 else answer
-        wrong = _wrong_numbers(answer.say, question) if answer else []
-        if answer and not wrong:
-            return _in_their_letters(answer, question)
+        answer = _read(_ask(messages, key, left)) if left > 1 else None
         if answer:
-            messages = [
-                *messages,
-                {"role": "assistant", "content": answer.model_dump_json()},
-                {"role": "user", "content": f"(Not above: {', '.join(wrong)}. Say it without.)"},
-            ]
-    if answer is None:
-        raise resting()
-    return answer.model_copy(update={"say": ""})  # the phone knows the right numbers
+            return answer
+    raise resting()
 
 
 def resting() -> Refused:
@@ -91,13 +81,7 @@ def _ask(messages: list[Message], key: str, seconds: float) -> str:
             "type": "json_schema",
             "json_schema": {"name": "answer", "strict": True, "schema": _shape()},
         },
-        "providerOptions": {
-            "gateway": {
-                "only": [settings.JESSIE_AI.partition("/")[0]],  # the page about privacy names it
-                "zeroDataRetention": True,
-                "disallowPromptTraining": True,
-            }
-        },
+        "providerOptions": {"gateway": {"zeroDataRetention": True, "disallowPromptTraining": True}},
     }
     headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
     try:
@@ -108,7 +92,7 @@ def _ask(messages: list[Message], key: str, seconds: float) -> str:
         log.warning("The AI gateway said %s", error.code)
     except (OSError, HTTPException, ValueError, LookupError, TypeError) as error:
         log.warning("The AI did not answer: %s", type(error).__name__)
-    raise resting()
+    return ""
 
 
 def _shape() -> dict[str, Any]:
@@ -124,7 +108,9 @@ def _read(said: str) -> Answer | None:
     except ValidationError:
         return None
     if answer.alarm != "none":
-        return Answer(alarm=answer.alarm, topic="none", part="none", exercises=[], say="")
+        return Answer(
+            alarm=answer.alarm, topic="none", part="none", exercises=[], language="", say=""
+        )
     say = " ".join(re.sub(r"[*#`]", "", answer.say).split())
     if not say or len(say) > LONGEST:
         return None
@@ -133,25 +119,3 @@ def _read(said: str) -> Answer | None:
     return answer.model_copy(
         update={"say": say, "exercises": exercises[:MOST_EXERCISES], "part": part}
     )
-
-
-def _in_their_letters(answer: Answer, question: Question) -> Answer:
-    """She writes Malayalam in its own letters, also to somebody who types it in Latin ones."""
-    typed = " ".join([question.words, *(each.words for each in question.before)])
-    # "Ok" can be anybody. With the screens in Malayalam they can read it.
-    says_little = question.language == "ml" and len(re.findall("[a-z]+", typed.lower())) < 3
-    if has_malayalam(typed) or says_little:
-        return answer
-    return answer.model_copy(update={"say": in_latin(answer.say)})
-
-
-def _wrong_numbers(say: str, question: Question) -> list[str]:
-    """Numbers that nobody has told her: neither the app nor the person."""
-    talk = [question.words, *(each.words for each in question.before)]
-    known = {"1", "2", "3", *_numbers(" ".join([about(question), *talk]))}
-    return [number for number in _numbers(say) if number not in known]
-
-
-def _numbers(text: str) -> list[str]:
-    """Also in the letters of another language, as 1 and ൧."""
-    return [str(int(number)) for number in re.findall(r"\d+", text)]

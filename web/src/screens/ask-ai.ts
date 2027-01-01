@@ -76,9 +76,8 @@ const day = (date: string) => Date.parse(date) / 86_400_000;
 
 /** Her answer. Without one the ready one stands, and says why. */
 export async function askAi(words: string, talk: Said[], me: Myself, ready: Reply): Promise<Reply> {
-  const about = aboutMe(me);
   const question: Question = {
-    ...about,
+    ...aboutMe(me),
     words: words.slice(0, MOST.words),
     before: talk
       .flatMap(({ words, reply }) =>
@@ -89,25 +88,26 @@ export async function askAi(words: string, talk: Said[], me: Myself, ready: Repl
       .slice(-MOST.before),
   };
   const answer = await askJessie(question);
-  if (answer.ok) return read(answer.data, me.language, about.counted);
+  if (answer.ok) return read(answer.data, me.language);
   const why = { no_internet: 'offline', too_many: 'enough' } as const;
   return { ...ready, why: why[answer.code as keyof typeof why] ?? 'resting' };
 }
 
 /** As the server speaks of an answer. */
-function asSaid({ topics: [topic], parts, exercises, say = '' }: Reply): Answer {
+function asSaid({ topics: [topic], parts, exercises, say = '', language = '' }: Reply): Answer {
   const isAlarm = !!topic && SERIOUS.includes(topic);
   return {
     alarm: isAlarm ? (topic as Answer['alarm']) : 'none',
     topic: isAlarm || !topic ? 'none' : (topic as Answer['topic']),
     part: parts[0]?.id ?? 'none',
     exercises: exercises.slice(0, 3).map(({ slug }) => slug),
+    language,
     say,
   };
 }
 
-function read(answer: Answer, language: Language, counted: Question['counted']): Reply {
-  const { alarm, topic, part, exercises, say } = answer;
+function read(answer: Answer, language: Language): Reply {
+  const { alarm, topic, part, exercises } = answer;
   const known = (name: string) => groupsOf(answersOf(language)).some((group) => name in group);
   // With a danger she says nothing herself: the app has a text for it that was checked.
   if (alarm !== 'none') return { topics: [alarm], parts: [], exercises: [], say: '' };
@@ -115,12 +115,7 @@ function read(answer: Answer, language: Language, counted: Question['counted']):
     topics: known(topic) ? [topic as Topic] : [],
     parts: BODY_PARTS.filter(({ id }) => id === part),
     exercises: exercises.flatMap((slug) => EXERCISES.find((each) => each.slug === slug) ?? []),
-    say: say || inNumbers(language, counted),
+    say: answer.say,
+    language: answer.language,
   };
-}
-
-/** When she got a number wrong, the app says what it has counted. */
-function inNumbers(language: Language, counted: Question['counted']): string {
-  const { ai } = answersOf(language);
-  return counted ? ai.counted(counted.week_days, counted.week_average) : ai.not_counted;
 }
