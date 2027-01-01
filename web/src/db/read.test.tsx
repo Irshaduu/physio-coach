@@ -1,6 +1,6 @@
 /** What the screens read. */
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { newId } from '../id';
 import {
   deleteWorkout,
@@ -8,6 +8,7 @@ import {
   goOnAsGuest,
   openPhone,
   STARTING_NUMBERS,
+  saveMe,
   saveSettings,
   saveWorkout,
   signIn,
@@ -81,4 +82,38 @@ it('knows somebody new, until they have chosen, signed in or made something', as
   const mine = { id: newId(), name: 'Wrist curl', description: '', ...STARTING_NUMBERS };
   await act(() => saveWorkout(mine));
   await becomes(false);
+});
+
+describe('a phone that has cut the app off from its tables for a moment', () => {
+  const lost = (name: string) => new DOMException('The connection was lost', name);
+
+  it.each(['UnknownError', 'AbortError', 'DatabaseClosedError'])(
+    'is asked again, and no screen breaks: %s',
+    async (name) => {
+      await openPhone();
+      vi.spyOn(db.settings, 'get').mockRejectedValueOnce(lost(name) as never);
+      const { result } = renderHook(useMe);
+      await waitFor(() => expect(result.current?.is_guest).toBe(true));
+      await act(() => saveMe({ name: 'Asha' })); // and it still hears of changes
+      await waitFor(() => expect(result.current?.name).toBe('Asha'));
+    },
+  );
+
+  it('leaves on the screen what was there, until it answers again', async () => {
+    await openPhone();
+    const seen: unknown[] = [];
+    const { result } = renderHook(() => {
+      const me = useMe();
+      seen.push(me?.name);
+      return me;
+    });
+    await waitFor(() => expect(result.current?.name).toBe(''));
+    const get = db.settings.get.bind(db.settings);
+    vi.spyOn(db.settings, 'get')
+      .mockImplementationOnce(get as never) // for saving
+      .mockRejectedValueOnce(lost('UnknownError') as never); // and this one for the screen
+    await act(() => saveMe({ name: 'Asha' }));
+    await waitFor(() => expect(result.current?.name).toBe('Asha'));
+    expect([...new Set(seen)]).toEqual([undefined, '', 'Asha']);
+  });
 });

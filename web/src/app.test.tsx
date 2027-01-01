@@ -1,11 +1,14 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
+import { useVoice } from './coach';
 import { addReady, goOnAsGuest, openPhone, readList, readMe, saveMe } from './db';
-import { answers, db, putSetting } from './db/schema';
+import { answers, putSetting } from './db/schema';
 import { address, backKey, open, own, ready, tap, type } from './screens/test-tools';
 import { fetchLanguage } from './text';
 import { screens as ml } from './text/ml/screens';
+
+vi.mock('./coach', { spy: true });
 
 const chin = ready('chin-tuck');
 
@@ -290,15 +293,15 @@ describe('when the server asks for the password again', () => {
   );
 });
 
-it('there is a way on, and no empty page, also when what stands beside the screens cannot read', async () => {
+it('there is a way on, and no empty page, also when something beside the screens breaks', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   await openPhone();
-  const get = db.settings.get.bind(db.settings) as (key: string) => unknown;
-  const lost = new DOMException('Connection lost', 'UnknownError');
-  const some = (key: string) => (key === 'signed_out' ? Promise.reject(lost) : get(key));
-  vi.spyOn(db.settings, 'get').mockImplementation(some as never);
+  vi.mocked(useVoice).mockImplementation(() => {
+    throw new Error('a mistake in the app');
+  });
   render(<App />);
   expect(await screen.findByRole('heading', { name: 'Something went wrong' })).toBeDefined();
+  vi.mocked(useVoice).mockReset();
 });
 
 it('says which language the page has', async () => {

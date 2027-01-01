@@ -70,6 +70,7 @@ export type Settings = {
   entered: true; // chose on the first page to go on without an account
   guest_asked: true; // the server was asked to make the guest, and its answer is still missing
   wants_ai: boolean; // has read what happens with a question, and said whether an AI may answer
+  chose_language: true; // tapped on it here, since the last person has left this phone
 };
 export type SettingRow = { [K in keyof Settings]: { key: K; value: Settings[K] } }[keyof Settings];
 

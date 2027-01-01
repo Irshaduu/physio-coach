@@ -41,6 +41,7 @@ export async function saveMe(choice: {
     const me = await getSetting('me');
     if (!me) return;
     await putSetting('me', { ...me, ...change });
+    if (change.language) await putSetting('chose_language', true);
     await queue({ kind: 'me', body: change });
   });
 }

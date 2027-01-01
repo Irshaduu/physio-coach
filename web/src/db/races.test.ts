@@ -282,3 +282,23 @@ describe('running by itself', () => {
     expect(given_up).toBe(0);
   });
 });
+
+it('a tab that the phone has put to sleep in the middle of a conversation holds nobody up for ever', async () => {
+  server.add('asha');
+  await sync();
+  const clock = new AbortController();
+  vi.spyOn(AbortSignal, 'timeout').mockReturnValue(clock.signal);
+  /** The lock is taken. Only who breaks it gets it. */
+  const request = (_: string, { signal, steal }: LockOptions, work: () => unknown) =>
+    steal
+      ? work()
+      : new Promise((_, no) => signal?.addEventListener('abort', () => no(signal.reason)));
+  Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true });
+  const signing = signIn('asha', 'right');
+  await wait(50);
+  expect((await getSetting('me'))?.username).toBeNull();
+  clock.abort(new DOMException('half a minute', 'TimeoutError'));
+  expect(await signing).toEqual({ ok: true });
+  expect((await getSetting('me'))?.username).toBe('asha');
+  Reflect.deleteProperty(navigator, 'locks');
+});

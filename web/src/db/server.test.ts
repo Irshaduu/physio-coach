@@ -16,6 +16,7 @@ import {
   signIn,
   signOut,
   startDemo,
+  watchMe,
   withGoogle,
 } from '.';
 import { FakeServer } from './fake-server';
@@ -132,6 +133,38 @@ describe('signing in', () => {
     expect(await signIn('asha', 'right')).toEqual({ ok: true });
     expect(await names()).toEqual(['Hers', 'Mine', 'Second']);
     expect(server.people[0]?.workouts.size).toBe(3);
+  });
+});
+
+describe('the language of who signs in', () => {
+  it('is the one that they have just chosen here, and the account learns it', async () => {
+    asha(); // her account speaks English
+    await saveMe({ language: 'ml' });
+    const seen: (string | undefined)[] = [];
+    const stop = watchMe((now) => seen.push(now?.language));
+    expect(await signIn('asha', 'right')).toEqual({ ok: true });
+    await sync();
+    expect(await me()).toMatchObject({ username: 'asha', language: 'ml' });
+    expect(server.people.find((each) => each.me.username === 'asha')?.me.language).toBe('ml');
+    expect(new Set(seen)).toEqual(new Set(['ml'])); // not English for a moment either
+    stop();
+  });
+
+  it('is that of the account when nobody has chosen one here', async () => {
+    asha().me.language = 'id';
+    expect(await signIn('asha', 'right')).toEqual({ ok: true });
+    expect(await me()).toMatchObject({ username: 'asha', language: 'id' });
+  });
+
+  it('is that of the account also after somebody else has signed out in theirs', async () => {
+    asha();
+    await saveMe({ language: 'ml' });
+    await saveProgress('ravi', 'right');
+    keep('ml');
+    await signOut();
+    expect(await me()).toMatchObject({ ...nobody, language: 'ml' });
+    expect(await signIn('asha', 'right')).toEqual({ ok: true });
+    expect(await me()).toMatchObject({ username: 'asha', language: 'en' });
   });
 });
 

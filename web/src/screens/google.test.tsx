@@ -67,6 +67,18 @@ describe('the button', () => {
   });
 });
 
+it('is free again when the browser has not left: an iPhone may open Google in a window of its own', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+  open('/sign-in');
+  await tap('Continue with Google');
+  await waitFor(() => expect(leaveTo).toHaveBeenCalled());
+  expect(screen.queryByRole('button', { name: 'Continue with Google' })).toBeNull();
+  await act(() => vi.advanceTimersByTimeAsync(10_000));
+  await tap('Continue with Google');
+  await waitFor(() => expect(leaveTo).toHaveBeenCalledTimes(2));
+  vi.useRealTimers();
+});
+
 describe('the way back', () => {
   /** Taps the button on this screen, and has left. */
   const from = async (place: string) => {

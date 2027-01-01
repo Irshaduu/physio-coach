@@ -6,6 +6,7 @@ import { WITH_GOOGLE } from '../text/names';
 import { leaveTo } from './leave';
 
 const FROM = 'physiocoach-google-from';
+const TO_LEAVE = 10_000; // then the browser has not left, and somebody may try again
 
 function onLine(tell: () => void): () => void {
   window.addEventListener('online', tell);
@@ -52,8 +53,9 @@ export function GoogleButton() {
       // As above. Then the way back ends at Home.
     }
     // First a small question. Without an answer the browser would leave the app for an error page.
-    if (await isServerThere()) leaveTo(`/api/auth/google/start?language=${language}`);
-    else setState('missing');
+    if (!(await isServerThere())) return setState('missing');
+    leaveTo(`/api/auth/google/start?language=${language}`);
+    setTimeout(() => setState('free'), TO_LEAVE);
   };
   return (
     <>
