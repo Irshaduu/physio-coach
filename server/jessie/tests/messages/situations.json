@@ -1,0 +1,705 @@
+{
+ "new": {
+  "en": {
+   "plan": [],
+   "counted": null
+  },
+  "ml": {
+   "plan": [],
+   "counted": null
+  },
+  "id": {
+   "plan": [],
+   "counted": null
+  }
+ },
+ "fresh": {
+  "en": {
+   "plan": [
+    {
+     "name": "Press your knee down",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "Slide your heel to you",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "Lift your straight leg",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "Straighten your knee, sitting",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "Back of thigh stretch",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    }
+   ],
+   "counted": null
+  },
+  "ml": {
+   "plan": [
+    {
+     "name": "മുട്ട് താഴേക്ക് അമർത്തൽ",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "ഉപ്പൂറ്റി നിരക്കി മുട്ട് മടക്കൽ",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "മലർന്നു കിടന്ന് കാൽ ഉയർത്തൽ",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "ഇരുന്നുകൊണ്ട് മുട്ട് നിവർത്തൽ",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "തുടയുടെ പിൻഭാഗത്തെ സ്ട്രെച്ച്",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    }
+   ],
+   "counted": null
+  },
+  "id": {
+   "plan": [
+    {
+     "name": "Tekan lutut ke bawah",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "Geser tumit ke arah Anda",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "Angkat kaki lurus",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "Luruskan lutut sambil duduk",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    },
+    {
+     "name": "Peregangan paha belakang",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": true,
+     "done": 0,
+     "wanted": 0
+    }
+   ],
+   "counted": null
+  }
+ },
+ "steady": {
+  "en": {
+   "plan": [
+    {
+     "name": "Press your knee down",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 200,
+     "wanted": 200
+    },
+    {
+     "name": "Slide your heel to you",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 180,
+     "wanted": 200
+    },
+    {
+     "name": "Lift your straight leg",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 90,
+     "wanted": 200
+    },
+    {
+     "name": "Straighten your knee, sitting",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 190,
+     "wanted": 200
+    },
+    {
+     "name": "Back of thigh stretch",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": true,
+     "done": 60,
+     "wanted": 60
+    }
+   ],
+   "counted": {
+    "daily_goal": 1,
+    "sessions_today": 1,
+    "days_since_last": 0,
+    "days_in_a_row": 6,
+    "week_days": 6,
+    "week_average": 91,
+    "week_before_days": 4,
+    "week_before_average": 74,
+    "month_days": 17,
+    "month_average": 82,
+    "all_days": 17
+   }
+  },
+  "ml": {
+   "plan": [
+    {
+     "name": "മുട്ട് താഴേക്ക് അമർത്തൽ",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 200,
+     "wanted": 200
+    },
+    {
+     "name": "ഉപ്പൂറ്റി നിരക്കി മുട്ട് മടക്കൽ",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 180,
+     "wanted": 200
+    },
+    {
+     "name": "മലർന്നു കിടന്ന് കാൽ ഉയർത്തൽ",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 90,
+     "wanted": 200
+    },
+    {
+     "name": "ഇരുന്നുകൊണ്ട് മുട്ട് നിവർത്തൽ",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 190,
+     "wanted": 200
+    },
+    {
+     "name": "തുടയുടെ പിൻഭാഗത്തെ സ്ട്രെച്ച്",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": true,
+     "done": 60,
+     "wanted": 60
+    }
+   ],
+   "counted": {
+    "daily_goal": 1,
+    "sessions_today": 1,
+    "days_since_last": 0,
+    "days_in_a_row": 6,
+    "week_days": 6,
+    "week_average": 91,
+    "week_before_days": 4,
+    "week_before_average": 74,
+    "month_days": 17,
+    "month_average": 82,
+    "all_days": 17
+   }
+  },
+  "id": {
+   "plan": [
+    {
+     "name": "Tekan lutut ke bawah",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 200,
+     "wanted": 200
+    },
+    {
+     "name": "Geser tumit ke arah Anda",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 180,
+     "wanted": 200
+    },
+    {
+     "name": "Angkat kaki lurus",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 90,
+     "wanted": 200
+    },
+    {
+     "name": "Luruskan lutut sambil duduk",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 190,
+     "wanted": 200
+    },
+    {
+     "name": "Peregangan paha belakang",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": true,
+     "done": 60,
+     "wanted": 60
+    }
+   ],
+   "counted": {
+    "daily_goal": 1,
+    "sessions_today": 1,
+    "days_since_last": 0,
+    "days_in_a_row": 6,
+    "week_days": 6,
+    "week_average": 91,
+    "week_before_days": 4,
+    "week_before_average": 74,
+    "month_days": 17,
+    "month_average": 82,
+    "all_days": 17
+   }
+  }
+ },
+ "gap": {
+  "en": {
+   "plan": [
+    {
+     "name": "Flatten your back",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 30,
+     "wanted": 30
+    },
+    {
+     "name": "One knee to your chest",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": true,
+     "done": 45,
+     "wanted": 60
+    },
+    {
+     "name": "Roll your knees to the side",
+     "reps": 3,
+     "hold_seconds": 30,
+     "rest_seconds": 5,
+     "both_sides": false,
+     "done": 30,
+     "wanted": 30
+    },
+    {
+     "name": "Cat and cow",
+     "reps": 3,
+     "hold_seconds": 30,
+     "rest_seconds": 5,
+     "both_sides": false,
+     "done": 18,
+     "wanted": 30
+    },
+    {
+     "name": "Child's pose",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": false,
+     "done": 3,
+     "wanted": 9
+    }
+   ],
+   "counted": {
+    "daily_goal": 1,
+    "sessions_today": 0,
+    "days_since_last": 9,
+    "days_in_a_row": 0,
+    "week_days": 0,
+    "week_average": 0,
+    "week_before_days": 3,
+    "week_before_average": 66,
+    "month_days": 8,
+    "month_average": 69,
+    "all_days": 11
+   }
+  },
+  "ml": {
+   "plan": [
+    {
+     "name": "നടുവ് നിലത്തേക്ക് അമർത്തൽ",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 30,
+     "wanted": 30
+    },
+    {
+     "name": "ഒരു മുട്ട് നെഞ്ചിലേക്ക്",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": true,
+     "done": 45,
+     "wanted": 60
+    },
+    {
+     "name": "മുട്ടുകൾ വശങ്ങളിലേക്ക് ചെരിക്കൽ",
+     "reps": 3,
+     "hold_seconds": 30,
+     "rest_seconds": 5,
+     "both_sides": false,
+     "done": 30,
+     "wanted": 30
+    },
+    {
+     "name": "പൂച്ചയും പശുവും",
+     "reps": 3,
+     "hold_seconds": 30,
+     "rest_seconds": 5,
+     "both_sides": false,
+     "done": 18,
+     "wanted": 30
+    },
+    {
+     "name": "മുട്ടുകുത്തി മുന്നോട്ട് കുനിയൽ",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": false,
+     "done": 3,
+     "wanted": 9
+    }
+   ],
+   "counted": {
+    "daily_goal": 1,
+    "sessions_today": 0,
+    "days_since_last": 9,
+    "days_in_a_row": 0,
+    "week_days": 0,
+    "week_average": 0,
+    "week_before_days": 3,
+    "week_before_average": 66,
+    "month_days": 8,
+    "month_average": 69,
+    "all_days": 11
+   }
+  },
+  "id": {
+   "plan": [
+    {
+     "name": "Ratakan punggung ke lantai",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 30,
+     "wanted": 30
+    },
+    {
+     "name": "Satu lutut ke dada",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": true,
+     "done": 45,
+     "wanted": 60
+    },
+    {
+     "name": "Rebahkan lutut ke samping",
+     "reps": 3,
+     "hold_seconds": 30,
+     "rest_seconds": 5,
+     "both_sides": false,
+     "done": 30,
+     "wanted": 30
+    },
+    {
+     "name": "Gerakan kucing dan sapi",
+     "reps": 3,
+     "hold_seconds": 30,
+     "rest_seconds": 5,
+     "both_sides": false,
+     "done": 18,
+     "wanted": 30
+    },
+    {
+     "name": "Posisi seperti sujud",
+     "reps": 3,
+     "hold_seconds": 20,
+     "rest_seconds": 5,
+     "both_sides": false,
+     "done": 3,
+     "wanted": 9
+    }
+   ],
+   "counted": {
+    "daily_goal": 1,
+    "sessions_today": 0,
+    "days_since_last": 9,
+    "days_in_a_row": 0,
+    "week_days": 0,
+    "week_average": 0,
+    "week_before_days": 3,
+    "week_before_average": 66,
+    "month_days": 8,
+    "month_average": 69,
+    "all_days": 11
+   }
+  }
+ },
+ "low": {
+  "en": {
+   "plan": [
+    {
+     "name": "Chin tuck",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 90,
+     "wanted": 100
+    },
+    {
+     "name": "Turn your head",
+     "reps": 5,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 60,
+     "wanted": 100
+    },
+    {
+     "name": "Walk your fingers up the wall",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 10,
+     "both_sides": false,
+     "done": 12,
+     "wanted": 50
+    },
+    {
+     "name": "Swing your arm",
+     "reps": 3,
+     "hold_seconds": 30,
+     "rest_seconds": 10,
+     "both_sides": false,
+     "done": 0,
+     "wanted": 50
+    }
+   ],
+   "counted": {
+    "daily_goal": 2,
+    "sessions_today": 1,
+    "days_since_last": 0,
+    "days_in_a_row": 2,
+    "week_days": 4,
+    "week_average": 38,
+    "week_before_days": 5,
+    "week_before_average": 55,
+    "month_days": 19,
+    "month_average": 46,
+    "all_days": 23
+   }
+  },
+  "ml": {
+   "plan": [
+    {
+     "name": "താടി പിന്നോട്ട് വലിക്കൽ",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 90,
+     "wanted": 100
+    },
+    {
+     "name": "തല വശത്തേക്ക് തിരിക്കൽ",
+     "reps": 5,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 60,
+     "wanted": 100
+    },
+    {
+     "name": "വിരലുകൾ ചുമരിലൂടെ നടത്തൽ",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 10,
+     "both_sides": false,
+     "done": 12,
+     "wanted": 50
+    },
+    {
+     "name": "കൈ തൂക്കിയിട്ട് ആട്ടൽ",
+     "reps": 3,
+     "hold_seconds": 30,
+     "rest_seconds": 10,
+     "both_sides": false,
+     "done": 0,
+     "wanted": 50
+    }
+   ],
+   "counted": {
+    "daily_goal": 2,
+    "sessions_today": 1,
+    "days_since_last": 0,
+    "days_in_a_row": 2,
+    "week_days": 4,
+    "week_average": 38,
+    "week_before_days": 5,
+    "week_before_average": 55,
+    "month_days": 19,
+    "month_average": 46,
+    "all_days": 23
+   }
+  },
+  "id": {
+   "plan": [
+    {
+     "name": "Tarik dagu ke belakang",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": false,
+     "done": 90,
+     "wanted": 100
+    },
+    {
+     "name": "Tolehkan kepala",
+     "reps": 5,
+     "hold_seconds": 5,
+     "rest_seconds": 3,
+     "both_sides": true,
+     "done": 60,
+     "wanted": 100
+    },
+    {
+     "name": "Jari merambat di dinding",
+     "reps": 10,
+     "hold_seconds": 5,
+     "rest_seconds": 10,
+     "both_sides": false,
+     "done": 12,
+     "wanted": 50
+    },
+    {
+     "name": "Ayunkan lengan",
+     "reps": 3,
+     "hold_seconds": 30,
+     "rest_seconds": 10,
+     "both_sides": false,
+     "done": 0,
+     "wanted": 50
+    }
+   ],
+   "counted": {
+    "daily_goal": 2,
+    "sessions_today": 1,
+    "days_since_last": 0,
+    "days_in_a_row": 2,
+    "week_days": 4,
+    "week_average": 38,
+    "week_before_days": 5,
+    "week_before_average": 55,
+    "month_days": 19,
+    "month_average": 46,
+    "all_days": 23
+   }
+  }
+ }
+}
