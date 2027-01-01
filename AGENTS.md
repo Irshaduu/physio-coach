@@ -110,6 +110,8 @@ It stands beside the title of Me and after a session. On Home it takes the place
 
 English comes with the app and stands in where something is missing. The words of another language are a file of their own, so nobody waits for one that they do not speak. So are the ready answers with the page about privacy, also in English, and all that stands in Jessie's card (`screens/later.ts`): most people never ask. The service worker keeps them all. The first load is close to its limit (`npm run check:size`), so what only a few people need belongs there, too.
 
+The language can be changed at any time, also in a pause. It stands in one place (`web/src/text/index.ts`), so all texts change in the same moment, and the coach goes on in it. The newest tap wins, whichever words come first. What somebody has tapped on this phone stays: when they sign out, and also when they sign in, and then the account learns it. Only who has tapped nothing gets the language of the account.
+
 - What everybody says in English while speaking their own language stays English: Pause, Skip, Home. So does "Jessie here", in every language. Somebody who grew up with the language chooses these words, and `languages.test.ts` has the list. Explanations, warnings and everything the coach says are always in the language of the person. Google's button and all names are the same in every language.
 - One more language: a folder like `id/`, its line in `languages.ts` and in `index.html`, a file in `scripts/voice/`, then `uv run scripts/make-voice.py <language>`. The compiler and the tests say what is missing. Before people use it, somebody who speaks it has to read it.
 
@@ -180,6 +182,8 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - After it was started, Chromium looks for a new version of the app only when a page has been calm for a moment, or after half a minute. So the coach stands still while the app opens, and nothing is painted while he stays in a position. The tests run with calm pictures and do not see such a thing, except the one in `two-tabs.spec.ts`.
 - Never run Vercel's build tool here, only `scripts/with-postgres.sh scripts/check-vercel.sh`, which uses a copy.
 - WebKit, the iPhone's engine, is not on the cloud computer. Get it with `scripts/get-webkit.sh` and look at every changed screen in it too: once it hid the coach, and in Chromium all was well.
+- A browser that translates the page puts elements of its own around the words. Then the app goes on writing into words that nobody sees any more: in a session the exercise of before stood on the screen, and the next change of the language broke the page. So `index.html` says twice that it must not be translated.
+- An iPhone may cut an app that was asleep off from its tables. Read them only with what `web/src/db/read.ts` has: a screen keeps what it shows, and asks again. And nothing may wait for ever for another tab: that one may be asleep, too (`lock.ts`).
 - In a box with a shape (`aspect-ratio`) and a limit (`max-height`), WebKit gives `height: 100%` the height without the limit. Use `absolute inset-0`.
 - Playwright does not see where a server's redirect leads: a test of the way to Google would really be there. `e2e/google.spec.ts` stays here.
 - WebKit on Linux plays sounds with GStreamer, which can lock up for ever. No iPhone has that: `e2e/helpers.ts` keeps MP3s away from it.
