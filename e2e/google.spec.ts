@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 import { expectFirstPage, openApp, test } from './helpers';
-import { googleIsOn } from './phone';
+import { switchOn } from './phone';
 
 const leadTo = (address: string) => ({
   contentType: 'text/html',
@@ -12,7 +12,7 @@ const leadTo = (address: string) => ({
  * with these words in the address. What our server then asks Google is tested in test_google.py.
  */
 async function answer(page: Page, words: (state: string) => Record<string, string>): Promise<void> {
-  await page.addInitScript(googleIsOn);
+  await switchOn(page, 'google');
   // Playwright does not see where the browser goes when a server sends it on, and then the test
   // would really be at Google. So a page of its own sends it on.
   await page.route('**/api/auth/google/start?*', async (route) => {

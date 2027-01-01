@@ -27,10 +27,15 @@ export { ALL, type Language };
 export const texts = of(({ screens }) => screens);
 export type Tools = { page: Page; text: Texts; language: Language };
 type Word =
-  { [Key in keyof Texts]: Texts[Key] extends string ? Key : never }[keyof Texts] | 'with_google';
+  | { [Key in keyof Texts]: Texts[Key] extends string ? Key : never }[keyof Texts]
+  | 'with_google'
+  | 'ai_yes'
+  | 'ai_no';
 /** What stands on a button. Google's has the same words in every language. */
-export const wordOf = (text: Texts, word: Word): string =>
-  word === 'with_google' ? WITH_GOOGLE : text[word];
+export const wordOf = (text: Texts, word: Word): string => {
+  const { ai } = answers[ALL.find((each) => texts[each] === text) ?? 'en'];
+  return { with_google: WITH_GOOGLE, ai_yes: ai.yes, ai_no: ai.no, ...text }[word];
+};
 
 export type State = {
   name: string;
@@ -122,15 +127,18 @@ export type Phone = {
   days?: number[];
   /** Nobody has chosen yet how to go on: the first page. */
   isNew?: boolean;
+  /** An AI answers as Jessie. `asks`: nobody has said yet whether it may. */
+  ai?: 'asks' | 'may';
 };
 
-/** Google can be used, as online. There the build has the keys. */
-export const googleIsOn = () =>
+/** As online, where the build has the keys: Google can be used, or an AI answers. */
+const isOn = (what: 'google' | 'ai') =>
   new MutationObserver((_, self) => {
     if (!document.documentElement) return;
-    document.documentElement.dataset.google = 'on';
+    document.documentElement.dataset[what] = 'on';
     self.disconnect();
   }).observe(document, { childList: true });
+export const switchOn = (page: Page, what: 'google' | 'ai') => page.addInitScript(isOn, what);
 
 /** Opens the app on a phone that has all this already. No server. */
 export async function phone(
@@ -179,11 +187,13 @@ export async function phone(
     settings: [
       { key: 'me', value: { ...ME, language, ...has.me } },
       ...(has.isNew ? [] : [{ key: 'entered', value: true }]),
+      ...(has.ai === 'may' ? [{ key: 'wants_ai', value: true }] : []),
     ],
   };
   // Dexie calls its first version 10.
   await page.addInitScript(fill, { version: db.verno * 10, tables: TABLES, rows });
-  await page.addInitScript(googleIsOn);
+  await switchOn(page, 'google');
+  if (has.ai) await switchOn(page, 'ai');
   await page.goto(address);
   // Only the tables know the language here. The app reads them, and then it gets the words.
   await expect(page.locator('html')).toHaveAttribute('lang', language);

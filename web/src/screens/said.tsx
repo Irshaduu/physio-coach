@@ -37,7 +37,7 @@ export function Exchange({ said, language, seen, onAsk, onAllow, onHarmless }: E
   return (
     <>
       <p className="ml-8 justify-self-end rounded-field rounded-br-sm bg-raised px-4 py-2 leading-snug wrap-anywhere outline outline-line -outline-offset-1">
-        {words}
+        <Words>{words}</Words>
       </p>
       {reply === 'thinks' ? (
         <Thinks />
@@ -85,7 +85,9 @@ function FromAi({ reply, language, seen }: FromAiProps) {
   const [checked] = textIn(reply);
   return (
     <>
-      <p className="tall:text-lg tall:leading-normal">{reply.say}</p>
+      <p className="tall:text-lg tall:leading-normal">
+        <Words>{reply.say ?? ''}</Words>
+      </p>
       {checked && !seen.includes(checked) && (
         <div className="grid grid-cols-1 gap-1 rounded-field bg-raised px-4 py-3 leading-snug outline outline-line -outline-offset-1">
           <Answer>{answerTo(checked, language).answer}</Answer>
@@ -115,7 +117,11 @@ function Ready({ words, reply, language, onAsk, onHarmless }: ReadyProps) {
   const isSure = reply.say !== undefined; // the AI has looked at it, too
   return (
     <>
-      {reply.why && <p className="text-sm text-soft">{ai[reply.why]}</p>}
+      {reply.why && (
+        <p className="text-sm text-soft">
+          <Words>{ai[reply.why]}</Words>
+        </p>
+      )}
       {(isAlarm || title !== words) && (
         <h2 className="flex min-w-0 items-center gap-2 text-lg leading-snug wrap-anywhere max-[22rem]:text-base">
           {topic && <Warns topic={topic} />}

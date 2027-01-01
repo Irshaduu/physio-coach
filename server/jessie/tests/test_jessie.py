@@ -135,6 +135,17 @@ def test_plain_words_only(signed_in: Phone, there: Gateway):
     assert ask(signed_in).json()["say"] == "Slowly, - and breathe."
 
 
+def test_malayalam_comes_in_the_letters_that_somebody_types(signed_in: Phone, there: Gateway):
+    there.says = [answer("സാരമില്ല, phone-ൽ ഉണ്ട്.")]
+    manglish = ["innale cheythilla, marannu poyi", "athu evide"]
+    before = [{"words": manglish[0], "answer": answer("saaramilla")}]
+    latin = "saaramilla, phone-il undu."
+    assert ask(signed_in, manglish[0]).json()["say"] == latin
+    assert ask(signed_in, "evide", before=before, language="ml").json()["say"] == latin
+    for words in ("ഇന്നലെ ചെയ്തില്ല", "ok"):
+        assert ask(signed_in, words, language="ml").json()["say"] == there.says[0]["say"]
+
+
 def test_a_number_that_nobody_has_told_her_is_asked_for_again(signed_in: Phone, there: Gateway):
     there.says = [answer("You did 12 days in a row!"), answer("You did 6 days in a row!")]
     assert ask(signed_in, counted=COUNTED).json()["say"] == "You did 6 days in a row!"
@@ -153,7 +164,7 @@ def test_numbers_that_she_may_say(signed_in: Phone, there: Gateway):
     said = ask(signed_in, "a 5k on the 30th, ok?", plan=[LINE], counted=COUNTED)
     assert said.json()["say"] == there.says[0]["say"]
     there.says = [answer("൬ ദിവസം")]  # 6, in the letters of Malayalam
-    assert ask(signed_in, counted=COUNTED).json()["say"] == "൬ ദിവസം"
+    assert ask(signed_in, counted=COUNTED).json()["say"] == "6 divasam"
 
 
 @pytest.mark.parametrize(

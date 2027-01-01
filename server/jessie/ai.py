@@ -18,6 +18,7 @@ from pydantic import ValidationError
 
 from config.problems import Refused
 from jessie.briefing import about, briefing
+from jessie.letters import has_malayalam, in_latin
 from jessie.schemas import Answer, Question
 from workouts.library import library
 
@@ -45,7 +46,7 @@ def think(question: Question, key: str) -> Answer:
         answer = _read(_ask(messages, key, left)) if left > 1 else answer
         wrong = _wrong_numbers(answer.say, question) if answer else []
         if answer and not wrong:
-            return answer
+            return _in_their_letters(answer, question)
         if answer:
             messages = [
                 *messages,
@@ -132,6 +133,16 @@ def _read(said: str) -> Answer | None:
     return answer.model_copy(
         update={"say": say, "exercises": exercises[:MOST_EXERCISES], "part": part}
     )
+
+
+def _in_their_letters(answer: Answer, question: Question) -> Answer:
+    """She writes Malayalam in its own letters, also to somebody who types it in Latin ones."""
+    typed = " ".join([question.words, *(each.words for each in question.before)])
+    # "Ok" can be anybody. With the screens in Malayalam they can read it.
+    says_little = question.language == "ml" and len(re.findall("[a-z]+", typed.lower())) < 3
+    if has_malayalam(typed) or says_little:
+        return answer
+    return answer.model_copy(update={"say": in_latin(answer.say)})
 
 
 def _wrong_numbers(say: str, question: Question) -> list[str]:

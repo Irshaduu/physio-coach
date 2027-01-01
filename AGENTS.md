@@ -26,7 +26,8 @@ This repository is public: no private notes, names, keys or patient data, also n
 - **Moves**: some exercises are not held, they go on while the seconds count: `back` and forth, `round` and round, or once, `slow`.
 - **First page**: Jessie says who she is and shows an exercise, and the page asks once how somebody wants to go on: with Google, without an account, or with a username. After that, and for everybody who has a plan, `/` is Home.
 - **Jessie**: the voice of the app, and its helper. She has a look of her own, everywhere the same. The drawn coaches only show the exercises.
-- **Jessie here**: her picture at the end of the bar, on a laptop at its foot, on every page that has the bar. A tap opens her card over the page: a greeting with four short choices and one field, or one answer. The app finds the answer itself. **All questions** is a page behind it, for who likes to read.
+- **Jessie here**: her picture at the end of the bar, on a laptop at its foot, on every page that has the bar. A tap opens her card over the page: a greeting with four short choices and one field, or the talk. What somebody types is answered by an AI, after their OK. **All questions** is a page behind it, for who likes to read.
+- **Ready answer**: one that we have written and checked, in `ask.ts`. The app finds it itself, without a server.
 - **Guest**: everybody without an account. Becomes a real account later, and nothing is lost.
 
 A field has the same name everywhere: `hold_seconds` in Python, JSON, on the phone and in TypeScript.
@@ -69,22 +70,37 @@ In the very first session she introduces herself. Her name stands in `web/src/te
 
 ### Jessie's card
 
-`screens/jessie.tsx` is her button and the card, `screens/talk.tsx` what stands in it. Most people do not like to read, so there is one thing at a time: the greeting, or one answer. An answer about the app is one or two sentences, and the rest waits in `more` behind a button. An answer about the body is there at once, all of it.
+`screens/jessie.tsx` is her button and the card, `screens/talk.tsx` what stands in it, and `screens/said.tsx` one question with its answer. Most people do not like to read, so there is one thing at a time: the greeting, or the newest answer. A ready answer about the app is one or two sentences, and the rest waits in `more` behind a button. One about the body is there at once, all of it.
 
 How she looks: a figure made in 3D, with a human face and the white arms of a robot, so that everybody sees a digital helper. The model is not in this repository, only its pictures, in `web/public/jessie/`. `body`, `arm` and `shut` (her eyes in a blink) are layers of one picture, and `ui/jessie-picture.tsx` knows where they lie: whoever changes one makes all of them again. `button` is her head for the bar, and ends softly behind her name. The layers wave and blink with `transform` and `opacity`, a few times, then she is still.
 
-She is no AI, and says so. People tell her what is wrong with their body, and a wrong answer would be worse than "I do not know that". So she only says what stands in the `ask.ts` of the language, and nothing that somebody types leaves the phone. `screens/answers.ts` looks which answer has the most of the typed words, and `find-exercise.ts` finds exercises, as in the search.
+The ready answers: `screens/answers.ts` looks which one has the most of the typed words, and `find-exercise.ts` finds exercises, as in the search. They are for what somebody taps, for the dangers, and for every time when there is no AI.
 
 - Warning signs (`SERIOUS`) are answered first and alone. No exercise may ever stand beside them.
-- Every answer about the body needs a public source, like the exercises. What it says about the app has to be true: when a button moves, look here, too.
+- Every answer about the body needs a public source, like the exercises. What it says about the app has to be true: when a button moves, look here and in `briefing.md`.
 - The `words` of an answer are what people really type: short, casual, with the words of their region. A new one can raise a false alarm somewhere else, so write a sentence into `answers.test.ts` for what it should find, and one for what it should not. Whole short words are the worst: "pee" was an alarm for everybody who began to type "pettennu" in Malayalam.
 - With one wrong letter a word is still found, but never the first letter, and no short words.
+
+### The AI
+
+People tell Jessie what is wrong with their body, and a wrong answer would be worse than none. So the AI is small, and never alone:
+
+1. The phone looks for a danger first, with its own rules. What it finds is answered there, at once, and not sent.
+2. Before the first question leaves the phone, Jessie says what happens with it, and waits for an OK (`First` in `said.tsx`). The page about privacy has the way back.
+3. `screens/ask-ai.ts` sends the question with the talk before it, the plan and about ten numbers. The app counts, the AI only talks about it. Never who somebody is.
+4. `server/jessie/ai.py` asks the AI through Vercel's gateway, which may send it only to the company that the page about privacy names, and only if nothing is kept there. No question and no answer is stored or logged, here neither.
+5. The AI fills in a small form (`Answer`): a danger that the rules have missed, a topic, exercises by their slug, and what she says. With a danger the app shows its own checked text. Below a word about pain it shows our text, too. An exercise that we do not have is left out, and a number that nobody has told her is asked for again, and then left to the app.
+6. Without internet, above the limit of the day, or without an answer, there are the ready answers, and she says why.
+
+What she is told stands in `server/jessie/briefing.md`, in simple words, so that a physiotherapist can read it. Each general statement about the body there has a source (`NHS: knee pain, back pain, period pain, heatwave, exercise in pregnancy`; `MedlinePlus: muscle aches, avoiding exercise injuries`). After a change of it ask her all messages in `server/jessie/tests/messages/`, and read what she says: `scripts/ask-jessie.py`. That costs some cents, so GitHub does not do it.
+
+`JESSIE_AI` names the model, such as `company/model`. Empty, there is no AI: that is the switch, here and on the host. On the host each request brings a key for the gateway along. Another company needs its name in `AI_COMPANY` (`web/src/text/names.ts`) as well.
 
 ### The languages
 
 `web/src/text/` has a folder for each language, all with the same files: `screens.ts`, `coach.ts` (what the coach says), `ask.ts` (what she answers to questions), `privacy.ts`, `search.ts` (other words that people type for the same thing) and `library/` (the ready-made exercises; those in English are in `shared/library/`). Only `languages.ts` names the languages. The server keeps the code of the language and nothing else.
 
-English comes with the app and stands in where something is missing. The words of another language are a file of their own, so nobody waits for one that they do not speak. So are the answers to questions with the page about privacy, also in English, and what shows the answers (`screens/later.ts`): most people never ask. The service worker keeps them all. The first load is close to its limit (`npm run check:size`), so what only a few people need belongs there, too.
+English comes with the app and stands in where something is missing. The words of another language are a file of their own, so nobody waits for one that they do not speak. So are the ready answers with the page about privacy, also in English, and all that stands in Jessie's card (`screens/later.ts`): most people never ask. The service worker keeps them all. The first load is close to its limit (`npm run check:size`), so what only a few people need belongs there, too.
 
 - What everybody says in English while speaking their own language stays English: Pause, Skip, Home. So does "Jessie here", in every language. Somebody who grew up with the language chooses these words, and `languages.test.ts` has the list. Explanations, warnings and everything the coach says are always in the language of the person. Google's button and all names are the same in every language.
 - One more language: a folder like `id/`, its line in `languages.ts` and in `index.html`, a file in `scripts/voice/`, then `uv run scripts/make-voice.py <language>`. The compiler and the tests say what is missing. Before people use it, somebody who speaks it has to read it.

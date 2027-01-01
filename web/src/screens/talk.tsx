@@ -95,9 +95,9 @@ export function Talk({ language, talk, onTalk }: TalkProps) {
       )}
       <div
         ref={top}
-        tabIndex={-1}
+        tabIndex={newest ? 0 : -1} // a long talk can be read with the arrow keys
         data-reply={newest ? '' : undefined}
-        className="fades relative -mx-(--pad) -mt-1.5 grid min-h-0 auto-rows-max grid-cols-1 content-start gap-5 overflow-y-auto px-(--pad) pt-1.5 outline-none"
+        className="fades relative -mx-(--pad) -mt-1.5 grid min-h-0 auto-rows-max grid-cols-1 content-start gap-5 overflow-y-auto px-(--pad) pt-1.5 pointer-coarse:outline-none"
       >
         {newest ? (
           talk.map((said, index) => (
@@ -136,7 +136,7 @@ export function Talk({ language, talk, onTalk }: TalkProps) {
       {!newest && (
         <div className="-my-2 flex flex-wrap items-center justify-between gap-x-3">
           <p className="flex-[1_1_11rem] text-sm leading-snug text-soft">
-            {hasAi() && wantsAi !== false ? ai.note : page.note}
+            <Words>{hasAi() && wantsAi !== false ? ai.note : page.note}</Words>
           </p>
           <Link
             to="/ask"

@@ -40,7 +40,7 @@ export const ask = {
   /** When an AI answers what somebody types, after their OK. All the rest of this file works without one. */
   ai: {
     note: 'I am an AI, not a doctor or physiotherapist. I can be wrong.',
-    first: `One thing first: I am an AI.\nI can be wrong, and I am not a doctor.\nYour question, your plan and your progress go to ${AI_COMPANY}, the company that runs the AI.\nIt has promised to keep nothing of it.`,
+    first: `One thing first: I am an AI.\nI can be wrong, and I am not a doctor.\nYour question, your plan and your progress go to the AI company ${AI_COMPANY}. It has promised to keep nothing of it.`,
     yes: 'OK, I am 18 or older',
     no: 'Only ready answers',
     other: 'I meant something else',
