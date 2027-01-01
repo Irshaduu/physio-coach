@@ -2,7 +2,8 @@
 
 One file for each way of writing: Malayalam, Malayalam in Latin letters, Indonesian, English. A
 message says what has to be in her answer and what must not, and whether it is a danger. Its
-`situation` is what the phone knows about this person.
+`situation` is what the phone knows about this person. Those that begin with "s" came later, each
+after somebody had noticed something in a real talk.
 """
 
 import json
