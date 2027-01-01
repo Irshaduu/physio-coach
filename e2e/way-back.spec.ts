@@ -25,6 +25,7 @@ test('the phone’s back key pauses, and never leads to the same page twice', as
   /** How many pages lie behind this one. */
   const behind = () => page.evaluate(() => history.state.idx as number);
   const home = await behind();
+  await page.getByRole('link', { name: 'My plan' }).click();
   await page.getByRole('link', { name: 'Add an exercise' }).click();
   await page.getByRole('button', { name: 'Hip', exact: true }).click();
   const take = page.getByRole('button', { name: /^Take these/ }).first();

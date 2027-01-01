@@ -136,6 +136,7 @@ test('without internet from the first tap to the last, then online: saved once',
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
   await internet(context, false);
   await create(page, 'Wrist curl', await photo(page));
+  await page.getByRole('link', { name: 'My plan' }).click();
   await page.getByRole('link', { name: 'Add an exercise' }).click();
   await page.getByRole('searchbox').fill('chest stretch');
   const { name, suggested } = exercise('doorway-stretch');

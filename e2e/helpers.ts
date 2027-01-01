@@ -125,7 +125,7 @@ export async function createShort(
 /** Makes an own exercise, on the way over the exercises: from the first page, or from Home. */
 export async function create(page: Page, name: string, picture?: Buffer): Promise<void> {
   const enter = page.getByRole('button', { name: 'Start without an account' });
-  await enter.or(page.getByRole('link', { name: 'Add an exercise' })).click();
+  await enter.or(page.getByRole('link', { name: 'Exercises', exact: true })).click();
   await page.getByRole('link', { name: 'Make my own exercise' }).click();
   await createShort(page, name, { picture });
 }
