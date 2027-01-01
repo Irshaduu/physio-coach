@@ -25,7 +25,7 @@ import { PrivacyScreen } from './screens/privacy';
 import { ProgressScreen } from './screens/progress';
 import { SaveScreen } from './screens/save';
 import { SignInScreen } from './screens/sign-in';
-import { useLanguage, useText } from './text';
+import { useText } from './text';
 import { Mishap } from './ui/mishap';
 import { NotSaved } from './ui/not-saved';
 import { Shell, TABS } from './ui/shell';
@@ -35,17 +35,12 @@ const REVIEW = import.meta.env.MODE === 'review';
 const Router = REVIEW ? MemoryRouter : BrowserRouter;
 
 export function App() {
-  const language = useLanguage();
-  useEffect(() => {
-    document.documentElement.lang = language;
-  }, [language]);
-
   return (
     <Router>
       {REVIEW && <ReviewNote />}
-      <Voice />
-      <OpenSignIn />
       <Mishap>
+        <Voice />
+        <OpenSignIn />
         <Screens />
       </Mishap>
     </Router>

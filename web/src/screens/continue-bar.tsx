@@ -17,7 +17,12 @@ export function ContinueBar({ open }: { open: OpenSession }) {
   const goOn = () => {
     if (isGoing.current) return;
     isGoing.current = true;
-    void continueSession().then(() => navigate('/go'));
+    continueSession().then(
+      () => navigate('/go'),
+      () => {
+        isGoing.current = false; // the phone's tables did not answer: another tap may try again
+      },
+    );
   };
   return (
     <button

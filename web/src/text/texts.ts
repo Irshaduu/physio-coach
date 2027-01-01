@@ -35,20 +35,12 @@ function byId({ library, ...file }: LanguageFile): LanguageWords {
 const ENGLISH = byId(english);
 const there = new Map<Language, LanguageWords>([['en', ENGLISH]]);
 const coming = new Map<Language, Promise<boolean>>();
-const listeners = new Set<() => void>();
 
 /** English for a language whose words are not there. */
 export const wordsOf = (language: Language): LanguageWords => there.get(language) ?? ENGLISH;
-export const isThere = (language: Language): boolean => there.has(language);
-
-export function onNewWords(tell: () => void): () => void {
-  listeners.add(tell);
-  return () => listeners.delete(tell);
-}
 
 export function learn(language: Language, file: LanguageFile): void {
   there.set(language, byId(file));
-  for (const tell of listeners) tell();
 }
 
 /** Gets the words of a language. False: they did not come. Then everything stays as it is. */
@@ -70,9 +62,30 @@ export function fetchLanguage(language: Language): Promise<boolean> {
   return asked;
 }
 
-/** The first language of the phone that the app has, otherwise English. */
-export function phoneLanguage(): Language {
-  return navigator.languages.map((each) => each.slice(0, 2).toLowerCase()).find(isLanguage) ?? 'en';
+const KEY = 'physiocoach-language';
+
+/**
+ * For the next time the app opens: reading the phone's tables takes a moment, and until then no text
+ * may be in another language.
+ */
+export function keep(language: Language): void {
+  try {
+    localStorage.setItem(KEY, language);
+  } catch {
+    // Some browsers keep nothing. Then it is that of the phone, for a moment.
+  }
+}
+
+/** The one in which the app opens: the last one here, or the first of the phone's own that the app has. */
+export function firstLanguage(): Language {
+  let last: string | null = null;
+  try {
+    last = localStorage.getItem(KEY);
+  } catch {
+    // As above.
+  }
+  const own = navigator.languages.map((each) => each.slice(0, 2).toLowerCase());
+  return [last, ...own].find(isLanguage) ?? 'en';
 }
 
 type Named = { id: string; name: string };

@@ -1,3 +1,4 @@
+import { liveQuery } from 'dexie';
 import { useLiveQuery } from 'dexie-react-hooks';
 import type { Me, Workout } from '../api/types';
 import { READY, staticAddress } from './library';
@@ -103,10 +104,15 @@ export function useSettings(): PhoneSettings {
   return useAnswer('settings', readSettings) ?? USUAL;
 }
 
-// The same for the coach, which is not a screen.
+// The same for the coach and the language, which are not screens.
 
 export function readMe(): Promise<Me | undefined> {
   return getSetting('me');
+}
+
+export function watchMe(tell: (me: Me | undefined) => void): () => void {
+  const watch = liveQuery(readMe).subscribe(tell);
+  return () => watch.unsubscribe();
 }
 
 export async function readSettings(): Promise<PhoneSettings> {

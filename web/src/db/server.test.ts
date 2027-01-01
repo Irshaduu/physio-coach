@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { newId } from '../id';
+import { keep } from '../text/texts';
 import {
   askJessie,
   deleteAccount,
@@ -179,6 +180,12 @@ describe('signing out', () => {
     expect(await me()).toMatchObject(nobody);
     expect((await getSetting('guest'))?.id).not.toBe(guest?.id);
     expect(await getSetting('break_seconds')).toBe(60); // belongs to the phone
+  });
+
+  it('leaves the language as it is, whatever the phone itself speaks', async () => {
+    keep('ml'); // it is on the screens
+    expect(await signOut()).toEqual({ ok: true });
+    expect(await me()).toMatchObject({ ...nobody, language: 'ml' });
   });
 
   it('keeps the reps of a session that was left open', async () => {

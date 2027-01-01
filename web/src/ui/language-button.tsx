@@ -1,21 +1,32 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { saveMe } from '../db';
-import { fetchLanguage, type Language, useLanguage, useText } from '../text';
+import {
+  chooseLanguage,
+  fetchLanguage,
+  keepLanguage,
+  type Language,
+  useLanguage,
+  useText,
+} from '../text';
 import { ALL, LANGUAGES } from '../text/languages';
 import { Dialog } from './dialog';
 import { Icon } from './icon';
 
-/** Changes the language as soon as its words are there. `failed`: they did not come. */
-export function useChooseLanguage(onDone?: () => void) {
-  const [state, setState] = useState<'ready' | 'busy' | 'failed'>('ready');
-  const choose = async (language: Language) => {
-    setState('busy');
-    const isHere = await fetchLanguage(language);
-    if (isHere) await saveMe({ language }).catch(() => {}); // a full phone: the app says so on every screen
-    setState(isHere ? 'ready' : 'failed');
-    if (isHere) onDone?.();
+/** `tapped`: this one comes as soon as its words are there. `failed`: they did not come. */
+function useChooseLanguage(onDone?: () => void) {
+  const language = useLanguage();
+  const [tap, setTap] = useState<{ from: Language; to: Language } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const choose = (to: Language) => {
+    setTap({ from: language, to });
+    setFailed(false);
+    void chooseLanguage(to, (isHere) => {
+      setTap(null);
+      setFailed(!isHere);
+      if (isHere) onDone?.();
+    });
   };
-  return { choose, busy: state === 'busy', failed: state === 'failed' };
+  // Another tab can change the language meanwhile. Then nobody waits for this one any more.
+  return { language, choose, tapped: tap?.from === language ? tap.to : undefined, failed };
 }
 
 type ButtonProps = { className?: string; children?: ReactNode };
@@ -45,26 +56,30 @@ export function LanguageButton({ className = '', children }: ButtonProps) {
 
 function LanguageList({ onClose }: { onClose: () => void }) {
   const text = useText();
-  const language = useLanguage();
-  const { choose, busy, failed } = useChooseLanguage(onClose);
+  const { language, choose, tapped, failed } = useChooseLanguage(onClose);
   useEffect(() => {
     for (const each of ALL) void fetchLanguage(each); // so that the tap answers at once
   }, []);
+  const shut = () => {
+    if (tapped) keepLanguage();
+    onClose();
+  };
   return (
-    <Dialog title={text.language} onCancel={onClose}>
+    <Dialog title={text.language} onCancel={shut}>
       <ul className="grid grid-cols-1 gap-2">
         {ALL.map((each) => (
           <li key={each}>
             <button
               type="button"
               lang={each}
-              aria-pressed={each === language}
-              aria-disabled={busy}
-              onClick={() => void choose(each)}
+              aria-pressed={each === (tapped ?? language)}
+              onClick={() => choose(each)}
               className="group flex min-h-14 w-full items-center justify-between gap-3 rounded-field bg-raised px-5 text-left text-lg font-medium outline outline-line -outline-offset-1 transition-transform duration-200 ease-out active:scale-[.975] aria-pressed:outline-2 aria-pressed:outline-green aria-pressed:-outline-offset-2"
             >
               {LANGUAGES[each].name}
-              <span className="text-green not-group-aria-pressed:hidden">
+              <span
+                className={`text-green not-group-aria-pressed:hidden ${tapped ? 'animate-think' : ''}`}
+              >
                 <Icon name="done" />
               </span>
             </button>
@@ -76,6 +91,10 @@ function LanguageList({ onClose }: { onClose: () => void }) {
           {text.error_no_internet}
         </p>
       )}
+      {/* Everybody else sees that the sign comes and goes. Nothing may move: the next tap would miss. */}
+      <p role="status" className="sr-only">
+        {tapped && text.please_wait}
+      </p>
     </Dialog>
   );
 }
@@ -86,8 +105,7 @@ function LanguageList({ onClose }: { onClose: () => void }) {
  */
 export function LanguageNames() {
   const text = useText();
-  const language = useLanguage();
-  const { choose, busy, failed } = useChooseLanguage();
+  const { language, choose, tapped, failed } = useChooseLanguage();
   return (
     <div className="flex flex-wrap justify-end">
       {ALL.filter((each) => each !== language).map((each) => (
@@ -95,9 +113,9 @@ export function LanguageNames() {
           key={each}
           type="button"
           lang={each}
-          aria-disabled={busy}
-          onClick={() => void choose(each)}
-          className="min-h-12 rounded-full px-2 font-medium text-green last:-mr-2 aria-disabled:opacity-50 max-[24rem]:px-1.5 max-[24rem]:text-sm max-[24rem]:last:-mr-1.5"
+          aria-busy={each === tapped}
+          onClick={() => choose(each)}
+          className="min-h-12 rounded-full px-2 font-medium text-green last:-mr-2 aria-busy:opacity-50 max-[24rem]:px-1.5 max-[24rem]:text-sm max-[24rem]:last:-mr-1.5"
         >
           {LANGUAGES[each].name}
         </button>

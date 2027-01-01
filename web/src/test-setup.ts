@@ -29,6 +29,7 @@ beforeEach(async () => {
   await db.delete();
   await db.open();
   answers.clear();
+  localStorage.clear();
 });
 
 afterEach(cleanup);

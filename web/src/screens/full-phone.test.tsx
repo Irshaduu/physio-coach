@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
 import { addReady, openPhone } from '../db';
+import { screens as ml } from '../text/ml/screens';
 import { run, waits } from './test-run';
 import { open, ready, tap, type } from './test-tools';
 
@@ -53,7 +54,7 @@ describe('a phone without room', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/may be full/);
   });
 
-  it('says so on Home and in a session, which fill the screen, and only once', async () => {
+  it('says so on Home and in a session, which fill the screen, only once, and in the new language', async () => {
     await addReady([ready('chin-tuck').id]);
     waits(null);
     vi.mocked(coach.useListMinutes).mockReturnValue(5);
@@ -62,9 +63,9 @@ describe('a phone without room', () => {
     fill();
     await tap('മലയാളം');
     const once = async () => {
-      const [message, ...more] = await screen.findAllByRole('alert');
-      expect(message?.textContent).toMatch(/may be full/);
-      expect(message?.closest('main')).not.toBeNull();
+      const message = await screen.findByText(ml.save_failed);
+      const more = screen.getAllByRole('alert').filter((each) => each !== message);
+      expect(message.closest('main')).not.toBeNull();
       expect(more).toEqual([]);
     };
     await once();

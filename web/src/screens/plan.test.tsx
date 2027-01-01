@@ -208,4 +208,16 @@ describe('from here', () => {
     expect(coach.continueSession).toHaveBeenCalledOnce();
     await waitFor(() => expect(address()).toBe('/go'));
   });
+
+  it('a session that could not go on goes on with the next tap', async () => {
+    vi.mocked(coach.continueSession).mockRejectedValueOnce(new Error('no connection'));
+    await own('Wrist curl');
+    waits();
+    open('/plan');
+    const bar = await screen.findByRole('button', { name: /^Continue/ });
+    await act(async () => void fireEvent.click(bar));
+    expect(address()).toBe('/plan');
+    fireEvent.click(bar);
+    await waitFor(() => expect(address()).toBe('/go'));
+  });
 });

@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
 import { addReady, goOnAsGuest, openPhone, readList, readMe, saveMe } from './db';
-import { answers, putSetting } from './db/schema';
+import { answers, db, putSetting } from './db/schema';
 import { address, backKey, open, own, ready, tap, type } from './screens/test-tools';
 import { fetchLanguage } from './text';
 import { screens as ml } from './text/ml/screens';
@@ -288,6 +288,17 @@ describe('when the server asks for the password again', () => {
       expect(window.location.pathname).toBe('/');
     },
   );
+});
+
+it('there is a way on, and no empty page, also when what stands beside the screens cannot read', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await openPhone();
+  const get = db.settings.get.bind(db.settings) as (key: string) => unknown;
+  const lost = new DOMException('Connection lost', 'UnknownError');
+  const some = (key: string) => (key === 'signed_out' ? Promise.reject(lost) : get(key));
+  vi.spyOn(db.settings, 'get').mockImplementation(some as never);
+  render(<App />);
+  expect(await screen.findByRole('heading', { name: 'Something went wrong' })).toBeDefined();
 });
 
 it('says which language the page has', async () => {

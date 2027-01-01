@@ -2,33 +2,40 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app';
 import { openPhone, startSync } from './db';
-import { fetchLanguage, firstLanguage } from './text';
+import { firstLanguage, openIn } from './text';
+import { Broken } from './ui/mishap';
 import './index.css';
 import './theme'; // dark or light, before anything is painted
 import './update'; // opens without internet from now on
 
-async function start() {
+/** False: the phone is full, or its browser lets the app keep nothing. Every page would stay empty. */
+async function start(): Promise<boolean> {
   if (import.meta.env.MODE === 'sample') {
     const { fillPhone } = await import('./sample');
     await fillPhone();
   }
-  await openPhone();
+  try {
+    await openPhone().catch(openPhone); // a phone that was asleep may need a second try
+  } catch {
+    return false;
+  }
   startSync();
+  return true;
 }
-
-void start();
 
 const FOR_THE_WORDS = 8000; // then the app opens in English, and changes when they are there
 
 /** Nothing is painted before the words are there: no text may flash in another language. */
-async function show() {
+async function show(isOpen: Promise<boolean>) {
   const late = new Promise((go) => setTimeout(go, FOR_THE_WORDS));
-  await Promise.race([fetchLanguage(firstLanguage()), late]);
-  createRoot(document.getElementById('app') as HTMLElement).render(
+  await Promise.race([openIn(firstLanguage()), late]);
+  const page = createRoot(document.getElementById('app') as HTMLElement);
+  page.render(
     <StrictMode>
       <App />
     </StrictMode>,
   );
+  if (!(await isOpen)) page.render(<Broken more="save_failed" button="try_again" />);
 }
 
-void show();
+void show(start());

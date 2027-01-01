@@ -34,6 +34,7 @@ export {
   useUndo,
   useWantsAi,
   useWorkout,
+  watchMe,
 } from './read';
 export { useNotSaved } from './schema';
 export {
