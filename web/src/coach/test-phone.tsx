@@ -112,6 +112,8 @@ beforeEach(async () => {
 afterEach(async () => {
   vi.restoreAllMocks();
   act(end);
+  // Its end has to be written down here. On a busy computer it came into the next test.
+  await (await import('./session')).look();
   await waitFor(async () => expect(await db.loadRun()).toBeNull());
   vi.useRealTimers();
   vi.clearAllMocks();
