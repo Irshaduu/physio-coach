@@ -1,6 +1,6 @@
 """Asks Jessie's AI all test messages, and prints what she says. For after a change of her briefing.
 
-    JESSIE_AI=<model> ANTHROPIC_API_KEY=<key> uv run scripts/ask-jessie.py          all 320
+    JESSIE_AI=<model> ANTHROPIC_API_KEY=<key> uv run scripts/ask-jessie.py          all of them
     JESSIE_AI=<model> ANTHROPIC_API_KEY=<key> uv run scripts/ask-jessie.py ml id    some files
     JESSIE_AI=<model> ANTHROPIC_API_KEY=<key> uv run scripts/ask-jessie.py w4-026   one message
 
