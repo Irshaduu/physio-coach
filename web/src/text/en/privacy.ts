@@ -1,42 +1,32 @@
 import { AI_COMPANY, COACH } from '../names';
 import type { Privacy } from '../types';
 
-/** Everything here has to be true: when the app or the server changes, this changes with it, in every language. */
+/**
+ * Everything here has to be true: when the app or the server changes, this changes with it, in every
+ * language. It is short on purpose: only what somebody needs to know to decide.
+ */
 export const privacy: Privacy = {
   parts: [
     [
       'What we keep',
-      'What you type and do in the app: your plan, your own exercises with their photos, your sessions, your language, your daily goal, and your name if you give one. All of it is on this phone and, as soon as there is internet, on our server. With an account you have it on any phone.',
+      'Your plan, your sessions, your own exercises with their photos, and your settings. They are on this phone and on our server in Singapore. In the app only you can see them.',
     ],
     [
-      'Where it is kept',
-      'Our server runs at Vercel, and what it stores is kept at Neon. These are two companies that rent out computers. Ours are in Singapore.',
-    ],
-    [
-      'What we do not ask for',
-      'No email, no phone number, no place. There are no ads and there is no tracking. Nothing is sold. Only what you ask the AI goes to another company, as it says below.',
-    ],
-    [
-      `What you ask ${COACH.en}`,
-      `When you tap a question, nothing leaves your phone. When you type one, an AI of the company ${AI_COMPANY} can answer, but only after your OK. Then your question, those before it in the same talk, your plan with the names of your own exercises, and the numbers of your sessions go to our server, and from there to ${AI_COMPANY}. Your name does not go along, so please do not type it either. ${AI_COMPANY} deletes it within 30 days and trains no AI with it. Only what looks like misuse may be kept longer there. We keep nothing of it, we only count the questions. The AI is for adults.`,
+      `When you ask ${COACH.en}`,
+      `Before your OK, nothing that you ask leaves your phone. After it, your question, plan and progress go to the AI of the company ${AI_COMPANY}, but not your name. It is normally deleted there within 30 days, and no AI learns from it. We do not keep it. The AI is for adults.`,
       'ai',
     ],
     [
-      'Who can see it',
-      'The app shows your photos and your progress only to you. The place and the time are taken out of a photo before it leaves your phone.',
-    ],
-    ['With a username', 'We store your password in a way that nobody can read, not even us.'],
-    [
-      'With Google',
-      'Google sends us your name and your picture. We keep only your first name, to greet you, and the number of your Google account, to know you again. We do not ask for your email.',
+      'What we do not do',
+      'No ads, no tracking, and nothing is sold. We ask for no email, no phone number and no place. Photos lose their place and time before they leave your phone. Only against robots, our server counts for a day how often an internet address asks.',
     ],
     [
-      'Against robots',
-      'Our server counts how often somebody tries to sign in, starts anew, or asks the AI, from one internet address. It forgets that soon after.',
+      'When you sign in',
+      'From Google we keep your first name and the number of your account, nothing else. Nobody can read your password, not even us.',
     ],
     [
       'How to delete everything',
-      'With one button, at the bottom of "Me". Then everything is gone, on this phone and on our server, and cannot be brought back. Without an account, we also delete what is on our server when you have not opened the app for a year.',
+      'With one button, at the bottom of "Me": on this phone and on our server. Without an account, we also delete it when you have not opened the app for a year.',
     ],
   ],
 };

@@ -5,40 +5,24 @@ export const privacy: Privacy = {
   parts: [
     [
       'Yang kami simpan',
-      'Apa yang Anda ketik dan lakukan di aplikasi: program, latihan buatan Anda beserta fotonya, sesi, bahasa, target harian, dan nama Anda jika diisi. Semuanya ada di ponsel ini dan, begitu ada internet, di server kami. Dengan akun, semuanya bisa dibuka di ponsel mana pun.',
+      'Program Anda, sesi, latihan buatan Anda beserta fotonya, dan pengaturan. Semuanya ada di ponsel ini dan di server kami di Singapura. Di aplikasi, hanya Anda yang bisa melihatnya.',
     ],
     [
-      'Tempat penyimpanannya',
-      'Server kami berjalan di Vercel, dan datanya disimpan di Neon. Keduanya adalah perusahaan yang menyewakan komputer. Komputer yang kami pakai ada di Singapura.',
-    ],
-    [
-      'Yang tidak kami minta',
-      'Kami tidak meminta email, nomor telepon, atau lokasi Anda. Tidak ada iklan dan tidak ada pelacakan. Tidak ada yang dijual. Hanya yang Anda tanyakan kepada AI yang dikirim ke perusahaan lain, seperti dijelaskan di bawah ini.',
-    ],
-    [
-      `Yang Anda tanyakan kepada ${COACH.en}`,
-      `Jika Anda mengetuk pertanyaan yang sudah tersedia, tidak ada yang keluar dari ponsel Anda. Jika Anda mengetik pertanyaan, AI dari perusahaan ${AI_COMPANY} bisa menjawab, tetapi hanya setelah Anda menekan OK. Saat itu pertanyaan Anda, pertanyaan sebelumnya dalam obrolan yang sama, program Anda beserta nama latihan buatan Anda, dan angka-angka sesi Anda dikirim ke server kami, lalu ke ${AI_COMPANY}. Nama Anda tidak ikut dikirim, jadi sebaiknya jangan mengetiknya juga. ${AI_COMPANY} menghapusnya dalam 30 hari dan tidak melatih AI dengannya. Hanya yang tampak seperti penyalahgunaan yang bisa disimpan lebih lama di sana. Kami tidak menyimpannya, kami hanya menghitung jumlah pertanyaannya. AI ini untuk orang dewasa.`,
+      `Jika Anda bertanya kepada ${COACH.en}`,
+      `Sebelum Anda menekan OK, pertanyaan Anda tetap di ponsel. Setelah itu, pertanyaan, program, dan progres Anda dikirim ke AI milik perusahaan ${AI_COMPANY}, tetapi tidak nama Anda. Biasanya semuanya dihapus di sana dalam 30 hari, dan AI tidak dilatih dengannya. Kami tidak menyimpannya. AI ini untuk orang dewasa.`,
       'ai',
     ],
     [
-      'Siapa yang bisa melihatnya',
-      'Aplikasi menampilkan foto dan progres Anda hanya kepada Anda sendiri. Lokasi dan waktu dihapus dari foto sebelum foto itu dikirim dari ponsel Anda.',
+      'Yang tidak kami lakukan',
+      'Tidak ada iklan, tidak ada pelacakan, dan tidak ada yang dijual. Kami tidak meminta email, nomor telepon, atau lokasi Anda. Lokasi dan waktu dihapus dari foto sebelum foto itu dikirim dari ponsel Anda. Hanya untuk menahan robot, server kami menghitung selama satu hari seberapa sering satu alamat internet bertanya.',
     ],
     [
-      'Dengan nama pengguna',
-      'Kami menyimpan kata sandi Anda dalam bentuk yang tidak bisa dibaca siapa pun, bahkan oleh kami.',
-    ],
-    [
-      'Dengan Google',
-      'Google mengirimkan nama dan foto profil Anda kepada kami. Kami hanya menyimpan nama depan Anda, untuk menyapa Anda, dan ID akun Google Anda, untuk mengenali Anda lagi. Kami tidak meminta email Anda.',
-    ],
-    [
-      'Perlindungan dari robot',
-      'Server kami menghitung seberapa sering seseorang mencoba masuk, memulai dari awal, atau bertanya kepada AI dari satu alamat internet. Tidak lama kemudian, catatan itu dihapus.',
+      'Jika Anda masuk ke akun',
+      'Dari Google, kami hanya menyimpan nama depan dan ID akun Anda. Kata sandi Anda tidak bisa dibaca siapa pun, bahkan oleh kami.',
     ],
     [
       'Cara menghapus semuanya',
-      'Dengan satu tombol, di bagian bawah "Profil". Setelah itu, semuanya hilang, di ponsel ini dan di server kami, dan tidak bisa dikembalikan. Jika Anda tidak punya akun, data Anda di server kami juga dihapus setelah aplikasi tidak dibuka selama satu tahun.',
+      'Dengan satu tombol, di bagian bawah "Profil": di ponsel ini dan di server kami. Jika Anda tidak punya akun, data Anda di server kami juga dihapus setelah aplikasi tidak dibuka selama satu tahun.',
     ],
   ],
 };

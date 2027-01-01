@@ -11,9 +11,10 @@ from jessie.schemas import Answer, Question
 
 router = Router()
 
-# Questions in a day. Each costs between half a cent and three.
-FROM_ONE_ADDRESS = 40  # a family
-OF_ALL = 100
+# Questions in a day. A talk with four of them costs about four cents. Above these she has only her
+# ready answers, so they are made for a robot, and not for somebody who talks a whole evening.
+FROM_ONE_ADDRESS = 100
+OF_ALL = 300
 
 
 @router.post("/jessie", auth=None, response=answers(Answer, 503))

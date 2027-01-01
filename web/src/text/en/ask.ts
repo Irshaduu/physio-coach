@@ -1,4 +1,4 @@
-import { AI_COMPANY, COACH } from '../names';
+import { COACH } from '../names';
 
 export { privacy } from './privacy'; // comes together with the answers
 
@@ -40,13 +40,15 @@ export const ask = {
   /** When an AI answers what somebody types, after their OK. All the rest of this file works without one. */
   ai: {
     note: 'I am an AI, not a doctor or physiotherapist. I can be wrong.',
-    first: `One thing first: I am an AI.\nI can be wrong, and I am not a doctor.\nYour question, your plan and your progress go to the AI of ${AI_COMPANY}, without your name. It is deleted there within 30 days.`,
+    first:
+      'One thing first: I am an AI, not a doctor. To think, I send your question, plan and progress to an AI service, but not your name.',
     yes: 'OK, I am 18 or older',
-    no: 'Only ready answers',
+    no: 'Answer without AI',
     other: 'I meant something else',
-    offline: 'Without internet I only have my ready answers.',
-    enough: 'My AI answers for today are used up. Until tomorrow I only have my ready answers.',
-    resting: 'The AI does not answer right now. I only have my ready answers.',
+    offline: 'Without internet I only know a few things by heart.',
+    enough:
+      'I have talked so much today that I need a rest. Until tomorrow I only know a few things by heart.',
+    resting: 'I cannot think right now. I only know a few things by heart.',
     use: 'Let the AI answer me',
     stop: 'Do not use the AI any more',
   },
@@ -185,7 +187,7 @@ export const ask = {
     private: {
       question: 'Who can see what I do?',
       answer: 'The app shows it only to you. There is no tracking, and nothing is sold.',
-      more: 'What you type to me is kept nowhere. An AI hears it only after your OK. In "Me" you can delete everything with one button.',
+      more: 'We do not keep what you ask me. An AI reads it only after your OK. In "Me" you can delete everything with one button.',
       words:
         'privacy private my+data who+see delete+account delete+everything delete+data track. tracking secure spy tell+doctor share camera+on see+me sell+info confidential erase doctor+see photos+go family+know hackers recording insurance know+about+me camera',
     },

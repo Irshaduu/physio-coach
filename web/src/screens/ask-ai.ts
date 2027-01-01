@@ -77,10 +77,16 @@ const day = (date: string) => Date.parse(date) / 86_400_000;
 const DANGER_WAITS = 4000;
 
 /**
- * Her answer. Without one the ready one stands, and says why. When the app itself sees a danger in the
- * words, nobody waits long for the AI, and the ready answer stands alone.
+ * Shows her answer. Without one the ready one stands, and says why. When the app itself sees a danger in
+ * the words, nobody waits long: the ready answer is there until the AI has looked at it, too.
  */
-export async function askAi(words: string, talk: Said[], me: Myself, ready: Reply): Promise<Reply> {
+export async function askAi(
+  words: string,
+  talk: Said[],
+  me: Myself,
+  ready: Reply,
+  show: (reply: Reply) => void,
+): Promise<void> {
   const question: Question = {
     ...aboutMe(me),
     words: words.slice(0, MOST.words),
@@ -93,12 +99,12 @@ export async function askAi(words: string, talk: Said[], me: Myself, ready: Repl
       .slice(-MOST.before),
   };
   const isDanger = isAlarm(ready);
-  const late = new Promise<null>((go) => isDanger && setTimeout(go, DANGER_WAITS, null));
-  const answer = await Promise.race([askJessie(question), late]);
-  if (answer?.ok) return read(answer.data, me.language);
-  if (!answer || isDanger) return ready;
+  const soon = isDanger ? setTimeout(show, DANGER_WAITS, ready) : undefined;
+  const answer = await askJessie(question);
+  clearTimeout(soon);
+  if (answer.ok) return show(read(answer.data, me.language));
   const why = { no_internet: 'offline', too_many: 'enough' } as const;
-  return { ...ready, why: why[answer.code as keyof typeof why] ?? 'resting' };
+  show(isDanger ? ready : { ...ready, why: why[answer.code as keyof typeof why] ?? 'resting' });
 }
 
 /** As the server speaks of an answer. */

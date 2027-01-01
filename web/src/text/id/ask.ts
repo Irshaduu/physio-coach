@@ -1,4 +1,4 @@
-import { AI_COMPANY, COACH } from '../names';
+import { COACH } from '../names';
 
 export { privacy } from './privacy'; // comes together with the answers
 
@@ -18,14 +18,15 @@ export const ask: AskWords = {
   },
   ai: {
     note: 'Saya AI, bukan dokter atau fisioterapis. Saya bisa salah.',
-    first: `Satu hal dulu: saya ini AI.\nSaya bisa salah, dan saya bukan dokter.\nPertanyaan, program, dan progres Anda dikirim ke AI milik ${AI_COMPANY}, tanpa nama Anda. Di sana semuanya dihapus dalam 30 hari.`,
+    first:
+      'Satu hal dulu: saya AI, bukan dokter. Untuk berpikir, saya mengirim pertanyaan, program, dan progres Anda ke layanan AI, tetapi tidak nama Anda.',
     yes: 'OK, usia saya 18 tahun ke atas',
-    no: 'Jawaban siap pakai saja',
+    no: 'Jawab tanpa AI',
     other: 'Maksud saya bukan itu',
-    offline: 'Tanpa internet, saya hanya punya jawaban siap pakai.',
+    offline: 'Tanpa internet, saya hanya hafal beberapa hal.',
     enough:
-      'Jawaban AI untuk hari ini sudah habis. Sampai besok saya hanya punya jawaban siap pakai.',
-    resting: 'AI sedang tidak bisa menjawab. Saya hanya punya jawaban siap pakai.',
+      'Hari ini saya sudah banyak mengobrol dan perlu istirahat. Sampai besok, saya hanya hafal beberapa hal.',
+    resting: 'Saya sedang tidak bisa berpikir. Saya hanya hafal beberapa hal.',
     use: 'Izinkan AI menjawab',
     stop: 'Jangan pakai AI lagi',
   },
@@ -174,7 +175,7 @@ export const ask: AskWords = {
       question: 'Siapa yang bisa melihat latihan saya?',
       answer:
         'Aplikasi hanya menampilkannya kepada Anda. Tidak ada pelacakan, dan data Anda tidak dijual.',
-      more: 'Yang Anda ketik kepada saya tidak disimpan di mana pun. AI hanya membacanya setelah Anda setuju. Di Profil, Anda bisa menghapus semuanya dengan satu tombol.',
+      more: 'Yang Anda tanyakan kepada saya tidak kami simpan. AI hanya membacanya setelah Anda setuju. Di Profil, Anda bisa menghapus semuanya dengan satu tombol.',
       words:
         'privasi data+saya+aman data+aman siapa+melihat siapa+lihat dilihat+orang diliat hapus+akun hapus+semua hapus+data rahasia kamera dijual liat+catatan aman+info jejak kesebar bocor ngintip server bersihin+riwayat tau+latihan lain+baca dipakai+buat+apa lokasi dilacak admin foto+disimpen foto+disimpan foto+aman',
     },
