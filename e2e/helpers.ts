@@ -67,6 +67,15 @@ export async function openApp(page: Page, address = '/'): Promise<void> {
   await page.goto(address);
 }
 
+/** What stands out in the bar. The other names there are quieter, all alike. */
+export const standsOut = (page: Page): Promise<string[]> =>
+  page.locator('nav').evaluate((bar) => {
+    const names = [...bar.querySelectorAll(':scope > div > a, :scope > button')];
+    const isBright = (each: Element) =>
+      getComputedStyle(each).color === getComputedStyle(document.body).color;
+    return names.filter(isBright).map((each) => each.textContent);
+  });
+
 /** A picture larger than the app keeps, as a camera makes it. */
 export async function photo(page: Page): Promise<Buffer> {
   const base64 = await page.evaluate(async () => {

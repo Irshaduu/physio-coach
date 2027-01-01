@@ -69,7 +69,7 @@ describe('a part of the body', () => {
 
   it('is a step of its own: the back key brings the map back, and then leads on', async () => {
     await addReady([chin.id]);
-    open();
+    open('/plan');
     await tap('Add an exercise', 'link');
     fireEvent.click((await map()).getByText('Knee'));
     fireEvent.click((await row()).getByText('Hip'));
@@ -77,7 +77,7 @@ describe('a part of the body', () => {
     backKey();
     expect([address(), where()]).toEqual(['/exercises', '']);
     backKey();
-    expect(address()).toBe('/');
+    expect(address()).toBe('/plan');
   });
 
   it('takes the words along that were typed there: the back key shows the map at once', async () => {
@@ -91,15 +91,19 @@ describe('a part of the body', () => {
     await waitFor(() => expect(screen.getAllByText(/^See all/)).toHaveLength(BODY_PARTS.length));
   });
 
-  it('leads to Home from there in one go', async () => {
+  it('leads to Home from there in one go, and nothing of the way stays behind it', async () => {
     await addReady([chin.id]);
-    open();
+    open('/progress');
+    await tap('Home', 'link');
+    await tap('My plan', 'link');
     await tap('Add an exercise', 'link');
     fireEvent.click((await map()).getByText('Neck'));
     await tap(`Add to my plan: ${turn.name}`);
     await tap('OK, 2 exercises');
     await waitFor(() => expect(address()).toBe('/'));
     expect(await planned()).toHaveLength(2);
+    backKey();
+    expect(address()).toBe('/progress'); // where somebody was before Home
   });
 
   it('is changed in the row of parts, or let go there', async () => {

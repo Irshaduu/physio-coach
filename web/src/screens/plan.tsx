@@ -6,7 +6,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Link, useNavigationType } from 'react-router';
+import { Link, useLocation, useNavigationType } from 'react-router';
 import { useOpenSession } from '../coach';
 import { deleteWorkout, type ListEntry, moveWorkout, useList } from '../db';
 import { exerciseOf } from '../library';
@@ -26,6 +26,7 @@ export function PlanScreen() {
   const list = useList();
   const open = useOpenSession();
   const goBack = useBack();
+  const { state } = useLocation();
   const moved = useStayUnderFinger();
   // A long plan: first what is in sight. On the way back all of it, or the place is not there yet.
   const rest = useDeferredValue(true, useNavigationType() === 'POP');
@@ -41,7 +42,12 @@ export function PlanScreen() {
       wide
       title={text.my_plan}
       side={
-        <SmallLink to="/exercises" aria-label={text.add_exercise} className="text-green">
+        <SmallLink
+          to="/exercises"
+          state={state?.home && { home: state.home + 1 }}
+          aria-label={text.add_exercise}
+          className="text-green"
+        >
           <Icon name="plus" size={16} />
           {text.add}
         </SmallLink>

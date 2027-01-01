@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as coach from '../coach';
 import { addReady, openPhone } from '../db';
@@ -58,8 +58,7 @@ describe('a phone without room', () => {
     waits(null);
     vi.mocked(coach.useListMinutes).mockReturnValue(5);
     const home = open();
-    const buttons = await screen.findAllByRole('button', { name: 'Language: English' });
-    fireEvent.click(buttons.at(-1) as Element);
+    await tap('Language: English');
     fill();
     await tap('മലയാളം');
     const once = async () => {

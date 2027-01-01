@@ -23,12 +23,12 @@ export const PLAN_STATES: State[] = [
   },
   {
     name: 'home',
-    main: ['start', 'my_plan', 'add_exercise'],
+    main: ['start', 'my_plan'],
     open: (at) => phone(at, '/', { mine: 2, ready: 7, days: TEN }),
   },
   {
     name: 'home with one exercise',
-    main: ['start', 'my_plan', 'add_exercise'],
+    main: ['start', 'my_plan'],
     open: (at) => phone(at, '/', { mine: 1 }),
   },
   {
@@ -91,7 +91,7 @@ export const PLAN_STATES: State[] = [
   },
   {
     name: 'pause, nothing is left',
-    main: ['done', 'my_plan', 'add_exercise'],
+    main: ['done', 'my_plan'],
     open: async (at) => {
       await takenOut(at);
       await at.page.getByRole('button', { name: at.text.back, exact: true }).click();
@@ -119,7 +119,7 @@ export const PLAN_STATES: State[] = [
     main: ['continue'],
     open: async (at) => {
       await paused(at);
-      await at.page.getByRole('link', { name: at.text.add_exercise }).click();
+      await at.page.getByRole('link', { name: at.text.tab_exercises, exact: true }).click();
       await expect(at.page.getByRole('searchbox')).toBeVisible();
     },
   },

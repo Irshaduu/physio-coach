@@ -18,11 +18,13 @@ export function JessieButton({ className }: { className: string }) {
   const { key } = useLocation();
   /** On another page the card is gone, and on the way back it is there again, with the same answer. */
   const [card, setCard] = useState<{ on: string; reply: Reply | null }>();
+  const isOpen = card?.on === key;
   return (
     <>
       <button
         type="button"
         aria-haspopup="dialog"
+        aria-expanded={isOpen}
         onPointerEnter={() => void fetchHelp(language)} // so that the card is not empty for a moment
         onClick={() => setCard({ on: key, reply: null })}
         className={`flex flex-none items-center transition-transform duration-200 ease-out active:scale-90 ${className}`}
@@ -32,7 +34,7 @@ export function JessieButton({ className }: { className: string }) {
           <Words>{text.jessie_here}</Words>
         </span>
       </button>
-      {card?.on === key && (
+      {isOpen && (
         <JessieCard
           reply={card.reply}
           onReply={(reply) => setCard({ on: key, reply })}

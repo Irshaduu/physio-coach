@@ -150,8 +150,8 @@ export const ask = {
     },
     settings: {
       question: 'How do I change the language?',
-      answer: 'Press the globe on Home.',
-      more: 'Dark or light, the sessions a day, and the rest between two exercises are in "Me". For larger letters, look in the settings of your phone or browser.',
+      answer: 'Open "Me" and choose it next to the globe.',
+      more: 'Dark or light, the sessions a day, and the rest between two exercises are there, too. For larger letters, look in the settings of your phone or browser.',
       words:
         'language english malayalam indonesia dark light. light+mode bright theme setting goal rest+between rest+longer rest+shorter rest+time longer+break white+background glasses bahasa letters|text|writing|words|font+tiny|small|big|bigger|larger cant+read',
     },

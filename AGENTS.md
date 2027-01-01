@@ -26,7 +26,7 @@ This repository is public: no private notes, names, keys or patient data, also n
 - **Moves**: some exercises are not held, they go on while the seconds count: `back` and forth, `round` and round, or once, `slow`.
 - **First page**: Jessie says who she is and shows an exercise, and the page asks once how somebody wants to go on: with Google, without an account, or with a username. After that, and for everybody who has a plan, `/` is Home.
 - **Jessie**: the voice of the app, and its helper. She has a look of her own, everywhere the same. The drawn coaches only show the exercises.
-- **Jessie here**: her picture at the end of the bar, on every page that has the bar. A tap opens her card over the page: a greeting with four short choices and one field, or one answer. The app finds the answer itself. **All questions** is a page behind it, for who likes to read.
+- **Jessie here**: her picture at the end of the bar, on a laptop at its foot, on every page that has the bar. A tap opens her card over the page: a greeting with four short choices and one field, or one answer. The app finds the answer itself. **All questions** is a page behind it, for who likes to read.
 - **Guest**: everybody without an account. Becomes a real account later, and nothing is lost.
 
 A field has the same name everywhere: `hold_seconds` in Python, JSON, on the phone and in TypeScript.
@@ -130,6 +130,8 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - Colours, text sizes and corners only from `web/src/index.css`, for the dark and the light look. Text at least 16 px, small labels 14, touch areas 48.
 - Look at every screen you change on 354 x 498 (a small phone with the bars of its browser), 360 x 640, 390 x 844 and 1366 x 768, in every language. Malayalam is longer, and its letters are taller.
 - The first page, Home and a session fill the screen exactly (`player` in `index.css`): no button has to be scrolled to, nothing lies on the coach except the card that somebody has opened, and nothing changes its size while the coach counts. `e2e/session-layout.spec.ts` and `home-layout.spec.ts` measure it on many screens, from a folded phone to a large monitor.
+- Few buttons. In the bar stand the four places and Jessie, nothing else, and one name in it stands out: the open place, or Jessie while her card is open. On Home the eye finds Start; adding, moving and taking out exercises is in "My plan". The language is on the first page and in Me, on a phone also at the top of Home.
+- Nothing in the app leads to this repository or names who made it. The README may.
 - What the `privacy.ts` of each language says has to be true. When something new is kept or sent, change them in the same commit.
 - The warning of an exercise (`careful`) is on the screen before its first hold, on every size. The coach reads only the description aloud.
 - Every text lives in `src/text/<language>/`. Simple English, for people of any country, and as simple in the others.

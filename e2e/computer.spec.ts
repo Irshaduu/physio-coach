@@ -1,6 +1,6 @@
 import { devices, expect, type Locator, type Page } from '@playwright/test';
 import { settled, whatIsWrong } from './checks';
-import { test } from './helpers';
+import { standsOut, test } from './helpers';
 import { ALL, type Language, NAMES, texts, wordOf } from './phone';
 import { openState, STATES } from './states';
 
@@ -103,7 +103,7 @@ for (const [width, height, bar] of [
         const isHere = () => place.evaluate((link) => link === document.activeElement);
         // Safari goes to links with Tab only if somebody has switched that on.
         if (browserName === 'webkit') await place.focus();
-        // From the screen the way back goes by "Back", if it has that, and by the language.
+        // From the screen the way back goes by "Back", if it has that, and by Jessie.
         for (let step = 0; step <= PLACES.length + 1 && !(await isHere()); step++) {
           await page.keyboard.press('Shift+Tab');
         }
@@ -118,17 +118,31 @@ for (const [width, height, bar] of [
       await expect(bar).toBeVisible(); // on a phone only on the main screens
     });
 
-    test('the bar at the side changes the language on every screen', async ({ page }) => {
+    test('in the bar stand the four places and, at its foot, Jessie: one of them stands out', async ({
+      page,
+    }) => {
       await open(page, 'progress');
       const bar = page.getByRole('navigation');
-      await bar.getByRole('button', { name: 'Language: English' }).click();
+      const [places, jessie] = [bar.getByRole('link'), bar.getByRole('button')];
+      await expect(places).toHaveText(['Home', 'Exercises', 'Progress', 'Me']);
+      await expect(jessie).toHaveText(['Jessie here']);
+      const [last, she] = [await boxOf(places.last()), await boxOf(jessie)];
+      expect(she.y - (last.y + last.height)).toBeGreaterThan(60); // she is no fifth place
+      expect(height - (she.y + she.height)).toBeLessThan(40);
+      expect(await standsOut(page)).toEqual(['Progress']);
+      await jessie.click();
+      expect(await standsOut(page)).toEqual(['Jessie here']);
+      await page.keyboard.press('Escape');
+      expect(await standsOut(page)).toEqual(['Progress']);
+    });
+
+    test('the language is in Me, and there it is in sight', async ({ page }) => {
+      await open(page, 'me');
+      await page.getByRole('button', { name: 'Language: English' }).click();
       await page.getByRole('button', { name: 'മലയാളം' }).click();
       await expect(page.locator('html')).toHaveAttribute('lang', 'ml');
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(texts.ml.title_progress);
-      await page.clock.runFor(1000); // two clicks at once are one
-      await bar.getByRole('button', { name: 'ഭാഷ: മലയാളം' }).click();
-      await page.getByRole('button', { name: 'English' }).click();
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(texts.en.title_progress);
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(texts.ml.title_me);
+      await expect(page.getByRole('button', { name: 'ഭാഷ: മലയാളം' })).toBeInViewport({ ratio: 1 });
     });
   });
 }

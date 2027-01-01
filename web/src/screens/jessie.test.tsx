@@ -52,6 +52,17 @@ describe('her card', () => {
     );
   });
 
+  it('is open or not, and her button says which: the bar shows that', async () => {
+    const isOpen = () => screen.getByRole('button', { name: 'Jessie here' }).ariaExpanded;
+    open('/progress');
+    await screen.findByRole('button', { name: 'Jessie here' });
+    expect(isOpen()).toBe('false');
+    await tap('Jessie here');
+    expect(isOpen()).toBe('true');
+    await tap('Close');
+    expect(isOpen()).toBe('false');
+  });
+
   it('goes with its button, a tap beside it, Escape or the back key, and on every other page', async () => {
     await call();
     await tap('Close');
