@@ -19,14 +19,15 @@ export const ask: AskWords = {
   ai: {
     note: 'Saya AI, bukan dokter atau fisioterapis. Saya bisa salah.',
     first:
-      'Satu hal dulu: saya AI, bukan dokter. Untuk berpikir, saya mengirim pertanyaan, program, dan progres Anda ke layanan AI, tetapi tidak nama Anda.',
+      'Satu hal dulu: saya AI, bukan dokter. Supaya bisa menjawab, saya mengirim pertanyaan, program, dan progres Anda ke layanan AI, tanpa nama Anda.',
     yes: 'OK, usia saya 18 tahun ke atas',
     no: 'Jawab tanpa AI',
     other: 'Maksud saya bukan itu',
-    offline: 'Tanpa internet, saya hanya hafal beberapa hal.',
+    offline: 'Tanpa internet, saya hanya bisa menjawab beberapa hal yang sudah saya hafal.',
     enough:
-      'Hari ini saya sudah banyak mengobrol dan perlu istirahat. Sampai besok, saya hanya hafal beberapa hal.',
-    resting: 'Saya sedang tidak bisa berpikir. Saya hanya hafal beberapa hal.',
+      'Hari ini saya sudah banyak mengobrol dan perlu istirahat. Sampai besok, saya hanya bisa menjawab beberapa hal yang sudah saya hafal.',
+    resting:
+      'Saya sedang tidak bisa berpikir. Untuk sementara, saya hanya bisa menjawab beberapa hal yang sudah saya hafal.',
     use: 'Izinkan AI menjawab',
     stop: 'Jangan pakai AI lagi',
   },
@@ -40,8 +41,8 @@ export const ask: AskWords = {
   },
   apple: {
     title: 'Ajak saya ikut!',
-    plan: 'Setelah itu saya hanya satu ketukan jauhnya, dan program Anda ikut terbawa.',
-    sign_in: 'Setelah itu saya hanya satu ketukan jauhnya. Masuklah satu kali di sana.',
+    plan: 'Nanti saya bisa dibuka dengan satu ketukan, dan program Anda ikut terbawa.',
+    sign_in: 'Nanti saya bisa dibuka dengan satu ketukan. Masuk ke akun Anda satu kali di sana.',
     share: 'Ketuk "Bagikan" di bilah browser.',
     share_behind: 'Ketuk tiga titik, lalu "Bagikan".',
     add: 'Gulir ke bawah, lalu ketuk "Tambah ke Layar Utama".',
@@ -170,7 +171,7 @@ export const ask: AskWords = {
     home_screen: {
       question: 'Bisakah aplikasi ini dipasang di layar utama?',
       answer:
-        'Bisa, dan program Anda ikut terbawa. Ketuk tombol kecil di bagian atas Profil. Jika tombolnya tidak ada, buka aplikasi di Chrome, atau di Safari pada iPhone.',
+        'Bisa, dan program Anda ikut terbawa. Ketuk tombol kecil di bagian atas Profil. Jika tombolnya tidak ada, buka aplikasi di Chrome, atau di Safari jika Anda memakai iPhone.',
       words:
         'layar+utama pasang unduh instal donlot download donwload playstore play+store app+store aplikasi+store layar+depan ikon iphone+bisa lewat+chrome memori+penuh memasang+aplikasi tablet',
     },

@@ -9,12 +9,12 @@ export const privacy: Privacy = {
     ],
     [
       `Jika Anda bertanya kepada ${COACH.en}`,
-      `Sebelum Anda menekan OK, pertanyaan Anda tetap di ponsel. Setelah itu, pertanyaan, program, dan progres Anda dikirim ke AI milik perusahaan ${AI_COMPANY}, tetapi tidak nama Anda. Biasanya semuanya dihapus di sana dalam 30 hari, dan AI tidak dilatih dengannya. Kami tidak menyimpannya. AI ini untuk orang dewasa.`,
+      `Sebelum Anda menekan OK, pertanyaan Anda tetap di ponsel. Setelah itu, pertanyaan, program, dan progres Anda dikirim ke AI milik perusahaan ${AI_COMPANY}, tanpa nama Anda. Di sana data itu biasanya dihapus dalam 30 hari dan tidak dipakai untuk melatih AI. Kami sendiri tidak menyimpannya. AI ini untuk orang dewasa.`,
       'ai',
     ],
     [
       'Yang tidak kami lakukan',
-      'Tidak ada iklan, tidak ada pelacakan, dan tidak ada yang dijual. Kami tidak meminta email, nomor telepon, atau lokasi Anda. Lokasi dan waktu dihapus dari foto sebelum foto itu dikirim dari ponsel Anda. Hanya untuk menahan robot, server kami menghitung selama satu hari seberapa sering satu alamat internet bertanya.',
+      'Tidak ada iklan, tidak ada pelacakan, dan data Anda tidak dijual. Kami tidak meminta email, nomor telepon, atau lokasi Anda. Lokasi dan waktu dihapus dari foto sebelum foto itu dikirim dari ponsel Anda. Hanya untuk mencegah robot, server kami menghitung selama satu hari berapa kali satu alamat internet mengirim pertanyaan.',
     ],
     [
       'Jika Anda masuk ke akun',
@@ -22,7 +22,7 @@ export const privacy: Privacy = {
     ],
     [
       'Cara menghapus semuanya',
-      'Dengan satu tombol, di bagian bawah "Profil": di ponsel ini dan di server kami. Jika Anda tidak punya akun, data Anda di server kami juga dihapus setelah aplikasi tidak dibuka selama satu tahun.',
+      'Tekan satu tombol di bagian bawah "Profil", lalu semuanya dihapus dari ponsel ini dan dari server kami. Jika Anda tidak punya akun, data Anda di server kami juga dihapus setelah aplikasi tidak dibuka selama satu tahun.',
     ],
   ],
 };
