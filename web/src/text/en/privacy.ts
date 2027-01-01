@@ -1,3 +1,4 @@
+import { AI_COMPANY, COACH } from '../names';
 import type { Privacy } from '../types';
 
 /** Everything here has to be true: when the app or the server changes, this changes with it, in every language. */
@@ -13,7 +14,12 @@ export const privacy: Privacy = {
     ],
     [
       'What we do not ask for',
-      'No email, no phone number, no place. There are no ads and there is no tracking. Nothing is sold or given to anybody else.',
+      'No email, no phone number, no place. There are no ads and there is no tracking. Nothing is sold. Only what you ask the AI goes to another company, as it says below.',
+    ],
+    [
+      `What you ask ${COACH.en}`,
+      `When you tap a question, nothing leaves your phone. When you type one, an AI of the company ${AI_COMPANY} can answer, but only after your OK. Then your question, those before it in the same talk, your plan with the names of your own exercises, and the numbers of your sessions go to our server, and from there through Vercel to ${AI_COMPANY}. Your name does not go along. Both companies have promised to keep nothing of it and to train no AI with it. We do not keep it either, we only count the questions. The AI is for adults.`,
+      'ai',
     ],
     [
       'Who can see it',
@@ -26,7 +32,7 @@ export const privacy: Privacy = {
     ],
     [
       'Against robots',
-      'Our server counts how often somebody tries to sign in, or starts anew, from one internet address. It forgets that soon after.',
+      'Our server counts how often somebody tries to sign in, starts anew, or asks the AI, from one internet address. It forgets that soon after.',
     ],
     [
       'How to delete everything',

@@ -19,6 +19,10 @@ export type Reply = {
   parts: BodyPart[];
   /** Those that fit what else somebody has said. */
   exercises: Exercise[];
+  /** The words of the AI, empty with a danger that it has seen. Not there: a ready answer. */
+  say?: string;
+  /** Why it is only a ready one. */
+  why?: 'offline' | 'enough' | 'resting';
 };
 
 /** With these nobody should exercise: they are answered first, and alone. */

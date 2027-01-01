@@ -1,9 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import type { Me, SessionTotal, Workout } from '../api/types';
+import type { Me, Workout } from '../api/types';
 import { READY, staticAddress } from './library';
 import { photoAddresses } from './photos';
 import { answers, type Change, db, getSetting } from './schema';
-import type { ListEntry } from './types';
+import type { ListEntry, PastSession } from './types';
 
 // Screens update by themselves when a table changes. undefined always means: still reading.
 
@@ -34,7 +34,7 @@ export function useWorkout(id: string): ListEntry | null | undefined {
 }
 
 /** Every session, oldest first. */
-export function useSessions(): SessionTotal[] | undefined {
+export function useSessions(): PastSession[] | undefined {
   return useAnswer('sessions', () => db.sessions.orderBy('started_at').toArray());
 }
 
@@ -88,6 +88,11 @@ export function useUndo(): { id: string; name: string; mine: boolean } | null {
 /** True when the server wants a password before it takes anything more from this phone. */
 export function useNeedsSignIn(): boolean {
   return useLiveQuery(async () => !!(await getSetting('signed_out'))) ?? false;
+}
+
+/** What somebody has said about the AI. undefined: nobody has asked them yet. */
+export function useWantsAi(): boolean | undefined {
+  return useAnswer('wants-ai', () => getSetting('wants_ai'));
 }
 
 /** What belongs to this phone and not to the person. */

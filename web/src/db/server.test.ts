@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { newId } from '../id';
 import {
+  askJessie,
   deleteAccount,
   leaveDemo,
   openPhone,
@@ -227,6 +228,34 @@ describe('deleting everything', () => {
     server.offline = true;
     expect(await deleteAccount()).toMatchObject({ code: 'no_internet' });
     expect(await names()).toEqual(['Mine']);
+  });
+});
+
+describe('asking Jessie', () => {
+  const question = { language: 'en', words: 'hello', before: [], plan: [], counted: null };
+  const answer = { alarm: 'none', topic: 'none', part: 'none', exercises: [], say: 'Hi!' };
+
+  it('works for somebody the server has never met, while other things are sent', async () => {
+    server.answers.jessie = answer;
+    await sync();
+    const [said] = await Promise.all([askJessie(question), add('Mine')]);
+    expect(said).toEqual({ ok: true, data: answer });
+    await sync();
+    expect(server.people).toHaveLength(1);
+    expect(server.people[0]?.workouts.size).toBe(1);
+  });
+
+  it('says why there is none', async () => {
+    expect(await askJessie(question)).toMatchObject({ ok: false, code: 'resting' });
+    server.offline = true;
+    expect(await askJessie(question)).toMatchObject({ ok: false, code: 'no_internet' });
+  });
+
+  it('does not ask for a password in the middle of a talk', async () => {
+    await saveProgress('ravi', 'right');
+    server.signedIn = null;
+    expect(await askJessie(question)).toMatchObject({ ok: false, code: 'signed_out' });
+    expect(await getSetting('signed_out')).toBeUndefined();
   });
 });
 

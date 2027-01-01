@@ -20,13 +20,15 @@ export type CoachWords = {
   exercise: (n: number) => string;
 };
 
-export type Privacy = { parts: [name: string, words: string][] };
+/** With `ai`, people can choose there whether an AI may answer them. */
+export type Privacy = { parts: [name: string, words: string, has?: 'ai'][] };
 
 type Answer = { question: string; answer: string; more?: string; words: string };
 type Answers<Group> = Record<keyof Group, Answer>;
 /** What people can ask the coach: about their body, and about the app. What it is for stands in en/ask.ts. */
 export type AskWords = {
   page: Record<keyof typeof ask.page, string>;
+  ai: Record<Exclude<keyof typeof ask.ai, 'counted'>, string> & Pick<typeof ask.ai, 'counted'>;
   short: Record<keyof typeof ask.short, string>;
   body: Answers<typeof ask.body>;
   app: Answers<typeof ask.app>;

@@ -1,12 +1,13 @@
-import { COACH } from '../names';
+import { AI_COMPANY, COACH } from '../names';
 
 export { privacy } from './privacy'; // comes together with the answers
 
 /**
- * What people ask the coach, and what she answers. The app finds the answer by itself, without a server
- * and without an AI: she only ever says what stands here. After a line break each line is one point of a
- * list. An answer about the app is one or two sentences, because most people do not like to read, and has
- * the rest in `more`. What is about the body is always shown whole.
+ * What people ask the coach, and her ready answers. The app finds them by itself, without a server and
+ * without an AI. With an AI they are for the dangers, for what somebody taps, for the page with all
+ * questions, and for when there is no internet. After a line break each line is one point of a list. An
+ * answer about the app is one or two sentences, because most people do not like to read, and has the rest
+ * in `more`. What is about the body is always shown whole.
  *
  * Every statement about the body has a public source (NHS, CSP, MedlinePlus, OrthoInfo). She never sounds
  * like a doctor, never promises that something heals, and rather sends people to a doctor once too often.
@@ -35,6 +36,24 @@ export const ask = {
     often: 'How often?',
     change: 'Change my plan',
     sound: 'No sound',
+  },
+  /** When an AI answers what somebody types, after their OK. All the rest of this file works without one. */
+  ai: {
+    note: 'I am an AI, not a doctor or physiotherapist. I can be wrong.',
+    first: `One thing first: I am an AI.\nI can be wrong, and I am not a doctor.\nYour question, your plan and your progress go to ${AI_COMPANY}, the company that runs the AI.\nIt has promised to keep nothing of it.`,
+    yes: 'OK, I am 18 or older',
+    no: 'Only ready answers',
+    other: 'I meant something else',
+    offline: 'Without internet I only have my ready answers.',
+    enough: 'My AI answers for today are used up. Until tomorrow I only have my ready answers.',
+    resting: 'The AI does not answer right now. I only have my ready answers.',
+    counted: (days: number, percent: number): string =>
+      days
+        ? `In the last 7 days you did your exercises on ${days} ${days === 1 ? 'day' : 'days'}, ${percent}% of them on average. Every day is in "Progress".`
+        : 'In the last 7 days there was no session. Every day before is in "Progress".',
+    not_counted: 'Nothing is counted yet. After your first session I can tell you more.',
+    use: 'Let the AI answer me',
+    stop: 'Do not use the AI any more',
   },
   body: {
     pain: {
@@ -171,7 +190,7 @@ export const ask = {
     private: {
       question: 'Who can see what I do?',
       answer: 'The app shows it only to you. There is no tracking, and nothing is sold.',
-      more: 'What you ask me stays on this phone. In "Me" you can delete everything with one button.',
+      more: 'What you type to me is kept nowhere. An AI hears it only after your OK. In "Me" you can delete everything with one button.',
       words:
         'privacy private my+data who+see delete+account delete+everything delete+data track. tracking secure spy tell+doctor share camera+on see+me sell+info confidential erase doctor+see photos+go family+know hackers recording insurance know+about+me camera',
     },

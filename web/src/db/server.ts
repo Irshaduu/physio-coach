@@ -1,5 +1,5 @@
 /** Everything a person does that needs the server. Nothing here throws: see Outcome. */
-import type { Me } from '../api/types';
+import type { Answer as HerAnswer, Me, Question } from '../api/types';
 import { endedSession } from '../coach/ended';
 import { phoneLanguage } from '../text/texts';
 import { locked } from './lock';
@@ -102,6 +102,11 @@ export async function startDemo(): Promise<Outcome> {
   });
 }
 
+/** What the AI says as Jessie. Nobody waits for it but her card, so other things are sent meanwhile. */
+export async function askJessie(question: Question): Promise<Answer<HerAnswer>> {
+  return askAsGuest('POST', '/jessie', question, () => locked(introduce));
+}
+
 export async function leaveDemo(): Promise<Outcome> {
   return locked(async () => leave(await ask('POST', '/auth/sign-out'), { drop: true }));
 }
@@ -183,10 +188,15 @@ async function sendFirst(known: Sent = 'sent'): Promise<Outcome | null> {
 }
 
 /** For a guest the server does not know yet, or not any more. */
-async function askAsGuest<T>(method: string, path: string, body?: object): Promise<Answer<T>> {
+async function askAsGuest<T>(
+  method: string,
+  path: string,
+  body?: object,
+  sayWho = introduce,
+): Promise<Answer<T>> {
   const answer = await ask<T>(method, path, body);
   if (answer.ok || !isSignedOut(answer) || !(await getSetting('me'))?.is_guest) return answer;
-  return (await introduce()) === 'sent' ? ask<T>(method, path, body) : answer;
+  return (await sayWho()) === 'sent' ? ask<T>(method, path, body) : answer;
 }
 
 /** The server has let go of this person. The phone does the same, and starts as a new guest. */

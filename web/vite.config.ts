@@ -18,15 +18,16 @@ const pageHeaders = Object.fromEntries(
 );
 
 /**
- * Writes the name of the app into the page, and whether the server can sign in with Google: the app has
- * to know that before it asks.
+ * Writes the name of the app into the page, whether the server can sign in with Google, and whether an AI
+ * answers as Jessie: the app has to know that before it asks.
  */
 const page: Plugin = {
   name: 'page',
   transformIndexHtml(empty) {
     const page = empty.replaceAll('%APP%', APP).replace('%ABOUT%', ABOUT);
-    const isOn = process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET;
-    return isOn ? page.replace('<html', '<html data-google="on"') : page;
+    const google = process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET;
+    const said = `${google ? ' data-google="on"' : ''}${process.env.JESSIE_AI ? ' data-ai="on"' : ''}`;
+    return page.replace('<html', `<html${said}`);
   },
 };
 

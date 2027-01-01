@@ -1,3 +1,4 @@
+import { AI_COMPANY, COACH } from '../names';
 import type { Privacy } from '../types';
 
 export const privacy: Privacy = {
@@ -12,7 +13,12 @@ export const privacy: Privacy = {
     ],
     [
       'Yang tidak kami minta',
-      'Kami tidak meminta email, nomor telepon, atau lokasi Anda. Tidak ada iklan dan tidak ada pelacakan. Tidak ada yang dijual atau diberikan kepada orang lain.',
+      'Kami tidak meminta email, nomor telepon, atau lokasi Anda. Tidak ada iklan dan tidak ada pelacakan. Tidak ada yang dijual. Hanya yang Anda tanyakan kepada AI yang dikirim ke perusahaan lain, seperti dijelaskan di bawah ini.',
+    ],
+    [
+      `Yang Anda tanyakan kepada ${COACH.en}`,
+      `Jika Anda mengetuk pertanyaan yang sudah tersedia, tidak ada yang keluar dari ponsel Anda. Jika Anda mengetik pertanyaan, AI dari perusahaan ${AI_COMPANY} bisa menjawab, tetapi hanya setelah Anda menekan OK. Saat itu pertanyaan Anda, pertanyaan sebelumnya dalam obrolan yang sama, program Anda beserta nama latihan buatan Anda, dan angka-angka sesi Anda dikirim ke server kami, lalu melalui Vercel ke ${AI_COMPANY}. Nama Anda tidak ikut dikirim. Kedua perusahaan berjanji tidak menyimpannya dan tidak melatih AI dengannya. Kami juga tidak menyimpannya, kami hanya menghitung jumlah pertanyaannya. AI ini untuk orang dewasa.`,
+      'ai',
     ],
     [
       'Siapa yang bisa melihatnya',
@@ -28,7 +34,7 @@ export const privacy: Privacy = {
     ],
     [
       'Perlindungan dari robot',
-      'Server kami menghitung seberapa sering seseorang mencoba masuk, atau memulai dari awal, dari satu alamat internet. Tidak lama kemudian, catatan itu dihapus.',
+      'Server kami menghitung seberapa sering seseorang mencoba masuk, memulai dari awal, atau bertanya kepada AI dari satu alamat internet. Tidak lama kemudian, catatan itu dihapus.',
     ],
     [
       'Cara menghapus semuanya',

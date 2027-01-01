@@ -6,6 +6,10 @@ import { LIMITS, READY, STARTING_NUMBERS } from './db';
 import { db } from './db/schema';
 import { newId } from './id';
 import { fillPhone } from './sample';
+import { SERIOUS } from './screens/answers';
+import { MOST } from './screens/ask-ai';
+import { groupsOf, type Topic } from './text/answers';
+import { LANGUAGES } from './text/languages';
 
 const openapi = JSON.parse(readFileSync('../server/openapi.json', 'utf8'));
 const field = (schema: string, name: string) => openapi.components.schemas[schema].properties[name];
@@ -19,6 +23,28 @@ describe('limits', () => {
       const { minimum, maximum } = field('ListRow', name);
       expect({ min: minimum, max: maximum }).toEqual(LIMITS[name]);
     }
+  });
+});
+
+describe('Jessie', () => {
+  it('has an answer on the phone for everything that the AI may name', async () => {
+    const { ask } = await LANGUAGES.en.ask();
+    const { alarm, topic } = openapi.components.schemas.Answer.properties;
+    const dangers = SERIOUS.concat('none' as Topic);
+    expect(alarm.enum.sort()).toEqual(dangers.sort());
+    const others = groupsOf(ask).flatMap((group) => Object.keys(group) as Topic[]);
+    expect(topic.enum.sort()).toEqual(
+      [...others.filter((each) => !SERIOUS.includes(each)), 'none'].sort(),
+    );
+  });
+
+  it('takes from a question what the phone sends', () => {
+    const { words, before, plan } = openapi.components.schemas.Question.properties;
+    expect([words.maxLength, before.maxItems, plan.maxItems]).toEqual([
+      MOST.words,
+      MOST.before,
+      MOST.plan,
+    ]);
   });
 });
 

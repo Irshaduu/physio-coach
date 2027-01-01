@@ -32,6 +32,8 @@ export class FakeServer {
   loseAnswerTo: string | null = null;
   /** Answers this instead, as long as it is set. */
   instead: ((question: string) => Response | null) | null = null;
+  /** What the AI says. Without it there is none. */
+  answers: { jessie?: object } = {};
   /** Runs while the server works on something, before it answers. */
   meanwhile: ((question: string) => Promise<void>) | null = null;
 
@@ -143,6 +145,9 @@ export class FakeServer {
       if (question === 'DELETE /me') this.people = this.people.filter((each) => each !== person);
       this.signedIn = null;
       return nothing();
+    }
+    if (question === 'POST /jessie') {
+      return this.answers.jessie ? json(200, this.answers.jessie) : problem(503, 'resting');
     }
     if (question === 'PATCH /me') return json(200, Object.assign(person.me, body));
     if (question === 'PUT /list') {
