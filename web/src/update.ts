@@ -1,21 +1,48 @@
 import { registerSW } from 'virtual:pwa-register';
 import { useSyncExternalStore } from 'react';
+import { TABS } from './ui/shell';
+
+const HOUR = 60 * 60 * 1000;
+const WRITING = 300; // what somebody has just typed is on the phone by then
 
 let waiting = false;
-let tapped = false; // here, not in another tab
+let wanted = false; // here, not in another tab
+let app: ServiceWorkerRegistration | undefined;
+let asked = Date.now(); // the browser asks for a new version itself, but only when a page is opened
 const listeners = new Set<() => void>();
 
-/** Makes the app open without internet, and notices new versions. Nothing reloads by itself. */
+/** Makes the app open without internet, and notices new versions. */
 const update = registerSW({
+  onRegisteredSW(_, registration) {
+    app = registration;
+  },
   onNeedRefresh() {
     waiting = true;
     for (const tell of listeners) tell();
+    comeUnseen();
   },
   onNeedReload() {
     waiting = false;
     for (const tell of listeners) tell();
-    if (tapped) location.reload(); // another tab may be in the middle of a workout
+    if (wanted) location.reload(); // another tab may be in the middle of a workout
   },
+});
+
+/**
+ * A new version comes by itself while nobody looks: another app is in front, or the phone is locked. Who
+ * comes back has it, and has lost nothing: a running session, a form and an open card are left alone.
+ */
+function comeUnseen(): void {
+  const isSeen = document.visibilityState === 'visible';
+  const isFree = TABS.includes(location.pathname) && !document.querySelector('dialog[open]');
+  if (waiting && !isSeen && isFree) updateNow();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible') return void setTimeout(comeUnseen, WRITING);
+  if (Date.now() - asked < HOUR) return;
+  asked = Date.now(); // an app stays open for days
+  app?.update().catch(() => {}); // without internet
 });
 
 /** True while a new version waits. Me then shows "Update now". */
@@ -29,8 +56,7 @@ export function useUpdateWaiting(): boolean {
   );
 }
 
-/** Loads the new version. Only ever in answer to a tap. */
 export function updateNow(): void {
-  tapped = true;
+  wanted = true;
   void update(true);
 }

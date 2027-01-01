@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { openedTwice, type Rule, saveAs, test } from './bad-line';
 import { create, expectFirstPage, newName, openApp, runUntil } from './helpers';
 
@@ -37,6 +37,54 @@ test('an update waits for a tap, also when the tap comes in another tab', async 
   await second.getByRole('button', { name: 'Update now' }).click();
   await expect(second.getByText('A new version is ready.')).toHaveCount(0);
   expect(await reloaded).toBe(false); // it would stop the session
+});
+
+/** Another app is in front now, or the phone is locked. Loading the page again ends that. */
+const lookAway = (page: Page) =>
+  page.evaluate(() => {
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+/** Whether the app loads itself again in the next moment. */
+const loads = (page: Page) =>
+  page.waitForEvent('load', { timeout: 1500 }).then(
+    () => true,
+    () => false,
+  );
+
+test('an update comes by itself when nobody looks, and never where something would be lost', async ({
+  page,
+  line,
+}) => {
+  await page.goto(line.address);
+  await create(page, 'Wrist curl');
+  await openedTwice(page);
+  line.rule = newer;
+  await page.goto(`${line.address}/me`);
+  await expect(page.getByText('A new version is ready.')).toBeVisible();
+
+  const untouched = loads(page);
+  await page.getByRole('button', { name: 'Jessie here' }).click();
+  await lookAway(page); // her card is open
+  expect(await untouched).toBe(false);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('link', { name: 'Home' }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  const counting = loads(page);
+  await lookAway(page);
+  expect(await counting).toBe(false);
+
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
+  const paused = loads(page);
+  await lookAway(page);
+  expect(await paused).toBe(true);
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible(); // all of it is still there
+  await page.getByRole('link', { name: 'Me', exact: true }).click();
+  await expect(page.getByLabel('My name')).toBeVisible();
+  await expect(page.getByText('A new version is ready.')).toHaveCount(0);
 });
 
 test('a new version is found soon after the browser was opened, also while the coach moves', async ({
