@@ -1,7 +1,7 @@
 import { saveProgress, useList, useMe } from '../db';
 import { useText } from '../text';
 import { ButtonLink } from '../ui/button';
-import { HomeScreenOffer } from '../ui/home-screen';
+import { InstallButton } from '../ui/home-screen';
 import { Screen } from '../ui/screen';
 import { AccountForm } from './account-form';
 import { NO_SERVER, NoServer } from './use-server';
@@ -28,7 +28,7 @@ export function SaveScreen() {
         {me.username && !me.is_demo && (
           <p className="font-medium wrap-anywhere">{text.your_username(me.username)}</p>
         )}
-        <HomeScreenOffer />
+        <InstallButton className="self-start" />
       </Screen>
     );
   }

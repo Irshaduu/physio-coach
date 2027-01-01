@@ -5,7 +5,8 @@ import type { Answer } from '../api/types';
 import * as phone from '../db';
 import { newId } from '../id';
 import { answersOf } from '../text/answers';
-import { replyTo } from './answers';
+import { AI_COMPANY } from '../text/names';
+import { type Reply, replyTo } from './answers';
 import { askAi } from './ask-ai';
 import { address, open, own, ready, session, tap, type } from './test-tools';
 
@@ -34,6 +35,8 @@ beforeEach(async () => {
 });
 afterEach(() => {
   delete document.documentElement.dataset.ai;
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
 });
 
 const heard = () => vi.mocked(phone.askJessie).mock.calls.map(([question]) => question);
@@ -69,8 +72,7 @@ describe('before the first question leaves the phone', () => {
     await call();
     expect(screen.getByText(answersOf('en').ai.note)).toBeDefined();
     await send('can I do it twice');
-    expect(card().textContent).toContain('I am an AI.');
-    expect(card().textContent).toContain('Anthropic');
+    expect(card().textContent).toContain('I am an AI, not a doctor.');
     expect(screen.queryByLabelText('Your question')).toBeNull(); // one thing at a time
     expect(heard()).toEqual([]);
     await tap(AGREE);
@@ -79,10 +81,18 @@ describe('before the first question leaves the phone', () => {
     expect(heard().map(({ words }) => words)).toEqual(['can I do it twice', 'and three times']);
   });
 
+  it('she names no company. That stands on the page about privacy, one tap away', async () => {
+    await call();
+    await send('can I do it twice');
+    expect(card().textContent).not.toContain(AI_COMPANY);
+    await tap('Privacy', 'link');
+    expect((await screen.findByRole('main')).textContent).toContain(AI_COMPANY);
+  });
+
   it('somebody can say no, and is not asked again. The page about privacy has the way back', async () => {
     const shown = await call();
     await send('no sound');
-    await tap('Only ready answers');
+    await tap('Answer without AI');
     await see('I hear nothing');
     await send('do you have plank');
     await see('I have this for you:');
@@ -96,9 +106,10 @@ describe('before the first question leaves the phone', () => {
     await screen.findByRole('button', { name: 'Let the AI answer me' });
   });
 
-  it('a question that she has ready is never sent, and nothing is without an AI', async () => {
+  it('a choice that somebody taps has its ready answer, and nothing is sent without an AI', async () => {
     const shown = await call();
     await tap('It hurts');
+    await see('Stop if the pain is sharp');
     await tap('Back');
     shown.unmount();
     delete document.documentElement.dataset.ai;
@@ -145,15 +156,22 @@ describe('a danger', () => {
     expect(card().textContent).not.toContain(answersOf('en').ai.offline);
   });
 
-  it('does not wait long for the AI', async () => {
+  it('does not wait long for the AI. What it says later still counts', async () => {
     vi.useFakeTimers();
-    vi.mocked(phone.askJessie).mockReturnValue(new Promise(() => {}));
+    let come = (_: Said) => {};
+    vi.mocked(phone.askJessie).mockReturnValue(new Promise((go) => (come = go)));
     const me = { language: 'en', list: [], sessions: [], goal: 1, today: '2026-12-26' } as const;
-    const ready = replyTo('chest pain', 'en');
-    const answer = askAi('chest pain', [], { ...me, list: [], sessions: [] }, ready);
+    const words = 'we had a blackout last night';
+    const ready = replyTo(words, 'en');
+    const shown: Reply[] = [];
+    const asked = askAi(words, [], { ...me, list: [], sessions: [] }, ready, (reply) =>
+      shown.push(reply),
+    );
     await vi.advanceTimersByTimeAsync(4000);
-    expect(await answer).toBe(ready);
-    vi.useRealTimers();
+    expect(shown).toEqual([ready]);
+    come(IDEA);
+    await asked;
+    expect(shown.map(({ say }) => say)).toEqual([undefined, 'Good idea.']);
   });
 
   it('that only the AI sees has our text, and nothing beside it', async () => {
@@ -166,16 +184,20 @@ describe('a danger', () => {
 });
 
 describe('her answer', () => {
-  it('about pain has the checked text below it, once in a talk', async () => {
-    const { pain } = answersOf('en').body;
-    const first = pain.answer.split('\n')[0] as string;
+  it('stands alone, with nothing ready-made beside it, also about pain', async () => {
     await call();
     await ask('my shoulder is sore', ok({ say: 'Oh no, that is annoying.', topic: 'pain' }));
     await see('Oh no, that is annoying.');
-    await see(first);
-    await ask('still sore', ok({ say: 'Then make it smaller.', topic: 'pain' }));
-    await see('Then make it smaller.');
-    expect(newest()?.textContent).not.toContain(first);
+    expect(newest()?.textContent).toBe('my shoulder is soreOh no, that is annoying.');
+  });
+
+  it('comes also to a choice that somebody taps', async () => {
+    await call();
+    await ask('hello');
+    await tap('Back');
+    await tap('It hurts');
+    await see('Good idea.');
+    expect(heard().at(-1)?.words).toBe('It hurts. What should I do?');
   });
 
   it('is in the language that somebody writes, and says so', async () => {
@@ -222,6 +244,22 @@ describe('her answer', () => {
     await tap('Back');
     expect(screen.getByText('How can I help?')).toBeDefined();
   });
+});
+
+it('comes down when the keyboard goes, also while she asks for the OK', async () => {
+  const view = Object.assign(new EventTarget(), { offsetTop: 0, height: window.innerHeight });
+  vi.stubGlobal('visualViewport', view);
+  const keyboard = (high: number) => {
+    view.height = window.innerHeight - high;
+    view.dispatchEvent(new Event('resize'));
+  };
+  const covered = () => card().style.getPropertyValue('--covered');
+  await call();
+  keyboard(300);
+  await send('hi'); // the field goes, and the keyboard with it
+  expect(covered()).toBe('300px');
+  keyboard(0);
+  expect(covered()).toBe('0px');
 });
 
 describe('without an answer', () => {

@@ -13,17 +13,9 @@ import { hasAi, type Said } from './ask-ai';
 import { Cards } from './exercise-cards';
 import { Answer, Warns, Way } from './questions';
 
-/** To these the AI says only a kind word. What counts is our text, which was checked: it stands below. */
-const CHECKED: Topic[] = ['pain', 'first', 'better'];
-/** Whose text stands in this answer. */
-export const textIn = ({ topics: [topic], say }: Reply): Topic[] =>
-  topic && (!say || CHECKED.includes(topic)) ? [topic] : [];
-
 type ExchangeProps = {
   said: Said;
   language: Language;
-  /** Whose text stands further up in the same talk already. */
-  seen: Topic[];
   onAsk: (topic: Topic) => void;
   /** What somebody says to the AI hearing it. */
   onAllow: (isOk: boolean) => void;
@@ -32,7 +24,7 @@ type ExchangeProps = {
 };
 
 /** One question in a bubble, and what Jessie says to it. */
-export function Exchange({ said, language, seen, onAsk, onAllow, onHarmless }: ExchangeProps) {
+export function Exchange({ said, language, onAsk, onAllow, onHarmless }: ExchangeProps) {
   const { words, reply } = said;
   return (
     <>
@@ -44,7 +36,7 @@ export function Exchange({ said, language, seen, onAsk, onAllow, onHarmless }: E
       ) : reply === 'asks' ? (
         <First language={language} onAllow={onAllow} />
       ) : reply.say ? (
-        <FromAi reply={reply} language={language} seen={seen} />
+        <FromAi reply={reply} language={language} />
       ) : (
         <Ready {...{ words, reply, language, onAsk, onHarmless }} />
       )}
@@ -63,37 +55,37 @@ function Thinks() {
   );
 }
 
-/** Once, before the first question leaves the phone. */
+/** Once, before the first question leaves the phone. Only what has to be said: the rest is a tap away. */
 function First({ language, onAllow }: { language: Language; onAllow: (isOk: boolean) => void }) {
+  const text = useText();
   const { ai } = answersOf(language);
   return (
-    <div className="grid grid-cols-1 gap-2.5">
-      <Answer>{ai.first}</Answer>
+    <div className="grid grid-cols-1 gap-3">
+      <p className="tall:text-lg tall:leading-normal">
+        <Words>{ai.first}</Words>
+      </p>
       <Button onClick={() => onAllow(true)}>{ai.yes}</Button>
-      <Button look="text" onClick={() => onAllow(false)}>
-        {ai.no}
-      </Button>
+      <div className="-my-1 flex flex-wrap justify-center gap-x-2 *:w-auto">
+        <Button look="text" onClick={() => onAllow(false)}>
+          {ai.no}
+        </Button>
+        <ButtonLink look="text" to="/privacy">
+          {text.privacy}
+        </ButtonLink>
+      </div>
     </div>
   );
 }
 
-type FromAiProps = { reply: Reply; language: Language; seen: Topic[] };
-
-/** Her own words, and below them what belongs to them. */
-function FromAi({ reply, language, seen }: FromAiProps) {
+/** Her own words, and below them only what somebody can tap: nothing ready-made stands beside her. */
+function FromAi({ reply, language }: { reply: Reply; language: Language }) {
   const [topic] = reply.topics;
-  const [checked] = textIn(reply);
   return (
     <>
       <p lang={reply.language} className="tall:text-lg tall:leading-normal">
         <Words>{reply.say ?? ''}</Words>
       </p>
-      {checked && !seen.includes(checked) && (
-        <div className="grid grid-cols-1 gap-1 rounded-field bg-raised px-4 py-3 leading-snug outline outline-line -outline-offset-1">
-          <Answer>{answerTo(checked, language).answer}</Answer>
-        </div>
-      )}
-      {topic && !checked && <Way topic={topic} answer="" />}
+      {topic && <Way topic={topic} answer="" />}
       <Found reply={reply} language={language} />
     </>
   );
@@ -174,10 +166,11 @@ const More = ({ onClick, children }: { onClick: () => void; children: string }) 
 /** What a screen reader says as soon as an answer is there. */
 export function inWords(reply: Reply, language: Language): string {
   const { page } = answersOf(language);
-  const texts = textIn(reply).map((topic) => answerTo(topic, language));
+  const [topic] = reply.topics;
+  const ready = topic && !reply.say ? answerTo(topic, language) : undefined;
   const found = [...reply.parts, ...reply.exercises].map((each) => nameOf(each, language));
   const all = [
-    ...[reply.say, ...texts.flatMap(({ question, answer }) => [question, answer])],
+    ...[reply.say, ready?.question, ready?.answer],
     found.length ? `${page.found} ${found.join(', ')}` : '',
   ];
   return all.filter(Boolean).join(' ') || page.none.replace('\n', ' ');

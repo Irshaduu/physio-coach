@@ -17,6 +17,22 @@ const pageHeaders = Object.fromEntries(
   (hosting.headers[0]?.headers ?? []).map(({ key, value }) => [key, value]),
 );
 
+/** Android and Chrome on a computer show these before somebody installs the app, as in a store. */
+const PICTURES = [
+  ['home', 'Your plan, and a coach who shows each exercise'],
+  ['session', 'A session: the coach counts out loud'],
+  ['jessie', `${COACH.en} knows how your week was`],
+  ['progress', 'Your progress, day by day'],
+].map(([name, label]) => ({
+  src: `/icons/install-${name}.jpg`,
+  ...{ sizes: '780x1688', type: 'image/jpeg', form_factor: 'narrow' as const, label },
+}));
+const WIDE = {
+  src: '/icons/install-laptop.jpg',
+  ...{ sizes: '2049x1152', type: 'image/jpeg', form_factor: 'wide' as const },
+  label: '100 exercises for ten parts of the body',
+};
+
 /**
  * Writes the name of the app into the page, whether the server can sign in with Google, and whether an AI
  * answers as Jessie: the app has to know that before it asks.
@@ -51,7 +67,10 @@ export default defineConfig(({ mode }) => {
           name: APP,
           short_name: APP,
           description: ABOUT,
+          id: '/',
           start_url: '/',
+          categories: ['health', 'fitness'],
+          screenshots: [...PICTURES, WIDE],
           display: 'standalone',
           background_color: '#07130f',
           theme_color: '#07130f',

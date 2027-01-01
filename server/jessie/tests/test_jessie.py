@@ -229,4 +229,7 @@ def test_the_briefing_has_every_exercise_and_every_topic():
     assert "\nknee-rolls: Roll your knees to the side. Lie on your back" in told
     assert "Not after a hip replacement or a back operation, unless" in told
     assert "Roll only as far as it feels good" not in told
-    assert all(f'"{topic}"' in told for topic in Topic.__args__)  # type: ignore[attr-defined]
+    # These three are only for the ready answers: she speaks about pain in her own words.
+    ready = {"pain", "first", "better"}
+    topics = set(Topic.__args__)  # type: ignore[attr-defined]
+    assert {topic for topic in topics if f'"{topic}"' in told} == topics - ready

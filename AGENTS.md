@@ -26,7 +26,7 @@ This repository is public: no private notes, names, keys or patient data, also n
 - **Moves**: some exercises are not held, they go on while the seconds count: `back` and forth, `round` and round, or once, `slow`.
 - **First page**: Jessie says who she is and shows an exercise, and the page asks once how somebody wants to go on: with Google, without an account, or with a username. After that, and for everybody who has a plan, `/` is Home.
 - **Jessie**: the voice of the app, and its helper. She has a look of her own, everywhere the same. The drawn coaches only show the exercises.
-- **Jessie here**: her picture at the end of the bar, on a laptop at its foot, on every page that has the bar. A tap opens her card over the page: a greeting with four short choices and one field, or the talk. What somebody types is answered by an AI, after their OK. **All questions** is a page behind it, for who likes to read.
+- **Jessie here**: her picture at the end of the bar, on a laptop at its foot, on every page that has the bar. A tap opens her card over the page: a greeting with four short choices and one field, or the talk. What somebody asks there is answered by an AI, after their OK. **All questions** is a page behind it, for who likes to read.
 - **Ready answer**: one that we have written and checked, in `ask.ts`. The app finds it itself, without a server.
 - **Guest**: everybody without an account. Becomes a real account later, and nothing is lost.
 
@@ -74,7 +74,7 @@ In the very first session she introduces herself. Her name stands in `web/src/te
 
 How she looks: a figure made in 3D, with a human face and the white arms of a robot, so that everybody sees a digital helper. The model is not in this repository, only its pictures, in `web/public/jessie/`. `body`, `arm` and `shut` (her eyes in a blink) are layers of one picture, and `ui/jessie-picture.tsx` knows where they lie: whoever changes one makes all of them again. `button` is her head for the bar, and ends softly behind her name. The layers wave and blink with `transform` and `opacity`, a few times, then she is still.
 
-The ready answers: `screens/answers.ts` looks which one has the most of the typed words, and `find-exercise.ts` finds exercises, as in the search. They are for what somebody taps, and for every time when there is no AI.
+The ready answers: `screens/answers.ts` looks which one has the most of the typed words, and `find-exercise.ts` finds exercises, as in the search. They are for every time when there is no AI: before the OK, without internet, and above the limit of the day.
 
 - Warning signs (`SERIOUS`) are answered first and alone. No exercise may ever stand beside them.
 - Every answer about the body needs a public source, like the exercises. What it says about the app has to be true: when a button moves, look here and in `briefing.md`.
@@ -85,11 +85,11 @@ The ready answers: `screens/answers.ts` looks which one has the most of the type
 
 People tell Jessie what is wrong with their body, and a wrong answer would be worse than none. So the AI is never alone:
 
-1. Before the first question leaves the phone, Jessie says what happens with it, and waits for an OK (`First` in `said.tsx`). The page about privacy has the way back.
-2. There are two nets for a danger. After the OK the AI looks for one first: it sees what no rule knows ("my coffee runs out of the corner of my mouth"), and it understands a joke, or a baby that "fell" asleep. Below it are the phone's own rules: before the OK, without an answer of the AI, and when it needs longer than four seconds.
+1. Before the first question leaves the phone, Jessie says what happens with it, and waits for an OK (`First` in `said.tsx`). She says it in two sentences and names no company: more would sound like a contract, and not like her. The page about privacy is one tap away. It has the name, and the way back.
+2. There are two nets for a danger. After the OK the AI looks for one first: it sees what no rule knows ("my coffee runs out of the corner of my mouth"), and it understands a joke, or a baby that "fell" asleep. Below it are the phone's own rules: before the OK, without an answer of the AI, and after four seconds, until the AI has answered.
 3. `screens/ask-ai.ts` sends the question with the talk before it, the plan and about ten numbers. The app counts, the AI only talks about it. Never who somebody is.
 4. `server/jessie/ai.py` asks the AI at the company that makes it. They delete a question within 30 days and train no AI with it. Here no question and no answer is stored or logged.
-5. The AI fills in a small form (`Answer`): a danger that the rules have missed, a topic, exercises by their slug, and what she says. With a danger the app shows its own checked text. Below a word about pain it shows our text, too. An exercise that we do not have is left out.
+5. The AI fills in a small form (`Answer`): a danger that the rules have missed, a topic, exercises by their slug, and what she says. With a danger the app shows its own checked text, and nothing else. Everywhere else nothing ready-made stands beside her words: people notice at once that this is not her. So she says herself where pain ends, and when somebody should look at it. An exercise that we do not have is left out.
 6. Without internet, above the limit of the day, or without an answer, there are the ready answers, and she says why.
 
 She has a character, and that is the point of her: she gives the reason and not the rule, she means this person and not anybody, and she never says no without something that they can do now. It stands in `server/jessie/briefing.md`, with a line of hers for each situation, because an AI sounds like what it reads. All of it is in simple words, so that a physiotherapist can read it, too. Each general statement about the body there has a source (`NHS: knee pain, back pain, period pain, heatwave, exercise in pregnancy`; `MedlinePlus: muscle aches, avoiding exercise injuries`). After a change of it ask her all messages in `server/jessie/tests/messages/`, and read what she says: `uv run scripts/ask-jessie.py`. That costs about two dollars, so GitHub does not do it. What she is told goes along with every question, so each word there has to earn its place. Of an exercise she hears only what she needs to choose well.
@@ -97,6 +97,12 @@ She has a character, and that is the point of her: she gives the reason and not 
 Tried, and left out on purpose: a check of every number that she says (in 600 answers it found no wrong one, and threw a good one away), Malayalam in Latin letters (who types it that way still likes to read it in its own), and more thinking before an answer (slower, and no better). A small AI with the same briefing was much cheaper, but made four times as many mistakes, and its answers could have been for anybody.
 
 `JESSIE_AI` names the model, `ANTHROPIC_API_KEY` is the key for it, and only the host has it. Without both there is no AI: that is the switch, here and on the host. Another company needs its own way of asking in `ai.py`, its name in `AI_COMPANY` (`web/src/text/names.ts`), and its rules in the texts about privacy.
+
+### On the home screen
+
+`ui/home-screen.tsx` is the small button that puts the app there, and it is only where that can be done. Chrome and its relatives ask themselves, and show the pictures that the manifest names (`web/public/icons/install-*.jpg`), as in a store. An iPhone has no such question, so Jessie shows in her card how it is done (`screens/apple-steps.tsx`). There the new app starts empty, but since iOS 17.2 with the cookies of the browser: so also a guest is still signed in, and the plan comes along.
+
+It stands beside the title of Me and after a session. On Home it takes the place of the greeting, until somebody has done three sessions: so there is never more to look at.
 
 ### The languages
 
@@ -110,6 +116,8 @@ English comes with the app and stands in where something is missing. The words o
 ### Online
 
 `vercel.json` and `build.sh` say how the host builds everything from this repository: the app as plain files, the server as one function. A push to `main` builds the real app. A push to any other branch builds a test copy, locked, with a database of its own. The build also changes the tables of its database, while the version before still runs: a migration must leave there what that one reads, and may take it away only with the next version. `.env.example` has the names of the settings, only the host has their values.
+
+A new version comes by itself (`web/src/update.ts`): while another app is in front or the phone is locked, and only on the four main pages, without an open card. A running session and a form are left alone. Who comes back to the app after an hour lets it look for one.
 
 ## Commands
 

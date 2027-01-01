@@ -196,10 +196,9 @@ export const screens: Texts = {
   done: 'Selesai',
 
   // Home screen
-  home_screen: 'Pasang aplikasi di layar utama',
-  home_screen_iphone: 'Pasang aplikasi di layar utama',
-  home_screen_iphone_how:
-    'Di Safari, ketuk Bagikan, lalu "Tambah ke Layar Utama". Buka aplikasi dari sana dan masuk satu kali.',
+  install: 'Pasang aplikasi',
+  install_iphone: 'Tambah ke iPhone',
+  install_ipad: 'Tambah ke iPad',
 
   // Progress
   today: 'Hari ini',

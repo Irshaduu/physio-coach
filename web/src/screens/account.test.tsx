@@ -100,13 +100,6 @@ describe('saving my progress', () => {
     expect(phone.saveProgress).toHaveBeenCalledOnce();
   });
 
-  it('tells an iPhone how to put the app on the home screen', async () => {
-    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (iPhone; …) Safari');
-    changed.me = ACCOUNT;
-    open('/save');
-    expect(await screen.findByText(/Add to Home Screen/)).toBeDefined();
-  });
-
   it('says that a username is taken', async () => {
     vi.mocked(phone.saveProgress).mockResolvedValue({ ok: false, code: 'username_taken' });
     open('/save');

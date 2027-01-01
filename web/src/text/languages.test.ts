@@ -19,6 +19,7 @@ const IN_ENGLISH: Partial<Record<Language, string[]>> = {
     ...['Home', 'Progress', 'Profile', 'Privacy', 'Pause', 'Skip', 'Stop', 'OK', 'Back', 'Undo'],
     ...['Sign in', 'Sign out', 'Username', 'Password', 'Average', 'History', 'Update now'],
     ...['Theme', 'Dark', 'Light', 'Auto', 'Jessie here'],
+    ...['Install app', 'Add to iPhone', 'Add to iPad'],
   ],
   id: ['Jessie here'],
 };

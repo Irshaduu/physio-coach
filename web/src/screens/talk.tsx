@@ -10,7 +10,7 @@ import { useToday } from '../ui/use-today';
 import { Words } from '../ui/words';
 import { answerTo, isAlarm, replyTo } from './answers';
 import { askAi, hasAi, MOST, type Said } from './ask-ai';
-import { Exchange, inWords, textIn } from './said';
+import { Exchange, inWords } from './said';
 
 /** What people need most, before they have a plan and after. */
 const FIRST = {
@@ -51,6 +51,8 @@ export function Talk({ language, talk, onTalk }: TalkProps) {
   const last = useRef<HTMLDivElement>(null);
   const newest = talk.at(-1);
   const isBusy = newest?.reply === 'thinks';
+  // As long as the card is open. The field goes while she asks for the OK, and the keyboard with it.
+  useEffect(() => aboveKeyboard(top.current?.closest('dialog')), []);
   useEffect(() => {
     // Not the button that closes, as an iPhone would. But nobody is taken out of the field.
     const types = document.activeElement instanceof HTMLInputElement;
@@ -75,16 +77,17 @@ export function Talk({ language, talk, onTalk }: TalkProps) {
     if (!isOk) return put({ ...said, reply: isAlarm(ready) && !said.isHarmless ? ready : 'asks' });
     put({ ...said, reply: 'thinks' });
     const before = talk.filter(({ key }) => key !== said.key);
-    void askAi(said.words, before, me, ready).then((reply) => {
-      onTalk((talk) => talk.map((each) => (each.key === said.key ? { ...said, reply } : each)));
-    });
+    void askAi(said.words, before, me, ready, (reply) =>
+      onTalk((talk) => talk.map((each) => (each.key === said.key ? { ...said, reply } : each))),
+    );
   };
   const next = (words: string): Said => ({ key: Date.now(), words, reply: 'thinks' });
-  const tap = (topic: Topic) =>
-    put({
-      ...next(answerTo(topic, language).question),
-      reply: { topics: [topic], parts: [], exercises: [] },
-    });
+  /** Before the OK a choice has its ready answer at once. After it she answers everything herself. */
+  const tap = (topic: Topic) => {
+    const said = next(answerTo(topic, language).question);
+    if (wantsAi && hasAi()) return ask(said);
+    put({ ...said, reply: { topics: [topic], parts: [], exercises: [] } });
+  };
   return (
     <>
       {newest && (
@@ -102,7 +105,7 @@ export function Talk({ language, talk, onTalk }: TalkProps) {
         className="fades relative -mx-(--pad) -mt-1.5 grid min-h-0 auto-rows-max grid-cols-1 content-start gap-5 overflow-y-auto px-(--pad) pt-1.5 pointer-coarse:outline-none"
       >
         {newest ? (
-          talk.map((said, index) => (
+          talk.map((said) => (
             <div
               key={said.key}
               ref={said === newest ? last : undefined}
@@ -111,9 +114,6 @@ export function Talk({ language, talk, onTalk }: TalkProps) {
               <Exchange
                 said={said}
                 language={language}
-                seen={talk
-                  .slice(0, index)
-                  .flatMap(({ reply }) => (typeof reply === 'string' ? [] : textIn(reply)))}
                 onAsk={tap}
                 onAllow={(isOk) => {
                   setChoice(isOk);
@@ -209,7 +209,6 @@ function Field({ language, isBusy, onAsk }: FieldProps) {
     if (!isTouch()) field.current?.focus();
   }, []);
   useEffect(beReady, [beReady]);
-  useEffect(() => aboveKeyboard(field.current?.closest('dialog')), []);
   const send = (event: FormEvent) => {
     event.preventDefault();
     const words = typed.trim();
@@ -256,6 +255,7 @@ function aboveKeyboard(card?: HTMLElement | null) {
   };
   const when = ['resize', 'scroll'] as const;
   for (const what of when) view.addEventListener(what, measure);
+  measure();
   return () => {
     for (const what of when) view.removeEventListener(what, measure);
   };

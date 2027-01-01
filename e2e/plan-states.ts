@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import { SETS } from '../web/src/library';
 import { LANGUAGES } from '../web/src/text/languages';
 import { nameOf } from '../web/src/text/texts';
-import { ALL, exercise, id, paused, phone, type State, TEN, type Tools } from './phone';
+import { ALL, canInstall, exercise, id, paused, phone, type State, TEN, type Tools } from './phone';
 
 /** Every state on the way to a session: the first page, Home, My plan and the exercises. */
 export const PLAN_STATES: State[] = [
@@ -25,6 +25,14 @@ export const PLAN_STATES: State[] = [
     name: 'home',
     main: ['start', 'my_plan'],
     open: (at) => phone(at, '/', { mine: 2, ready: 7, days: TEN }),
+  },
+  {
+    name: 'home, the app can be installed',
+    main: ['start', 'my_plan', 'install'],
+    open: async (at) => {
+      await phone(at, '/', { mine: 2, ready: 3 });
+      await canInstall(at);
+    },
   },
   {
     name: 'home with one exercise',

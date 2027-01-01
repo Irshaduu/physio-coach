@@ -39,6 +39,23 @@ test('the app can read from its server and write to it', async ({ page }) => {
   expect(write).not.toBe(403);
 });
 
+test('the pictures that a phone shows before it installs the app are there, as large as it was told', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const wrong = await page.evaluate(async () => {
+    const app = await (await fetch('/manifest.webmanifest')).json();
+    const sizeOf = async ({ src }: { src: string }) => {
+      const { width, height } = await createImageBitmap(await (await fetch(src)).blob());
+      return `${width}x${height}`;
+    };
+    const all: { src: string; sizes: string }[] = [...app.icons, ...app.screenshots];
+    const found = await Promise.all(all.map(sizeOf));
+    return all.filter(({ sizes }, index) => found[index] !== sizes).map(({ src }) => src);
+  });
+  expect(wrong).toEqual([]);
+});
+
 test('the tabs lead to the four main screens', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start without an account' }).click();

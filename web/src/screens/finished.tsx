@@ -7,7 +7,7 @@ import { days, sessionScore, streak } from '../progress';
 import { useText } from '../text';
 import { today } from '../text/dates';
 import { Button, ButtonLink } from '../ui/button';
-import { HomeScreenOffer } from '../ui/home-screen';
+import { InstallButton } from '../ui/home-screen';
 import { Icon } from '../ui/icon';
 import { Ring } from '../ui/ring';
 import { Title } from '../ui/screen';
@@ -65,7 +65,7 @@ export function FinishedScreen() {
             {text.title_account}
           </ButtonLink>
         )}
-        <HomeScreenOffer />
+        <InstallButton className="justify-self-center" />
       </div>
     </main>
   );

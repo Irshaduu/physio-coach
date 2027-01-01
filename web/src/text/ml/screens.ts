@@ -194,10 +194,9 @@ export const screens: Texts = {
   done: 'OK',
 
   // Home screen
-  home_screen: 'ആപ്പ് ഹോം സ്ക്രീനിൽ വെക്കാം',
-  home_screen_iphone: 'ആപ്പ് ഹോം സ്ക്രീനിൽ വെക്കാം',
-  home_screen_iphone_how:
-    'സഫാരിയിൽ Share അമർത്തി "Add to Home Screen" എടുക്കുക. പിന്നെ അവിടെ നിന്ന് ആപ്പ് തുറന്ന് ഒരു തവണ സൈൻ ഇൻ ചെയ്യുക.',
+  install: 'Install app',
+  install_iphone: 'Add to iPhone',
+  install_ipad: 'Add to iPad',
 
   // Progress
   today: 'ഇന്ന്',
