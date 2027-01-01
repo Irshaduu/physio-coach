@@ -7,7 +7,6 @@ import { exerciseOf } from '../library';
 import { nameOf, useLanguage, useText } from '../text';
 import { Icon } from '../ui/icon';
 import { UndoMessage } from '../ui/undo-message';
-import { FROM_HOME } from './go-home';
 import { addressOf, newest, PlanPicture } from './plan-picture';
 
 type HomePlanProps = {
@@ -19,7 +18,7 @@ type HomePlanProps = {
 
 /**
  * What comes, in small pictures: a row on a phone, a list on a computer. A tap opens the exercise.
- * Adding one is always in sight at the end, however many there are.
+ * Adding, moving and taking out have a page of their own, "My plan", so here the eye finds Start.
  */
 export function HomePlan({ list, open, now }: HomePlanProps) {
   const text = useText();
@@ -46,35 +45,20 @@ export function HomePlan({ list, open, now }: HomePlanProps) {
       {/* On a phone the message takes the place of the pictures, so nothing moves. Where there are none
           it lies on the coach, who rests. */}
       <UndoMessage />
-      <div
-        className={`flex items-center gap-1 bare:hidden desk:min-h-0 desk:flex-1 desk:flex-col desk:items-stretch desk:gap-2.5 ${gone ? 'pocket:hidden' : ''}`}
+      <ol
+        ref={row}
+        className={`no-bar relative -mx-(--beside) flex min-w-0 gap-2 overflow-x-auto px-(--beside) py-0.5 bare:hidden desk:gap-1.5 pocket:fades-right sideways:-ml-0.5 sideways:pl-0.5 desk:mx-0 desk:grid desk:min-h-0 desk:flex-1 desk:content-start desk:overflow-y-auto desk:p-0.5 desk:fades-down ${gone ? 'pocket:hidden' : ''}`}
       >
-        <ol
-          ref={row}
-          className="no-bar relative -ml-5 flex min-w-0 gap-2 overflow-x-auto py-0.5 pr-5 pl-5 pocket:fades-right sideways:-ml-0.5 sideways:pl-0.5 desk:ml-0 desk:grid desk:min-h-0 desk:flex-1 desk:content-start desk:overflow-y-auto desk:p-0.5 desk:fades-down"
-        >
-          {list.map((entry) => (
-            <Tile
-              key={entry.workout.id}
-              entry={entry}
-              name={nameOf(entry.workout, language)}
-              isNow={entry.workout.id === now}
-              isDone={isDone.has(entry.workout.id)}
-            />
-          ))}
-        </ol>
-        <Link
-          to="/exercises"
-          state={FROM_HOME}
-          aria-label={text.add_exercise}
-          className="flex min-h-12 min-w-14 flex-none items-stretch rounded-small desk:-mt-1.5 desk:items-center desk:self-center desk:rounded-full"
-        >
-          <span className="grid flex-1 content-center justify-items-center gap-0.5 rounded-small bg-raised px-1 text-tab leading-none font-medium text-green outline outline-line -outline-offset-1 desk:flex desk:min-h-9 desk:items-center desk:gap-1.5 desk:rounded-full desk:px-3.5 desk:text-sm">
-            <Icon name="plus" size={16} />
-            {text.add}
-          </span>
-        </Link>
-      </div>
+        {list.map((entry) => (
+          <Tile
+            key={entry.workout.id}
+            entry={entry}
+            name={nameOf(entry.workout, language)}
+            isNow={entry.workout.id === now}
+            isDone={isDone.has(entry.workout.id)}
+          />
+        ))}
+      </ol>
     </section>
   );
 }

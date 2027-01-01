@@ -5,7 +5,6 @@ import { ContinueBar } from '../screens/continue-bar';
 import { JessieButton } from '../screens/jessie';
 import { useText } from '../text';
 import { Icon } from './icon';
-import { LanguageButton } from './language-button';
 import { Brand } from './logo';
 import { Words } from './words';
 
@@ -14,8 +13,8 @@ export const TABS = ['/', '/exercises', '/progress', '/me'];
 /**
  * Around every screen except a running session. On a phone the four places are tabs below the main
  * screens, with Jessie at their end; on a computer they are a bar at the side, always, and wide where
- * there is room. In the page it comes first: with the keyboard nobody has to go through a hundred
- * exercises to reach it.
+ * there is room, with Jessie at its foot. Nothing else is in it. In the page it comes first: with the
+ * keyboard nobody has to go through a hundred exercises to reach it.
  */
 export function Shell() {
   const text = useText();
@@ -49,17 +48,16 @@ export function Shell() {
                 key={place.to}
                 to={place.to}
                 end={place.to === '/'}
-                className="group grid min-w-0 flex-auto place-content-center justify-items-center gap-0.5 rounded-field text-tab font-medium text-soft aria-[current=page]:text-ink desk:min-h-17 desk:hover:bg-track broad:flex broad:min-h-13 broad:items-center broad:justify-start broad:gap-3.5 broad:px-4 broad:text-base broad:aria-[current=page]:bg-raised broad:aria-[current=page]:outline broad:aria-[current=page]:outline-line"
+                className="group grid min-w-0 flex-auto place-content-center justify-items-center gap-0.5 rounded-field text-tab font-medium text-soft here:text-ink desk:min-h-17 desk:hover:bg-track broad:flex broad:min-h-13 broad:items-center broad:justify-start broad:gap-3.5 broad:px-4 broad:text-base broad:here:bg-raised broad:here:outline broad:here:outline-line"
               >
-                <span className="grid h-8 w-12 place-items-center rounded-full min-[24rem]:w-15 group-aria-[current=page]:bg-raised group-aria-[current=page]:text-green broad:h-auto broad:w-auto broad:group-aria-[current=page]:bg-transparent">
+                <span className="grid h-8 w-12 place-items-center rounded-full min-[24rem]:w-15 group-here:bg-raised group-here:text-green broad:h-auto broad:w-auto broad:group-here:bg-transparent">
                   <Icon name={place.icon} />
                 </span>
                 <Words>{place.name}</Words>
               </NavLink>
             ))}
           </div>
-          <JessieButton className="flex-col justify-end px-1 pb-[5px] text-tab font-medium desk:mt-auto desk:gap-1.5 desk:rounded-field desk:px-0 desk:py-2 desk:text-center desk:hover:bg-track broad:flex-row broad:justify-start broad:gap-3.5 broad:px-3 broad:text-base" />
-          <LanguageButton className="justify-center rounded-field text-tab text-soft hover:bg-track pocket:hidden desk:min-h-17 desk:flex-col desk:gap-1 broad:min-h-13 broad:flex-row broad:justify-start broad:gap-3.5 broad:px-4 broad:text-base" />
+          <JessieButton className="flex-col justify-end px-1 pb-[5px] text-tab font-medium text-soft aria-expanded:text-ink desk:mt-auto desk:gap-1.5 desk:rounded-field desk:px-0 desk:py-2 desk:text-center desk:hover:bg-track broad:flex-row broad:justify-start broad:gap-3.5 broad:px-3 broad:text-base broad:aria-expanded:bg-raised broad:aria-expanded:outline broad:aria-expanded:outline-line" />
         </nav>
       )}
       <Outlet />

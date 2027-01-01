@@ -7,7 +7,7 @@ import { nameOf } from '../text';
 import { screens as ml } from '../text/ml/screens';
 import { mirrored, shown } from './test-figure';
 import { item, two, waits } from './test-run';
-import { address, open, own, planned, ready, session, tap } from './test-tools';
+import { address, backKey, open, own, planned, ready, session, tap } from './test-tools';
 
 vi.mock('../coach', { spy: true });
 vi.mock('../figure/living', () => import('./test-figure'));
@@ -117,17 +117,14 @@ describe('days in a row', () => {
 it('changes the language from the list of all, and back', async () => {
   await addReady([chin.id]);
   open();
-  // The first button is that of the bar at the side of a computer.
-  const list = async (now: string) =>
-    fireEvent.click((await screen.findAllByRole('button', { name: now })).at(-1) as HTMLElement);
-  await list('Language: English');
+  await tap('Language: English');
   expect(screen.getByRole('button', { name: 'English' }).ariaPressed).toBe('true');
   await tap('മലയാളം');
   await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
   expect(await screen.findByRole('heading', { name: nameOf(chin, 'ml') })).toBeDefined();
   expect(nameOf(chin, 'ml')).not.toBe(chin.name);
   expect(button(ml.start)).toBeDefined();
-  await list('ഭാഷ: മലയാളം');
+  await tap('ഭാഷ: മലയാളം');
   await tap('English');
   expect(await screen.findByRole('heading', { name: chin.name })).toBeDefined();
 });
@@ -308,7 +305,7 @@ describe('a pause', () => {
     expect(await screen.findByRole('button', { name: 'Continue' })).toBeDefined();
     expect(screen.queryByText(/^0 exercises/)).toBeNull();
     expect(screen.queryByRole('link', { name: 'My plan' })).toBeNull();
-    expect(screen.getByRole('link', { name: 'Add an exercise' })).toBeDefined();
+    expect(screen.getByRole('link', { name: 'Exercises' })).toBeDefined(); // there is more
   });
 });
 
@@ -334,22 +331,19 @@ describe('the plan in small pictures', () => {
     waits({}, { items });
     open();
     const links = (await plan()).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([null, 'step', null]);
-    expect(links.map((link) => /Done$/.test(link.textContent ?? ''))).toEqual([
-      ...[true, false], // the last one is "Add"
-      false,
-    ]);
+    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([null, 'step']);
+    expect(links.map((link) => /Done$/.test(link.textContent ?? ''))).toEqual([true, false]);
   });
 
-  it('leads to more exercises, and to everything that can be changed', async () => {
+  it('is changed on a page of its own, and adding is there, too: on Home there is only Start', async () => {
     await own('Wrist curl');
-    const first = open();
-    await tap('Add an exercise', 'link');
-    expect(address()).toBe('/exercises');
-    first.unmount();
     open();
     await tap('My plan', 'link');
+    expect(await screen.findByRole('link', { name: 'Add an exercise' })).toBeDefined();
     expect(address()).toBe('/plan');
+    backKey();
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeDefined();
+    expect(screen.queryByRole('link', { name: 'Add an exercise' })).toBeNull();
   });
 
   it('makes room for the message while something can be taken back', async () => {

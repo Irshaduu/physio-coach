@@ -49,6 +49,10 @@ for (const [width, height] of [
           await expectOneLine(page.getByRole('button', { name: text.start, exact: true }));
         }
 
+        const plan = page.getByRole('link', { name: text.my_plan, exact: true });
+        await expectInSight(plan);
+        await expectOneLine(plan);
+        await plan.click();
         const add = page.getByRole('link', { name: text.add_exercise });
         await expectInSight(add);
         await expectOneLine(add);
@@ -60,7 +64,7 @@ for (const [width, height] of [
         await page.getByRole('textbox', { name: text.name, exact: true }).fill('Number ten');
         await page.getByRole('button', { name: text.create, exact: true }).click();
         await expectInSight(page.getByRole('link', { name: 'Number ten' }));
-        await expectInSight(add);
+        await expectInSight(plan);
       });
     }
   }

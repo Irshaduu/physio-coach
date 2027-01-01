@@ -144,14 +144,15 @@ for (const language of ALL) {
   }) => {
     const text = texts[language];
     const [set] = SETS.filter(({ body_part }) => body_part === 'neck');
-    const hidden = async () => {
-      await resize(page, 1280, 720);
+    const hidden = async (height = 720) => {
+      await resize(page, 1280, height);
       return page.locator('main ol').evaluate((list) => list.scrollHeight - list.clientHeight);
     };
     await page.clock.install();
     await phone({ page, text, language }, '/', { ready: set?.workouts, days: [1, 2, 3] });
     await expect(page.locator('main ol li')).toHaveCount(5);
     expect(await hidden()).toBe(0);
+    expect(await hidden(583)).toBe(0); // what Chrome leaves of a small laptop
     await page.getByRole('button', { name: text.start, exact: true }).click();
     await run(page, phase(page, text.relax, 3));
     await page.getByRole('button', { name: text.pause, exact: true }).click();

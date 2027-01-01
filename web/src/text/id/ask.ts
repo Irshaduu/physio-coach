@@ -139,8 +139,8 @@ export const ask: AskWords = {
     },
     settings: {
       question: 'Bagaimana cara mengganti bahasa?',
-      answer: 'Tekan gambar bola dunia di Beranda.',
-      more: 'Tema, sesi per hari, dan istirahat di antara dua latihan ada di Profil. Untuk huruf yang lebih besar, buka pengaturan ponsel atau browser Anda.',
+      answer: 'Buka Profil, lalu tekan gambar bola dunia.',
+      more: 'Tema, sesi per hari, dan istirahat di antara dua latihan juga ada di sana. Untuk huruf yang lebih besar, buka pengaturan ponsel atau browser Anda.',
       words:
         'bahasa inggris tema gelap terang silau target pengaturan istirahat+lama istirahat+kelamaan jeda+istirahat istirahat+antara huruf tulisan+kecil kekecilan antar+gerakan jeda+detik background ukuran+teks kebaca kacamata',
     },

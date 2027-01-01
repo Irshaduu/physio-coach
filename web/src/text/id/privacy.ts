@@ -34,10 +34,5 @@ export const privacy: Privacy = {
       'Cara menghapus semuanya',
       'Dengan satu tombol, di bagian bawah "Profil". Setelah itu, semuanya hilang, di ponsel ini dan di server kami, dan tidak bisa dikembalikan. Jika Anda tidak punya akun, data Anda di server kami juga dihapus setelah aplikasi tidak dibuka selama satu tahun.',
     ],
-    [
-      'Pertanyaan',
-      'Anda bisa bertanya kepada kami di GitHub. Semua orang bisa membaca apa yang ditulis di sana, jadi tolong jangan menulis apa pun tentang kesehatan Anda.',
-    ],
   ],
-  ask: 'Ajukan pertanyaan',
 };

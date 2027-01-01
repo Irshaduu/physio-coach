@@ -35,6 +35,13 @@ describe('every address', () => {
   });
 });
 
+it('the page about privacy does not lead out of the app, to whoever made it', async () => {
+  open('/privacy');
+  expect(await screen.findByText(/Vercel/)).toBeDefined();
+  expect(document.querySelectorAll('a[href^="http"]')).toHaveLength(0);
+  expect(document.body.textContent).not.toMatch(/github/i);
+});
+
 describe('the four places', () => {
   it('are one tap away, and say which one is open', async () => {
     await openPhone();
@@ -44,9 +51,9 @@ describe('the four places', () => {
     const here = () => places.getByRole('link', { current: 'page' }).textContent;
     const names = places.getAllByRole('link').map((place) => place.textContent);
     expect(names).toEqual(['Home', 'Exercises', 'Progress', 'Me']);
-    // Jessie stands beside them and is no place. The language is only in the bar of a computer.
-    const [jessie] = places.getAllByRole('button');
-    expect(jessie?.textContent).toBe('Jessie here');
+    // Jessie stands beside them and is no place. Nothing else is in the bar.
+    const others = places.getAllByRole('button').map((each) => each.textContent);
+    expect(others).toEqual(['Jessie here']);
     expect(here()).toBe('Home');
     for (const [place, title] of [
       ['Exercises', 'Exercises'],

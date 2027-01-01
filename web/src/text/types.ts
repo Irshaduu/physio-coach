@@ -20,7 +20,7 @@ export type CoachWords = {
   exercise: (n: number) => string;
 };
 
-export type Privacy = { parts: [name: string, words: string][]; ask: string };
+export type Privacy = { parts: [name: string, words: string][] };
 
 type Answer = { question: string; answer: string; more?: string; words: string };
 type Answers<Group> = Record<keyof Group, Answer>;

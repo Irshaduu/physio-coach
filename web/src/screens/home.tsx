@@ -71,7 +71,7 @@ function Home({ list, open: now }: HomeProps) {
 
   if (!item) return null;
   return (
-    <main className="player home">
+    <main className="player home relative">
       {open ? <PausedHead open={open} isOver={isOver} /> : <Head list={list} />}
       {isOver ? (
         <GladStage />
@@ -125,6 +125,7 @@ function Home({ list, open: now }: HomeProps) {
 
 const TITLE = 'text-xl tall:text-2xl low:text-base desk:text-2xl';
 const ONE_LINE = 'tall:max-[24rem]:text-xl'; // on most Android phones: the coach needs the second one more
+const BESIDE_PLAN = 'desk:mr-38'; // on a computer "My plan" stands there, and the list has its line
 
 function Head({ list }: { list: ListEntry[] }) {
   const text = useText();
@@ -134,9 +135,9 @@ function Head({ list }: { list: ListEntry[] }) {
   const greeting = useGreeting();
   return (
     <div className="[grid-area:head]">
-      <NotSaved className="mb-2 rounded-small leading-tight" />
+      <NotSaved className={`mb-2 rounded-small leading-tight ${BESIDE_PLAN}`} />
       {/* With very large text the rest goes below the greeting. */}
-      <div className="flex min-h-12 flex-wrap items-center justify-end gap-x-2">
+      <div className={`flex min-h-12 flex-wrap items-center justify-end gap-x-2 ${BESIDE_PLAN}`}>
         {isDone ? (
           <p className="flex min-w-0 flex-[1_1_5.5rem] items-center gap-1.5 leading-tight font-medium text-green low:text-sm">
             <Icon name="done" size={20} />
@@ -177,8 +178,8 @@ function PausedHead({ open, isOver }: { open: OpenSession; isOver: boolean }) {
   const { items, done, cue, seconds_left } = open;
   return (
     <div className="[grid-area:head]">
-      <NotSaved className="mb-2 rounded-small leading-tight" />
-      <div className="flex min-h-12 items-center gap-2">
+      <NotSaved className={`mb-2 rounded-small leading-tight ${BESIDE_PLAN}`} />
+      <div className={`flex min-h-12 items-center gap-2 ${BESIDE_PLAN}`}>
         <div className="min-w-0 flex-1">
           <Title className={`${TITLE} tall:max-[26rem]:text-xl`}>{text.paused}</Title>
           {!isOver && (
@@ -219,10 +220,10 @@ function Now({ name, isOwn, more, isListed, hasPlan, children }: NowProps) {
   const text = useText();
   return (
     <div className="flex min-h-0 flex-col gap-2 [grid-area:now]">
-      <div className="flex min-h-12 flex-none items-center gap-3 max-[18rem]:flex-wrap max-[18rem]:gap-y-1">
-        <div
-          className={`min-w-0 flex-1 max-[18rem]:basis-full ${isListed ? 'desk:invisible' : ''}`}
-        >
+      <div
+        className={`flex min-h-12 flex-none items-center gap-3 max-[18rem]:flex-wrap max-[18rem]:gap-y-1 ${isListed ? 'desk:min-h-0' : ''}`}
+      >
+        <div className={`min-w-0 flex-1 max-[18rem]:basis-full ${isListed ? 'desk:hidden' : ''}`}>
           <h2
             className={`text-lg leading-tight short:text-base desk:text-xl ${isOwn ? 'line-clamp-2' : ''}`}
           >
@@ -235,13 +236,15 @@ function Now({ name, isOwn, more, isListed, hasPlan, children }: NowProps) {
           </p>
         </div>
         {hasPlan && (
-          <SmallLink to="/plan" className="max-[23rem]:px-3">
-            {/* Where it is tight, the name needs the room more. */}
-            <span className="low:hidden short:max-[23rem]:hidden">
-              <Icon name="edit" size={16} />
-            </span>
-            {text.my_plan}
-          </SmallLink>
+          <div className="desk:absolute desk:top-(--above) desk:right-(--beside)">
+            <SmallLink to="/plan" state={FROM_HOME} className="max-[23rem]:px-3">
+              {/* Where it is tight, the name needs the room more. */}
+              <span className="low:hidden short:max-[23rem]:hidden">
+                <Icon name="edit" size={16} />
+              </span>
+              {text.my_plan}
+            </SmallLink>
+          </div>
         )}
       </div>
       <div className="fades grid max-h-32 min-h-0 content-start gap-1.5 overflow-y-auto leading-snug text-soft empty:hidden short:hidden sideways:hidden desk:not-tall:hidden">

@@ -81,17 +81,17 @@ export const SESSION_STATES: State[] = [
   },
   {
     name: 'pause',
-    main: ['stop', 'continue', 'skip', 'my_plan', 'add_exercise'],
+    main: ['stop', 'continue', 'skip', 'my_plan'],
     open: (at) => paused(at, { mine: 1, ready: 5 }),
   },
   {
     name: 'pause of an own exercise',
-    main: ['stop', 'continue', 'skip', 'my_plan', 'add_exercise'],
+    main: ['stop', 'continue', 'skip', 'my_plan'],
     open: (at) => paused(at),
   },
   {
     name: 'pause, away',
-    main: ['stop', 'continue', 'my_plan', 'add_exercise'],
+    main: ['stop', 'continue', 'my_plan'],
     open: async (at) => {
       await coach(at, phase(at.page, at.text.hold, 7), { ready: ['quad-set'] });
       await at.page.clock.fastForward(120_000);

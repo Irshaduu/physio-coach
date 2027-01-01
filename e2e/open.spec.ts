@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { expectFirstPage, test } from './helpers';
+import { expectFirstPage, standsOut, test } from './helpers';
 import { phone, texts } from './phone';
 
 test('opens again without internet', async ({ page, context, browserName }) => {
@@ -55,6 +55,7 @@ test('the tabs lead to the four main screens', async ({ page }) => {
       'aria-current',
       'page',
     );
+    expect(await standsOut(page)).toEqual([tab]); // Jessie's name is as quiet as the others
   }
 });
 

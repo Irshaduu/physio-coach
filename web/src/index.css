@@ -166,6 +166,8 @@
   }
 }
 @custom-variant broad (@media (min-width: 84rem) and (min-height: 30rem));
+/* The place in the bar where somebody is. Only one stands out: while Jessie's card is open, that is she. */
+@custom-variant here (nav:not(:has([aria-expanded="true"])) &[aria-current="page"]);
 
 :root {
   --nav: calc(66px + env(safe-area-inset-bottom)); /* height of the four places */
@@ -178,14 +180,14 @@
   :root {
     --nav: 0px;
     --side: 104px;
-    --face: 82px;
+    --face: 66px;
   }
 }
 
 @media (min-width: 84rem) and (min-height: 30rem) {
   :root {
     --side: 256px;
-    --face: 62px;
+    --face: 52px;
   }
 }
 
