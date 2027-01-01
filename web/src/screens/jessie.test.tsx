@@ -1,4 +1,7 @@
-/** Jessie in the bar, her card, and the page with all questions. What she finds is tested in answers.test.ts. */
+/**
+ * Jessie in the bar, her card, and the page with all questions, without an AI. What she finds is tested in
+ * answers.test.ts, and what the AI says in ask-ai.test.tsx.
+ */
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { useLayoutEffect } from 'react';
 import { MemoryRouter } from 'react-router';
@@ -31,7 +34,14 @@ function Quick() {
   useLayoutEffect(() => screen.getByRole('textbox').focus(), []);
   return null;
 }
-const title = () => within(card() as HTMLElement).getByRole('heading').textContent;
+/** The greeting, or the newest question with its answer. */
+const shown = () => {
+  const talk = card()?.querySelector('[data-reply]');
+  return within((talk ? [...talk.children].at(-2) : card()) as HTMLElement); // the last is only said
+};
+/** What somebody has tapped needs no title: the question stands above its answer. */
+const title = () =>
+  (shown().queryByRole('heading') ?? shown().getAllByRole('paragraph')[0])?.textContent;
 /** What a screen reader says as soon as an answer is there. */
 const said = () => within(card() as HTMLElement).queryByRole('status')?.textContent;
 const choices = () =>
@@ -96,7 +106,7 @@ describe('her card', () => {
   it('is read from its beginning on a phone, and never takes somebody out of the field', async () => {
     vi.stubGlobal('matchMedia', (what: string) => ({ matches: what === '(pointer: coarse)' }));
     await fetchHelp('en');
-    const talk = <Talk key="talk" language="en" reply={null} onReply={() => {}} />;
+    const talk = <Talk key="talk" language="en" talk={[]} onTalk={() => {}} />;
     const calm = render(talk, { wrapper: MemoryRouter });
     expect(document.activeElement).toBe(screen.getByRole('heading').closest('[tabindex]'));
     calm.unmount();

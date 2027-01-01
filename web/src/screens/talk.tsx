@@ -1,17 +1,16 @@
-import { type FormEvent, type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { staticAddress, useList } from '../db';
-import { type BodyPart, EXERCISES, partPath } from '../library';
-import { type Language, nameOf, useText } from '../text';
+import { saveWantsAi, useList, useMe, useSessions, useWantsAi } from '../db';
+import { type Language, useText } from '../text';
 import { answersOf, type Topic } from '../text/answers';
-import { ButtonLink, RoundButton } from '../ui/button';
+import { RoundButton } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { Icon, type IconName } from '../ui/icon';
-import { Picture } from '../ui/stage';
+import { useToday } from '../ui/use-today';
 import { Words } from '../ui/words';
-import { answerTo, type Reply, replyTo } from './answers';
-import { Cards } from './exercise-cards';
-import { Answer, Warns, Way } from './questions';
+import { answerTo, isAlarm, replyTo } from './answers';
+import { askAi, hasAi, MOST, type Said } from './ask-ai';
+import { Exchange, inWords, textIn } from './said';
 
 /** What people need most, before they have a plan and after. */
 const FIRST = {
@@ -32,47 +31,115 @@ const isTouch = () => window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
 type TalkProps = {
   language: Language;
-  reply: Reply | null;
-  onReply: (reply: Reply | null) => void;
+  talk: Said[];
+  /** An answer can come when the card is shut already. */
+  onTalk: (change: (talk: Said[]) => Said[]) => void;
 };
 
 /**
- * What stands in Jessie's card: a greeting with four short choices, or one answer. Never both, so there
- * is little to read at any time. The field below stays where it is.
+ * What stands in Jessie's card: a greeting with four short choices, or the talk. Never both, so there is
+ * little to read at any time. The field below stays where it is.
  */
-export function Talk({ language, reply, onReply }: TalkProps) {
-  const { page } = answersOf(language);
+export function Talk({ language, talk, onTalk }: TalkProps) {
+  const { page, ai } = answersOf(language);
   const text = useText();
+  const kept = useWantsAi();
+  const [choice, setChoice] = useState<boolean>(); // a moment before the table has it
+  const wantsAi = choice ?? kept;
+  const me = { language, ...useMyself() };
   const top = useRef<HTMLDivElement>(null);
+  const last = useRef<HTMLDivElement>(null);
+  const newest = talk.at(-1);
+  const isBusy = newest?.reply === 'thinks';
   useEffect(() => {
     // Not the button that closes, as an iPhone would. But nobody is taken out of the field.
     const types = document.activeElement instanceof HTMLInputElement;
     if (isTouch() && !types) top.current?.focus();
   }, []);
-  const show = (next: Reply | null) => {
-    onReply(next);
+  // The newest question stands at the top, and its answer can be read from the beginning.
+  useEffect(() => {
+    if (top.current) top.current.scrollTop = newest ? (last.current?.offsetTop ?? 0) - 6 : 0;
+  }, [newest]);
+
+  const put = (said: Said) => {
+    onTalk((talk) => [...talk.filter(({ key }) => key !== said.key), said]);
     top.current?.focus(); // the button that had the focus is gone then
-    if (top.current) top.current.scrollTop = 0;
   };
-  const answer = (topic: Topic) => show({ topics: [topic], parts: [], exercises: [] });
+  /**
+   * The AI hears it only after an OK. From then on it says whether there is a danger, because it
+   * understands a joke, and a baby that "fell" asleep. Until then the app goes by its own words.
+   */
+  const ask = (said: Said, isOk = wantsAi) => {
+    const ready = replyTo(said.words, language);
+    if (isOk === false || !hasAi()) return put({ ...said, reply: ready });
+    if (!isOk) return put({ ...said, reply: isAlarm(ready) && !said.isHarmless ? ready : 'asks' });
+    put({ ...said, reply: 'thinks' });
+    const before = talk.filter(({ key }) => key !== said.key);
+    void askAi(said.words, before, me, ready).then((reply) => {
+      onTalk((talk) => talk.map((each) => (each.key === said.key ? { ...said, reply } : each)));
+    });
+  };
+  const next = (words: string): Said => ({ key: Date.now(), words, reply: 'thinks' });
+  const tap = (topic: Topic) =>
+    put({
+      ...next(answerTo(topic, language).question),
+      reply: { topics: [topic], parts: [], exercises: [] },
+    });
   return (
     <>
+      {newest && (
+        <RoundButton
+          icon="back"
+          name={text.back}
+          onClick={() => onTalk(() => [])}
+          className="self-start"
+        />
+      )}
       <div
         ref={top}
-        tabIndex={-1}
-        data-reply={reply ? '' : undefined}
-        className="fades -mx-(--pad) -mt-1.5 grid min-h-0 auto-rows-max grid-cols-1 content-start gap-2.5 overflow-y-auto px-(--pad) pt-1.5 outline-none"
+        tabIndex={newest ? 0 : -1} // a long talk can be read with the arrow keys
+        data-reply={newest ? '' : undefined}
+        className="fades relative -mx-(--pad) -mt-1.5 grid min-h-0 auto-rows-max grid-cols-1 content-start gap-5 overflow-y-auto px-(--pad) pt-1.5 pointer-coarse:outline-none"
       >
-        {reply ? (
-          <Found reply={reply} language={language} onAsk={answer} onBack={() => show(null)} />
+        {newest ? (
+          talk.map((said, index) => (
+            <div
+              key={said.key}
+              ref={said === newest ? last : undefined}
+              className="grid grid-cols-1 gap-2.5"
+            >
+              <Exchange
+                said={said}
+                language={language}
+                seen={talk
+                  .slice(0, index)
+                  .flatMap(({ reply }) => (typeof reply === 'string' ? [] : textIn(reply)))}
+                onAsk={tap}
+                onAllow={(isOk) => {
+                  setChoice(isOk);
+                  void saveWantsAi(isOk);
+                  ask(said, isOk);
+                }}
+                onHarmless={() => ask({ ...said, isHarmless: true })}
+              />
+            </div>
+          ))
         ) : (
-          <Greeting language={language} onAsk={answer} />
+          <Greeting language={language} onAsk={tap} />
         )}
+        {/* For who does not see that something has come. */}
+        <p role="status" className="sr-only">
+          {newest && <Words>{spoken(newest, language, text.please_wait)}</Words>}
+        </p>
       </div>
-      <Field language={language} onAsk={(words) => show(replyTo(words, language))} />
-      {!reply && (
+      {newest?.reply !== 'asks' && (
+        <Field language={language} isBusy={isBusy} onAsk={(words) => ask(next(words))} />
+      )}
+      {!newest && (
         <div className="-my-2 flex flex-wrap items-center justify-between gap-x-3">
-          <p className="flex-[1_1_11rem] text-sm leading-snug text-soft">{page.note}</p>
+          <p className="flex-[1_1_11rem] text-sm leading-snug text-soft">
+            <Words>{hasAi() && wantsAi !== false ? ai.note : page.note}</Words>
+          </p>
           <Link
             to="/ask"
             className="-mx-2 flex min-h-12 items-center rounded-full px-2 font-medium text-green"
@@ -85,14 +152,28 @@ export function Talk({ language, reply, onReply }: TalkProps) {
   );
 }
 
-type AsksProps = { language: Language; onAsk: (topic: Topic) => void };
+function spoken({ reply }: Said, language: Language, wait: string): string {
+  if (reply === 'thinks') return wait;
+  return reply === 'asks' ? answersOf(language).ai.first : inWords(reply, language);
+}
 
-function Greeting({ language, onAsk }: AsksProps) {
+/** What the app knows about the exercises and the sessions. */
+function useMyself() {
+  const list = useList() ?? [];
+  const sessions = useSessions() ?? [];
+  const goal = useMe()?.daily_goal ?? 1;
+  const today = useToday();
+  return { list, sessions, goal, today };
+}
+
+type GreetingProps = { language: Language; onAsk: (topic: Topic) => void };
+
+function Greeting({ language, onAsk }: GreetingProps) {
   const text = useText();
   const { page, short } = answersOf(language);
   const topics = FIRST[useList()?.length ? 'plan' : 'new'];
   return (
-    <>
+    <div className="grid grid-cols-1 gap-2.5">
       <div className="min-h-12 pr-14">
         <h2 className="tall:text-2xl">{text.jessie_hello}</h2>
         <p className="text-soft">{page.help}</p>
@@ -113,11 +194,13 @@ function Greeting({ language, onAsk }: AsksProps) {
           </li>
         ))}
       </ul>
-    </>
+    </div>
   );
 }
 
-function Field({ language, onAsk }: { language: Language; onAsk: (words: string) => void }) {
+type FieldProps = { language: Language; isBusy: boolean; onAsk: (words: string) => void };
+
+function Field({ language, isBusy, onAsk }: FieldProps) {
   const { page } = answersOf(language);
   const [typed, setTyped] = useState('');
   const field = useRef<HTMLInputElement>(null);
@@ -131,6 +214,7 @@ function Field({ language, onAsk }: { language: Language; onAsk: (words: string)
     event.preventDefault();
     const words = typed.trim();
     if (!words) return field.current?.focus();
+    if (isBusy) return; // one after the other, and nothing that was typed gets lost
     setTyped('');
     onAsk(words);
     beReady();
@@ -144,13 +228,15 @@ function Field({ language, onAsk }: { language: Language; onAsk: (words: string)
         placeholder={page.question}
         enterKeyHint="send"
         autoComplete="off"
+        maxLength={MOST.words}
         onChange={(event) => setTyped(event.target.value)}
         className={`${FIELD} min-w-0 rounded-full! px-5`}
       />
       <button
         type="submit"
         aria-label={page.ask}
-        className="grid size-13 flex-none place-items-center rounded-full bg-go text-on-go transition-transform duration-200 ease-out active:scale-90"
+        aria-disabled={isBusy}
+        className="grid size-13 flex-none place-items-center rounded-full bg-go text-on-go transition-transform duration-200 ease-out active:scale-90 aria-disabled:opacity-50"
       >
         <Icon name="send" />
       </button>
@@ -173,116 +259,4 @@ function aboveKeyboard(card?: HTMLElement | null) {
   return () => {
     for (const what of when) view.removeEventListener(what, measure);
   };
-}
-
-type FoundProps = AsksProps & { reply: Reply; onBack: () => void };
-
-/** The best answer, all of it below its question. A second one that fits is one tap away. */
-function Found({ reply, language, onAsk, onBack }: FoundProps) {
-  const text = useText();
-  const { page } = answersOf(language);
-  const [topic, other] = reply.topics;
-  const mine = new Set(useList()?.map(({ workout }) => workout.id));
-  const found = [...reply.parts, ...reply.exercises];
-  const [unknown = '', advice = ''] = page.none.split('\n');
-  const first = topic && answerTo(topic, language);
-  const title = first ? first.question : found.length ? page.found : unknown;
-  const words = first ? first.answer : found.map((each) => nameOf(each, language)).join(', ');
-  return (
-    <>
-      <div className="flex gap-3 pr-14">
-        <RoundButton icon="back" name={text.back} onClick={onBack} />
-        <h2 className="flex min-h-12 min-w-0 items-center gap-2 text-lg leading-snug wrap-anywhere max-[22rem]:text-base">
-          {topic && <Warns topic={topic} />}
-          <Words>{title}</Words>
-        </h2>
-      </div>
-      {topic && <OneAnswer key={topic} topic={topic} language={language} />}
-      {topic && found.length > 0 && <p className="font-medium">{page.found}</p>}
-      {reply.parts.map((part) => (
-        <Part key={part.id} part={part} language={language} />
-      ))}
-      {reply.exercises.length > 0 && <Cards row exercises={reply.exercises} mine={mine} />}
-      {!topic && !found.length && (
-        <>
-          <p>{advice}</p>
-          <ButtonLink look="second" to="/new">
-            {text.welcome_own}
-          </ButtonLink>
-        </>
-      )}
-      {other && (
-        <button
-          type="button"
-          onClick={() => onAsk(other)}
-          className="flex min-h-12 items-center gap-1.5 justify-self-start text-left font-medium text-green"
-        >
-          <Words>{answerTo(other, language).question}</Words>
-          <Icon name="next" size={20} />
-        </button>
-      )}
-      {/* For who does not see that something has come. */}
-      <p role="status" className="sr-only">
-        <Words>{`${title} ${words || advice}`}</Words>
-      </p>
-    </>
-  );
-}
-
-function OneAnswer({ topic, language }: { topic: Topic; language: Language }) {
-  const { page } = answersOf(language);
-  const { answer, more } = answerTo(topic, language);
-  const [isLong, setIsLong] = useState(false);
-  return (
-    <>
-      <div className="grid grid-cols-1 gap-1.5 tall:text-lg tall:leading-normal">
-        <Answer>{isLong ? `${answer} ${more}` : answer}</Answer>
-      </div>
-      <Row>
-        <Way topic={topic} answer={answer} />
-        {more && !isLong && (
-          <button
-            type="button"
-            onClick={() => setIsLong(true)}
-            className="-ml-1 flex min-h-12 items-center gap-1 rounded-full px-1 font-medium text-green"
-          >
-            {page.more}
-            <Icon name="down" size={20} />
-          </button>
-        )}
-      </Row>
-    </>
-  );
-}
-
-const Row = ({ children }: { children: ReactNode }) => (
-  <div className="flex flex-wrap items-center gap-x-4 empty:hidden">{children}</div>
-);
-
-/** The page of a part of the body has its ready sets. */
-function Part({ part, language }: { part: BodyPart; language: Language }) {
-  const text = useText();
-  const name = nameOf(part, language);
-  return (
-    <Link
-      to={`/exercises?part=${part.id}`}
-      className="flex items-center gap-3.5 rounded-field bg-raised p-2 pr-4 outline outline-line -outline-offset-1"
-    >
-      <Picture
-        name={name}
-        photo={staticAddress(partPath(part.id))}
-        drawn
-        className="w-20 flex-none rounded-small"
-      />
-      <span className="min-w-0 flex-1">
-        <strong className="block text-lg leading-snug font-medium wrap-anywhere">{name}</strong>{' '}
-        <span className="mt-0.5 block text-sm leading-snug text-soft">
-          {text.exercises_count(EXERCISES.filter((each) => each.body_part === part.id).length)}
-        </span>
-      </span>
-      <span className="text-soft">
-        <Icon name="next" size={20} />
-      </span>
-    </Link>
-  );
 }

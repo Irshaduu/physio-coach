@@ -30,6 +30,8 @@ Code = Literal[
     "wrong_sign_in",
     # Photos
     "not_a_photo",
+    # Jessie
+    "resting",
 ]
 
 

@@ -1,4 +1,4 @@
-import { COACH } from '../names';
+import { AI_COMPANY, COACH } from '../names';
 
 export { privacy } from './privacy'; // comes together with the answers
 
@@ -15,6 +15,19 @@ export const ask: AskWords = {
     body: 'Tubuh Anda',
     found: 'Ada, silakan lihat:',
     none: 'Saya belum tahu jawabannya.\nCoba kata lain. Jika latihannya tidak ada, Anda bisa membuatnya sendiri. Jika Anda khawatir dengan kondisi tubuh Anda, tanyakan kepada fisioterapis atau dokter.',
+  },
+  ai: {
+    note: 'Saya AI, bukan dokter atau fisioterapis. Saya bisa salah.',
+    first: `Satu hal dulu: saya ini AI.\nSaya bisa salah, dan saya bukan dokter.\nPertanyaan, program, dan progres Anda dikirim ke AI milik ${AI_COMPANY}, tanpa nama Anda. Di sana semuanya dihapus dalam 30 hari.`,
+    yes: 'OK, usia saya 18 tahun ke atas',
+    no: 'Jawaban siap pakai saja',
+    other: 'Maksud saya bukan itu',
+    offline: 'Tanpa internet, saya hanya punya jawaban siap pakai.',
+    enough:
+      'Jawaban AI untuk hari ini sudah habis. Sampai besok saya hanya punya jawaban siap pakai.',
+    resting: 'AI sedang tidak bisa menjawab. Saya hanya punya jawaban siap pakai.',
+    use: 'Izinkan AI menjawab',
+    stop: 'Jangan pakai AI lagi',
   },
   short: {
     pain: 'Terasa nyeri',
@@ -161,7 +174,7 @@ export const ask: AskWords = {
       question: 'Siapa yang bisa melihat latihan saya?',
       answer:
         'Aplikasi hanya menampilkannya kepada Anda. Tidak ada pelacakan, dan data Anda tidak dijual.',
-      more: 'Yang Anda tanyakan kepada saya tetap di ponsel ini. Di Profil, Anda bisa menghapus semuanya dengan satu tombol.',
+      more: 'Yang Anda ketik kepada saya tidak disimpan di mana pun. AI hanya membacanya setelah Anda setuju. Di Profil, Anda bisa menghapus semuanya dengan satu tombol.',
       words:
         'privasi data+saya+aman data+aman siapa+melihat siapa+lihat dilihat+orang diliat hapus+akun hapus+semua hapus+data rahasia kamera dijual liat+catatan aman+info jejak kesebar bocor ngintip server bersihin+riwayat tau+latihan lain+baca dipakai+buat+apa lokasi dilacak admin foto+disimpen foto+disimpan foto+aman',
     },

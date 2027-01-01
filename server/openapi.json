@@ -1546,6 +1546,99 @@
      }
     ]
    }
+  },
+  "/api/jessie": {
+   "post": {
+    "operationId": "ask_jessie",
+    "summary": "Ask Jessie",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Answer"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "503": {
+      "description": "Service Unavailable",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "Her answer to what somebody has typed. 503: there is no AI now, or it does not answer.\n\nWho only asks needs no account, also none as a guest. So the first answer comes sooner, and\nthere is less to keep.",
+    "tags": [
+     "jessie"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Question"
+       }
+      }
+     },
+     "required": true
+    }
+   }
   }
  },
  "components": {
@@ -1658,7 +1751,8 @@
        "username_taken",
        "weak_password",
        "wrong_sign_in",
-       "not_a_photo"
+       "not_a_photo",
+       "resting"
       ],
       "title": "Code",
       "type": "string"
@@ -2203,6 +2297,289 @@
      "done_reps"
     ],
     "title": "SessionItem",
+    "type": "object"
+   },
+   "Answer": {
+    "description": "With an alarm, the phone shows a text that was checked, and nothing else.",
+    "properties": {
+     "alarm": {
+      "enum": [
+       "urgent",
+       "doctor",
+       "despair",
+       "none"
+      ],
+      "title": "Alarm",
+      "type": "string"
+     },
+     "topic": {
+      "enum": [
+       "pain",
+       "first",
+       "better",
+       "often",
+       "which",
+       "begin",
+       "change",
+       "own",
+       "sound",
+       "pause",
+       "offline",
+       "safe",
+       "password",
+       "settings",
+       "home_screen",
+       "free",
+       "private",
+       "who",
+       "none"
+      ],
+      "title": "Topic",
+      "type": "string"
+     },
+     "part": {
+      "title": "Part",
+      "type": "string"
+     },
+     "exercises": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Exercises",
+      "type": "array"
+     },
+     "language": {
+      "title": "Language",
+      "type": "string"
+     },
+     "say": {
+      "title": "Say",
+      "type": "string"
+     }
+    },
+    "required": [
+     "alarm",
+     "topic",
+     "part",
+     "exercises",
+     "language",
+     "say"
+    ],
+    "title": "Answer",
+    "type": "object"
+   },
+   "Before": {
+    "description": "An earlier question, and what she said.",
+    "properties": {
+     "words": {
+      "maxLength": 500,
+      "title": "Words",
+      "type": "string"
+     },
+     "answer": {
+      "$ref": "#/components/schemas/Answer"
+     }
+    },
+    "required": [
+     "words",
+     "answer"
+    ],
+    "title": "Before",
+    "type": "object"
+   },
+   "Counted": {
+    "description": "What web/src/progress/ has counted. Days are always those with a session.",
+    "properties": {
+     "daily_goal": {
+      "enum": [
+       1,
+       2,
+       3
+      ],
+      "title": "Daily Goal",
+      "type": "integer"
+     },
+     "sessions_today": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Sessions Today",
+      "type": "integer"
+     },
+     "days_since_last": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Days Since Last",
+      "type": "integer"
+     },
+     "days_in_a_row": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Days In A Row",
+      "type": "integer"
+     },
+     "week_days": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Week Days",
+      "type": "integer"
+     },
+     "week_average": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Week Average",
+      "type": "integer"
+     },
+     "week_before_days": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Week Before Days",
+      "type": "integer"
+     },
+     "week_before_average": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Week Before Average",
+      "type": "integer"
+     },
+     "month_days": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Month Days",
+      "type": "integer"
+     },
+     "month_average": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Month Average",
+      "type": "integer"
+     },
+     "all_days": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "All Days",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "daily_goal",
+     "sessions_today",
+     "days_since_last",
+     "days_in_a_row",
+     "week_days",
+     "week_average",
+     "week_before_days",
+     "week_before_average",
+     "month_days",
+     "month_average",
+     "all_days"
+    ],
+    "title": "Counted",
+    "type": "object"
+   },
+   "PlanLine": {
+    "description": "An exercise of the plan, under the name that the person sees.",
+    "properties": {
+     "reps": {
+      "maximum": 50,
+      "minimum": 1,
+      "title": "Reps",
+      "type": "integer"
+     },
+     "hold_seconds": {
+      "maximum": 120,
+      "minimum": 1,
+      "title": "Hold Seconds",
+      "type": "integer"
+     },
+     "rest_seconds": {
+      "maximum": 120,
+      "minimum": 0,
+      "title": "Rest Seconds",
+      "type": "integer"
+     },
+     "both_sides": {
+      "default": false,
+      "title": "Both Sides",
+      "type": "boolean"
+     },
+     "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "done": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Done",
+      "type": "integer"
+     },
+     "wanted": {
+      "maximum": 10000,
+      "minimum": 0,
+      "title": "Wanted",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "reps",
+     "hold_seconds",
+     "rest_seconds",
+     "name",
+     "done",
+     "wanted"
+    ],
+    "title": "PlanLine",
+    "type": "object"
+   },
+   "Question": {
+    "properties": {
+     "language": {
+      "pattern": "^[a-z]{2}$",
+      "title": "Language",
+      "type": "string"
+     },
+     "words": {
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Words",
+      "type": "string"
+     },
+     "before": {
+      "items": {
+       "$ref": "#/components/schemas/Before"
+      },
+      "maxItems": 6,
+      "title": "Before",
+      "type": "array"
+     },
+     "plan": {
+      "items": {
+       "$ref": "#/components/schemas/PlanLine"
+      },
+      "maxItems": 30,
+      "title": "Plan",
+      "type": "array"
+     },
+     "counted": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Counted"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "language",
+     "words",
+     "before",
+     "plan",
+     "counted"
+    ],
+    "title": "Question",
     "type": "object"
    }
   },

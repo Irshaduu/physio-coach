@@ -7,7 +7,7 @@ import { COUNTED, counts, MOST_TIMES, PHRASES, phraseText, sentences } from '../
 import { groupsOf } from './answers';
 import { words as english } from './en';
 import { ALL, LANGUAGES, type Language } from './languages';
-import { COACH, NAMES } from './names';
+import { AI_COMPANY, COACH, NAMES } from './names';
 
 /**
  * Short words that people say in English when they speak their own language. Somebody who grew up with
@@ -65,10 +65,10 @@ describe.each(ALL)('the language %s', async (language) => {
   });
 
   it('writes every name as English does', () => {
-    const usual = [...all(english.screens), ...all(first.privacy, 'privacy')];
-    const mine = new Map([...all(screens), ...all(privacy, 'privacy')]);
+    const usual = [...all(english.screens), ...all(first.privacy, 'p'), ...all(first.ask.ai, 'a')];
+    const mine = new Map([...all(screens), ...all(privacy, 'p'), ...all(answers.ai, 'a')]);
     const without = usual.filter(([key, text]) =>
-      NAMES.some((name) => text.includes(name) && !mine.get(key)?.includes(name)),
+      [...NAMES, AI_COMPANY].some((name) => text.includes(name) && !mine.get(key)?.includes(name)),
     );
     expect(without).toEqual([]);
     expect(screens.jessie_here).toBe(english.screens.jessie_here); // people know her by it
@@ -110,6 +110,7 @@ describe.each(ALL)('the language %s', async (language) => {
     expect(texts.filter(({ words }) => twice(words.split(' ')).length)).toEqual([]);
     const said = [
       ...[...Object.values(answers.page), ...Object.values(answers.short)],
+      ...all(answers.ai).map(([, text]) => text),
       ...texts.flatMap(({ question, answer, more = answer }) => [question, answer, more]),
     ];
     expect(said.filter((text) => !isText(text))).toEqual([]);

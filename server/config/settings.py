@@ -115,6 +115,11 @@ STATIC_ROOT = TOP / "web" / "dist" / "static"
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
 
+# The AI that answers as Jessie: a model of Anthropic's, and the key for it. Without both there is
+# none, and the app goes on with its ready answers. This is also the way to switch it off.
+JESSIE_AI = os.environ.get("JESSIE_AI", "")
+ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

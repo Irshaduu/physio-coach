@@ -9,8 +9,8 @@ export function PrivacyScreen() {
   return (
     <Screen back title={useText().privacy}>
       <WhenThere>
-        {(_, language) => {
-          return privacyOf(language).parts.map(([name, words]) => (
+        {({ AiChoice }, language) => {
+          return privacyOf(language).parts.map(([name, words, has]) => (
             <section key={name}>
               <h2 className="mb-1 text-lg">
                 <Words>{name}</Words>
@@ -18,6 +18,7 @@ export function PrivacyScreen() {
               <p className="text-soft">
                 <Words>{words}</Words>
               </p>
+              {has === 'ai' && <AiChoice language={language} />}
             </section>
           ));
         }}

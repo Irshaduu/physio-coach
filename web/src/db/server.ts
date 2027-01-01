@@ -1,5 +1,5 @@
 /** Everything a person does that needs the server. Nothing here throws: see Outcome. */
-import type { Me } from '../api/types';
+import type { Answer as HerAnswer, Me, Question } from '../api/types';
 import { endedSession } from '../coach/ended';
 import { phoneLanguage } from '../text/texts';
 import { locked } from './lock';
@@ -100,6 +100,11 @@ export async function startDemo(): Promise<Outcome> {
     if (me) await saveMe({ language: me.language }); // the visitor's, not the demo's
     return arrived(await meet({ now: true }));
   });
+}
+
+/** What the AI says as Jessie. Who only asks needs no account, so the server makes no guest for it. */
+export async function askJessie(question: Question): Promise<Answer<HerAnswer>> {
+  return ask('POST', '/jessie', question);
 }
 
 export async function leaveDemo(): Promise<Outcome> {

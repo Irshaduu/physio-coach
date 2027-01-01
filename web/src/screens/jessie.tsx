@@ -5,7 +5,7 @@ import { RoundButton } from '../ui/button';
 import { useDialog } from '../ui/dialog';
 import { Jessie, JessieFace } from '../ui/jessie-picture';
 import { Words } from '../ui/words';
-import type { Reply } from './answers';
+import type { Said } from './ask-ai';
 import { fetchHelp, WhenThere } from './when-there';
 
 /**
@@ -16,9 +16,11 @@ export function JessieButton({ className }: { className: string }) {
   const text = useText();
   const language = useLanguage();
   const { key } = useLocation();
-  /** On another page the card is gone, and on the way back it is there again, with the same answer. */
-  const [card, setCard] = useState<{ on: string; reply: Reply | null }>();
-  const isOpen = card?.on === key;
+  /** On another page the card is gone, and on the way back it is there again. */
+  const [on, setOn] = useState<string>();
+  /** The talk stays as long as the app is open, until somebody goes back to her greeting. */
+  const [talk, setTalk] = useState<Said[]>([]);
+  const isOpen = on === key;
   return (
     <>
       <button
@@ -26,7 +28,7 @@ export function JessieButton({ className }: { className: string }) {
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         onPointerEnter={() => void fetchHelp(language)} // so that the card is not empty for a moment
-        onClick={() => setCard({ on: key, reply: null })}
+        onClick={() => setOn(key)}
         className={`flex flex-none items-center transition-transform duration-200 ease-out active:scale-90 ${className}`}
       >
         <JessieFace />
@@ -34,24 +36,18 @@ export function JessieButton({ className }: { className: string }) {
           <Words>{text.jessie_here}</Words>
         </span>
       </button>
-      {isOpen && (
-        <JessieCard
-          reply={card.reply}
-          onReply={(reply) => setCard({ on: key, reply })}
-          onClose={() => setCard(undefined)}
-        />
-      )}
+      {isOpen && <JessieCard talk={talk} onTalk={setTalk} onClose={() => setOn(undefined)} />}
     </>
   );
 }
 
 type JessieCardProps = {
-  reply: Reply | null;
-  onReply: (reply: Reply | null) => void;
+  talk: Said[];
+  onTalk: (change: (talk: Said[]) => Said[]) => void;
   onClose: () => void;
 };
 
-function JessieCard({ reply, onReply, onClose }: JessieCardProps) {
+function JessieCard({ talk, onTalk, onClose }: JessieCardProps) {
   const text = useText();
   const dialog = useDialog();
   return (
@@ -70,7 +66,7 @@ function JessieCard({ reply, onReply, onClose }: JessieCardProps) {
       <Jessie className="relative h-36 flex-none self-center max-[22rem]:h-24 tall:h-44 not-tall:group-has-data-reply:h-24 short:h-20 short:group-has-data-reply:hidden tiny:hidden group-data-typing:hidden" />
       <div className="surface relative flex min-h-0 flex-col gap-(--gap) p-(--pad) [--gap:14px] [--pad:20px] max-[22rem]:[--pad:16px]">
         <WhenThere>
-          {({ Talk }, language) => <Talk language={language} reply={reply} onReply={onReply} />}
+          {({ Talk }, language) => <Talk language={language} talk={talk} onTalk={onTalk} />}
         </WhenThere>
         <RoundButton
           icon="shut"

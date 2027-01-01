@@ -45,6 +45,11 @@ export async function saveMe(choice: {
   });
 }
 
+/** Whether an AI may answer what this person asks Jessie. Each phone asks that once. */
+export async function saveWantsAi(wants: boolean): Promise<void> {
+  await write(() => putSetting('wants_ai', wants));
+}
+
 /** The rests belong to this phone, so the server never hears of them. */
 export async function saveSettings(change: { break_seconds: number }): Promise<void> {
   await write(() => putSetting('break_seconds', change.break_seconds));

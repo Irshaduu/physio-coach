@@ -8,7 +8,14 @@ export { STARTING_NUMBERS } from '../library';
 export { forgetDraft, keepDraft, readDraft } from './draft';
 export { READY, staticAddress } from './library';
 export { LIMITS } from './limits';
-export { dismissProblem, goOnAsGuest, openPhone, saveMe, saveSettings } from './me';
+export {
+  dismissProblem,
+  goOnAsGuest,
+  openPhone,
+  saveMe,
+  saveSettings,
+  saveWantsAi,
+} from './me';
 export {
   countSessions,
   readList,
@@ -25,10 +32,12 @@ export {
   useSessions,
   useSettings,
   useUndo,
+  useWantsAi,
   useWorkout,
 } from './read';
 export { useNotSaved } from './schema';
 export {
+  askJessie,
   deleteAccount,
   isServerThere,
   leaveDemo,
@@ -40,5 +49,5 @@ export {
 } from './server';
 export { endRun, loadRun, readPhoneId, saveRun, saveSession } from './sessions';
 export { startSync } from './sync';
-export type { DraftPhoto, ListEntry, Outcome, WorkoutDraft } from './types';
+export type { DraftPhoto, ListEntry, Outcome, PastSession, WorkoutDraft } from './types';
 export { addReady, deleteWorkout, moveWorkout, saveWorkout, undoDelete } from './workouts';

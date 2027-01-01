@@ -1,4 +1,4 @@
-import type { Problem, Workout } from '../api/types';
+import type { Problem, SessionItem, SessionTotal, Workout } from '../api/types';
 
 /** One line of my list, ready to show. `photo` works in <img src>. */
 export type ListEntry = {
@@ -10,6 +10,9 @@ export type ListEntry = {
   both_sides: boolean;
   photo: string | null;
 };
+
+/** A session that has ended. What was done of each workout is only known where it was made. */
+export type PastSession = SessionTotal & { items?: SessionItem[] };
 
 /** The form for a workout. Its `id` is made when the form opens, so a double tap saves once. */
 export type WorkoutDraft = {

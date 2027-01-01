@@ -6,18 +6,9 @@
  */
 import { Dexie, type EntityTable, type Table } from 'dexie';
 import { useSyncExternalStore } from 'react';
-import type {
-  ListRow,
-  Me,
-  MeChange,
-  SessionIn,
-  SessionItem,
-  SessionTotal,
-  Workout,
-  WorkoutIn,
-} from '../api/types';
+import type { ListRow, Me, MeChange, SessionIn, Workout, WorkoutIn } from '../api/types';
 import type { Run } from '../engine/types';
-import type { DraftPhoto, WorkoutDraft } from './types';
+import type { DraftPhoto, PastSession, WorkoutDraft } from './types';
 
 /** As the server sends it. `deleted_at` is there while Undo is still possible. */
 export type StoredWorkout = Workout & { deleted_at?: string };
@@ -34,7 +25,7 @@ export type StoredPhoto = {
 };
 
 /** `items` and `ended_at` only for sessions made on this phone. */
-export type StoredSession = SessionTotal & { items?: SessionItem[]; ended_at?: string };
+export type StoredSession = PastSession & { ended_at?: string };
 
 /** Something the server has to be told. A photo's bytes are read from `photos` when it is sent. */
 export type Change =
@@ -78,6 +69,7 @@ export type Settings = {
   signed_out: true; // the server wants a password first; what waits here stays
   entered: true; // chose on the first page to go on without an account
   guest_asked: true; // the server was asked to make the guest, and its answer is still missing
+  wants_ai: boolean; // has read what happens with a question, and said whether an AI may answer
 };
 export type SettingRow = { [K in keyof Settings]: { key: K; value: Settings[K] } }[keyof Settings];
 

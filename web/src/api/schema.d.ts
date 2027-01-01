@@ -291,6 +291,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/jessie": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Jessie
+         * @description Her answer to what somebody has typed. 503: there is no AI now, or it does not answer.
+         *
+         *     Who only asks needs no account, also none as a guest. So the first answer comes sooner, and
+         *     there is less to keep.
+         */
+        post: operations["ask_jessie"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -334,7 +357,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "signed_out" | "csrf" | "not_found" | "too_large" | "invalid" | "too_many" | "server_error" | "saved" | "google_refused" | "other_google" | "username_taken" | "weak_password" | "wrong_sign_in" | "not_a_photo";
+            code: "signed_out" | "csrf" | "not_found" | "too_large" | "invalid" | "too_many" | "server_error" | "saved" | "google_refused" | "other_google" | "username_taken" | "weak_password" | "wrong_sign_in" | "not_a_photo" | "resting";
             /** Detail */
             detail: string;
             /** Field */
@@ -551,6 +574,105 @@ export interface components {
             hold_seconds: number;
             /** Done Reps */
             done_reps: number;
+        };
+        /**
+         * Answer
+         * @description With an alarm, the phone shows a text that was checked, and nothing else.
+         */
+        Answer: {
+            /**
+             * Alarm
+             * @enum {string}
+             */
+            alarm: "urgent" | "doctor" | "despair" | "none";
+            /**
+             * Topic
+             * @enum {string}
+             */
+            topic: "pain" | "first" | "better" | "often" | "which" | "begin" | "change" | "own" | "sound" | "pause" | "offline" | "safe" | "password" | "settings" | "home_screen" | "free" | "private" | "who" | "none";
+            /** Part */
+            part: string;
+            /** Exercises */
+            exercises: string[];
+            /** Language */
+            language: string;
+            /** Say */
+            say: string;
+        };
+        /**
+         * Before
+         * @description An earlier question, and what she said.
+         */
+        Before: {
+            /** Words */
+            words: string;
+            answer: components["schemas"]["Answer"];
+        };
+        /**
+         * Counted
+         * @description What web/src/progress/ has counted. Days are always those with a session.
+         */
+        Counted: {
+            /**
+             * Daily Goal
+             * @enum {integer}
+             */
+            daily_goal: 1 | 2 | 3;
+            /** Sessions Today */
+            sessions_today: number;
+            /** Days Since Last */
+            days_since_last: number;
+            /** Days In A Row */
+            days_in_a_row: number;
+            /** Week Days */
+            week_days: number;
+            /** Week Average */
+            week_average: number;
+            /** Week Before Days */
+            week_before_days: number;
+            /** Week Before Average */
+            week_before_average: number;
+            /** Month Days */
+            month_days: number;
+            /** Month Average */
+            month_average: number;
+            /** All Days */
+            all_days: number;
+        };
+        /**
+         * PlanLine
+         * @description An exercise of the plan, under the name that the person sees.
+         */
+        PlanLine: {
+            /** Reps */
+            reps: number;
+            /** Hold Seconds */
+            hold_seconds: number;
+            /** Rest Seconds */
+            rest_seconds: number;
+            /**
+             * Both Sides
+             * @default false
+             */
+            both_sides: boolean;
+            /** Name */
+            name: string;
+            /** Done */
+            done: number;
+            /** Wanted */
+            wanted: number;
+        };
+        /** Question */
+        Question: {
+            /** Language */
+            language: string;
+            /** Words */
+            words: string;
+            /** Before */
+            before: components["schemas"]["Before"][];
+            /** Plan */
+            plan: components["schemas"]["PlanLine"][];
+            counted: components["schemas"]["Counted"] | null;
         };
     };
     responses: never;
@@ -1781,6 +1903,84 @@ export interface operations {
             };
             /** @description Too Many Requests */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    ask_jessie: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Question"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Answer"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };

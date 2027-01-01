@@ -13,6 +13,7 @@ from config.settings import SERVER
 
 DESCRIPTION: dict[str, Any] = json.loads(json.dumps(api.get_openapi_schema(path_prefix="/api/")))
 OPEN = {"/api/health", "/api/csrf", "/api/auth/guest", "/api/auth/google", "/api/auth/sign-in"}
+OPEN |= {"/api/jessie"}
 OPEN |= {"/api/demo"}
 ADDRESSES = [(method, path) for path, methods in DESCRIPTION["paths"].items() for method in methods]
 
@@ -27,7 +28,7 @@ def test_description_is_up_to_date():
 
 
 def test_all_addresses_are_there():
-    assert len(ADDRESSES) == 18
+    assert len(ADDRESSES) == 19
 
 
 def test_the_phone_cannot_empty_a_workout_by_forgetting_a_field():
