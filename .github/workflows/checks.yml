@@ -1,0 +1,112 @@
+name: Checks
+
+on:
+  push:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch makes the older run pointless.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: Server
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: pip install uv==0.11.32 && uv sync --locked
+      - run: uv run ruff format --check server api && uv run ruff check server api
+      - run: uv run mypy server
+      - run: uv run server/manage.py makemigrations --check
+      - run: uv run pytest -n auto
+      - name: The same tests on PostgreSQL
+        run: scripts/with-postgres.sh uv run pytest -n auto
+
+  web:
+    name: Phone app
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npm run build && npm run check:size
+      - run: npm run build:review
+
+  contract:
+    name: Contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - run: pip install uv==0.11.32 && uv sync --locked
+      - name: Write the API description and the types again
+        run: scripts/update-contract.sh
+      - name: They must be the same as in the repository
+        run: git diff --exit-code
+
+  whole-app:
+    name: Whole app, ${{ matrix.phone }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25 # 8 of them on a usual day; on a slow one the iPhone's engine takes 10 to install
+    strategy:
+      fail-fast: false # the other phone is still worth knowing
+      matrix:
+        include:
+          - { phone: android, browser: chromium }
+          - { phone: iphone, browser: webkit }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: pip install uv==0.11.32 && uv sync --locked
+      - run: npm ci --prefix web --no-audit --no-fund
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+        working-directory: web
+      - run: npm run build --prefix web
+      - run: scripts/with-postgres.sh npm run e2e --prefix web -- --project=${{ matrix.phone }}
+
+  windows:
+    name: Start on Windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: pip install uv==0.11.32
+      - name: The one command from the README, then the app has to answer
+        shell: bash
+        run: |
+          node scripts/start.mjs &
+          for i in $(seq 1 100); do curl -fsS http://localhost:4173/api/health 2>/dev/null && break; sleep 5; done
+          curl -fsS http://localhost:4173/api/health
+          curl -fsS http://localhost:4173/ | grep -q 'id="app"'

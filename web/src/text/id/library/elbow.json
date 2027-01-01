@@ -1,0 +1,74 @@
+{
+  "elbow-bend": {
+    "name": "Tekuk dan luruskan siku",
+    "description": "Tekuk siku dan dekatkan tangan ke bahu. Tahan. Lalu luruskan lengan sejauh yang terasa nyaman.",
+    "steps": [
+      "Duduk atau berdiri. Biarkan lengan menggantung, telapak tangan ke depan.",
+      "Tekuk siku dan dekatkan tangan ke bahu.",
+      "Tahan.",
+      "Luruskan lengan perlahan, sejauh yang Anda bisa."
+    ],
+    "feel": "Siku menjadi lentur. Di akhir gerakan terasa regangan ringan.",
+    "careful": "Jangan mendorong dengan tangan yang lain. Lakukan hanya sejauh yang terasa nyaman."
+  },
+  "palm-up-down": {
+    "name": "Putar telapak tangan ke atas dan ke bawah",
+    "description": "Siku ditekuk dan menempel di sisi badan. Putar telapak tangan ke arah langit-langit dan tahan. Lalu putar ke arah lantai.",
+    "steps": [
+      "Tekuk siku dan tempelkan di sisi badan. Telapak tangan ke bawah.",
+      "Putar telapak tangan ke arah langit-langit.",
+      "Tahan.",
+      "Putar telapak tangan ke bawah lagi."
+    ],
+    "feel": "Regangan ringan di lengan bawah.",
+    "careful": "Hanya lengan bawah yang berputar. Siku tetap di sisi badan."
+  },
+  "biceps-curl": {
+    "name": "Tekuk siku dengan beban",
+    "description": "Pegang beban ringan, misalnya botol air kecil. Tekuk siku perlahan dan angkat bebannya. Lalu turunkan perlahan.",
+    "steps": [
+      "Berdiri atau duduk. Pegang beban ringan, telapak tangan ke depan.",
+      "Tekuk siku dan angkat beban ke arah bahu.",
+      "Tahan sebentar.",
+      "Turunkan perlahan sampai lengan lurus."
+    ],
+    "feel": "Otot di bagian depan lengan atas bekerja.",
+    "careful": "Siku tetap di sisi badan. Mulailah dengan setengah kilo."
+  },
+  "arm-over-head": {
+    "name": "Luruskan lengan di atas kepala",
+    "description": "Pegang beban ringan di belakang kepala, dengan siku mengarah ke atas. Luruskan lengan ke arah langit-langit. Lalu turunkan perlahan.",
+    "steps": [
+      "Duduk tegak dengan beban ringan di satu tangan. Angkat lengan itu dan tekuk sikunya, sehingga beban ada di belakang kepala.",
+      "Pegang siku itu dengan tangan yang lain.",
+      "Luruskan lengan ke arah langit-langit.",
+      "Tahan sebentar, lalu turunkan perlahan."
+    ],
+    "feel": "Otot di bagian belakang lengan atas bekerja.",
+    "careful": "Mulailah dengan setengah kilo dan pegang kuat-kuat. Jangan lakukan latihan ini jika bahu Anda sakit saat lengan di atas."
+  },
+  "slow-wrist-lower": {
+    "name": "Turunkan beban perlahan",
+    "description": "Letakkan lengan bawah di atas meja, telapak tangan ke bawah, tangan melewati tepi meja. Angkat tangan itu dengan bantuan tangan yang lain. Lalu turunkan perlahan, tanpa bantuan.",
+    "steps": [
+      "Duduk di depan meja. Letakkan lengan bawah di atasnya, telapak tangan ke bawah. Tangan yang memegang beban ringan melewati tepi meja.",
+      "Angkat tangan itu dengan bantuan tangan yang lain.",
+      "Lepaskan tangan yang membantu.",
+      "Turunkan beban perlahan sambil mengikuti hitungan."
+    ],
+    "feel": "Otot di bagian atas lengan bawah bekerja, sampai ke siku.",
+    "careful": "Untuk permulaan, lakukan tanpa beban. Pegal ringan tidak apa-apa. Jika besoknya lebih sakit, kurangi."
+  },
+  "towel-twist": {
+    "name": "Peras handuk",
+    "description": "Pegang gulungan handuk dengan kedua tangan di depan Anda. Puntir handuk itu, seolah-olah memeras air. Tahan, lalu ganti arah.",
+    "steps": [
+      "Pegang gulungan handuk dengan kedua tangan di depan Anda.",
+      "Putar satu tangan ke depan dan yang lain ke belakang.",
+      "Tahan puntirannya.",
+      "Lepaskan. Berikutnya, puntir ke arah sebaliknya."
+    ],
+    "feel": "Otot lengan bawah dan tangan bekerja.",
+    "careful": "Jika siku Anda nyeri, tunggu sampai nyerinya hampir hilang. Mulailah dengan puntiran ringan."
+  }
+}

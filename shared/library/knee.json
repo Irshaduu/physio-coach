@@ -1,0 +1,350 @@
+{
+  "body_part": "knee",
+  "workouts": [
+    {
+      "id": "706f5222-1f8c-537f-a2ed-46c2af054706",
+      "slug": "quad-set",
+      "name": "Press your knee down",
+      "also": "Quad set (static quads)",
+      "description": "Lie or sit with your leg straight and a rolled towel under the knee. Make your thigh hard, and press the knee down into the towel.",
+      "steps": [
+        "Lie on your back, one leg straight. Put a rolled towel under that knee.",
+        "Pull your toes to you, and press the knee down into the towel.",
+        "The front of your thigh gets hard. Hold it.",
+        "Let go slowly."
+      ],
+      "feel": "The front of your thigh works.",
+      "careful": "Keep breathing. The leg stays on the floor.",
+      "needs": ["towel", "mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "bea0266d-f01c-5150-8c9b-420a2b95e252",
+      "slug": "heel-prop",
+      "name": "Heel on a towel, knee straight",
+      "also": "Heel prop",
+      "description": "Lie or sit with your leg straight and a rolled towel under your heel. Let the knee sink down and get straight.",
+      "steps": [
+        "Lie on your back or sit, one leg straight.",
+        "Put a rolled towel under the heel. The knee is free.",
+        "Let the knee sink down by itself.",
+        "Stay like this and breathe calmly."
+      ],
+      "feel": "A soft stretch at the back of your knee.",
+      "careful": "Do not put anything under the knee. Do not press it down with your hands.",
+      "needs": ["towel", "mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 10,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "bc074936-122a-574f-a30f-d08d637cb535",
+      "slug": "heel-slide",
+      "name": "Slide your heel to you",
+      "also": "Heel slide",
+      "description": "Lie on your back. Slide one heel slowly towards your buttock, so that the knee bends. Hold it, then slide back.",
+      "steps": [
+        "Lie on your back with your legs straight.",
+        "Slide one heel slowly towards your buttock.",
+        "Bend the knee as far as it feels good. Hold it.",
+        "Slide the heel back until the leg is straight."
+      ],
+      "feel": "Your knee bends. A light pull at the front is fine.",
+      "careful": "Slide slowly. Do not pull with your hands after an operation, unless your physiotherapist told you to.",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "3ea7a544-8d52-5c35-92b4-9150ffeab735",
+      "slug": "short-arc-quad",
+      "name": "Straighten your knee over a pillow",
+      "also": "Short arc quad",
+      "description": "Lie on your back with a firm pillow under your knee. Lift your foot until the knee is straight. The thigh stays on the pillow.",
+      "steps": [
+        "Lie on your back. Put a firm pillow or a thick roll under one knee.",
+        "Lift the foot until the knee is straight.",
+        "The back of the knee stays on the pillow. Hold it.",
+        "Lower the foot slowly."
+      ],
+      "feel": "The front of your thigh works.",
+      "careful": "Lower the foot slowly. Take the pillow away when you finish. After a knee operation, do not rest with a pillow under your knee.",
+      "needs": ["cushion", "mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "63053f00-9dab-5ac7-8a4a-71e6173a5c5a",
+      "slug": "straight-leg-raise",
+      "name": "Lift your straight leg",
+      "also": "Straight leg raise",
+      "description": "Lie on your back, one knee bent. Keep the other leg straight and lift it a little, not higher than the bent knee.",
+      "steps": [
+        "Lie on your back. Bend one knee. The other leg is straight.",
+        "Make the thigh hard and pull your toes to you.",
+        "Lift the straight leg a little, not higher than the other knee.",
+        "Hold it, then lower the leg slowly."
+      ],
+      "feel": "The front of your thigh and your hip work.",
+      "careful": "The knee stays straight. Your lower back stays on the floor.",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "2af12224-a064-5c9a-a537-de5a5d0a3c4f",
+      "slug": "assisted-knee-extension",
+      "name": "Straighten your knee with help",
+      "also": "Assisted knee extension, sitting",
+      "description": "Sit on the edge of a bed or a table. Put your good foot under the other ankle. The good leg lifts the sore leg, until the knee is as straight as it goes.",
+      "steps": [
+        "Sit on the edge of a bed. Both lower legs hang down.",
+        "Put your good foot under the ankle of the sore leg.",
+        "Lift the sore leg with your good leg, until the knee is as straight as it goes.",
+        "Hold it, then lower both legs slowly."
+      ],
+      "feel": "The sore knee gets straight without much work.",
+      "careful": "The good leg does the lifting. Do not swing.",
+      "needs": ["bed"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "a0edef47-45de-5f37-a943-9f7da919220f",
+      "slug": "assisted-knee-flexion",
+      "name": "Bend your knee with help",
+      "also": "Assisted knee flexion, sitting",
+      "description": "Sit on the edge of a bed or a table. Cross your good leg over the front of the sore leg. Push the sore leg gently back.",
+      "steps": [
+        "Sit on the edge of a bed. Both lower legs hang down.",
+        "Cross your good leg over the ankle of the sore leg.",
+        "Push the sore leg gently back, so that the knee bends more.",
+        "Hold it, then let go slowly."
+      ],
+      "feel": "The sore knee bends. You feel a light pull at the front.",
+      "careful": "Push slowly. A pull is fine, sharp pain is not.",
+      "needs": ["bed"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "dae0ce6a-9fd9-5e18-a824-1ccf00ae6969",
+      "slug": "seated-knee-extension",
+      "name": "Straighten your knee, sitting",
+      "also": "Long arc quad",
+      "description": "Sit tall on a chair. Lift one foot until the knee is straight. Hold it, then lower the foot slowly.",
+      "steps": [
+        "Sit well back on a chair. Your feet are on the floor.",
+        "Lift one foot slowly until the knee is straight.",
+        "Pull your toes to you. Hold it.",
+        "Lower the foot slowly."
+      ],
+      "feel": "The front of your thigh works.",
+      "careful": "The thigh stays on the chair. Do not swing the leg.",
+      "needs": ["chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "a4ac40c7-0187-5db7-aed1-cb0806a32ce5",
+      "slug": "mini-squat",
+      "name": "Small squat",
+      "also": "Mini squat",
+      "description": "Stand and hold the back of a chair. Bend your knees a little, as if you sit down. Then push up again.",
+      "steps": [
+        "Stand behind a firm chair and hold it. Your feet are apart, as wide as your hips.",
+        "Push your hips back and bend your knees a little.",
+        "Your heels stay on the floor. Your knees point over your toes. Hold it.",
+        "Push up again."
+      ],
+      "feel": "The front of your thighs and your buttocks work.",
+      "careful": "Go down only a little, and even less if your knees hurt. Do not let your knees move inwards.",
+      "needs": ["chair"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "14685430-0646-5ad6-a321-9ef0304d0369",
+      "slug": "sit-to-stand",
+      "name": "Stand up from a chair",
+      "also": "Sit to stand",
+      "description": "Sit at the front of a chair. Lean forward and stand up. Use your hands only if you need them. Then sit down slowly.",
+      "steps": [
+        "Sit at the front of a firm chair. Your feet are a little behind your knees.",
+        "Lean forward and stand up. Use your hands only if you need them.",
+        "Stand tall for a moment.",
+        "Feel the chair at the back of your legs. Then sit down slowly."
+      ],
+      "feel": "Your thighs and your buttocks work.",
+      "careful": "Put the chair against a wall. After a hip replacement, use a high chair with arms.",
+      "needs": ["chair"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 2,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "aed83c98-14df-566f-a14b-05be8e22dc87",
+      "slug": "step-up",
+      "name": "Step up",
+      "also": "Forward step-up",
+      "description": "Hold a rail or a wall. Put one foot on a low step. Push up with that leg, until you stand on the step. Then step down slowly.",
+      "steps": [
+        "Stand in front of a low step. Hold a rail or a wall.",
+        "Put one whole foot on the step.",
+        "Push up with that leg, until the knee is straight. Hold it.",
+        "Step down slowly with the other foot."
+      ],
+      "feel": "The front of your thigh and your buttock work.",
+      "careful": "Your knee points over your toes. Use a low step that cannot move, such as the first stair.",
+      "needs": ["step"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 2,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "903d50c5-0eb1-5bca-9d97-b8a3a5791b47",
+      "slug": "wall-sit",
+      "name": "Sit against the wall",
+      "also": "Wall squat",
+      "description": "Lean with your back on a wall, your feet one step in front of it. Slide down a little, as if you sit on a chair. Hold it.",
+      "steps": [
+        "Lean with your back on a wall. Your feet are one step in front of it.",
+        "Slide slowly down the wall. Bend your knees only as far as it feels good.",
+        "Hold it and keep breathing. Your knees are over your ankles.",
+        "Push up again slowly."
+      ],
+      "feel": "The front of your thighs works hard.",
+      "careful": "Do not go lower than a chair. Go less deep if your knees hurt.",
+      "needs": ["wall"],
+      "sided": false,
+      "suggested": {
+        "reps": 5,
+        "hold_seconds": 10,
+        "rest_seconds": 10,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "674d9c4b-e713-5f68-a2f2-20779dd7494c",
+      "slug": "hamstring-stretch",
+      "name": "Back of thigh stretch",
+      "also": "Hamstring stretch",
+      "description": "Lie on your back. Put a towel around one foot. Lift that leg with the knee almost straight, and pull it gently to you.",
+      "steps": [
+        "Lie on your back. Put a long towel around the sole of one foot. You may bend the other knee.",
+        "Lift that leg. The knee is almost straight.",
+        "Pull the towel gently, until you feel a stretch.",
+        "Hold it and breathe, then lower the leg."
+      ],
+      "feel": "A stretch at the back of your thigh.",
+      "careful": "Pull gently, without bouncing. Stop if your foot tingles, or if pain goes down your leg.",
+      "needs": ["towel", "mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "e19234ff-2581-5af0-a4b7-22823d159d94",
+      "slug": "standing-knee-bend",
+      "name": "Bend your knee, standing",
+      "also": "Hamstring curl",
+      "description": "Stand and hold a chair. Bend one knee and bring your heel towards your buttock. The knees stay side by side.",
+      "steps": [
+        "Stand behind a firm chair and hold it.",
+        "Bend one knee and lift the heel towards your buttock.",
+        "The thigh does not move forward. Hold it.",
+        "Lower the foot slowly."
+      ],
+      "feel": "The back of your thigh works.",
+      "careful": "Stand tall. Do not bend your body forward.",
+      "needs": ["chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "53a4d718-157a-5e61-9a13-8cb69dedcebd",
+      "slug": "thigh-stretch",
+      "name": "Front of thigh stretch",
+      "also": "Quadriceps stretch",
+      "description": "Stand and hold a chair or a wall. Bend one knee. Hold that ankle with your hand and pull the heel gently to your buttock.",
+      "steps": [
+        "Stand and hold a chair or a wall with one hand.",
+        "Bend one knee. Hold that ankle behind you with the hand of the same side.",
+        "Pull the heel gently to your buttock. The knees stay side by side.",
+        "Hold it and breathe. Then put the foot down slowly."
+      ],
+      "feel": "A stretch at the front of your thigh.",
+      "careful": "If you cannot reach your foot, put a towel around it. Do not bend your lower back.",
+      "needs": ["chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    }
+  ]
+}

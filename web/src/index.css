@@ -1,0 +1,617 @@
+@import "tailwindcss";
+
+/* Lexend was made to be easy to read, also for people who read slowly or in a second language. */
+@font-face {
+  font-family: "Lexend";
+  src: url("./fonts/lexend-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Anek Malayalam";
+  src: url("./fonts/anek-malayalam.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+  unicode-range: U+D00-D7F, U+200C-200D, U+25CC;
+}
+
+/* The design values. Only these colours, text sizes and corners exist: bg-card, text-soft, … */
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-ground: #07130f; /* the page */
+  --color-card: #0f211b;
+  --color-raised: #1a332a; /* the chosen one of several, round buttons */
+  --color-line: #ffffff17; /* the edge of cards and fields */
+  --color-strong: #4d6b60; /* edges that have to be seen */
+  --color-track: #ffffff1f; /* the empty part of a ring or bar */
+  --color-ink: #eff8f4; /* text */
+  --color-soft: #a7beb5; /* second text */
+  --color-faint: #7f978d; /* examples inside empty fields, days that are still to come */
+  /* What happens has a colour, everywhere: hold, relax, rest between two exercises. */
+  --color-green: #3ce9ad; /* also links and what is chosen */
+  --color-sky: #7fcbff;
+  --color-amber: #ffcb69;
+  --color-coral: #ff9c89; /* stop, delete, problems */
+  --color-violet: #c0b3ff; /* the coach cheers */
+  --color-go: #3ce9ad; /* the main button */
+  --color-go-top: #6df5c8;
+  --color-on-go: #03251a;
+  --color-on-white: #1f1f1f; /* Google's rule for its button */
+  --color-stage: #143831; /* behind the coach: a floor in the light of a lamp */
+  --color-stage-light: #21574d;
+  --color-stage-dark: #0c2420;
+
+  --spacing: 4px; /* not rem: with larger text the room should go to the words, not the gaps */
+
+  --text-*: initial; /* the biggest ones stop growing where a word would not fit any more */
+  --text-sm: 0.875rem; /* 14, small labels; nothing is smaller */
+  --text-tab: min(0.875rem, 4.4vw); /* four in a row, also with very large text */
+  --text-base: 1rem; /* 16 */
+  --text-lg: 1.125rem; /* 18, names and buttons */
+  --text-xl: min(1.3125rem, 7vw); /* 21, titles of sections */
+  --text-2xl: min(1.6875rem, 8.4vw); /* 27, titles */
+  --text-3xl: min(2.125rem, 9.6vw); /* 34, Hold and Relax */
+  --text-4xl: min(2.75rem, 11.5vw); /* 44, the first words of the app */
+  /* What to do now, and its seconds: to be read from across the room. Side by side they are as
+     large as the longest word in any language allows, with 5 % to spare: letters are not equally
+     wide on every phone. `session` has other sizes for a wide screen. */
+  --text-word: min(2.375rem, 8.6vw); /* 38: Hold, Relax, Other side */
+  --text-word-long: min(1.625rem, 5.7vw); /* Keep moving; in English there is room for more */
+  --text-count: clamp(80px, min(42vw - 46px, 17dvh), 150px);
+
+  --radius-*: initial;
+  --radius-card: 1.625rem;
+  --radius-stage: 25px; /* not rem: the seconds run around it */
+  --radius-field: 1.0625rem;
+  --radius-small: 0.75rem;
+  --radius-tick: 0.4375rem;
+  --radius-full: 9999px;
+
+  --shadow-*: initial;
+  --shadow-card: inset 0 1px 0 #ffffff0d, 0 18px 40px -28px #000000cc;
+  --shadow-go: inset 0 1px 0 #ffffff80, 0 14px 34px -14px #3ce9adb3;
+
+  --ease-*: initial;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-in: enter 0.5s var(--ease-out) backwards;
+  --animate-pop: pop 0.6s var(--ease-out) backwards;
+  --animate-rise: rise 0.6s var(--ease-out) 0.15s backwards;
+  --animate-wave: wave 0.9s ease-in-out 0.5s 5;
+  --animate-blink: blink 2.6s 1.2s 3;
+
+  --font-sans: "Lexend", "Anek Malayalam", system-ui, sans-serif;
+}
+
+/* By day the same idea: paper instead of night. src/theme.ts sets this. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-ground: #f1f7f4;
+  --color-card: #ffffff;
+  --color-raised: #e0ede7;
+  --color-line: #0b211a1a;
+  --color-strong: #7d978c;
+  --color-track: #0b211a1f;
+  --color-ink: #0b211a;
+  --color-soft: #486058;
+  --color-faint: #5f766d;
+  --color-green: #00704d;
+  --color-sky: #0b62a0;
+  --color-amber: #855400;
+  --color-coral: #b8351f;
+  --color-violet: #5a45c4;
+  --color-go: #25d39b;
+  --color-go-top: #5be8bb;
+  --color-stage: #d3ebe0;
+  --color-stage-light: #eefaf4;
+  --color-stage-dark: #bcdccd;
+  /* The glow behind a session: the dark colours of the words would make it muddy. */
+  --glow-green: #5fe6b8;
+  --glow-sky: #8accff;
+  --glow-amber: #ffd98a;
+  --glow-violet: #cabfff;
+  --glow: 62%;
+  --shadow-card: 0 1px 2px #0b211a0f, 0 18px 40px -30px #0b211a66;
+  --shadow-go: inset 0 1px 0 #ffffff99, 0 14px 30px -16px #0f9f6fb3;
+}
+
+@utility word-long {
+  font-size: var(--text-word-long);
+  &:lang(en) {
+    font-size: calc(var(--text-word-long) * 1.2);
+  }
+}
+
+/* Three digits. Worked out here and not above, or the sizes of `session` would not reach it. */
+@utility count-long {
+  font-size: calc(var(--text-count) * 0.68);
+}
+
+/* Sticky buttons only where they leave room: not on a phone held sideways or with very large text. */
+@custom-variant roomy (@media (min-height: 30rem));
+@custom-variant tall (@media (min-height: 46rem));
+@custom-variant short (@media (max-height: 37rem));
+@custom-variant tiny (@media (max-height: 29.99rem));
+/* A tablet held upright. */
+@custom-variant tablet (
+  @media (min-width: 40rem) and (min-height: 50rem) and (orientation: portrait)
+);
+/* A phone held sideways, or a low window: wider than high, and not a computer. */
+@custom-variant sideways {
+  @media (max-height: 29.99rem) and (orientation: landscape),
+    (max-width: 61.99rem) and (max-height: 40rem) and (orientation: landscape) {
+    @slot;
+  }
+}
+/* A phone held sideways with the bars of its browser: only 280 to 360 are left. After `sideways`, or
+   that would win. */
+@custom-variant low (@media (max-height: 23rem) and (orientation: landscape));
+/* Low in either way, as a small phone with the bars of its browser. No room for the row of pictures. */
+@custom-variant bare {
+  @media (max-height: 23rem) and (orientation: landscape),
+    (max-height: 29.99rem) and (orientation: portrait) {
+    @slot;
+  }
+}
+/* A computer or a tablet held sideways: the tabs become a bar at the side, wide only from `broad` on. */
+@custom-variant desk (@media (min-width: 62rem) and (min-height: 30rem));
+/* Everything smaller: desk turned around. */
+@custom-variant pocket {
+  @media (max-width: 61.99rem), (max-height: 29.99rem) {
+    @slot;
+  }
+}
+@custom-variant broad (@media (min-width: 84rem) and (min-height: 30rem));
+
+:root {
+  --nav: calc(66px + env(safe-area-inset-bottom)); /* height of the four places */
+  --tabs: var(--nav); /* all that stays at the bottom, see `waits` */
+  --side: 0px; /* width of the side bar */
+  --face: 56px; /* so wide is Jessie, in the bar */
+}
+
+@media (min-width: 62rem) and (min-height: 30rem) {
+  :root {
+    --nav: 0px;
+    --side: 104px;
+    --face: 82px;
+  }
+}
+
+@media (min-width: 84rem) and (min-height: 30rem) {
+  :root {
+    --side: 256px;
+    --face: 62px;
+  }
+}
+
+/* Touch areas: at least h-12 (48). Main button min-h-15 (60), second button min-h-13.5 (54). */
+
+@utility surface {
+  border-radius: var(--radius-card);
+  background: var(--color-card);
+  box-shadow: var(--shadow-card);
+  outline: 1px solid var(--color-line);
+  outline-offset: -1px;
+}
+
+@utility stage {
+  background: radial-gradient(
+    ellipse 75% 70% at 50% 42%,
+    var(--color-stage-light) 0%,
+    var(--color-stage) 55%,
+    var(--color-stage-dark) 100%
+  );
+}
+
+/* The edge of light around the coach, one piece for each second. */
+@utility seconds {
+  --thick: 6px;
+  position: absolute;
+  inset: calc(var(--thick) / 2);
+  width: calc(100% - var(--thick));
+  height: calc(100% - var(--thick));
+  overflow: visible;
+  fill: none;
+  stroke-width: var(--thick);
+  @variant desk {
+    --thick: 9px;
+  }
+}
+
+/* A session waits: the bar that leads back to it lies above the four places. */
+@utility waits {
+  @variant roomy {
+    --tabs: calc(var(--nav) + 76px);
+  }
+}
+
+/*
+ * The frame of a session and of Home. Both fill the screen exactly, and no button has to be scrolled
+ * to. The round buttons have the same size and, on an upright screen, the same place in both, so the
+ * large one never moves: Start, Pause, Continue.
+ */
+@utility player {
+  display: grid;
+  width: 100%;
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: var(--above) var(--beside) var(--below);
+  --above: max(12px, env(safe-area-inset-top));
+  --beside: 20px;
+  --below: 8px;
+  --gap: 12px;
+  --least: 104px; /* of the coach, while there is much to read */
+  --key: 80px; /* of the button in the middle, and of the two beside it */
+  --key-beside: 60px;
+  row-gap: var(--gap);
+  @variant short {
+    --gap: 8px;
+    --least: 92px;
+    --key: 64px;
+    --key-beside: 52px;
+  }
+  @variant tiny {
+    --least: 76px;
+    /* A small iPhone that is set to large text. */
+    @media (orientation: portrait) {
+      --above: max(8px, env(safe-area-inset-top));
+      --beside: 16px;
+      --below: 4px;
+      --gap: 6px;
+    }
+  }
+  @variant sideways {
+    --beside: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+    max-width: 64rem;
+    column-gap: 20px;
+  }
+  @variant low {
+    --above: 8px;
+    --gap: 6px;
+    --key: 56px;
+    --key-beside: 48px;
+  }
+  @variant desk {
+    --above: clamp(16px, 4dvh, 40px);
+    --below: clamp(16px, 4dvh, 40px);
+    --beside: 40px;
+    max-width: 82rem;
+    column-gap: 56px;
+  }
+  @variant tablet {
+    --above: 24px;
+    --below: 24px;
+    --beside: 24px;
+    --gap: 20px;
+    max-width: 52rem;
+  }
+}
+
+/* The words take what they need, and the coach gets all the rest: above them on a phone, beside them
+   where it is wide. The foot is as high as the four places on Home. */
+@utility session {
+  height: 100dvh;
+  --now: 96px; /* of the word and the number: always the same, or the coach would jump */
+  /* Only the coach and the words give way. */
+  grid-template:
+    "head" max-content
+    "stage" minmax(var(--least), 1fr)
+    "now" max-content
+    "words" minmax(0, auto)
+    "keys" max-content
+    "foot" max(34px, var(--nav) - var(--gap)) / minmax(0, 1fr);
+  @variant tall {
+    --now: 112px;
+  }
+  @variant short {
+    --now: 84px;
+  }
+  @variant sideways {
+    --now: 84px;
+    --text-word: min(2rem, 4.4vw);
+    --text-word-long: min(1.5rem, 3vw);
+    grid-template:
+      "stage foot" max-content
+      "stage head" max-content
+      "stage now" max-content
+      "stage words" minmax(0, 1fr)
+      "stage keys" max-content / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  @variant low {
+    --now: 72px;
+    --text-count: 76px;
+  }
+  @variant desk {
+    --now: 20dvh;
+    --text-word: min(44px, 3.25vw);
+    --text-word-long: min(29px, 2.2vw);
+    --text-count: min(12.5vw, 24dvh, 176px);
+    --text-4xl: min(2.75rem, 5.5dvh); /* the name: a laptop's window is often low */
+    grid-template:
+      "stage foot" max-content
+      "stage head" max-content
+      "stage now" max-content
+      "stage words" minmax(0, 1fr)
+      "stage keys" max-content / minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  @variant tablet {
+    --now: 160px;
+    --text-word: 52px;
+    --text-word-long: 34px;
+    --text-count: 190px;
+    grid-template:
+      "head" max-content
+      "stage" minmax(var(--least), 1fr)
+      "now" max-content
+      "words" minmax(0, auto)
+      "keys" max-content
+      "foot" max(34px, var(--nav) - var(--gap)) / minmax(0, 1fr);
+  }
+}
+
+/* The first page: nothing to scroll, and the coach gets all the room that is left. */
+@utility first {
+  height: 100dvh;
+  --least: 76px;
+  --below: max(12px, env(safe-area-inset-bottom));
+  grid-template:
+    "top" max-content
+    "stage" minmax(var(--least), 1fr)
+    "ways" max-content / minmax(0, 1fr);
+  @variant sideways {
+    grid-template:
+      "stage top" max-content
+      "stage ways" minmax(max-content, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  @variant desk {
+    --text-count: min(88px, 13dvh);
+    grid-template:
+      "top top" max-content
+      "stage ways" minmax(0, 1fr) / minmax(0, 1.2fr) minmax(0, 1fr);
+  }
+}
+
+/* On a phone the plan is a row of small pictures, on a computer a list that scrolls on its own. */
+@utility home {
+  height: calc(100dvh - var(--nav));
+  --least: 84px; /* on the folded phones there is a lot in little width */
+  /* The coach gives way first, then what there is to read. */
+  grid-template:
+    "head" max-content
+    "stage" minmax(var(--least), 1fr)
+    "now" minmax(0, auto)
+    "plan" max-content
+    "keys" max-content / minmax(0, 1fr);
+  @variant short {
+    --least: 76px;
+  }
+  @variant sideways {
+    grid-template:
+      "stage head" max-content
+      "stage now" minmax(0, 1fr)
+      "stage plan" max-content
+      "stage keys" max-content / minmax(0, 1fr) minmax(0, 1fr);
+  }
+  @variant desk {
+    grid-template:
+      "stage head" max-content
+      "stage now" max-content
+      "stage plan" minmax(0, 1fr)
+      "stage keys" max-content / minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+
+/* Jessie and her card over the page: at the bottom of a phone, above its keyboard, and beside the bar of
+   a computer. */
+@utility jessie {
+  --below: calc(max(env(safe-area-inset-bottom), var(--covered, 0px)) + 0.625rem);
+  display: flex;
+  flex-direction: column;
+  width: min(100% - 1.25rem, 26rem);
+  max-width: none;
+  max-height: calc(100dvh - var(--below) - 0.625rem);
+  margin: auto auto var(--below);
+  overflow: visible;
+  color: var(--color-ink);
+  background: none;
+  animation: var(--animate-in);
+  &::backdrop {
+    background: #0000008c;
+  }
+  @variant desk {
+    margin: auto auto 1.5rem calc(var(--side) + 1rem);
+  }
+}
+
+/* On the smallest screens long words scroll. Then their last line fades away between them and the
+   buttons, so that people see that there is more. */
+@utility fades {
+  scrollbar-width: none;
+  padding-bottom: var(--gap);
+  margin-bottom: calc(-1 * var(--gap));
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.6 * var(--gap)), transparent);
+}
+
+/* Hidden, but still there for scrolling with a finger or a wheel. */
+@utility no-bar {
+  scrollbar-width: none;
+}
+
+/* A row that goes on to the right fades away there, and a list that goes on below. */
+@utility fades-right {
+  mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+}
+@utility fades-down {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 20px), transparent);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-padding-bottom: 10rem;
+    background: var(--color-ground);
+    color: var(--color-ink);
+    overflow-wrap: break-word;
+    text-wrap: pretty; /* no word alone on the last line */
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* A soft light from above, as in the first version. It stands still while the page scrolls. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(
+        ellipse 60rem 26rem at calc(50% + var(--side) / 2) -8rem,
+        color-mix(in srgb, var(--color-go) 17%, transparent),
+        transparent 72%
+      ),
+      radial-gradient(
+        ellipse 44rem 30rem at 100% 108%,
+        color-mix(in srgb, var(--color-sky) 9%, transparent),
+        transparent 70%
+      );
+    pointer-events: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  strong {
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: var(--text-2xl);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    line-height: 1.16;
+  }
+
+  h2 {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1.25;
+  }
+
+  /* Malayalam letters are taller and need more room between the lines. */
+  :lang(ml) :is(h1, h2, h3) {
+    letter-spacing: 0;
+    line-height: 1.32;
+  }
+
+  button,
+  a,
+  label {
+    touch-action: manipulation; /* no waiting for a double tap */
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: var(--color-go);
+    color: var(--color-on-go);
+  }
+}
+
+/* Where the keyboard is. In no layer, or every button with a line of its own would hide it. The titles
+   have the focus only for screen readers. */
+:focus-visible:not([tabindex="-1"]) {
+  outline: 3px solid var(--color-green);
+  outline-offset: 3px;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* Jessie's arm turns at the elbow, and for a moment her shut eyes lie over the open ones. */
+@keyframes wave {
+  30% {
+    transform: rotate(5deg);
+  }
+  75% {
+    transform: rotate(-13deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  7%,
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+}
+
+/* The first thing to see on a slow line: index.html has it, until the app is there. */
+.opening {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: -0.022em;
+}
+
+/* color-mix came with the oldest browsers that can run the app (Chrome 111, iOS 16.4). */
+.old-browser {
+  padding: 1.5rem;
+  color: #eff8f4;
+  background: #07130f;
+}
+
+@supports (color: color-mix(in srgb, red, blue)) {
+  .old-browser {
+    display: none;
+  }
+}
+
+/* Outside the layers, so that it wins over every class. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms;
+    animation-delay: 0s;
+    transition: none;
+  }
+}
+
+/* High contrast on Windows would hide what is chosen. The app's own colours have enough contrast. */
+@media (forced-colors: active) {
+  html {
+    forced-color-adjust: none;
+  }
+}

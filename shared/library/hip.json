@@ -1,0 +1,236 @@
+{
+  "body_part": "hip",
+  "workouts": [
+    {
+      "id": "ff02d706-2d2c-58c7-9e05-3993481cc50a",
+      "slug": "clamshell",
+      "name": "Clamshell",
+      "also": "Side-lying hip rotation",
+      "description": "Lie on your side with your knees bent and your feet together. Lift the upper knee, like a shell that opens. Your feet stay together.",
+      "steps": [
+        "Lie on your side. Bend your hips and knees. One leg lies on the other.",
+        "Keep your feet together.",
+        "Lift the upper knee as high as you can. Your hips do not roll back.",
+        "Hold it, then lower the knee slowly."
+      ],
+      "feel": "The side of your buttock works.",
+      "careful": "Not in the first weeks after a hip replacement, unless your physiotherapist says yes.",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "8a52c781-09f4-5878-babf-2e03e6b5084d",
+      "slug": "side-lying-leg-raise",
+      "name": "Lift your leg, lying on your side",
+      "also": "Side-lying leg raise",
+      "description": "Lie on your side with the top leg straight. Lift that leg slowly, but not very high. The toes point to the front.",
+      "steps": [
+        "Lie on your side. Bend the bottom leg. The top leg is straight.",
+        "Lift the top leg slowly. The toes point to the front.",
+        "Hold it. Your body does not roll back.",
+        "Lower the leg slowly."
+      ],
+      "feel": "The side of your hip works.",
+      "careful": "Do not lift the leg very high. About the width of your shoulders is enough. After an operation, lie only on your good side.",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "5f8610b4-f438-541e-9228-d01a6f77264b",
+      "slug": "standing-side-leg",
+      "name": "Leg to the side, standing",
+      "also": "Standing hip abduction",
+      "description": "Stand tall and hold a chair. Lift one straight leg slowly out to the side. Your body stays upright.",
+      "steps": [
+        "Stand behind a firm chair and hold it.",
+        "Lift one straight leg slowly out to the side.",
+        "The toes point to the front. Your body does not lean over.",
+        "Hold it, then lower the leg slowly."
+      ],
+      "feel": "The side of your hip works.",
+      "careful": "A small lift is enough. Hold the chair well.",
+      "needs": ["chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "00f32805-d549-5e02-a97c-f39966aa30d9",
+      "slug": "standing-back-leg",
+      "name": "Leg back, standing",
+      "also": "Standing hip extension",
+      "description": "Stand tall and hold a chair. Move one straight leg slowly back. Do not bend your body forward.",
+      "steps": [
+        "Stand behind a firm chair and hold it.",
+        "Move one straight leg slowly back.",
+        "Squeeze your buttock. Your body stays upright.",
+        "Hold it, then bring the leg back."
+      ],
+      "feel": "Your buttock works.",
+      "careful": "A small movement is enough. Do not bend your lower back.",
+      "needs": ["chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "49614ddf-9542-5882-9fe6-ebcf4d088304",
+      "slug": "hip-flexor-stretch",
+      "name": "Kneeling hip stretch",
+      "also": "Hip flexor stretch",
+      "description": "Kneel on one knee, with the other foot in front of you. Move your hips slowly forward, until you feel a stretch.",
+      "steps": [
+        "Kneel on one knee. The other foot stands in front of you.",
+        "Keep your body upright and pull your belly in.",
+        "Move your hips slowly forward.",
+        "Hold it and breathe, then come back."
+      ],
+      "feel": "A stretch at the front of the hip of the kneeling leg.",
+      "careful": "Put a pillow under your knee. Hold a chair if you feel unsteady. After a hip or knee replacement, ask first.",
+      "needs": ["cushion"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "0a3a958f-ab4e-50db-b2aa-017bf3eeaa1d",
+      "slug": "figure-four",
+      "name": "Figure 4 stretch",
+      "also": "Buttock stretch (piriformis)",
+      "description": "Lie on your back with your knees bent. Lay one ankle over the other knee. Pull the other leg gently to your chest.",
+      "steps": [
+        "Lie on your back with your knees bent.",
+        "Lay one ankle over the other knee.",
+        "Take the other leg behind the thigh and pull it gently to you.",
+        "Hold it and breathe, then let go."
+      ],
+      "feel": "A stretch deep in your buttock, on the side of the crossed leg.",
+      "careful": "Not after a hip replacement, unless your physiotherapist says yes.",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "4f728103-5826-589d-a183-3e88b1ed967c",
+      "slug": "buttock-squeeze",
+      "name": "Squeeze your buttocks",
+      "also": "Glute set",
+      "description": "Lie on your back with your legs straight. Squeeze your buttocks together. Hold it and keep breathing, then let go.",
+      "steps": [
+        "Lie on your back with your legs straight.",
+        "Squeeze your buttocks together.",
+        "Hold it and keep breathing.",
+        "Let go slowly."
+      ],
+      "feel": "Your buttocks work.",
+      "careful": "Do not hold your breath. You can also do this one while sitting.",
+      "needs": ["mat"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "44d7ac26-8303-547d-a788-a97f015cbfad",
+      "slug": "butterfly",
+      "name": "Butterfly stretch",
+      "also": "Inner thigh stretch",
+      "description": "Sit on the floor. Put the soles of your feet together and let your knees sink to the sides.",
+      "steps": [
+        "Sit tall on the floor. Put the soles of your feet together.",
+        "Hold your feet with your hands.",
+        "Let your knees sink slowly to the sides.",
+        "Hold it and breathe."
+      ],
+      "feel": "A stretch on the inside of your thighs.",
+      "careful": "Do not push your knees down. Not after a hip replacement, unless your physiotherapist says yes.",
+      "needs": ["mat"],
+      "sided": false,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "c50c83d4-20dc-56ec-a065-9a4aface07d3",
+      "slug": "seated-march",
+      "name": "March while sitting",
+      "also": "Seated hip flexion",
+      "description": "Sit tall on a chair. Lift one knee, lower it, then lift the other one. Go on like walking.",
+      "steps": [
+        "Sit tall on a firm chair. Do not lean back.",
+        "Lift one knee a little.",
+        "Lower it slowly, and lift the other knee.",
+        "Go on in a calm rhythm."
+      ],
+      "feel": "The front of your hips and your thighs work.",
+      "careful": "Hold the seat if you need to. Lift only as high as it feels good. After a hip replacement, keep your knee lower than your hip.",
+      "needs": ["chair"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "0f4feac0-70a4-545a-9241-cb6f42a9013f",
+      "slug": "prone-leg-raise",
+      "name": "Lift your leg, lying on your front",
+      "also": "Prone leg raise",
+      "description": "Lie on your front with straight legs. Squeeze your buttock and lift one straight leg a little. Your hips stay on the floor.",
+      "steps": [
+        "Lie on your front. Your forehead rests on your hands.",
+        "Squeeze your buttock.",
+        "Lift one straight leg a little off the floor.",
+        "Hold it, then lower the leg slowly."
+      ],
+      "feel": "Your buttock and the back of your thigh work.",
+      "careful": "A small lift is enough. A pillow under your belly is good for your back. Do not do this exercise while your back is sore.",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    }
+  ]
+}

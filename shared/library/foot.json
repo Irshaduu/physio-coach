@@ -1,0 +1,285 @@
+{
+  "body_part": "foot",
+  "workouts": [
+    {
+      "id": "122f5359-569e-55ab-9004-543cec4d5beb",
+      "slug": "ankle-pump",
+      "name": "Move your feet up and down",
+      "also": "Ankle pumps",
+      "description": "Lie or sit with your legs straight. Pull your toes up to you, then push them away. Go on in a calm rhythm.",
+      "steps": [
+        "Lie on your back or sit, with your legs straight.",
+        "Pull your toes up towards you.",
+        "Push them away, as if you press a pedal.",
+        "Go on in a calm rhythm."
+      ],
+      "feel": "Your lower legs work like a pump. This helps the blood to flow.",
+      "careful": "If one calf is swollen and sore, do not start. See a doctor the same day. If your chest hurts or breathing is hard, call an ambulance.",
+      "needs": ["mat"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "1fcd6981-0657-51aa-9140-4cd4b3d6212f",
+      "slug": "ankle-circles",
+      "name": "Ankle circles",
+      "also": "Ankle rotation",
+      "description": "Sit on a chair and lift one foot a little. Make slow circles with your foot, as large as you can. Then change the direction.",
+      "steps": [
+        "Sit on a chair and lift one foot a little.",
+        "Make slow circles with your foot.",
+        "Only the foot moves, not the leg.",
+        "After half of the time, circle the other way."
+      ],
+      "feel": "Your ankle gets loose.",
+      "careful": "Move slowly. It may click a little, but it must not hurt.",
+      "needs": ["chair"],
+      "sided": true,
+      "moves": "round",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "9edefad8-0da4-529a-a785-a35c21556fcd",
+      "slug": "calf-stretch",
+      "name": "Calf stretch at the wall",
+      "also": "Gastrocnemius stretch",
+      "description": "Put your hands on a wall and one leg behind you, with a straight knee. Lean forward. The back heel stays on the floor.",
+      "steps": [
+        "Stand in front of a wall and put your hands on it.",
+        "Put one leg back. That knee is straight.",
+        "Bend the front knee and lean to the wall. The back heel stays on the floor.",
+        "Hold it and breathe."
+      ],
+      "feel": "A stretch in the calf of the back leg.",
+      "careful": "The toes of the back foot point straight ahead. It must not hurt at the back of the heel.",
+      "needs": ["wall"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "873f6170-df5e-5bec-ae5a-d657d267ee8a",
+      "slug": "calf-stretch-bent",
+      "name": "Calf stretch, knee bent",
+      "also": "Soleus stretch",
+      "description": "Put your hands on a wall and one foot half a step behind you. Bend both knees slowly. The back heel stays on the floor.",
+      "steps": [
+        "Stand in front of a wall and put your hands on it.",
+        "Put one foot back, only half a step.",
+        "Bend both knees slowly. The back heel stays on the floor.",
+        "Hold it and breathe."
+      ],
+      "feel": "A stretch low in your calf, near the heel.",
+      "careful": "Go slowly. The back heel must not lift up.",
+      "needs": ["wall"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "8f36b6d8-82f5-562a-9f27-031c64f556de",
+      "slug": "towel-calf-stretch",
+      "name": "Calf stretch with a towel",
+      "also": "Seated calf stretch",
+      "description": "Sit on the floor with one leg straight. Put a towel around your foot. Pull your toes gently towards you.",
+      "steps": [
+        "Sit on the floor or on a bed, one leg straight.",
+        "Put a towel around the ball of that foot.",
+        "Pull the towel gently towards you. The knee stays straight.",
+        "Hold it and breathe."
+      ],
+      "feel": "A stretch in your calf.",
+      "careful": "Sit tall. Do not pull with your back.",
+      "needs": ["towel", "mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "ebb4aaa3-3464-5640-8cfb-eaba3a17a175",
+      "slug": "heel-raise",
+      "name": "Stand on your toes",
+      "also": "Heel raise (calf raise)",
+      "description": "Stand and hold a chair. Lift both heels and stand on your toes. Then lower your heels slowly.",
+      "steps": [
+        "Stand behind a firm chair and hold it.",
+        "Lift both heels, until you stand on your toes.",
+        "Hold it for a moment.",
+        "Lower your heels slowly."
+      ],
+      "feel": "Your calves work.",
+      "careful": "Lower your heels slowly, do not drop them.",
+      "needs": ["chair"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "114d28c5-8834-5ae5-90f7-932c48463573",
+      "slug": "heel-drop",
+      "name": "Lower your heels from a step",
+      "also": "Eccentric heel drop",
+      "description": "Hold a rail. Stand on a step with the front half of your feet. Go up on your toes. Then lower your heels slowly, a little below the step.",
+      "steps": [
+        "Stand on a step with the front half of your feet. Hold a rail.",
+        "Go up on your toes.",
+        "Lower your heels slowly, a little below the step, while the voice counts.",
+        "Come up again with the help of your hands."
+      ],
+      "feel": "Your calves work and stretch.",
+      "careful": "Always hold on. Let a physiotherapist show it to you first. Do not do it if the pain is low, right at the heel bone.",
+      "needs": ["step"],
+      "sided": false,
+      "moves": "slow",
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "a6db08c6-43fa-552e-9e9f-db71a1733499",
+      "slug": "toe-raise",
+      "name": "Lift your toes",
+      "also": "Toe raise",
+      "description": "Sit on a chair with both feet flat. Lift your toes and the front of your feet. Your heels stay on the floor.",
+      "steps": [
+        "Sit tall on a chair. Both feet are flat on the floor.",
+        "Lift the front of your feet as high as you can.",
+        "Your heels stay on the floor. Hold it.",
+        "Lower your feet slowly."
+      ],
+      "feel": "The front of your lower legs works.",
+      "careful": "Later you can do it standing, with your hands on a chair.",
+      "needs": ["chair"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "5d35cf61-aeb6-53f3-88ad-40f342268d81",
+      "slug": "towel-curl",
+      "name": "Pull a towel with your toes",
+      "also": "Towel curl",
+      "description": "Sit on a chair with one foot on a towel. Curl your toes and pull the towel towards you. Then open your toes.",
+      "steps": [
+        "Sit on a chair. Put a small towel on the floor under one foot.",
+        "Curl your toes and pull the towel towards you.",
+        "Your heel stays on the floor. Hold it.",
+        "Open your toes again."
+      ],
+      "feel": "The small muscles in the sole of your foot work.",
+      "careful": "You may get a cramp. Then stop and stretch your toes.",
+      "needs": ["towel", "chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "08e25160-b770-5b88-93c0-2e08dfe665b8",
+      "slug": "foot-roll",
+      "name": "Roll your foot on a ball",
+      "also": "Plantar fascia release (sole massage)",
+      "description": "Sit on a chair with one foot on a small ball or a plastic bottle. Roll it slowly forward and back under your foot.",
+      "steps": [
+        "Sit on a chair. Put one foot on a small ball or a plastic bottle.",
+        "Press down a little.",
+        "Roll it slowly from the heel to the toes and back.",
+        "Go on slowly."
+      ],
+      "feel": "A soft massage under your foot.",
+      "careful": "Do not stand on the ball. If you have diabetes or a numb foot, ask first.",
+      "needs": ["ball", "chair"],
+      "sided": true,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "ac2d5e38-2c64-576c-857d-1a1f1520b42e",
+      "slug": "sole-stretch",
+      "name": "Stretch the sole of your foot",
+      "also": "Plantar fascia stretch",
+      "description": "Sit and lay one foot over your other knee. Pull your toes back towards your shin with your hand.",
+      "steps": [
+        "Sit on a chair. Lay one foot over your other knee.",
+        "Take your toes with your hand.",
+        "Pull them gently back, towards your shin.",
+        "Hold it, then let go."
+      ],
+      "feel": "A stretch under your foot, near the heel.",
+      "careful": "This one is good before your first steps in the morning. Not after a hip or knee replacement, unless your physiotherapist says yes.",
+      "needs": ["chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 10,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "e48e6895-4309-5074-9e86-030749cc6380",
+      "slug": "band-foot-push",
+      "name": "Push your foot against a band",
+      "also": "Ankle plantar flexion with a band",
+      "description": "Sit with one leg straight and a band around your foot. Push your foot away from you, as if you press a pedal.",
+      "steps": [
+        "Sit on the floor, one leg straight. Put a band around the ball of that foot.",
+        "Hold both ends with your hands.",
+        "Push the foot away from you against the band. Hold it.",
+        "Let it come back slowly."
+      ],
+      "feel": "Your calf works.",
+      "careful": "Hold the band well, so that it does not slip off.",
+      "needs": ["band", "mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    }
+  ]
+}

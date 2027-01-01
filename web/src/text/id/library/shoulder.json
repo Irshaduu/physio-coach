@@ -1,0 +1,146 @@
+{
+  "pendulum": {
+    "name": "Ayunkan lengan",
+    "description": "Membungkuk dan bertumpulah di meja dengan lengan yang sehat. Biarkan lengan yang nyeri menggantung lemas. Gerakkan badan sedikit, sehingga lengan berayun seperti bandul jam.",
+    "steps": [
+      "Berdiri di samping meja. Bertumpulah dengan lengan yang sehat.",
+      "Membungkuk. Biarkan lengan yang nyeri menggantung lemas.",
+      "Gerakkan badan sedikit, sehingga lengan berayun ke depan dan ke belakang.",
+      "Lengan tetap lemas. Ayunannya kecil saja."
+    ],
+    "feel": "Bahu terasa ringan dan rileks.",
+    "careful": "Setelah operasi, tanyakan dulu kepada dokter kapan Anda boleh mulai. Jangan mengangkat lengan dengan tenaganya sendiri."
+  },
+  "shoulder-rolls": {
+    "name": "Putar bahu",
+    "description": "Duduk atau berdiri tegak. Putar kedua bahu perlahan: ke atas, ke belakang, lalu ke bawah.",
+    "steps": [
+      "Duduk atau berdiri tegak. Biarkan lengan menggantung.",
+      "Angkat bahu ke arah telinga.",
+      "Putar ke belakang, lalu ke bawah.",
+      "Teruskan perlahan, dengan putaran yang besar."
+    ],
+    "feel": "Otot di antara leher dan bahu menjadi hangat dan rileks.",
+    "careful": "Putar bahu dengan pelan dan lembut."
+  },
+  "wall-climb": {
+    "name": "Jari merambat di dinding",
+    "description": "Berdiri di depan dinding. Rambatkan jari-jari ke atas di dinding, setinggi yang terasa nyaman. Tahan di sana, lalu rambatkan turun lagi.",
+    "steps": [
+      "Berdiri dekat dinding. Letakkan jari-jari di dinding, setinggi perut.",
+      "Rambatkan jari-jari perlahan ke atas.",
+      "Berhenti saat mulai terasa kencang. Tahan.",
+      "Rambatkan jari-jari turun lagi."
+    ],
+    "feel": "Regangan di bahu dan di bawah lengan.",
+    "careful": "Jangan mengangkat bahu ke arah telinga. Tarikan ringan tidak apa-apa, tetapi jangan sampai terasa nyeri tajam."
+  },
+  "stick-lift": {
+    "name": "Angkat tongkat ke atas kepala",
+    "description": "Berbaring telentang dan pegang tongkat dengan kedua tangan. Angkat ke atas dan ke belakang melewati kepala. Lengan yang sehat membantu lengan yang nyeri.",
+    "steps": [
+      "Berbaring telentang dengan lutut ditekuk.",
+      "Pegang tongkat, misalnya gagang sapu, dengan kedua tangan.",
+      "Angkat dengan lengan lurus, ke atas dan ke belakang melewati kepala.",
+      "Tahan, lalu kembalikan perlahan dengan cara yang sama."
+    ],
+    "feel": "Regangan di bahu.",
+    "careful": "Biarkan lengan yang sehat yang lebih banyak bekerja. Jangan sampai punggung bawah terangkat."
+  },
+  "stick-side-push": {
+    "name": "Dorong lengan ke samping dengan tongkat",
+    "description": "Berbaring telentang, siku ditekuk dan menempel di sisi badan. Pegang tongkat. Dorong dengan lengan yang sehat, sehingga tangan yang lain bergerak ke luar.",
+    "steps": [
+      "Berbaring telentang. Tekuk siku dan tempelkan di sisi badan.",
+      "Pegang tongkat dengan kedua tangan.",
+      "Dorong tongkat ke samping dengan lengan yang sehat.",
+      "Tangan yang lain bergerak ke luar. Tahan, lalu kembali."
+    ],
+    "feel": "Regangan di depan bahu.",
+    "careful": "Siku tetap di sisi badan. Setelah operasi, tanyakan dulu kepada dokter seberapa jauh Anda boleh bergerak."
+  },
+  "band-pull-apart": {
+    "name": "Rentangkan karet",
+    "description": "Siku ditekuk dan menempel di sisi badan. Pegang karet latihan dengan kedua tangan. Putar kedua tangan ke luar dan rentangkan karetnya.",
+    "steps": [
+      "Berdiri tegak. Tekuk siku dan tempelkan di sisi badan.",
+      "Pegang karet dengan kedua tangan, telapak tangan ke atas.",
+      "Putar tangan ke luar. Siku tetap di tempatnya.",
+      "Tahan, lalu kembali perlahan."
+    ],
+    "feel": "Otot di bagian belakang bahu bekerja.",
+    "careful": "Jangan menekuk pergelangan tangan. Mulailah dengan karet yang ringan."
+  },
+  "band-pull-in": {
+    "name": "Tarik karet ke perut",
+    "description": "Ikat karet latihan di gagang pintu yang tertutup di samping Anda. Pegang dengan tangan yang dekat dengan pintu. Sikunya ditekuk dan menempel di sisi badan. Tarik tangan ke arah perut.",
+    "steps": [
+      "Ikat karet di gagang pintu yang tertutup.",
+      "Berdiri menyamping ke pintu. Pegang karet dengan tangan yang dekat dengan pintu. Tekuk siku itu dan tempelkan di sisi badan.",
+      "Tarik tangan ke arah perut.",
+      "Tahan. Lalu kembalikan tangan perlahan. Jangan lepaskan karetnya."
+    ],
+    "feel": "Otot di bagian depan bahu dan dada bekerja.",
+    "careful": "Pastikan karet terikat kuat dan pintu tidak bisa terbuka. Siku tetap di sisi badan."
+  },
+  "cross-body-stretch": {
+    "name": "Lengan menyilang di dada",
+    "description": "Silangkan satu lengan di depan dada. Pegang di antara siku dan bahu dengan tangan yang lain, lalu tarik dengan lembut ke arah Anda.",
+    "steps": [
+      "Berdiri atau duduk tegak.",
+      "Silangkan satu lengan di depan dada.",
+      "Pegang di antara siku dan bahu dengan tangan yang lain. Tarik dengan lembut ke arah Anda.",
+      "Tahan sambil bernapas. Lalu lepaskan."
+    ],
+    "feel": "Regangan di belakang bahu.",
+    "careful": "Jangan menekan sikunya. Berhenti jika terasa terjepit di bagian atas bahu."
+  },
+  "towel-behind-back": {
+    "name": "Tarik handuk di belakang punggung",
+    "description": "Pegang handuk di belakang punggung, satu tangan di atas dan satu tangan di bawah. Tarik dengan lembut ke atas dengan tangan yang di atas.",
+    "steps": [
+      "Pegang handuk di atas satu bahu, sehingga menggantung di belakang punggung.",
+      "Pegang ujung bawahnya dengan tangan yang lain, di belakang punggung bawah.",
+      "Tarik handuk dengan lembut ke atas dengan tangan yang di atas.",
+      "Tahan, lalu lepaskan perlahan."
+    ],
+    "feel": "Regangan di depan bahu, di sisi tangan yang di bawah.",
+    "careful": "Tarik perlahan. Jangan dilakukan setelah operasi bahu, kecuali fisioterapis Anda mengizinkan."
+  },
+  "sleeper-stretch": {
+    "name": "Peregangan bahu sambil berbaring miring",
+    "description": "Berbaring miring di sisi bahu yang kaku. Lengan itu ada di depan Anda, siku ditekuk, tangan mengarah ke langit-langit. Dengan tangan yang lain, dorong lengan bawah dengan lembut ke lantai, ke arah kaki.",
+    "steps": [
+      "Berbaring miring di sisi bahu yang kaku, dengan bantal di bawah kepala. Lengan itu terletak di depan Anda, siku ditekuk.",
+      "Tangannya mengarah ke langit-langit.",
+      "Dengan tangan yang lain, pegang lengan bawah tepat di bawah pergelangan tangan. Dorong perlahan ke lantai, ke arah kaki.",
+      "Berhenti saat terasa regangan. Tahan."
+    ],
+    "feel": "Regangan di belakang bahu yang Anda tindih.",
+    "careful": "Dorong dengan sangat lembut. Tidak boleh terasa terjepit di depan bahu."
+  },
+  "arm-side-raise": {
+    "name": "Angkat lengan ke samping",
+    "description": "Berdiri tegak. Angkat kedua lengan lurus ke samping, sampai setinggi bahu.",
+    "steps": [
+      "Berdiri tegak dengan lengan di sisi badan.",
+      "Angkat kedua lengan ke samping, dengan siku lurus.",
+      "Berhenti setinggi bahu. Tahan.",
+      "Turunkan lengan perlahan."
+    ],
+    "feel": "Otot di bagian atas dan samping bahu bekerja.",
+    "careful": "Jangan mengangkat bahu ke arah telinga. Angkat hanya setinggi yang terasa nyaman."
+  },
+  "wall-push-up": {
+    "name": "Push-up di dinding",
+    "description": "Letakkan tangan di dinding setinggi dada. Tekuk siku dan dekatkan dada ke dinding. Lalu dorong kembali.",
+    "steps": [
+      "Berdiri satu langkah dari dinding. Letakkan tangan di dinding, setinggi dada.",
+      "Badan tetap lurus seperti papan.",
+      "Tekuk siku dan dekatkan dada ke dinding.",
+      "Tahan sebentar, lalu dorong kembali."
+    ],
+    "feel": "Otot dada, bahu, dan bagian belakang lengan bekerja.",
+    "careful": "Jangan biarkan perut maju ke arah dinding. Pakai sepatu yang tidak licin."
+  }
+}

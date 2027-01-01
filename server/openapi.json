@@ -1,0 +1,2218 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Physio Jessie",
+  "version": "1",
+  "description": ""
+ },
+ "paths": {
+  "/api/health": {
+   "get": {
+    "operationId": "health",
+    "summary": "Health",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Health"
+        }
+       }
+      }
+     }
+    },
+    "description": "Is the server up? It never touches the database, which would wake it.",
+    "tags": [
+     "server"
+    ]
+   }
+  },
+  "/api/csrf": {
+   "get": {
+    "operationId": "csrf",
+    "summary": "Csrf",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     }
+    },
+    "description": "Sets the cookie whose value every write sends back as the X-CSRFToken header.",
+    "tags": [
+     "server"
+    ]
+   }
+  },
+  "/api/auth/guest": {
+   "post": {
+    "operationId": "guest",
+    "summary": "Guest",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GuestOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflict",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "Makes the guest, or signs in the one with this id and secret. Safe to repeat.",
+    "tags": [
+     "accounts"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GuestIn"
+       }
+      }
+     },
+     "required": true
+    }
+   }
+  },
+  "/api/auth/google": {
+   "post": {
+    "operationId": "google",
+    "summary": "Google",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad Request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflict",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "Signs in whoever Google has just named, or links Google to whoever is signed in.",
+    "tags": [
+     "accounts"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GoogleIn"
+       }
+      }
+     },
+     "required": true
+    }
+   }
+  },
+  "/api/auth/save": {
+   "post": {
+    "operationId": "save",
+    "summary": "Save",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "409": {
+      "description": "Conflict",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "Turns the guest into a real account.",
+    "tags": [
+     "accounts"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SaveIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   }
+  },
+  "/api/auth/sign-in": {
+   "post": {
+    "operationId": "sign_in",
+    "summary": "Sign In",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "400": {
+      "description": "Bad Request",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "A wrong password is 400, never 401: to the phone, 401 means \"sign in again\".",
+    "tags": [
+     "accounts"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignInIn"
+       }
+      }
+     },
+     "required": true
+    }
+   }
+  },
+  "/api/auth/sign-out": {
+   "post": {
+    "operationId": "sign_out",
+    "summary": "Sign Out",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "again",
+      "schema": {
+       "default": false,
+       "title": "Again",
+       "type": "boolean"
+      },
+      "required": false
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "`again`: the app asks a question first, and then the same person comes in again.",
+    "tags": [
+     "accounts"
+    ],
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   }
+  },
+  "/api/me": {
+   "patch": {
+    "operationId": "change_me",
+    "summary": "Change Me",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "tags": [
+     "accounts"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MeChange"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_me",
+    "summary": "Delete Me",
+    "parameters": [],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "Deletes the account and everything that belongs to it.",
+    "tags": [
+     "accounts"
+    ],
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   }
+  },
+  "/api/demo": {
+   "post": {
+    "operationId": "demo",
+    "summary": "Demo",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "An account for a visitor, with ten days of sample history. Deleted after a day.",
+    "tags": [
+     "accounts"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/DemoIn"
+         },
+         {
+          "type": "null"
+         }
+        ]
+       }
+      }
+     },
+     "required": false
+    }
+   }
+  },
+  "/api/bootstrap": {
+   "get": {
+    "operationId": "bootstrap",
+    "summary": "Bootstrap",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Bootstrap"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "tags": [
+     "bootstrap"
+    ],
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   }
+  },
+  "/api/workouts/{id}": {
+   "put": {
+    "operationId": "put_workout",
+    "summary": "Put Workout",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "format": "uuid",
+       "title": "Id",
+       "type": "string"
+      },
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Workout"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not Found",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "Makes or changes my workout. 404 if the ID is somebody else's.",
+    "tags": [
+     "workouts"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WorkoutIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_workout",
+    "summary": "Delete Workout",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "format": "uuid",
+       "title": "Id",
+       "type": "string"
+      },
+      "required": true
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not Found",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "Deletes my workout, and it leaves my list. Also fine when it was already gone.",
+    "tags": [
+     "workouts"
+    ],
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   }
+  },
+  "/api/workouts/{id}/photo": {
+   "post": {
+    "operationId": "put_photo",
+    "summary": "Put Photo",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "format": "uuid",
+       "title": "Id",
+       "type": "string"
+      },
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Workout"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not Found",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "POST, not PUT: Django does not read files sent with PUT.",
+    "tags": [
+     "workouts"
+    ],
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "properties": {
+         "file": {
+          "format": "binary",
+          "title": "File",
+          "type": "string"
+         }
+        },
+        "required": [
+         "file"
+        ],
+        "title": "FileParams",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   },
+   "get": {
+    "operationId": "get_photo",
+    "summary": "Get Photo",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "format": "uuid",
+       "title": "Id",
+       "type": "string"
+      },
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The picture",
+      "content": {
+       "image/webp": {
+        "schema": {
+         "type": "string",
+         "format": "binary"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not Found",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "tags": [
+     "workouts"
+    ],
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   },
+   "delete": {
+    "operationId": "delete_photo",
+    "summary": "Delete Photo",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "format": "uuid",
+       "title": "Id",
+       "type": "string"
+      },
+      "required": true
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "No Content"
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not Found",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "tags": [
+     "workouts"
+    ],
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   }
+  },
+  "/api/list": {
+   "put": {
+    "operationId": "put_list",
+    "summary": "Put List",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ListRow"
+         },
+         "title": "Response",
+         "type": "array"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "My whole list, in order. The answer is the list as it was stored.\n\nAll my own workouts always stay in it: missing ones go to the end. Rows whose workout does not\nexist, or is neither mine nor ready-made, are skipped.",
+    "tags": [
+     "workouts"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "items": {
+         "$ref": "#/components/schemas/ListRow"
+        },
+        "title": "Rows",
+        "type": "array"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   }
+  },
+  "/api/sessions/{id}": {
+   "put": {
+    "operationId": "put_session",
+    "summary": "Put Session",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "schema": {
+       "format": "uuid",
+       "title": "Id",
+       "type": "string"
+      },
+      "required": true
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionTotal"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Not Found",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "Stores a session that has ended. If it is stored already, the answer is what is stored.",
+    "tags": [
+     "history"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SessionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Health": {
+    "properties": {
+     "ok": {
+      "title": "Ok",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "ok"
+    ],
+    "title": "Health",
+    "type": "object"
+   },
+   "GuestOut": {
+    "properties": {
+     "me": {
+      "$ref": "#/components/schemas/Me"
+     },
+     "created": {
+      "title": "Created",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "me",
+     "created"
+    ],
+    "title": "GuestOut",
+    "type": "object"
+   },
+   "Me": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "username": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Username"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "is_guest": {
+      "title": "Is Guest",
+      "type": "boolean"
+     },
+     "is_demo": {
+      "title": "Is Demo",
+      "type": "boolean"
+     },
+     "has_google": {
+      "title": "Has Google",
+      "type": "boolean"
+     },
+     "language": {
+      "pattern": "^[a-z]{2}$",
+      "title": "Language",
+      "type": "string"
+     },
+     "daily_goal": {
+      "enum": [
+       1,
+       2,
+       3
+      ],
+      "title": "Daily Goal",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "username",
+     "name",
+     "is_guest",
+     "is_demo",
+     "has_google",
+     "language",
+     "daily_goal"
+    ],
+    "title": "Me",
+    "type": "object"
+   },
+   "Problem": {
+    "properties": {
+     "code": {
+      "enum": [
+       "signed_out",
+       "csrf",
+       "not_found",
+       "too_large",
+       "invalid",
+       "too_many",
+       "server_error",
+       "saved",
+       "google_refused",
+       "other_google",
+       "username_taken",
+       "weak_password",
+       "wrong_sign_in",
+       "not_a_photo"
+      ],
+      "title": "Code",
+      "type": "string"
+     },
+     "detail": {
+      "title": "Detail",
+      "type": "string"
+     },
+     "field": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Field"
+     }
+    },
+    "required": [
+     "code",
+     "detail"
+    ],
+    "title": "Problem",
+    "type": "object"
+   },
+   "GuestIn": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "secret": {
+      "maxLength": 128,
+      "minLength": 32,
+      "title": "Secret",
+      "type": "string"
+     },
+     "language": {
+      "pattern": "^[a-z]{2}$",
+      "title": "Language",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "secret",
+     "language"
+    ],
+    "title": "GuestIn",
+    "type": "object"
+   },
+   "GoogleIn": {
+    "description": "Who it is stands in a cookie, see accounts/google.py.",
+    "properties": {
+     "language": {
+      "pattern": "^[a-z]{2}$",
+      "title": "Language",
+      "type": "string"
+     }
+    },
+    "required": [
+     "language"
+    ],
+    "title": "GoogleIn",
+    "type": "object"
+   },
+   "SaveIn": {
+    "properties": {
+     "username": {
+      "maxLength": 30,
+      "minLength": 3,
+      "title": "Username",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "username",
+     "password"
+    ],
+    "title": "SaveIn",
+    "type": "object"
+   },
+   "SignInIn": {
+    "properties": {
+     "username": {
+      "maxLength": 150,
+      "minLength": 1,
+      "title": "Username",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 128,
+      "minLength": 1,
+      "title": "Password",
+      "type": "string"
+     }
+    },
+    "required": [
+     "username",
+     "password"
+    ],
+    "title": "SignInIn",
+    "type": "object"
+   },
+   "MeChange": {
+    "description": "Only what is sent changes.",
+    "properties": {
+     "name": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Name"
+     },
+     "language": {
+      "anyOf": [
+       {
+        "pattern": "^[a-z]{2}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Language"
+     },
+     "daily_goal": {
+      "anyOf": [
+       {
+        "enum": [
+         1,
+         2,
+         3
+        ],
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Daily Goal"
+     }
+    },
+    "title": "MeChange",
+    "type": "object"
+   },
+   "DemoIn": {
+    "properties": {
+     "utc_offset_minutes": {
+      "maximum": 840,
+      "minimum": -840,
+      "title": "Utc Offset Minutes",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "utc_offset_minutes"
+    ],
+    "title": "DemoIn",
+    "type": "object"
+   },
+   "Bootstrap": {
+    "description": "Everything of mine. `workouts` holds my own and the ready-made ones in my list.",
+    "properties": {
+     "me": {
+      "$ref": "#/components/schemas/Me"
+     },
+     "workouts": {
+      "items": {
+       "$ref": "#/components/schemas/Workout"
+      },
+      "title": "Workouts",
+      "type": "array"
+     },
+     "list": {
+      "items": {
+       "$ref": "#/components/schemas/ListRow"
+      },
+      "title": "List",
+      "type": "array"
+     },
+     "sessions": {
+      "items": {
+       "$ref": "#/components/schemas/SessionTotal"
+      },
+      "title": "Sessions",
+      "type": "array"
+     }
+    },
+    "required": [
+     "me",
+     "workouts",
+     "list",
+     "sessions"
+    ],
+    "title": "Bootstrap",
+    "type": "object"
+   },
+   "ListRow": {
+    "description": "A row of my list. Its place in the array is its place in the list.",
+    "properties": {
+     "reps": {
+      "maximum": 50,
+      "minimum": 1,
+      "title": "Reps",
+      "type": "integer"
+     },
+     "hold_seconds": {
+      "maximum": 120,
+      "minimum": 1,
+      "title": "Hold Seconds",
+      "type": "integer"
+     },
+     "rest_seconds": {
+      "maximum": 120,
+      "minimum": 0,
+      "title": "Rest Seconds",
+      "type": "integer"
+     },
+     "both_sides": {
+      "default": false,
+      "title": "Both Sides",
+      "type": "boolean"
+     },
+     "workout_id": {
+      "format": "uuid",
+      "title": "Workout Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reps",
+     "hold_seconds",
+     "rest_seconds",
+     "workout_id"
+    ],
+    "title": "ListRow",
+    "type": "object"
+   },
+   "Numbers": {
+    "description": "How a workout is done. With `both_sides`, all `reps` on one side, then all on the other.",
+    "properties": {
+     "reps": {
+      "maximum": 50,
+      "minimum": 1,
+      "title": "Reps",
+      "type": "integer"
+     },
+     "hold_seconds": {
+      "maximum": 120,
+      "minimum": 1,
+      "title": "Hold Seconds",
+      "type": "integer"
+     },
+     "rest_seconds": {
+      "maximum": 120,
+      "minimum": 0,
+      "title": "Rest Seconds",
+      "type": "integer"
+     },
+     "both_sides": {
+      "default": false,
+      "title": "Both Sides",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "reps",
+     "hold_seconds",
+     "rest_seconds"
+    ],
+    "title": "Numbers",
+    "type": "object"
+   },
+   "SessionTotal": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "utc_offset_minutes": {
+      "title": "Utc Offset Minutes",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "finished",
+       "stopped"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "daily_goal": {
+      "enum": [
+       1,
+       2,
+       3
+      ],
+      "title": "Daily Goal",
+      "type": "integer"
+     },
+     "done": {
+      "title": "Done",
+      "type": "integer"
+     },
+     "target": {
+      "title": "Target",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "id",
+     "started_at",
+     "utc_offset_minutes",
+     "status",
+     "daily_goal",
+     "done",
+     "target"
+    ],
+    "title": "SessionTotal",
+    "type": "object"
+   },
+   "Workout": {
+    "properties": {
+     "id": {
+      "format": "uuid",
+      "title": "Id",
+      "type": "string"
+     },
+     "mine": {
+      "title": "Mine",
+      "type": "boolean"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "body_part": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Body Part"
+     },
+     "photo_url": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Photo Url"
+     },
+     "suggested": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Numbers"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "id",
+     "mine",
+     "name",
+     "description",
+     "body_part",
+     "photo_url",
+     "suggested"
+    ],
+    "title": "Workout",
+    "type": "object"
+   },
+   "WorkoutIn": {
+    "description": "What is not sent becomes empty. So does a body part that the server does not know.",
+    "properties": {
+     "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "description": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Description",
+      "type": "string"
+     },
+     "body_part": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "default": null,
+      "title": "Body Part"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "WorkoutIn",
+    "type": "object"
+   },
+   "SessionIn": {
+    "properties": {
+     "started_at": {
+      "format": "date-time",
+      "title": "Started At",
+      "type": "string"
+     },
+     "utc_offset_minutes": {
+      "maximum": 840,
+      "minimum": -840,
+      "title": "Utc Offset Minutes",
+      "type": "integer"
+     },
+     "ended_at": {
+      "format": "date-time",
+      "title": "Ended At",
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "finished",
+       "stopped"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "daily_goal": {
+      "enum": [
+       1,
+       2,
+       3
+      ],
+      "title": "Daily Goal",
+      "type": "integer"
+     },
+     "items": {
+      "items": {
+       "$ref": "#/components/schemas/SessionItem"
+      },
+      "maxItems": 300,
+      "minItems": 1,
+      "title": "Items",
+      "type": "array"
+     }
+    },
+    "required": [
+     "started_at",
+     "utc_offset_minutes",
+     "ended_at",
+     "status",
+     "daily_goal",
+     "items"
+    ],
+    "title": "SessionIn",
+    "type": "object"
+   },
+   "SessionItem": {
+    "description": "One workout of a session. The reps are those of both sides together.",
+    "properties": {
+     "workout_id": {
+      "anyOf": [
+       {
+        "format": "uuid",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Workout Id"
+     },
+     "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "target_reps": {
+      "maximum": 100,
+      "minimum": 1,
+      "title": "Target Reps",
+      "type": "integer"
+     },
+     "hold_seconds": {
+      "maximum": 120,
+      "minimum": 1,
+      "title": "Hold Seconds",
+      "type": "integer"
+     },
+     "done_reps": {
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Done Reps",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "workout_id",
+     "name",
+     "target_reps",
+     "hold_seconds",
+     "done_reps"
+    ],
+    "title": "SessionItem",
+    "type": "object"
+   }
+  },
+  "securitySchemes": {
+   "SessionAuth": {
+    "type": "apiKey",
+    "in": "cookie",
+    "name": "sessionid"
+   }
+  }
+ },
+ "servers": []
+}

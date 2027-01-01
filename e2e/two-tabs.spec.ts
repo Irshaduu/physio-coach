@@ -1,0 +1,100 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { expect } from '@playwright/test';
+import { openedTwice, type Rule, saveAs, test } from './bad-line';
+import { create, expectFirstPage, newName, openApp, runUntil } from './helpers';
+
+/** From now on the host has a newer version of the app. */
+const newer: Rule = (question) => {
+  if (question !== 'GET /sw.js') return;
+  const worker = readFileSync(resolve(__dirname, '../web/dist/sw.js'), 'utf8');
+  return (answer) =>
+    answer.writeHead(200, { 'Content-Type': 'text/javascript' }).end(`${worker}\n// newer`);
+};
+
+test('an update waits for a tap, also when the tap comes in another tab', async ({
+  page,
+  line,
+  context,
+}) => {
+  await page.goto(line.address);
+  await create(page, 'Wrist curl');
+  await openedTwice(page);
+  line.rule = newer;
+  await page.goto(`${line.address}/me`);
+  await expect(page.getByText('A new version is ready.')).toBeVisible();
+  await page.getByRole('link', { name: 'Home' }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+
+  const second = await context.newPage();
+  await second.goto(`${line.address}/me`);
+  await expect(second.getByText('A new version is ready.')).toBeVisible();
+  const reloaded = page.waitForEvent('load', { timeout: 1500 }).then(
+    () => true,
+    () => false,
+  );
+  await second.getByRole('button', { name: 'Update now' }).click();
+  await expect(second.getByText('A new version is ready.')).toHaveCount(0);
+  expect(await reloaded).toBe(false); // it would stop the session
+});
+
+test('a new version is found soon after the browser was opened, also while the coach moves', async ({
+  playwright,
+  launchOptions,
+  browserName,
+  line,
+}, testInfo) => {
+  test.skip(browserName === 'webkit', 'Playwright cannot close this one and open it again');
+  const open = async () => {
+    const browser = await playwright.chromium.launchPersistentContext(testInfo.outputPath('kept'), {
+      ...launchOptions,
+      reducedMotion: 'no-preference',
+    });
+    const page = browser.pages()[0] ?? (await browser.newPage());
+    await page.goto(line.address);
+    return { browser, page, start: page.getByRole('button', { name: 'Start', exact: true }) };
+  };
+  const before = await open();
+  await before.page.getByRole('button', { name: 'Start without an account' }).click();
+  await before.page.getByRole('button', { name: 'Knee', exact: true }).first().click();
+  const sets = before.page.getByRole('button', { name: /^Take these/ });
+  await sets.first().click();
+  await expect(before.start).toBeVisible();
+  await openedTwice(before.page);
+  await before.browser.close();
+
+  line.rule = newer;
+  const { browser, page, start } = await open();
+  await expect(start).toBeVisible();
+  // Chromium itself asks only when nothing has moved for half a minute.
+  const isThere = () => navigator.serviceWorker.getRegistration().then((app) => !!app?.waiting);
+  await expect.poll(() => page.evaluate(isThere), { timeout: 12_000 }).toBe(true);
+  await browser.close();
+});
+
+test('signed out in one tab while another one counts: the next person sees nothing of it', async ({
+  page,
+  line,
+  context,
+}) => {
+  await openApp(page, line.address);
+  await create(page, 'A private name');
+  await saveAs(page, line.address, newName());
+  await page.goto(line.address);
+  await page.getByRole('button', { name: 'Start' }).click();
+  await runUntil(page, '1 of 2');
+  const second = await context.newPage();
+  await second.goto(`${line.address}/me`);
+  await second.getByRole('button', { name: 'Sign out' }).click();
+  await expectFirstPage(second);
+  for (let step = 0; step < 60; step++) await page.clock.runFor(500); // the first tab goes on
+
+  await second.goto(`${line.address}/progress`);
+  await expect(
+    second.getByText('After your first session you can see your progress here'),
+  ).toBeVisible();
+  await second.goto(line.address);
+  await expectFirstPage(second);
+  await expect(second.getByText('A private name')).toHaveCount(0);
+});

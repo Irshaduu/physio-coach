@@ -19,3 +19,12 @@
 *.ico   binary
 *.mp3   binary
 *.wav   binary
+*.webp  binary
+*.woff2 binary
+
+*.sh    text eol=lf
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.toml  text eol=lf
+*.yml   text eol=lf
+*.lock  text eol=lf

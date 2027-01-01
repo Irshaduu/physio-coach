@@ -1,0 +1,74 @@
+{
+  "chin-tuck": {
+    "name": "Tarik dagu ke belakang",
+    "description": "Duduk tegak dan lihat ke depan. Geser dagu lurus ke belakang, seolah-olah membuat dagu berlipat. Jangan menengadah atau menunduk.",
+    "steps": [
+      "Duduk atau berdiri tegak. Lihat lurus ke depan.",
+      "Geser dagu lurus ke belakang. Pandangan tetap lurus.",
+      "Tahan, dan bernapaslah seperti biasa.",
+      "Kembalikan kepala ke posisi semula."
+    ],
+    "feel": "Regangan ringan di belakang leher.",
+    "careful": "Bergeraklah dengan lembut. Berhenti jika Anda pusing, atau jika nyeri menjalar ke lengan."
+  },
+  "neck-turn": {
+    "name": "Tolehkan kepala",
+    "description": "Duduk tegak. Tolehkan kepala perlahan ke satu sisi dan lihat melewati bahu. Lakukan hanya sejauh yang terasa nyaman.",
+    "steps": [
+      "Duduk tegak. Biarkan bahu rileks.",
+      "Tolehkan kepala perlahan ke satu sisi. Dagu tetap sejajar dengan lantai.",
+      "Tahan, dan bernapaslah seperti biasa.",
+      "Kembali ke tengah."
+    ],
+    "feel": "Regangan lembut di samping leher.",
+    "careful": "Lakukan perlahan. Berhenti jika Anda pusing, atau jika lengan kesemutan."
+  },
+  "neck-side-bend": {
+    "name": "Telinga ke bahu",
+    "description": "Duduk tegak. Miringkan kepala, sehingga satu telinga mendekati bahu. Kedua bahu jangan ikut naik.",
+    "steps": [
+      "Duduk tegak dan lihat ke depan.",
+      "Miringkan kepala perlahan, sehingga satu telinga mendekati bahu.",
+      "Bahu yang lain jangan ikut naik. Tahan sambil bernapas.",
+      "Tegakkan kepala lagi perlahan."
+    ],
+    "feel": "Regangan di samping leher, di sisi yang berlawanan.",
+    "careful": "Jangan menarik kepala dengan tangan. Berhenti jika Anda pusing, atau jika lengan kesemutan."
+  },
+  "neck-down-up": {
+    "name": "Menunduk, menengadah",
+    "description": "Duduk tegak. Perlahan dekatkan dagu ke dada. Lalu perlahan lihat ke langit-langit. Terus bergerak dengan lembut.",
+    "steps": [
+      "Duduk tegak dengan bahu rileks.",
+      "Perlahan dekatkan dagu ke dada.",
+      "Perlahan angkat kepala dan lihat ke atas.",
+      "Teruskan seperti ini, perlahan dan tanpa berhenti."
+    ],
+    "feel": "Regangan lembut di belakang dan di depan leher.",
+    "careful": "Lihat ke atas hanya sejauh yang terasa nyaman. Jangan jatuhkan kepala ke belakang. Berhenti jika Anda pusing, atau jika lengan kesemutan."
+  },
+  "nose-to-armpit": {
+    "name": "Menunduk ke arah ketiak",
+    "description": "Duduk tegak. Tolehkan kepala serong ke satu sisi dan lihat ke bawah, ke arah ketiak. Letakkan tangan dari sisi itu di belakang kepala, tetapi jangan menarik.",
+    "steps": [
+      "Duduk tegak. Tolehkan kepala serong ke satu sisi.",
+      "Lihat ke bawah, dekatkan hidung ke arah ketiak.",
+      "Letakkan tangan dari sisi itu di belakang kepala. Jangan menarik.",
+      "Tahan sambil bernapas. Angkat kepala lagi perlahan."
+    ],
+    "feel": "Regangan di belakang leher, di sisi yang berlawanan, sampai ke tulang belikat.",
+    "careful": "Tangan hanya diletakkan di kepala. Berhenti jika lengan kesemutan."
+  },
+  "neck-press": {
+    "name": "Tekan kepala ke tangan",
+    "description": "Letakkan telapak tangan di dahi. Tekan kepala ke tangan. Tangan menahan, jadi tidak ada yang bergerak.",
+    "steps": [
+      "Duduk tegak. Letakkan telapak tangan di dahi.",
+      "Tekan kepala dengan lembut ke tangan.",
+      "Tangan menahan. Kepala tidak bergerak.",
+      "Tetap bernapas. Lalu lepaskan perlahan."
+    ],
+    "feel": "Otot di bagian depan leher bekerja.",
+    "careful": "Tekan sedikit saja, kira-kira seperempat tenaga Anda. Jangan menahan napas."
+  }
+}

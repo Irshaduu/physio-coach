@@ -1,0 +1,90 @@
+{
+  "$schema": "./web/node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "web/**",
+      "e2e/**",
+      "shared/**",
+      "scripts/**",
+      "biome.json",
+      "vercel.json",
+      "!web/src/api/schema.d.ts",
+      "!web/dist*",
+      "!web/public"
+    ]
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["web/src/{screens,ui,coach,voice,progress,text}/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["dexie", "dexie-react-hooks", "**/db/*"],
+                    "message": "Use the functions from src/db/index.ts. Only src/db touches the tables."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["web/src/engine/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react-*",
+                      "dexie*",
+                      "**/db",
+                      "**/db/**",
+                      "**/coach/**",
+                      "**/screens/**"
+                    ],
+                    "message": "The engine is pure logic: no React, no browser, no tables."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  }
+}

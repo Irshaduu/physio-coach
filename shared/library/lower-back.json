@@ -1,0 +1,282 @@
+{
+  "body_part": "lower-back",
+  "workouts": [
+    {
+      "id": "777501d2-4e39-5a5b-bb19-89f133b9133f",
+      "slug": "pelvic-tilt",
+      "name": "Flatten your back",
+      "also": "Pelvic tilt",
+      "description": "Lie on your back with your knees bent. Pull your belly in and press your lower back flat to the floor.",
+      "steps": [
+        "Lie on your back with your knees bent and your feet flat.",
+        "Pull your belly in gently.",
+        "Press your lower back flat to the floor.",
+        "Hold it and breathe, then let go."
+      ],
+      "feel": "Your belly muscles work. Your lower back gets loose.",
+      "careful": "Do not hold your breath. Do not push with your feet.",
+      "needs": ["mat"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "af6bcc2e-b4d1-5165-ad2c-e866c627cfe8",
+      "slug": "knee-to-chest",
+      "name": "One knee to your chest",
+      "also": "Single knee to chest stretch",
+      "description": "Lie on your back with your knees bent. Take one knee with both hands and pull it gently to your chest.",
+      "steps": [
+        "Lie on your back with your knees bent and your feet flat.",
+        "Take one knee with both hands.",
+        "Pull it gently to your chest. The other foot stays on the floor.",
+        "Hold it and breathe, then lower the leg."
+      ],
+      "feel": "A stretch in your lower back and your buttock.",
+      "careful": "Not after a hip replacement, unless your physiotherapist says yes. Hold behind the thigh if your knee hurts.",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "e6dbb8c8-882f-519b-b7ce-a1375159cbe9",
+      "slug": "knees-to-chest",
+      "name": "Both knees to your chest",
+      "also": "Double knee to chest stretch",
+      "description": "Lie on your back. Bring one knee to your chest, then the other one. Hold both and pull them gently to you.",
+      "steps": [
+        "Lie on your back with your knees bent.",
+        "Bring one knee to your chest, and then the other one.",
+        "Hold them with your hands and pull them gently to you.",
+        "Hold it and breathe. Lower one leg after the other."
+      ],
+      "feel": "A stretch in your lower back.",
+      "careful": "Your head stays on the floor. Do not do it after a hip replacement, or if your bones are thin (osteoporosis), unless your physiotherapist says yes.",
+      "needs": ["mat"],
+      "sided": false,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "d3b2b238-8739-50f1-8427-0fb8e47fa37f",
+      "slug": "knee-rolls",
+      "name": "Roll your knees to the side",
+      "also": "Lower trunk rotation",
+      "description": "Lie on your back with your knees bent and together. Let both knees roll slowly to one side, then to the other side.",
+      "steps": [
+        "Lie on your back, knees bent and together. Your arms lie out to the sides.",
+        "Let both knees roll slowly to one side.",
+        "Bring them back, and let them roll to the other side.",
+        "Your shoulders stay on the floor."
+      ],
+      "feel": "A soft stretch in your lower back and at your sides.",
+      "careful": "Roll only as far as it feels good. Not after a hip replacement or a back operation, unless your physiotherapist says yes.",
+      "needs": ["mat"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "36a9a2e9-d38a-52b0-a26f-e94a7ac58c01",
+      "slug": "bridge",
+      "name": "Bridge",
+      "also": "Hip bridge (glute bridge)",
+      "description": "Lie on your back with your knees bent. Squeeze your buttocks and lift your hips, until your body makes a straight line from shoulders to knees.",
+      "steps": [
+        "Lie on your back with your knees bent and your feet flat.",
+        "Squeeze your buttocks.",
+        "Lift your hips until shoulders, hips and knees make a line.",
+        "Hold it and breathe, then lower your hips slowly."
+      ],
+      "feel": "Your buttocks and the back of your thighs work.",
+      "careful": "Do not lift so high that your back bends. Do not hold your breath.",
+      "needs": ["mat"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "6b5f3e0e-543d-575b-8add-e5d79ff6fe53",
+      "slug": "bird-dog",
+      "name": "Bird dog",
+      "also": "Opposite arm and leg lift",
+      "description": "Kneel on your hands and knees. Stretch one arm to the front and the opposite leg to the back. Keep your back still, like a table.",
+      "steps": [
+        "Kneel on your hands and knees. Keep your back flat.",
+        "Stretch one leg back, and the opposite arm to the front.",
+        "Hold it. Your back does not move.",
+        "Come back slowly."
+      ],
+      "feel": "Your back, your belly and your buttock work together.",
+      "careful": "Do not lift the leg higher than your back. If it is hard, lift only the leg at first. After a knee replacement, ask before you kneel.",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 6,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "8de68fa7-60d6-573a-9e7c-41ac469b4360",
+      "slug": "press-up-back",
+      "name": "Press your chest up",
+      "also": "Prone press-up",
+      "description": "Lie on your front with your hands beside your shoulders. Press your chest up with your arms. Your hips stay on the floor.",
+      "steps": [
+        "Lie on your front. Put your hands beside your shoulders.",
+        "Press your chest up slowly with your arms.",
+        "Your hips stay on the floor. Your back is loose.",
+        "Hold it, then go down slowly."
+      ],
+      "feel": "Your lower back bends back. You feel a light pressure there.",
+      "careful": "Stop if pain goes down into your leg.",
+      "needs": ["mat"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "3e2e9023-54df-52d0-9c8d-fc940463555e",
+      "slug": "child-pose",
+      "name": "Child's pose",
+      "also": "Kneeling back stretch",
+      "description": "Kneel and sit back on your heels. Bend forward and stretch your arms out on the floor in front of you.",
+      "steps": [
+        "Kneel on your hands and knees.",
+        "Sit back slowly, towards your heels.",
+        "Let your arms stretch out in front of you, and your head sink.",
+        "Hold it and breathe deeply."
+      ],
+      "feel": "A long stretch in your back and under your arms.",
+      "careful": "Put a pillow on your heels if your knees or your ankles hurt. After a hip or knee replacement, or if your bones are thin (osteoporosis), ask your physiotherapist first.",
+      "needs": ["mat"],
+      "sided": false,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "bcd6525e-13a9-5830-84b0-efaffae57c13",
+      "slug": "dead-bug",
+      "name": "Lower one arm and one leg",
+      "also": "Dead bug",
+      "description": "Lie on your back, arms up, knees over your hips. Lower one arm back and stretch the opposite leg. Your back stays flat on the floor.",
+      "steps": [
+        "Lie on your back. Arms point to the ceiling, knees are over your hips.",
+        "Press your lower back flat to the floor.",
+        "Lower one arm back, and stretch the opposite leg out over the floor.",
+        "Hold it, then come back."
+      ],
+      "feel": "Your belly muscles work.",
+      "careful": "If your back lifts up, do not lower the leg so far.",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 6,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "2d05021d-23ff-51d0-9443-992727e54cc8",
+      "slug": "side-plank",
+      "name": "Side plank on your knees",
+      "also": "Side bridge",
+      "description": "Lie on your side with your knees bent. Lean on your forearm. Lift your hips, so that your body makes a line from head to knees.",
+      "steps": [
+        "Lie on your side with your knees bent. Lean on your forearm.",
+        "Your elbow is under your shoulder.",
+        "Lift your hips off the floor.",
+        "Hold a straight line from your head to your knees. Breathe."
+      ],
+      "feel": "The side of your belly works.",
+      "careful": "Do not do this exercise if the shoulder that you lean on hurts.",
+      "needs": ["mat"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 10,
+        "rest_seconds": 10,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "5b954de0-ea55-5c18-8c8d-4a86939f46b9",
+      "slug": "plank",
+      "name": "Plank on your forearms",
+      "also": "Front plank",
+      "description": "Lie on your front and lean on your forearms. Lift your body, so that it makes a straight line from head to heels.",
+      "steps": [
+        "Lie on your front. Put your elbows under your shoulders.",
+        "Put your toes on the floor and lift your body.",
+        "Make a straight line from your head to your heels.",
+        "Hold it and keep breathing."
+      ],
+      "feel": "Your belly, your back and your shoulders work.",
+      "careful": "Do not let your back hang down. It is easier with your knees on the floor.",
+      "needs": ["mat"],
+      "sided": false,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 10,
+        "rest_seconds": 10,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "2bdcf828-d818-5004-8a1c-538fadddd79c",
+      "slug": "standing-back-bend",
+      "name": "Bend back while standing",
+      "also": "Standing back extension",
+      "description": "Stand with your hands on your lower back. Bend slowly back over your hands. Keep your knees straight.",
+      "steps": [
+        "Stand with your feet apart. Put your hands on your lower back.",
+        "Bend slowly back over your hands.",
+        "Your knees stay straight.",
+        "Hold it for a moment, then come up again."
+      ],
+      "feel": "Your lower back bends back. You feel a light pressure there.",
+      "careful": "Stand near a wall if you feel unsteady. Stop if pain goes down into your leg.",
+      "needs": [],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    }
+  ]
+}

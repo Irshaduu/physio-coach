@@ -1,0 +1,158 @@
+{
+  "wrist-stretch-down": {
+    "name": "Regangkan tangan, telapak ke bawah",
+    "description": "Luruskan satu lengan ke depan, telapak tangan ke bawah. Dengan tangan yang lain, tekuk tangan itu ke bawah dan tarik dengan lembut ke arah Anda.",
+    "steps": [
+      "Luruskan satu lengan ke depan, telapak tangan ke bawah.",
+      "Biarkan tangan itu menggantung.",
+      "Dengan tangan yang lain, tekan dengan lembut ke arah Anda.",
+      "Tahan. Siku tetap lurus."
+    ],
+    "feel": "Regangan di bagian atas lengan bawah.",
+    "careful": "Tarik dengan lembut. Pergelangan tangan tidak boleh sakit. Berhenti jika jari-jari kesemutan."
+  },
+  "wrist-stretch-up": {
+    "name": "Regangkan tangan, telapak ke atas",
+    "description": "Luruskan satu lengan ke depan, telapak tangan ke atas. Dengan tangan yang lain, tekuk jari-jarinya ke bawah dan tarik dengan lembut ke arah Anda.",
+    "steps": [
+      "Luruskan satu lengan ke depan, telapak tangan ke atas.",
+      "Pegang jari-jarinya dengan tangan yang lain.",
+      "Tarik dengan lembut ke bawah dan ke arah Anda.",
+      "Tahan. Siku tetap lurus."
+    ],
+    "feel": "Regangan di bagian dalam lengan bawah.",
+    "careful": "Tarik dengan lembut. Berhenti jika jari-jari kesemutan."
+  },
+  "wrist-up-down": {
+    "name": "Gerakkan pergelangan tangan naik turun",
+    "description": "Letakkan lengan bawah di atas meja, tangan melewati tepi meja. Gerakkan tangan perlahan naik dan turun.",
+    "steps": [
+      "Duduk di depan meja. Letakkan lengan bawah di atasnya, telapak tangan ke bawah. Tangan melewati tepi meja.",
+      "Angkat tangan perlahan.",
+      "Turunkan perlahan, sejauh yang Anda bisa.",
+      "Teruskan, perlahan dan tanpa berhenti."
+    ],
+    "feel": "Pergelangan tangan menjadi lentur.",
+    "careful": "Hanya tangan yang bergerak. Lengan bawah tetap di meja."
+  },
+  "wrist-side": {
+    "name": "Gerakkan tangan ke kiri dan ke kanan",
+    "description": "Letakkan lengan bawah dan tangan rata di atas meja. Gerakkan tangan perlahan ke kiri dan ke kanan, seperti wiper mobil.",
+    "steps": [
+      "Duduk di depan meja. Letakkan lengan bawah dan tangan rata di atasnya, telapak tangan ke bawah.",
+      "Gerakkan tangan perlahan ke satu sisi.",
+      "Lalu gerakkan perlahan ke sisi yang lain.",
+      "Lengan bawah tidak bergerak."
+    ],
+    "feel": "Pergelangan tangan menjadi lentur.",
+    "careful": "Jangan mengangkat tangan. Gerakkan hanya sejauh yang terasa nyaman."
+  },
+  "wrist-curl": {
+    "name": "Angkat beban dengan pergelangan tangan",
+    "description": "Letakkan lengan bawah di atas meja, telapak tangan ke atas, tangan melewati tepi meja. Pegang beban ringan. Angkat hanya dengan pergelangan tangan.",
+    "steps": [
+      "Duduk di depan meja. Letakkan lengan bawah di atasnya, telapak tangan ke atas. Tangan melewati tepi meja.",
+      "Pegang beban ringan, misalnya botol air kecil.",
+      "Tekuk pergelangan tangan dan angkat bebannya.",
+      "Tahan, lalu turunkan perlahan."
+    ],
+    "feel": "Otot di bagian dalam lengan bawah bekerja.",
+    "careful": "Lengan bawah tetap di meja. Mulailah dengan setengah kilo atau kurang."
+  },
+  "prayer-stretch": {
+    "name": "Satukan telapak tangan",
+    "description": "Satukan kedua telapak tangan di depan dada. Turunkan tangan perlahan, dan biarkan siku bergerak ke samping. Telapak tangan tetap menyatu.",
+    "steps": [
+      "Satukan kedua telapak tangan di depan dada.",
+      "Turunkan tangan perlahan ke arah perut.",
+      "Biarkan siku bergerak ke samping. Telapak tangan tetap menyatu.",
+      "Tahan saat terasa regangan."
+    ],
+    "feel": "Regangan di bagian dalam pergelangan tangan dan lengan bawah.",
+    "careful": "Turunkan tangan perlahan. Berhenti jika jari-jari kesemutan."
+  },
+  "make-a-fist": {
+    "name": "Kepalkan tangan",
+    "description": "Buka tangan Anda. Kepalkan jari-jari perlahan, jangan terlalu kuat, dengan jempol di luar. Tahan, lalu buka tangan lebar-lebar.",
+    "steps": [
+      "Angkat tangan dengan jari-jari lurus.",
+      "Kepalkan jari-jari perlahan.",
+      "Jempol terletak di atas jari-jari. Tahan.",
+      "Buka tangan lagi, selebar yang Anda bisa."
+    ],
+    "feel": "Semua jari menekuk dan menjadi lentur.",
+    "careful": "Jangan menekan keras-keras. Anda boleh melakukannya dengan kedua tangan sekaligus."
+  },
+  "hook-fist": {
+    "name": "Jari seperti kait",
+    "description": "Luruskan jari-jari ke atas. Tekuk hanya dua sendi jari yang atas, seperti kait. Pangkal jari tetap lurus.",
+    "steps": [
+      "Angkat tangan dengan jari-jari lurus.",
+      "Tekuk dua sendi jari yang atas, seperti kait.",
+      "Pangkal jari tetap lurus. Tahan.",
+      "Luruskan jari-jari lagi."
+    ],
+    "feel": "Regangan ringan di sepanjang jari.",
+    "careful": "Bergeraklah perlahan. Anda boleh melakukannya dengan kedua tangan sekaligus."
+  },
+  "table-top-fingers": {
+    "name": "Jari rata seperti meja",
+    "description": "Luruskan jari-jari ke atas. Tekuk ke depan hanya di pangkal jari, sehingga bentuknya seperti permukaan meja.",
+    "steps": [
+      "Angkat tangan dengan jari-jari lurus.",
+      "Tekuk jari-jari ke depan, hanya di pangkalnya.",
+      "Jari-jari tetap lurus, seperti permukaan meja. Tahan.",
+      "Tegakkan jari-jari lagi."
+    ],
+    "feel": "Otot-otot kecil di tangan bekerja.",
+    "careful": "Bergeraklah perlahan. Anda boleh melakukannya dengan kedua tangan sekaligus."
+  },
+  "finger-spread": {
+    "name": "Renggangkan jari-jari",
+    "description": "Rapatkan jari-jari. Renggangkan selebar mungkin, jempol juga. Tahan, lalu rapatkan lagi.",
+    "steps": [
+      "Angkat tangan, dengan jari-jari rapat.",
+      "Renggangkan semua jari selebar mungkin.",
+      "Tahan.",
+      "Rapatkan jari-jari lagi."
+    ],
+    "feel": "Otot-otot kecil di antara jari bekerja.",
+    "careful": "Jangan menahan napas. Anda boleh melakukannya dengan kedua tangan sekaligus."
+  },
+  "thumb-touch": {
+    "name": "Jempol menyentuh setiap jari",
+    "description": "Sentuh ujung setiap jari dengan jempol, satu per satu. Setiap kali, buat bentuk O yang bulat.",
+    "steps": [
+      "Angkat tangan, terbuka dan rileks.",
+      "Sentuh ujung telunjuk dengan jempol.",
+      "Lanjutkan ke jari berikutnya, sampai ke kelingking.",
+      "Mulai lagi dari telunjuk."
+    ],
+    "feel": "Jempol menjadi lentur. Otot-otot kecil di jempol bekerja.",
+    "careful": "Sentuh dengan lembut, jangan menekan. Anda boleh melakukannya dengan kedua tangan sekaligus."
+  },
+  "ball-squeeze": {
+    "name": "Remas bola empuk",
+    "description": "Pegang bola empuk di tangan. Remas dengan semua jari. Tahan, lalu lepaskan perlahan.",
+    "steps": [
+      "Pegang bola empuk atau kaus kaki yang digulung.",
+      "Remas dengan semua jari dan jempol.",
+      "Tahan.",
+      "Lepaskan perlahan."
+    ],
+    "feel": "Otot tangan dan lengan bawah bekerja.",
+    "careful": "Bolanya harus empuk. Jangan lakukan latihan ini selama sendi Anda panas atau bengkak."
+  },
+  "finger-lift": {
+    "name": "Angkat jari dari meja",
+    "description": "Letakkan tangan rata di atas meja. Angkat jari-jari setinggi mungkin. Telapak tangan tetap di meja.",
+    "steps": [
+      "Duduk di depan meja. Letakkan tangan rata di atasnya, telapak tangan ke bawah.",
+      "Angkat jari-jari setinggi mungkin.",
+      "Telapak tangan tetap di meja. Tahan.",
+      "Turunkan jari-jari perlahan."
+    ],
+    "feel": "Otot di punggung tangan dan lengan bawah bekerja.",
+    "careful": "Angkat hanya setinggi yang terasa nyaman. Anda boleh melakukannya dengan kedua tangan sekaligus."
+  }
+}

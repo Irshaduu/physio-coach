@@ -1,0 +1,144 @@
+{
+  "body_part": "elbow",
+  "workouts": [
+    {
+      "id": "fbf4d943-b4c8-5e72-828f-5457cc9cb31f",
+      "slug": "elbow-bend",
+      "name": "Bend and straighten your elbow",
+      "also": "Elbow flexion and extension",
+      "description": "Bend your elbow and bring your hand to your shoulder. Hold it. Then straighten your arm as far as it feels good.",
+      "steps": [
+        "Sit or stand. Let your arm hang down, palm to the front.",
+        "Bend your elbow and bring your hand to your shoulder.",
+        "Hold it.",
+        "Straighten your arm slowly, as far as it goes."
+      ],
+      "feel": "Your elbow gets loose. You feel a light stretch at the end.",
+      "careful": "Do not push with the other hand. Go only as far as it feels good.",
+      "needs": [],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "2278dcb4-65c6-50da-aaa5-1e03c6275c64",
+      "slug": "palm-up-down",
+      "name": "Turn your palm up and down",
+      "also": "Forearm rotation",
+      "description": "Keep your elbow at your side, bent. Turn your palm up to the ceiling and hold it. Then turn it down to the floor.",
+      "steps": [
+        "Bend your elbow and keep it at your side. Your palm faces down.",
+        "Turn your palm up to the ceiling.",
+        "Hold it.",
+        "Turn your palm down again."
+      ],
+      "feel": "A light stretch in your forearm.",
+      "careful": "Only the forearm turns. The elbow stays at your side.",
+      "needs": [],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "c097f99f-1eee-5585-8ec2-57f5de4bcec1",
+      "slug": "biceps-curl",
+      "name": "Biceps curl",
+      "also": "Elbow flexion with a weight",
+      "description": "Hold a small weight, such as a small water bottle. Bend your elbow slowly and lift it. Then lower it slowly.",
+      "steps": [
+        "Stand or sit. Hold a small weight, palm to the front.",
+        "Bend your elbow and lift the weight to your shoulder.",
+        "Hold it for a moment.",
+        "Lower it slowly until your arm is straight."
+      ],
+      "feel": "The front of your upper arm works.",
+      "careful": "The elbow stays at your side. Start with half a kilo.",
+      "needs": ["weight"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 2,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "fdc9da80-2a75-5620-8870-fb21628c781e",
+      "slug": "arm-over-head",
+      "name": "Straighten your arm over your head",
+      "also": "Triceps extension",
+      "description": "Hold a small weight behind your head, with your elbow up. Straighten your arm to the ceiling. Then lower it slowly.",
+      "steps": [
+        "Sit tall with a small weight in one hand. Lift that arm and bend the elbow, so that the weight is behind your head.",
+        "Hold that elbow with your other hand.",
+        "Straighten your arm up to the ceiling.",
+        "Hold it for a moment, then lower it slowly."
+      ],
+      "feel": "The back of your upper arm works.",
+      "careful": "Start with half a kilo and hold it well. Do not do this exercise if your shoulder hurts when the arm is up.",
+      "needs": ["weight", "chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 2,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "2fbd7471-62c1-544f-bc44-4fec3b0ab5ed",
+      "slug": "slow-wrist-lower",
+      "name": "Lower a weight slowly",
+      "also": "Eccentric wrist extension",
+      "description": "Lay your forearm on a table, palm down, the hand over the edge. Lift the hand with the help of the other one. Then lower it slowly, on its own.",
+      "steps": [
+        "Sit at a table. Lay your forearm on it, palm down. The hand with a small weight is over the edge.",
+        "Lift that hand with the help of your other hand.",
+        "Take the other hand away.",
+        "Lower the weight slowly while the voice counts."
+      ],
+      "feel": "The top of your forearm works, up to the elbow.",
+      "careful": "At first, do it without a weight. A light ache is fine. If it hurts more the next day, do less.",
+      "needs": ["weight", "table", "chair"],
+      "sided": true,
+      "moves": "slow",
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "0d51ed20-5c21-56a4-851a-efb2045983f1",
+      "slug": "towel-twist",
+      "name": "Twist a towel",
+      "also": "Towel wringing",
+      "description": "Hold a rolled towel with both hands in front of you. Twist it, as if you press water out of it. Hold it, then change the direction.",
+      "steps": [
+        "Hold a rolled towel with both hands in front of you.",
+        "Turn one hand forward and the other one back.",
+        "Hold the twist.",
+        "Let go. Next time, twist the other way."
+      ],
+      "feel": "Your forearms and your grip work.",
+      "careful": "If your elbow is sore, wait until the pain is almost gone. Start with a light twist.",
+      "needs": ["towel"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    }
+  ]
+}

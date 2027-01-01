@@ -1,0 +1,307 @@
+{
+  "body_part": "hand",
+  "workouts": [
+    {
+      "id": "f05fb73d-68b3-5aa7-80f4-65c375d94a02",
+      "slug": "wrist-stretch-down",
+      "name": "Wrist stretch, palm down",
+      "also": "Wrist extensor stretch",
+      "description": "Stretch one arm out in front of you, palm down. With your other hand, bend that hand down and pull it gently to you.",
+      "steps": [
+        "Stretch one arm out in front of you, palm down.",
+        "Let the hand hang down.",
+        "With your other hand, press it gently towards you.",
+        "Hold it. The elbow stays straight."
+      ],
+      "feel": "A stretch on the top of your forearm.",
+      "careful": "Pull gently. It must not hurt in the wrist. Stop if your fingers tingle.",
+      "needs": [],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "ceb45db4-f470-5a1a-9d72-7283b4548663",
+      "slug": "wrist-stretch-up",
+      "name": "Wrist stretch, palm up",
+      "also": "Wrist flexor stretch",
+      "description": "Stretch one arm out in front of you, palm up. With your other hand, bend the fingers down and pull them gently to you.",
+      "steps": [
+        "Stretch one arm out in front of you, palm up.",
+        "Take the fingers with your other hand.",
+        "Pull them gently down and towards you.",
+        "Hold it. The elbow stays straight."
+      ],
+      "feel": "A stretch on the inside of your forearm.",
+      "careful": "Pull gently. Stop if your fingers tingle.",
+      "needs": [],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "58f35a8b-3adf-5735-941e-536cafa6938e",
+      "slug": "wrist-up-down",
+      "name": "Bend your wrist up and down",
+      "also": "Wrist flexion and extension",
+      "description": "Lay your forearm on a table, the hand over the edge. Move your hand slowly up and down.",
+      "steps": [
+        "Sit at a table. Lay your forearm on it, palm down. The hand is over the edge.",
+        "Lift your hand up slowly.",
+        "Lower it slowly, as far as it goes.",
+        "Go on, slowly and without a stop."
+      ],
+      "feel": "Your wrist gets loose.",
+      "careful": "Only the hand moves. The forearm stays on the table.",
+      "needs": ["table", "chair"],
+      "sided": true,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "90e7af8e-4212-5185-a76d-7f6aa5bdee34",
+      "slug": "wrist-side",
+      "name": "Move your hand from side to side",
+      "also": "Radial and ulnar deviation",
+      "description": "Lay your forearm and hand flat on a table. Move your hand slowly from side to side, like the wiper of a car.",
+      "steps": [
+        "Sit at a table. Lay your forearm and your hand flat on it, palm down.",
+        "Move your hand slowly to one side.",
+        "Then move it slowly to the other side.",
+        "The forearm does not move."
+      ],
+      "feel": "Your wrist gets loose.",
+      "careful": "Do not lift the hand. Move only as far as it feels good.",
+      "needs": ["table", "chair"],
+      "sided": true,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "4dbc94f3-e146-5ed5-9b91-e50c4cba586a",
+      "slug": "wrist-curl",
+      "name": "Wrist curl",
+      "also": "Wrist flexion with a weight",
+      "description": "Lay your forearm on a table, palm up, the hand over the edge. Hold a small weight. Lift it with your wrist only.",
+      "steps": [
+        "Sit at a table. Lay your forearm on it, palm up. The hand is over the edge.",
+        "Hold a small weight, such as a small water bottle.",
+        "Bend your wrist and lift the weight.",
+        "Hold it, then lower it slowly."
+      ],
+      "feel": "The inside of your forearm works.",
+      "careful": "The forearm stays on the table. Start with half a kilo or less.",
+      "needs": ["weight", "table", "chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "b7236dde-1508-56b4-bca0-088c319a2ec0",
+      "slug": "prayer-stretch",
+      "name": "Prayer stretch",
+      "also": "Wrist extension stretch",
+      "description": "Put your palms together in front of your chest. Lower your hands slowly, and let your elbows go out. The palms stay together.",
+      "steps": [
+        "Put your palms together in front of your chest.",
+        "Lower your hands slowly towards your belly.",
+        "Let your elbows go out. The palms stay together.",
+        "Hold it when you feel a stretch."
+      ],
+      "feel": "A stretch on the inside of your wrists and forearms.",
+      "careful": "Go down slowly. Stop if your fingers tingle.",
+      "needs": [],
+      "sided": false,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "d7bd01ef-885b-5950-872e-15a42df6d225",
+      "slug": "make-a-fist",
+      "name": "Make a fist",
+      "also": "Finger flexion",
+      "description": "Open your hand. Close your fingers slowly to a soft fist, with the thumb on the outside. Hold it, then open the hand wide.",
+      "steps": [
+        "Hold your hand up with straight fingers.",
+        "Close your fingers slowly to a fist.",
+        "The thumb lies over the fingers. Hold it.",
+        "Open your hand again, as wide as it goes."
+      ],
+      "feel": "All fingers bend and get loose.",
+      "careful": "Do not press hard. You can do both hands at the same time.",
+      "needs": [],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "7204fc8a-268c-5f62-8aad-546f7297ef0b",
+      "slug": "hook-fist",
+      "name": "Hook fist",
+      "also": "Tendon glide",
+      "description": "Hold your fingers straight up. Bend only the two upper joints of the fingers, like a hook. The knuckles stay straight.",
+      "steps": [
+        "Hold your hand up with straight fingers.",
+        "Bend the two upper joints of your fingers, like a hook.",
+        "The knuckles at the hand stay straight. Hold it.",
+        "Straighten your fingers again."
+      ],
+      "feel": "A light stretch along your fingers.",
+      "careful": "Move slowly. You can do both hands at the same time.",
+      "needs": [],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "8abff4f9-95bd-5c78-8f55-922287ab94c1",
+      "slug": "table-top-fingers",
+      "name": "Table top fingers",
+      "also": "Tendon glide",
+      "description": "Hold your fingers straight up. Bend them forward at the knuckles only, so that they look like a table top.",
+      "steps": [
+        "Hold your hand up with straight fingers.",
+        "Bend your fingers forward, only at the knuckles.",
+        "The fingers stay straight, like a table top. Hold it.",
+        "Bring them up again."
+      ],
+      "feel": "The small muscles in your hand work.",
+      "careful": "Move slowly. You can do both hands at the same time.",
+      "needs": [],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "5c4c586a-9326-518e-9404-6626d6ad485f",
+      "slug": "finger-spread",
+      "name": "Spread your fingers",
+      "also": "Finger abduction",
+      "description": "Hold your fingers close together. Spread them as wide as you can, the thumb too. Hold it, then close them.",
+      "steps": [
+        "Hold your hand up, with the fingers close together.",
+        "Spread all fingers as wide as you can.",
+        "Hold it.",
+        "Bring the fingers together again."
+      ],
+      "feel": "The small muscles between your fingers work.",
+      "careful": "Do not hold your breath. You can do both hands at the same time.",
+      "needs": [],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "2dee5d81-7957-55d4-b7fe-83cda091c0d0",
+      "slug": "thumb-touch",
+      "name": "Thumb to each finger",
+      "also": "Thumb opposition",
+      "description": "Touch the tip of each finger with your thumb, one after the other. Make a round O each time.",
+      "steps": [
+        "Hold your hand up, open and relaxed.",
+        "Touch the tip of your first finger with your thumb.",
+        "Go on to the next finger, up to the little one.",
+        "Start again with the first finger."
+      ],
+      "feel": "Your thumb gets loose. The small muscles at your thumb work.",
+      "careful": "Touch softly, do not press. You can do both hands at the same time.",
+      "needs": [],
+      "sided": false,
+      "moves": "round",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 20,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "8a9c9616-529b-5913-b92b-7b6de1419089",
+      "slug": "ball-squeeze",
+      "name": "Squeeze a soft ball",
+      "also": "Grip strengthening",
+      "description": "Hold a soft ball in your hand. Squeeze it with all fingers. Hold it, then let go slowly.",
+      "steps": [
+        "Hold a soft ball or a rolled sock in your hand.",
+        "Squeeze it with all fingers and the thumb.",
+        "Hold it.",
+        "Let go slowly."
+      ],
+      "feel": "Your hand and your forearm work.",
+      "careful": "The ball must be soft. Do not do this exercise while your joints are hot or swollen.",
+      "needs": ["ball"],
+      "sided": true,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 5,
+        "rest_seconds": 3,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "f9406fc2-aa5e-58f1-989b-b19bede394d6",
+      "slug": "finger-lift",
+      "name": "Lift your fingers from the table",
+      "also": "Finger extension",
+      "description": "Lay your hand flat on a table. Lift your fingers as high as you can. The palm stays on the table.",
+      "steps": [
+        "Sit at a table. Lay your hand flat on it, palm down.",
+        "Lift your fingers as high as you can.",
+        "The palm stays on the table. Hold it.",
+        "Lower your fingers slowly."
+      ],
+      "feel": "The back of your hand and your forearm work.",
+      "careful": "Go only as high as it feels good. You can do both hands at the same time.",
+      "needs": ["table", "chair"],
+      "sided": false,
+      "suggested": {
+        "reps": 10,
+        "hold_seconds": 3,
+        "rest_seconds": 3,
+        "both_sides": false
+      }
+    }
+  ]
+}

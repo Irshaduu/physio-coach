@@ -1,0 +1,147 @@
+import { expect } from '@playwright/test';
+import { descriptionOf } from '../web/src/text/texts';
+import { coach, exercise, paused, phase, phone, run, type State } from './phone';
+
+const ONCE = { reps: 1 }; // of each side, so that the second one comes soon
+
+/** Every state of the session and of its end. */
+export const SESSION_STATES: State[] = [
+  {
+    name: 'session safety',
+    main: ['stop', 'pause', 'skip'],
+    open: (at) => coach(at, phase(at.page, at.text.about_safety)),
+  },
+  {
+    name: 'session explains',
+    main: ['stop', 'pause', 'skip'],
+    open: (at) => coach(at, phase(at.page, at.text.how_example)),
+  },
+  {
+    name: 'session explains, ready-made',
+    main: ['stop', 'pause'],
+    open: async (at) => {
+      const words = descriptionOf(exercise('assisted-knee-extension'), at.language);
+      await coach(at, phase(at.page, words), { ready: ['assisted-knee-extension'] });
+    },
+  },
+  {
+    name: 'session hold',
+    main: ['stop', 'pause', 'skip'],
+    open: (at) => coach(at, phase(at.page, at.text.hold, 7)),
+  },
+  {
+    name: 'session first side',
+    main: ['stop', 'pause'],
+    open: async (at) => {
+      await coach(at, phase(at.page, at.text.hold, 7), { ready: ['quad-set'] });
+      await expect(at.page.getByText(at.text.side_of(1))).toBeVisible();
+    },
+  },
+  {
+    name: 'session other side',
+    main: ['stop', 'pause'],
+    open: (at) =>
+      coach(at, phase(at.page, at.text.other_side, 3), { ready: ['quad-set'], numbers: ONCE }),
+  },
+  {
+    name: 'session second side',
+    main: ['stop', 'pause'],
+    open: async (at) => {
+      const second = at.page.getByText(at.text.side_of(2));
+      await coach(at, async () => (await second.count()) > 0, {
+        ready: ['quad-set'],
+        numbers: ONCE,
+      });
+      await run(at.page, phase(at.page, at.text.hold, 7));
+    },
+  },
+  {
+    name: 'session moving',
+    main: ['stop', 'pause'],
+    open: (at) => coach(at, phase(at.page, at.text.keep_moving, 7), { ready: ['ankle-circles'] }),
+  },
+  {
+    name: 'session slowly',
+    main: ['stop', 'pause'],
+    open: (at) => coach(at, phase(at.page, at.text.slowly, 7), { ready: ['heel-drop'] }),
+  },
+  {
+    name: 'session relax',
+    main: ['stop', 'pause', 'skip'],
+    open: (at) => coach(at, phase(at.page, at.text.relax, 4)),
+  },
+  {
+    name: 'session rest',
+    main: ['stop', 'pause', 'skip'],
+    open: (at) =>
+      coach(at, phase(at.page, at.text.rest, 28), {
+        ready: ['quad-set', 'heel-drop'],
+        numbers: { ...ONCE, both_sides: false },
+      }),
+  },
+  {
+    name: 'pause',
+    main: ['stop', 'continue', 'skip', 'my_plan', 'add_exercise'],
+    open: (at) => paused(at, { mine: 1, ready: 5 }),
+  },
+  {
+    name: 'pause of an own exercise',
+    main: ['stop', 'continue', 'skip', 'my_plan', 'add_exercise'],
+    open: (at) => paused(at),
+  },
+  {
+    name: 'pause, away',
+    main: ['stop', 'continue', 'my_plan', 'add_exercise'],
+    open: async (at) => {
+      await coach(at, phase(at.page, at.text.hold, 7), { ready: ['quad-set'] });
+      await at.page.clock.fastForward(120_000);
+      await run(at.page, phase(at.page, at.text.paused));
+    },
+  },
+  {
+    name: 'session after skip',
+    main: ['go_back', 'stop', 'pause', 'skip'],
+    open: async (at) => {
+      await coach(at, phase(at.page, at.text.hold, 7), { mine: 1, ready: 2 });
+      await at.page.getByRole('button', { name: at.text.skip }).click();
+      await expect(at.page.getByRole('button', { name: at.text.go_back })).toBeVisible();
+    },
+  },
+  {
+    name: 'session stop, nothing done',
+    main: ['continue', 'stop'],
+    open: async (at) => {
+      await coach(at, phase(at.page, at.text.hold, 7));
+      await at.page.getByRole('button', { name: at.text.stop, exact: true }).click();
+    },
+  },
+  {
+    name: 'session stop, something done',
+    main: ['continue', 'end_and_save'],
+    open: async (at) => {
+      await coach(at, phase(at.page, at.text.relax, 4));
+      await at.page.getByRole('button', { name: at.text.stop, exact: true }).click();
+    },
+  },
+  {
+    name: 'pause, stop',
+    main: ['continue', 'stop'],
+    open: async (at) => {
+      await paused(at);
+      await at.page.getByRole('button', { name: at.text.stop, exact: true }).click();
+    },
+  },
+  {
+    name: 'finished 20',
+    main: ['done'],
+    open: async (at) => {
+      await phone(at, '/done', { mine: 1, days: [0, 1, 2] });
+      await at.page.evaluate(() => {
+        const usr = { done: 20, target: 20 };
+        history.replaceState({ usr, key: 'finish', idx: 0 }, '');
+      });
+      await at.page.reload();
+      await expect(at.page.getByRole('heading', { level: 1 })).toBeVisible();
+    },
+  },
+];

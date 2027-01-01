@@ -1,0 +1,88 @@
+{
+  "body_parts": {
+    "neck": "Leher",
+    "shoulder": "Bahu",
+    "elbow": "Siku",
+    "hand": "Tangan dan pergelangan",
+    "upper-back": "Punggung atas",
+    "lower-back": "Punggung bawah",
+    "hip": "Pinggul",
+    "knee": "Lutut",
+    "foot": "Kaki dan pergelangan",
+    "balance": "Keseimbangan dan napas"
+  },
+  "sets": {
+    "neck-easy": {
+      "name": "Leher: mulai dari yang ringan",
+      "note": "Untuk leher yang kaku."
+    },
+    "desk-break": {
+      "name": "Peregangan di sela kerja",
+      "note": "Untuk semua orang yang banyak duduk."
+    },
+    "shoulder-easy": {
+      "name": "Bahu: mulai dari yang ringan",
+      "note": "Untuk bahu yang kaku atau nyeri. Setelah operasi, tanyakan dulu kepada dokter."
+    },
+    "shoulder-strong": {
+      "name": "Kuatkan bahu",
+      "note": "Kalau nyerinya sudah hampir hilang. Cukup dua hari sekali."
+    },
+    "elbow-easy": {
+      "name": "Siku: mulai dari yang ringan",
+      "note": "Juga untuk nyeri siku bagian luar (tennis elbow)."
+    },
+    "hand-easy": {
+      "name": "Lenturkan tangan dan jari",
+      "note": "Untuk tangan yang kaku. Tidak perlu alat apa pun."
+    },
+    "hand-strong": {
+      "name": "Kuatkan tangan",
+      "note": "Agar genggaman lebih kuat. Cukup dua hari sekali."
+    },
+    "upper-back-easy": {
+      "name": "Lenturkan punggung atas",
+      "note": "Setelah seharian duduk."
+    },
+    "back-easy": {
+      "name": "Punggung bawah: mulai dari yang ringan",
+      "note": "Untuk pinggang yang kaku atau nyeri. Jika tulang Anda keropos (osteoporosis), tanyakan dulu kepada dokter."
+    },
+    "back-strong": {
+      "name": "Kuatkan punggung",
+      "note": "Kalau nyerinya sudah hampir hilang. Cukup dua hari sekali."
+    },
+    "hip-easy": {
+      "name": "Pinggul: mulai dari yang ringan",
+      "note": "Berbaring, duduk, dan berdiri. Setelah operasi, tanyakan dulu kepada dokter."
+    },
+    "hip-strong": {
+      "name": "Kuatkan pinggul",
+      "note": "Semuanya sambil berbaring di matras. Cukup dua hari sekali."
+    },
+    "knee-easy": {
+      "name": "Lutut: mulai dari yang ringan",
+      "note": "Untuk lutut yang kaku atau nyeri."
+    },
+    "knee-strong": {
+      "name": "Kuatkan lutut",
+      "note": "Untuk naik tangga dan jalan jauh. Cukup dua hari sekali."
+    },
+    "knee-surgery": {
+      "name": "Setelah operasi lutut",
+      "note": "Tunjukkan dulu paket ini kepada fisioterapis Anda."
+    },
+    "ankle-easy": {
+      "name": "Pergelangan kaki: mulai dari yang ringan",
+      "note": "Untuk pergelangan kaki yang kaku."
+    },
+    "heel-pain": {
+      "name": "Nyeri tumit",
+      "note": "Untuk nyeri di bawah tumit. Jika Anda punya diabetes atau kaki mati rasa, periksa ke dokter dulu."
+    },
+    "steady": {
+      "name": "Berdiri lebih mantap",
+      "note": "Agar keseimbangan lebih baik. Berdirilah di dekat dinding atau kursi yang kokoh."
+    }
+  }
+}

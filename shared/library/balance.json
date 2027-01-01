@@ -1,0 +1,147 @@
+{
+  "body_part": "balance",
+  "workouts": [
+    {
+      "id": "59987ec9-03c6-54cf-9a6d-304d66b9a28c",
+      "slug": "stand-on-one-leg",
+      "name": "Stand on one leg",
+      "also": "Single leg stand",
+      "description": "Stand next to a chair or a wall. Lift one foot off the floor and stand on the other leg. Hold on lightly if you need to.",
+      "steps": [
+        "Stand tall next to a firm chair or a wall.",
+        "Lift one foot a little off the floor.",
+        "Look at a point in front of you. Hold it.",
+        "Put the foot down again."
+      ],
+      "feel": "Your ankle, your hip and your balance work.",
+      "careful": "Stay close to something firm. Start with one hand on it.",
+      "needs": ["chair"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 10,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "6af1478f-d707-5770-84be-d3fd5578e5a5",
+      "slug": "tandem-stand",
+      "name": "One foot in front of the other",
+      "also": "Tandem stand",
+      "description": "Stand with one hand on a wall. Put one foot right in front of the other, so that the heel touches the toes. Hold it.",
+      "steps": [
+        "Stand tall, with one hand on a wall or a chair.",
+        "Put one foot right in front of the other. The heel touches the toes.",
+        "Look straight ahead. Hold it.",
+        "Step back to a normal stand."
+      ],
+      "feel": "Your balance works.",
+      "careful": "Stay close to something firm. When it is easy, take your hand away.",
+      "needs": ["wall"],
+      "sided": true,
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 10,
+        "rest_seconds": 5,
+        "both_sides": true
+      }
+    },
+    {
+      "id": "6eda3714-a076-5cf9-bf6a-7e3aeddc5db3",
+      "slug": "march-on-the-spot",
+      "name": "March on the spot",
+      "also": "Standing march",
+      "description": "Stand tall next to a chair. Lift one knee, then the other one, like slow marching.",
+      "steps": [
+        "Stand tall. Hold a chair with one hand if you need to.",
+        "Lift one knee, up to the height of your hip or lower.",
+        "Put the foot down, and lift the other knee.",
+        "Go on slowly and with control."
+      ],
+      "feel": "Your hips, your legs and your balance work.",
+      "careful": "Go slowly. A slow march is harder and safer than a fast one.",
+      "needs": ["chair"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "69b123c3-f01a-5ee0-b05c-54107724246c",
+      "slug": "side-steps",
+      "name": "Steps to the side",
+      "also": "Side stepping",
+      "description": "Stand tall near a wall or a table. Take one step to the side and bring the other foot next to it. Then step back to the other side.",
+      "steps": [
+        "Stand tall with your feet together. A wall or a table is near.",
+        "Take one step to the side.",
+        "Bring the other foot next to it.",
+        "Then step back to the other side. Go on slowly."
+      ],
+      "feel": "The sides of your hips and your balance work.",
+      "careful": "First take away things that you could fall over. Do not cross your feet.",
+      "needs": ["wall"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "b1c72221-8847-5d65-a3d1-c23c08435d2f",
+      "slug": "heel-to-toe-walk",
+      "name": "Walk heel to toe",
+      "also": "Tandem walk",
+      "description": "Walk along a wall, as if you walk on a line. With each step, the heel touches the toes of the other foot.",
+      "steps": [
+        "Stand next to a wall. Look straight ahead.",
+        "Put one heel right in front of the toes of the other foot.",
+        "Go on like this, step by step, as if on a line.",
+        "At the end, put your feet side by side. Then turn slowly and walk back."
+      ],
+      "feel": "Your balance and your legs work.",
+      "careful": "At first, keep one hand on the wall.",
+      "needs": ["wall"],
+      "sided": false,
+      "moves": "round",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 30,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    },
+    {
+      "id": "a6e169c5-c0d6-5c9e-93cd-b72d1266a61a",
+      "slug": "belly-breathing",
+      "name": "Belly breathing",
+      "also": "Diaphragmatic breathing",
+      "description": "Lie on your back with one hand on your belly. Breathe in through your nose, and let your belly rise. Breathe out slowly, and let it sink.",
+      "steps": [
+        "Lie on your back with your knees bent. Put one hand on your belly and one on your chest.",
+        "Breathe in through your nose. Your belly rises.",
+        "Breathe out slowly through your mouth. Your belly sinks.",
+        "The hand on your chest hardly moves."
+      ],
+      "feel": "You feel calm. Your belly moves up and down.",
+      "careful": "If you feel dizzy, stop and breathe normally.",
+      "needs": ["mat"],
+      "sided": false,
+      "moves": "back",
+      "suggested": {
+        "reps": 3,
+        "hold_seconds": 60,
+        "rest_seconds": 5,
+        "both_sides": false
+      }
+    }
+  ]
+}

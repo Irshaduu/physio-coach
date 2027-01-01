@@ -1,0 +1,61 @@
+# The server's packages. This file is in the top folder because Vercel looks for it here.
+[project]
+name = "physiocoach"
+version = "2.0.0"
+description = "PhysioCoach, the server: accounts, exercises and history"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "django==6.1.4",
+    "django-ninja==1.8.0",
+    "pillow==13.0.0",
+    "psycopg[binary]==3.3.11",
+    "pydantic==2.14.4",
+]
+
+[dependency-groups]
+dev = [
+    "django-stubs==6.1.4",
+    "mypy==2.5.0",
+    "pytest==9.2.0",
+    "pytest-django==4.14.0",
+    "pytest-xdist==3.9.0",
+    "ruff==0.17.8",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "config.settings_test"
+pythonpath = ["server"]
+testpaths = ["server"]
+addopts = "-q --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+src = ["server"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "DJ", "S", "SIM", "RUF", "PT"]
+ignore = ["RUF012"] # Django's Meta classes use plain lists on purpose
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/*" = ["S101", "S105", "S106"] # tests use assert and made-up passwords
+"**/migrations/*" = ["E501"] # written by Django
+
+[tool.mypy]
+python_version = "3.14"
+mypy_path = "server"
+packages = ["accounts", "config", "history", "workouts"]
+explicit_package_bases = true
+strict = true
+plugins = ["mypy_django_plugin.main"]
+
+[[tool.mypy.overrides]] # tests return nothing and are never called, so they need not say it
+module = ["*.tests.*", "*.migrations.*", "conftest"]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+
+[tool.django-stubs]
+django_settings_module = "config.settings_test"
