@@ -32,6 +32,7 @@ class ReadyMade(TypedDict):
     name: str
     also: str  # what a physiotherapist calls it, such as "Quad set"
     description: str
+    careful: str
     suggested: Numbers
 
 
@@ -40,6 +41,8 @@ class WorkoutSet(TypedDict):
 
     id: str
     body_part: str
+    name: str
+    note: str
     workouts: list[str]  # their slugs, in order
 
 

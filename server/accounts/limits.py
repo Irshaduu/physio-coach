@@ -8,6 +8,7 @@ from django.http import HttpRequest
 from config.problems import Refused
 
 HOUR = 60 * 60
+DAY = 24 * HOUR
 QUARTER = 15 * 60
 WRONG_PER_ADDRESS = 30  # passwords, and answers of Google, in a quarter of an hour
 
