@@ -52,6 +52,8 @@ export default defineConfig(({ mode }) => {
   const review = mode === 'review';
   return {
     base: review ? './' : '/',
+    // The same tables, built for browsers of our time: smaller, and quicker to read.
+    resolve: { alias: { dexie: 'dexie/dist/modern/dexie.mjs' } },
     plugins: [
       react(),
       page,
