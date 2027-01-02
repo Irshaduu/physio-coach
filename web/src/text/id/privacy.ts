@@ -9,12 +9,12 @@ export const privacy: Privacy = {
     ],
     [
       `Yang Anda ceritakan kepada ${COACH.en}`,
-      `${COACH.en} akan melupakannya lagi. Untuk menjawab, ia perlu pertanyaan, program, dan progres Anda, tapi tidak pernah nama Anda. Layanan AI yang membantunya berpikir biasanya menghapus semua itu dalam 30 hari, dan tidak memakainya untuk melatih AI. Kami sendiri tidak menyimpannya. Sebelum Anda menekan OK, pertanyaan Anda tetap di ponsel. AI ini untuk orang dewasa.`,
+      `${COACH.en} akan melupakannya, dan kami tidak menyimpannya. Untuk menjawab, ia perlu pertanyaan, program, dan progres Anda, tanpa nama Anda. Layanan AI yang membantunya berpikir biasanya menghapusnya dalam 30 hari, dan tidak memakainya untuk melatih AI. Sebelum Anda menekan OK, pertanyaan Anda tetap di ponsel. Untuk orang dewasa.`,
       'ai',
     ],
     [
       'Yang kami simpan',
-      'Program Anda, sesi, latihan buatan Anda beserta fotonya, dan pengaturan. Semuanya ada di ponsel ini dan di server kami di Singapura. Di aplikasi, hanya Anda yang bisa melihatnya. Hanya untuk mencegah robot, server kami menghitung selama satu hari berapa kali satu alamat internet mengirim pertanyaan.',
+      'Program, sesi, latihan buatan Anda beserta fotonya, dan pengaturan: di ponsel ini dan di server kami di Singapura. Di aplikasi, hanya Anda yang bisa melihatnya. Untuk mencegah robot, server menghitung selama satu hari berapa kali satu alamat internet mengirim pertanyaan.',
     ],
     [
       'Jika Anda masuk ke akun',
@@ -22,7 +22,7 @@ export const privacy: Privacy = {
     ],
     [
       'Cara menghapus semuanya',
-      'Tekan satu tombol di bagian bawah "Profil", lalu semuanya dihapus dari ponsel ini dan dari server kami. Jika Anda tidak punya akun, data Anda di server kami juga dihapus setelah aplikasi tidak dibuka selama satu tahun.',
+      'Cukup satu tombol di bagian bawah "Profil", untuk ponsel ini dan server kami. Tanpa akun, data Anda juga kami hapus setelah aplikasi tidak dibuka selama satu tahun.',
     ],
   ],
 };

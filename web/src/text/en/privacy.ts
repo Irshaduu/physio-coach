@@ -14,12 +14,12 @@ export const privacy: Privacy = {
     ],
     [
       `What you tell ${COACH.en}`,
-      'She forgets it again. To answer you, she needs your question, your plan and your progress, but never your name. The AI service that helps her think normally deletes it within 30 days, and no AI learns from it. We keep nothing of it. Before your OK, no question leaves your phone. The AI is for adults.',
+      'She forgets it, and we do not keep it. To answer you, she needs your question, plan and progress, never your name. The AI service that helps her think normally deletes it within 30 days, and no AI learns from it. Before your OK, no question leaves your phone. For adults.',
       'ai',
     ],
     [
       'What we keep',
-      'Your plan, your sessions, your own exercises with their photos, and your settings: on this phone and on our server in Singapore. In the app only you can see them. Only to keep robots out, the server counts for one day how often an internet address asks.',
+      'Your plan, sessions, own exercises with photos, and settings: on this phone and on our server in Singapore. In the app only you can see them. To keep robots out, the server counts for one day how often an internet address asks.',
     ],
     [
       'When you sign in',
@@ -27,7 +27,7 @@ export const privacy: Privacy = {
     ],
     [
       'How to delete everything',
-      'One button at the bottom of "Me" is enough: everything goes, on this phone and on our server. Without an account, we also delete it when you have not opened the app for a year.',
+      'One button at the bottom of "Me" is enough, for this phone and our server. Without an account, we also delete it after a year without a visit.',
     ],
   ],
 };
