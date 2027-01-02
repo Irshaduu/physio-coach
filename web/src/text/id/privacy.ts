@@ -1,20 +1,20 @@
-import { AI_COMPANY, COACH } from '../names';
+import { COACH } from '../names';
 import type { Privacy } from '../types';
 
 export const privacy: Privacy = {
   parts: [
     [
-      'Yang kami simpan',
-      'Program Anda, sesi, latihan buatan Anda beserta fotonya, dan pengaturan. Semuanya ada di ponsel ini dan di server kami di Singapura. Di aplikasi, hanya Anda yang bisa melihatnya.',
+      'Yang tidak pernah kami lakukan',
+      'Tidak ada iklan, tidak ada pelacakan, dan data Anda tidak dijual. Kami tidak meminta email, nomor telepon, atau lokasi Anda. Lokasi dan waktu dihapus dari foto sebelum foto itu dikirim dari ponsel Anda.',
     ],
     [
-      `Jika Anda bertanya kepada ${COACH.en}`,
-      `Sebelum Anda menekan OK, pertanyaan Anda tetap di ponsel. Setelah itu, pertanyaan, program, dan progres Anda dikirim ke AI milik perusahaan ${AI_COMPANY}, tanpa nama Anda. Di sana data itu biasanya dihapus dalam 30 hari dan tidak dipakai untuk melatih AI. Kami sendiri tidak menyimpannya. AI ini untuk orang dewasa.`,
+      `Yang Anda ceritakan kepada ${COACH.en}`,
+      `${COACH.en} akan melupakannya lagi. Untuk menjawab, ia perlu pertanyaan, program, dan progres Anda, tapi tidak pernah nama Anda. Layanan AI yang membantunya berpikir biasanya menghapus semua itu dalam 30 hari, dan tidak memakainya untuk melatih AI. Kami sendiri tidak menyimpannya. Sebelum Anda menekan OK, pertanyaan Anda tetap di ponsel. AI ini untuk orang dewasa.`,
       'ai',
     ],
     [
-      'Yang tidak kami lakukan',
-      'Tidak ada iklan, tidak ada pelacakan, dan data Anda tidak dijual. Kami tidak meminta email, nomor telepon, atau lokasi Anda. Lokasi dan waktu dihapus dari foto sebelum foto itu dikirim dari ponsel Anda. Hanya untuk mencegah robot, server kami menghitung selama satu hari berapa kali satu alamat internet mengirim pertanyaan.',
+      'Yang kami simpan',
+      'Program Anda, sesi, latihan buatan Anda beserta fotonya, dan pengaturan. Semuanya ada di ponsel ini dan di server kami di Singapura. Di aplikasi, hanya Anda yang bisa melihatnya. Hanya untuk mencegah robot, server kami menghitung selama satu hari berapa kali satu alamat internet mengirim pertanyaan.',
     ],
     [
       'Jika Anda masuk ke akun',

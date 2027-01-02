@@ -87,7 +87,7 @@ The ready answers: `screens/answers.ts` looks which one has the most of the type
 
 People tell Jessie what is wrong with their body, and a wrong answer would be worse than none. So the AI is never alone:
 
-1. Before the first question leaves the phone, Jessie says what happens with it, and waits for an OK (`First` in `said.tsx`). She says it in two sentences and names no company: more would sound like a contract, and not like her. The page about privacy is one tap away. It has the name, and the way back.
+1. Before the first question leaves the phone, Jessie says what happens with it, and waits for an OK (`First` in `said.tsx`). She says it in two sentences, in her own way ("I think online"), and names no service and no company: more would sound like a contract, and not like her. The page about privacy is one tap away. It is just as short and begins with what people like to hear, but it says that an AI service helps her, how long that keeps a question, and it has the way back. That stays, however short the page becomes: people tell her about their body.
 2. There are two nets for a danger. After the OK the AI looks for one first: it sees what no rule knows ("my coffee runs out of the corner of my mouth"), and it understands a joke, or a baby that "fell" asleep. Below it are the phone's own rules: before the OK, without an answer of the AI, and after four seconds, until the AI has answered.
 3. `screens/ask-ai.ts` sends the question with the talk before it, the plan and about ten numbers. The app counts, the AI only talks about it. Never who somebody is.
 4. `server/jessie/ai.py` asks the AI at the company that makes it. They delete a question within 30 days and train no AI with it. Here no question and no answer is stored or logged.
@@ -98,7 +98,7 @@ She has a character, and that is the point of her: she gives the reason and not 
 
 Tried, and left out on purpose: a check of every number that she says (in 600 answers it found no wrong one, and threw a good one away), Malayalam in Latin letters (who types it that way still likes to read it in its own), and more thinking before an answer (slower, and no better). A small AI with the same briefing was much cheaper, but made four times as many mistakes, and its answers could have been for anybody.
 
-`JESSIE_AI` names the model, `ANTHROPIC_API_KEY` is the key for it, and only the host has it. Without both there is no AI: that is the switch, here and on the host. Another company needs its own way of asking in `ai.py`, its name in `AI_COMPANY` (`web/src/text/names.ts`), and its rules in the texts about privacy.
+`JESSIE_AI` names the model, `ANTHROPIC_API_KEY` is the key for it, and only the host has it. Without both there is no AI: that is the switch, here and on the host. Another company needs its own way of asking in `ai.py`, and its rules (how long it keeps a question, whether an AI learns from it) in the texts about privacy and in `briefing.md`.
 
 ### On the home screen
 

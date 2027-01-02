@@ -41,7 +41,7 @@ export const ask = {
   ai: {
     note: 'I am an AI, not a doctor or physiotherapist. I can be wrong.',
     first:
-      'One thing first: I am an AI, not a doctor. To think, I send your question, plan and progress to an AI service, but not your name.',
+      'One thing first: I am an AI, not a doctor. I think online, with your question, plan and progress, but never with your name.',
     yes: 'OK, I am 18 or older',
     no: 'Answer without AI',
     other: 'I meant something else',
@@ -161,7 +161,7 @@ export const ask = {
     safe: {
       question: 'Will I have my progress on a new phone?',
       answer:
-        'With an account, yes: just sign in on the new phone. Without an account, your plan and progress are only on this phone.',
+        'With an account, yes: just sign in on the new phone. Without an account, only this phone can open your plan and progress.',
       more: 'Make an account here first, then nothing is lost.',
       words:
         'new+phone another+phone other+phone second+phone two+phone change+phone sync backup lose. lost+progress lost+data lost+everything gone. disappear account sign+up register transfer lost+all changed+mobile loose+data save+what laptop+phone stolen history+empty uninstall cleared wiped streak',

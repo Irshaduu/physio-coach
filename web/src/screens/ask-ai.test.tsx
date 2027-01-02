@@ -5,7 +5,6 @@ import type { Answer } from '../api/types';
 import * as phone from '../db';
 import { newId } from '../id';
 import { answersOf } from '../text/answers';
-import { AI_COMPANY } from '../text/names';
 import { type Reply, replyTo } from './answers';
 import { askAi } from './ask-ai';
 import { address, open, own, ready, session, tap, type } from './test-tools';
@@ -81,12 +80,13 @@ describe('before the first question leaves the phone', () => {
     expect(heard().map(({ words }) => words)).toEqual(['can I do it twice', 'and three times']);
   });
 
-  it('she names no company. That stands on the page about privacy, one tap away', async () => {
+  it('she says in her own way that she thinks online. The page about privacy, one tap away, says more', async () => {
     await call();
     await send('can I do it twice');
-    expect(card().textContent).not.toContain(AI_COMPANY);
+    expect(card().textContent).toMatch(/I think online, with your question, plan and progress/);
+    expect(card().textContent).not.toContain('service');
     await tap('Privacy', 'link');
-    expect((await screen.findByRole('main')).textContent).toContain(AI_COMPANY);
+    expect((await screen.findByRole('main')).textContent).toContain('The AI service');
   });
 
   it('somebody can say no, and is not asked again. The page about privacy has the way back', async () => {

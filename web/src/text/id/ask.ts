@@ -19,7 +19,7 @@ export const ask: AskWords = {
   ai: {
     note: 'Saya AI, bukan dokter atau fisioterapis. Saya bisa salah.',
     first:
-      'Satu hal dulu: saya AI, bukan dokter. Supaya bisa menjawab, saya mengirim pertanyaan, program, dan progres Anda ke layanan AI, tanpa nama Anda.',
+      'Satu hal dulu: saya AI, bukan dokter. Saya berpikir secara online, dengan pertanyaan, program, dan progres Anda, tapi tanpa nama Anda.',
     yes: 'OK, usia saya 18 tahun ke atas',
     no: 'Jawab tanpa AI',
     other: 'Maksud saya bukan itu',
@@ -148,7 +148,7 @@ export const ask: AskWords = {
     safe: {
       question: 'Apakah progres saya tetap ada di ponsel baru?',
       answer:
-        'Ada, jika Anda punya akun: cukup masuk di ponsel baru. Tanpa akun, program dan progres hanya ada di ponsel ini.',
+        'Ada, jika Anda punya akun: cukup masuk di ponsel baru. Tanpa akun, program dan progres hanya bisa dibuka di ponsel ini.',
       more: 'Buat akun di sini dulu, maka tidak ada yang hilang.',
       words:
         'ponsel+baru hp+baru ganti+hp ganti+ponsel ponsel+lain hp+lain hp+rusak hp+hilang pindah+hp hilang+data hilang+semua hilang+progres akun. daftar pindah cadangan balik+nol dicopet reset+pabrik laptop+juga lenyap perangkat sinkron gadget ilang.',

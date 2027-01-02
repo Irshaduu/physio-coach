@@ -7,7 +7,7 @@ import { COUNTED, counts, MOST_TIMES, PHRASES, phraseText, sentences } from '../
 import { groupsOf } from './answers';
 import { words as english } from './en';
 import { ALL, LANGUAGES, type Language } from './languages';
-import { AI_COMPANY, COACH, NAMES } from './names';
+import { COACH, NAMES } from './names';
 
 /**
  * Short words that people say in English when they speak their own language. Somebody who grew up with
@@ -69,7 +69,7 @@ describe.each(ALL)('the language %s', async (language) => {
     const usual = [...all(english.screens), ...all(first.privacy, 'p'), ...all(first.ask.ai, 'a')];
     const mine = new Map([...all(screens), ...all(privacy, 'p'), ...all(answers.ai, 'a')]);
     const without = usual.filter(([key, text]) =>
-      [...NAMES, AI_COMPANY].some((name) => text.includes(name) && !mine.get(key)?.includes(name)),
+      NAMES.some((name) => text.includes(name) && !mine.get(key)?.includes(name)),
     );
     expect(without).toEqual([]);
     expect(screens.jessie_here).toBe(english.screens.jessie_here); // people know her by it
@@ -145,6 +145,10 @@ describe.each(ALL)('the language %s', async (language) => {
 
   it('says about privacy the same things', () => {
     expect(privacy.parts).toHaveLength(first.privacy.parts.length);
+    // People tell Jessie about their body. So this stays, however short the page becomes.
+    const aboutJessie = privacy.parts.find(([, , has]) => has === 'ai')?.[1];
+    expect(aboutJessie).toMatch(/AI (service|സർവീസ്)|Layanan AI/);
+    expect(aboutJessie).toContain('30');
     expect(all(privacy).filter(([, text]) => !isText(text))).toEqual([]);
   });
 
