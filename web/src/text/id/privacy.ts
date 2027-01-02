@@ -1,20 +1,20 @@
-import { AI_COMPANY, COACH } from '../names';
+import { COACH } from '../names';
 import type { Privacy } from '../types';
 
 export const privacy: Privacy = {
   parts: [
     [
-      'Yang kami simpan',
-      'Program Anda, sesi, latihan buatan Anda beserta fotonya, dan pengaturan. Semuanya ada di ponsel ini dan di server kami di Singapura. Di aplikasi, hanya Anda yang bisa melihatnya.',
+      'Yang tidak pernah kami lakukan',
+      'Tidak ada iklan, tidak ada pelacakan, dan data Anda tidak dijual. Kami tidak meminta email, nomor telepon, atau lokasi Anda. Lokasi dan waktu dihapus dari foto sebelum foto itu dikirim dari ponsel Anda.',
     ],
     [
-      `Jika Anda bertanya kepada ${COACH.en}`,
-      `Sebelum Anda menekan OK, pertanyaan Anda tetap di ponsel. Setelah itu, pertanyaan, program, dan progres Anda dikirim ke AI milik perusahaan ${AI_COMPANY}, tanpa nama Anda. Di sana data itu biasanya dihapus dalam 30 hari dan tidak dipakai untuk melatih AI. Kami sendiri tidak menyimpannya. AI ini untuk orang dewasa.`,
+      `Yang Anda ceritakan kepada ${COACH.en}`,
+      `${COACH.en} akan melupakannya, dan kami tidak menyimpannya. Untuk menjawab, ia perlu pertanyaan, program, dan progres Anda, tanpa nama Anda. Layanan AI yang membantunya berpikir biasanya menghapusnya dalam 30 hari, dan tidak memakainya untuk melatih AI. Sebelum Anda menekan OK, pertanyaan Anda tetap di ponsel. Untuk orang dewasa.`,
       'ai',
     ],
     [
-      'Yang tidak kami lakukan',
-      'Tidak ada iklan, tidak ada pelacakan, dan data Anda tidak dijual. Kami tidak meminta email, nomor telepon, atau lokasi Anda. Lokasi dan waktu dihapus dari foto sebelum foto itu dikirim dari ponsel Anda. Hanya untuk mencegah robot, server kami menghitung selama satu hari berapa kali satu alamat internet mengirim pertanyaan.',
+      'Yang kami simpan',
+      'Program, sesi, latihan buatan Anda beserta fotonya, dan pengaturan: di ponsel ini dan di server kami di Singapura. Di aplikasi, hanya Anda yang bisa melihatnya. Untuk mencegah robot, server menghitung selama satu hari berapa kali satu alamat internet mengirim pertanyaan.',
     ],
     [
       'Jika Anda masuk ke akun',
@@ -22,7 +22,7 @@ export const privacy: Privacy = {
     ],
     [
       'Cara menghapus semuanya',
-      'Tekan satu tombol di bagian bawah "Profil", lalu semuanya dihapus dari ponsel ini dan dari server kami. Jika Anda tidak punya akun, data Anda di server kami juga dihapus setelah aplikasi tidak dibuka selama satu tahun.',
+      'Cukup satu tombol di bagian bawah "Profil", untuk ponsel ini dan server kami. Tanpa akun, data Anda juga kami hapus setelah aplikasi tidak dibuka selama satu tahun.',
     ],
   ],
 };

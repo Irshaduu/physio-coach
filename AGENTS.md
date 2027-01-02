@@ -87,7 +87,7 @@ The ready answers: `screens/answers.ts` looks which one has the most of the type
 
 People tell Jessie what is wrong with their body, and a wrong answer would be worse than none. So the AI is never alone:
 
-1. Before the first question leaves the phone, Jessie says what happens with it, and waits for an OK (`First` in `said.tsx`). She says it in two sentences and names no company: more would sound like a contract, and not like her. The page about privacy is one tap away. It has the name, and the way back.
+1. Before the first question leaves the phone, Jessie says what happens with it, and waits for an OK (`First` in `said.tsx`). She says it in two sentences, in her own way ("I think online"), and names no service and no company: more would sound like a contract, and not like her. The page about privacy is one tap away. It begins with what people like to hear and names no company either, but it says that an AI service helps her and how long that keeps a question, and it has the way back. That stays, however short the page becomes: people tell her about their body.
 2. There are two nets for a danger. After the OK the AI looks for one first: it sees what no rule knows ("my coffee runs out of the corner of my mouth"), and it understands a joke, or a baby that "fell" asleep. Below it are the phone's own rules: before the OK, without an answer of the AI, and after four seconds, until the AI has answered.
 3. `screens/ask-ai.ts` sends the question with the talk before it, the plan and about ten numbers. The app counts, the AI only talks about it. Never who somebody is.
 4. `server/jessie/ai.py` asks the AI at the company that makes it. They delete a question within 30 days and train no AI with it. Here no question and no answer is stored or logged.
@@ -98,13 +98,15 @@ She has a character, and that is the point of her: she gives the reason and not 
 
 Tried, and left out on purpose: a check of every number that she says (in 600 answers it found no wrong one, and threw a good one away), Malayalam in Latin letters (who types it that way still likes to read it in its own), and more thinking before an answer (slower, and no better). A small AI with the same briefing was much cheaper, but made four times as many mistakes, and its answers could have been for anybody.
 
-`JESSIE_AI` names the model, `ANTHROPIC_API_KEY` is the key for it, and only the host has it. Without both there is no AI: that is the switch, here and on the host. Another company needs its own way of asking in `ai.py`, its name in `AI_COMPANY` (`web/src/text/names.ts`), and its rules in the texts about privacy.
+`JESSIE_AI` names the model, `ANTHROPIC_API_KEY` is the key for it, and only the host has it. Without both there is no AI: that is the switch, here and on the host. Another company needs its own way of asking in `ai.py`, and its rules (how long it keeps a question, whether an AI learns from it) in the texts about privacy and in `briefing.md`.
 
 ### On the home screen
 
 `ui/home-screen.tsx` is the small button that puts the app there, and it is only where that can be done. Chrome and its relatives ask themselves, and show the pictures that the manifest names (`web/public/icons/install-*.jpg`), as in a store. An iPhone has no such question, so Jessie shows in her card how it is done (`screens/apple-steps.tsx`). There the new app starts empty, but since iOS 17.2 with the cookies of the browser: so also a guest is still signed in, and the plan comes along.
 
 It stands beside the title of Me and after a session. On Home it takes the place of the greeting, until somebody has done three sessions: so there is never more to look at.
+
+A shared link shows a picture, `web/public/icons/link.jpg`: for most people that is the first they see of the app. WhatsApp wants it below 300 KB and with its whole address, which only the host knows, so `vite.config.ts` writes it into the page.
 
 ### The languages
 
@@ -190,5 +192,6 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - A phone may cut an app that was asleep off from its tables. A screen then keeps what it shows and asks again (`read.ts`), and a change is tried twice (`write`). Only a page that is nothing without the answer says after five seconds that something went wrong (`useList(true)`): one that it only needs for a picture or a number goes on without. iPhones up to iOS 26 give them back only to a page that is loaded again, so the app does that itself (`openAgain` in `schema.ts`, `onLost` in `update.ts`). The WebKit of the tests is newer and does not have that: `e2e/asleep.spec.ts` imitates it.
 - Two tabs talk to the server one after the other (`lock.ts`), and one that fell asleep in the middle of it holds the others up. They give up after half a minute and say so. Never take its turn away: when it wakes up, it writes its old answer over newer things.
 - In a box with a shape (`aspect-ratio`) and a limit (`max-height`), WebKit gives `height: 100%` the height without the limit. Use `absolute inset-0`.
+- Inside Instagram and its like, Google shows an error page instead of signing somebody in. So its button is not there (`google-button.tsx`), and the first page goes on without it.
 - Playwright does not see where a server's redirect leads: a test of the way to Google would really be there. `e2e/google.spec.ts` stays here.
 - WebKit on Linux plays sounds with GStreamer, which can lock up for ever. No iPhone has that: `e2e/helpers.ts` keeps MP3s away from it.

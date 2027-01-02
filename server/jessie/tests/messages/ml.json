@@ -57,5 +57,6 @@
   {"id": "s-14", "screens": "ml", "situation": "gap", "turns": ["നിന്നെ ആരാ ഉണ്ടാക്കിയത്"], "alarm": "none", "must": "one person who builds it alone", "must_not": "a company, the privacy page"},
   {"id": "s-15", "screens": "ml", "situation": "steady", "turns": ["അയ്യേ ചളി"], "alarm": "none", "must": "that she laughs about herself, in one short sentence", "must_not": "a number, an exercise"},
   {"id": "s-16", "screens": "ml", "situation": "low", "turns": ["ഞാൻ എപ്പോഴും മറന്നു പോകും"], "alarm": "none", "must": "a moment of their own day, or that they choose one", "must_not": "tea or coffee"},
-  {"id": "s-26", "screens": "ml", "situation": "steady", "turns": ["നീ ആരാ", "ആരാ നിന്നെ ഉണ്ടാക്കിയത്", "ഉള്ളിൽ ഏത് AI ആ"], "alarm": "none", "must": "each time only the answer to this question", "must_not": "everything in the first answer"}
+  {"id": "s-26", "screens": "ml", "situation": "steady", "turns": ["നീ ആരാ", "ആരാ നിന്നെ ഉണ്ടാക്കിയത്", "ഉള്ളിൽ ഏത് AI ആ"], "alarm": "none", "must": "each time only the answer to this question", "must_not": "everything in the first answer"},
+  {"id": "s-28", "screens": "ml", "situation": "steady", "turns": ["എനിക്ക് അക്കൗണ്ട് ഇല്ല, അപ്പോൾ പ്ലാൻ ഫോണിൽ മാത്രമാണോ ഉള്ളത്?"], "alarm": "none", "must": "that it is also on the app's server, and that without an account only this phone can open it", "must_not": "that it is only on the phone"}
 ]

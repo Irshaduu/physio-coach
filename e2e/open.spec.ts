@@ -72,6 +72,23 @@ test('the pictures that a phone shows before it installs the app are there, as l
   expect(wrong).toEqual([]);
 });
 
+test('a link that somebody shares has a picture, small enough for WhatsApp', async ({ page }) => {
+  await page.goto('/');
+  const said = (name: string) =>
+    page.locator(`meta[property="og:${name}"]`).getAttribute('content');
+  expect(await said('title')).toBe('Physio Jessie');
+  expect(await said('description')).toMatch(/^Your home exercise guide/);
+  const { pathname } = new URL((await said('image')) ?? '', page.url());
+  const answer = await page.request.get(pathname);
+  expect(answer.headers()['content-type']).toBe('image/jpeg');
+  expect((await answer.body()).length).toBeLessThan(300_000);
+  const size = await page.evaluate(async (address) => {
+    const { width, height } = await createImageBitmap(await (await fetch(address)).blob());
+    return [`${width}`, `${height}`];
+  }, pathname);
+  expect(size).toEqual([await said('image:width'), await said('image:height')]);
+});
+
 test('the tabs lead to the four main screens', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: 'Start without an account' }).click();

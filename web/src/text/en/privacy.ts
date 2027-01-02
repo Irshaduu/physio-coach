@@ -1,32 +1,33 @@
-import { AI_COMPANY, COACH } from '../names';
+import { COACH } from '../names';
 import type { Privacy } from '../types';
 
 /**
  * Everything here has to be true: when the app or the server changes, this changes with it, in every
- * language. It is short on purpose: only what somebody needs to know to decide.
+ * language. It is short on purpose, and begins with what people like to hear. But one thing stays: people
+ * tell her about their body, so they read here that an AI service helps her, and how long it keeps that.
  */
 export const privacy: Privacy = {
   parts: [
     [
-      'What we keep',
-      'Your plan, your sessions, your own exercises with their photos, and your settings. They are on this phone and on our server in Singapore. In the app only you can see them.',
+      'What we never do',
+      'No ads, no tracking, and nothing is sold. We ask for no email, no phone number and no place. Photos lose their place and time before they leave your phone.',
     ],
     [
-      `When you ask ${COACH.en}`,
-      `Before your OK, nothing that you ask leaves your phone. After it, your question, plan and progress go to the AI of the company ${AI_COMPANY}, but not your name. It is normally deleted there within 30 days, and no AI learns from it. We do not keep it. The AI is for adults.`,
+      `What you tell ${COACH.en}`,
+      'She forgets it, and we do not keep it. To answer you, she needs your question, plan and progress, never your name. The AI service that helps her think normally deletes it within 30 days, and no AI learns from it. Before your OK, no question leaves your phone. For adults.',
       'ai',
     ],
     [
-      'What we do not do',
-      'No ads, no tracking, and nothing is sold. We ask for no email, no phone number and no place. Photos lose their place and time before they leave your phone. Only against robots, our server counts for a day how often an internet address asks.',
+      'What we keep',
+      'Your plan, sessions, own exercises with photos, and settings: on this phone and on our server in Singapore. In the app only you can see them. To keep robots out, the server counts for one day how often an internet address asks.',
     ],
     [
       'When you sign in',
-      'From Google we keep your first name and the number of your account, nothing else. Nobody can read your password, not even us.',
+      'From Google we keep only your first name and the number of your account. Nobody can read your password, not even us.',
     ],
     [
       'How to delete everything',
-      'With one button, at the bottom of "Me": on this phone and on our server. Without an account, we also delete it when you have not opened the app for a year.',
+      'One button at the bottom of "Me" is enough, for this phone and our server. Without an account, we also delete it after a year without a visit.',
     ],
   ],
 };

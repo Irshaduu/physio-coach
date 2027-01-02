@@ -11,12 +11,6 @@ export const APP = 'Physio Jessie';
  */
 export const NAMES = [APP, 'Google', 'Vercel', 'Neon'];
 
-/**
- * The company whose AI answers as Jessie. It has to be the one in the server's JESSIE_AI, because people
- * read here where their questions go.
- */
-export const AI_COMPANY = 'Anthropic';
-
 /** The words on Google's button, whatever the app speaks. */
 export const WITH_GOOGLE = 'Continue with Google';
 

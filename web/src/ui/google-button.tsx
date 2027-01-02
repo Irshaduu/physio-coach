@@ -18,10 +18,21 @@ function onLine(tell: () => void): () => void {
   };
 }
 
+/**
+ * Inside Instagram and its like. Google signs nobody in there and shows an error page. An iPhone's home
+ * screen does not call itself Safari either, but is none of them.
+ */
+function isInsideAnotherApp(): boolean {
+  const { userAgent } = navigator;
+  const isHome = 'standalone' in navigator && navigator.standalone === true;
+  const isApple = /iPhone|iPad/.test(userAgent) && !userAgent.includes('Safari');
+  return /; wv\)|FBA[NV]|Instagram/.test(userAgent) || (isApple && !isHome);
+}
+
 /** Whether Google can be offered: vite.config.ts says that the server has its keys, and there is internet. */
 export function useGoogle(): boolean {
   const isOnline = useSyncExternalStore(onLine, () => navigator.onLine);
-  return isOnline && document.documentElement.dataset.google === 'on';
+  return isOnline && document.documentElement.dataset.google === 'on' && !isInsideAnotherApp();
 }
 
 /** The screen on which somebody tapped Google's button. */

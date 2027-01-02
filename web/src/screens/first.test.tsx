@@ -50,6 +50,38 @@ describe('Google', () => {
     expect(button()).toBeNull();
   });
 
+  const ANDROID = 'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+  const APPLE =
+    '(iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)';
+  it.each([
+    ['Chrome', `Mozilla/5.0 (Linux; Android 10; K) ${ANDROID}`, true],
+    ['Safari', `Mozilla/5.0 ${APPLE} Version/18.1 Mobile/15E148 Safari/604.1`, true],
+    ['Chrome on an iPhone', `Mozilla/5.0 ${APPLE} CriOS/131.0 Mobile/15E148 Safari/604.1`, true],
+    ['Instagram on Android', `Mozilla/5.0 (Linux; Android 14; SM-S911B; wv) ${ANDROID}`, false],
+    ['Instagram on an iPhone', `Mozilla/5.0 ${APPLE} Mobile/22B83 Instagram 360.0.0.30`, false],
+    ['Facebook on an iPhone', `Mozilla/5.0 ${APPLE} Mobile/22B83 [FBAN/FBIOS;FBAV/490.0]`, false],
+    ['another app on an iPhone', `Mozilla/5.0 ${APPLE} Mobile/22B83`, false],
+  ])(
+    'signs in only in a real browser, and shows an error page inside other apps: %s',
+    async (_, agent, is) => {
+      google('on');
+      vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(agent);
+      open();
+      await screen.findByRole('button', { name: /^Start without/ });
+      expect(!!button()).toBe(is);
+    },
+  );
+
+  it('is offered on the home screen of an iPhone, which does not call itself Safari', async () => {
+    google('on');
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(`Mozilla/5.0 ${APPLE} Mobile/22B83`);
+    Object.defineProperty(navigator, 'standalone', { value: true, configurable: true });
+    open();
+    await screen.findByRole('button', { name: /^Start without/ });
+    expect(button()).not.toBeNull();
+    Reflect.deleteProperty(navigator, 'standalone');
+  });
+
   it('comes and goes with the internet', async () => {
     google('on');
     const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
