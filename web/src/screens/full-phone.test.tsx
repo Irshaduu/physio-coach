@@ -44,6 +44,15 @@ describe('a phone without room', () => {
     expect((await screen.findByRole('alert')).textContent).toMatch(/may be full/);
   });
 
+  it('says so when an exercise cannot be taken out', async () => {
+    await addReady([ready('chin-tuck').id, ready('neck-turn').id]);
+    open(`/exercises/${ready('chin-tuck').id}`);
+    await screen.findByRole('button', { name: 'Take out of my plan' });
+    fill();
+    await tap('Take out of my plan');
+    expect((await screen.findByRole('alert')).textContent).toMatch(/may be full/);
+  });
+
   it('says so when a number of an exercise in the plan does not fit', async () => {
     const chin = ready('chin-tuck');
     await addReady([chin.id]);

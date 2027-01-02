@@ -91,15 +91,17 @@ export async function moveWorkout(id: string, by: 1 | -1): Promise<void> {
 
 /** Hides the workout. For six seconds undoDelete brings it back; then it is really deleted. */
 export async function deleteWorkout(id: string): Promise<void> {
-  await finishDeletes(); // Undo is only ever about the last one
-  await db.workouts.update(id, { deleted_at: new Date().toISOString() });
+  await write(async () => {
+    await finishDeletes(); // Undo is only ever about the last one
+    await db.workouts.update(id, { deleted_at: new Date().toISOString() });
+  });
   clearTimeout(lastDelete);
   lastDelete = setTimeout(() => void finishDeletes(id), UNDO_MS);
 }
 
 export async function undoDelete(id: string): Promise<void> {
   clearTimeout(lastDelete);
-  await db.workouts.update(id, { deleted_at: undefined });
+  await write(() => db.workouts.update(id, { deleted_at: undefined }));
 }
 
 /** Really deletes what is hidden: one workout, or all of them. Also runs when the app opens. */

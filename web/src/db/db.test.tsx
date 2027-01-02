@@ -178,6 +178,16 @@ describe('order and deleting', () => {
     expect(await names()).toEqual(['B', 'C']);
   });
 
+  it('hides only one at a time, also when two are taken out in the same moment', async () => {
+    const [first, second] = [draft('First'), draft('Second')];
+    await saveWorkout(first);
+    await saveWorkout(second);
+    await Promise.all([deleteWorkout(first.id), deleteWorkout(second.id)]);
+    expect((await db.workouts.toArray()).map(({ name }) => name)).toEqual(['Second']);
+    await undoDelete(second.id);
+    expect(await names()).toEqual(['Second']);
+  });
+
   it('tells the server only when Undo is over', async () => {
     const same = draft();
     await saveWorkout(same, photo('x'));
