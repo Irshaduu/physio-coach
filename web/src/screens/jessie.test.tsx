@@ -106,7 +106,7 @@ describe('her card', () => {
   it('is read from its beginning on a phone, and never takes somebody out of the field', async () => {
     vi.stubGlobal('matchMedia', (what: string) => ({ matches: what === '(pointer: coarse)' }));
     await fetchHelp('en');
-    const talk = <Talk key="talk" language="en" talk={[]} onTalk={() => {}} />;
+    const talk = <Talk key="talk" language="en" />;
     const calm = render(talk, { wrapper: MemoryRouter });
     expect(document.activeElement).toBe(screen.getByRole('heading').closest('[tabindex]'));
     calm.unmount();
@@ -202,14 +202,11 @@ describe('an answer', () => {
   });
 
   it('shows the way to the plan only when there is one', async () => {
-    const shown = await call();
+    await call();
     await ask('change my plan');
     expect(title()).toBe('How do I change my plan?');
     expect(screen.queryByRole('link', { name: 'My plan' })).toBeNull();
-    shown.unmount();
     await addReady([ready('plank').id]);
-    await call();
-    await ask('change my plan');
     await tap('My plan', 'link');
     expect(address()).toBe('/plan');
   });

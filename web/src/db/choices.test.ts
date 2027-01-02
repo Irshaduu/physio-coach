@@ -1,9 +1,18 @@
 /** What somebody can choose for an exercise and for the coach. */
 import { expect, it } from 'vitest';
 import { newId } from '../id';
-import { openPhone, STARTING_NUMBERS, saveSettings, saveWorkout, type WorkoutDraft } from '.';
+import {
+  forgetDraft,
+  keepDraft,
+  openPhone,
+  readDraft,
+  STARTING_NUMBERS,
+  saveSettings,
+  saveWorkout,
+  type WorkoutDraft,
+} from '.';
 import { readList, readSettings } from './read';
-import { db } from './schema';
+import { db, putSetting } from './schema';
 
 const draft = (): WorkoutDraft => ({
   ...{ id: newId(), name: 'Wrist curl', description: '' },
@@ -52,4 +61,25 @@ it('the rest between two exercises belongs to the phone', async () => {
   await openAgain();
   expect(await readSettings()).toMatchObject({ break_seconds: 15 });
   expect(await db.outbox.count()).toBe(0); // the server never hears of it
+});
+
+it('every form that was left half-filled is kept, and not only the last one', async () => {
+  const photo = { type: 'image/webp', bytes: new ArrayBuffer(3) };
+  const [mine, other] = [draft(), { ...draft(), name: 'Neck turn' }];
+  await keepDraft('new', mine, photo);
+  await keepDraft(other.id, other, undefined);
+  expect(await readDraft('new')).toEqual({ draft: mine, photo });
+  expect(await readDraft(other.id)).toMatchObject({ draft: { name: 'Neck turn' } });
+  await forgetDraft(other.id);
+  expect(await readDraft(other.id)).toBeNull();
+  expect(await readDraft('new')).toMatchObject({ draft: mine });
+});
+
+it('the one that an older version of the app has kept is still there', async () => {
+  const mine = draft();
+  await putSetting('draft', { of: 'new', draft: mine, photo: null });
+  expect(await readDraft(mine.id)).toBeNull();
+  expect(await readDraft('new')).toMatchObject({ draft: mine });
+  await forgetDraft('new');
+  expect(await readDraft('new')).toBeNull();
 });

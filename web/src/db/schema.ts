@@ -61,12 +61,15 @@ export type ProblemRow = {
   read?: true;
 };
 
+type HalfFilled = { draft: WorkoutDraft; photo: DraftPhoto };
+
 export type Settings = {
   me: Me;
   guest: { id: string; secret: string };
   break_seconds: number; // the rest between two exercises
   run: Run; // the running session
-  draft: { of: string; draft: WorkoutDraft; photo: DraftPhoto }; // the form typed in last
+  [form: `draft/${string}`]: HalfFilled; // what somebody has typed into this form, and not saved
+  draft: HalfFilled & { of: string }; // from an older version of the app, which kept only the last one
   bootstrap_at: string; // when the server last sent everything
   phone_id: string; // a new one whenever the phone is emptied for somebody else
   deleting: true; // the server was asked to delete everything, and its answer is still missing
@@ -115,9 +118,17 @@ db.version(2)
 
 /** What the tables answered last, for `useAnswer`. */
 export let answers = new Map<string, unknown>();
+const forgetters: (() => void)[] = [];
+
+/** For what else the app remembers of a person as long as it is open. */
+export function onForget(run: () => void): void {
+  forgetters.push(run);
+}
+
 /** A new place for somebody else. What was still being read for the person before ends in the old one. */
 export function forgetAnswers(): void {
   answers = new Map();
+  for (const forget of forgetters) forget();
 }
 
 let failed = false;

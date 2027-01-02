@@ -35,7 +35,7 @@ export {
   useWorkout,
   watchMe,
 } from './read';
-export { onLost, useNotSaved } from './schema';
+export { onForget, onLost, useNotSaved } from './schema';
 export {
   askJessie,
   deleteAccount,
