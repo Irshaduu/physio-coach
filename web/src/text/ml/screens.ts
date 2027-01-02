@@ -226,6 +226,7 @@ export const screens: Texts = {
 
   // Me
   update_ready: 'പുതിയ അപ്ഡേറ്റ് ഉണ്ട്.',
+  update_itself: 'ആപ്പിൽ നിന്ന് മാറുമ്പോൾ തനിയെ അപ്ഡേറ്റ് ആകും.',
   update_now: 'Update now',
   waiting: (count) => `${count} മാറ്റം ഈ ഫോണിൽ മാത്രമേ ഉള്ളൂ. ഇന്റർനെറ്റ് ഉള്ളപ്പോൾ തനിയെ ഓൺലൈനിൽ പോകും.`,
   keep_safe: 'ഒന്നും നഷ്ടപ്പെടാതിരിക്കാൻ',

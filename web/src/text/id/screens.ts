@@ -229,6 +229,7 @@ export const screens: Texts = {
 
   // Me
   update_ready: 'Versi baru sudah siap.',
+  update_itself: 'Terpasang otomatis saat Anda meninggalkan aplikasi.',
   update_now: 'Perbarui sekarang',
   waiting: (count) =>
     `${count} perubahan hanya ada di ponsel ini. Begitu ada internet, semuanya otomatis tersimpan online.`,
