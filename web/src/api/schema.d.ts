@@ -269,8 +269,8 @@ export interface paths {
          * Change List
          * @description My list, as it is on this phone, in order. What another one has done meanwhile stays.
          *
-         *     The answer is the list as it was stored. My own workouts leave it only when they are deleted, and
-         *     ready-made ones only when they are `gone`: missing ones go to the end. Numbers that are not
+         *     The answer is the list as it was stored. My own workouts leave it only when they are deleted,
+         *     and ready-made ones only when they are `gone`: missing ones go to the end. Numbers that are not
          *     `changed` stay as they are here. Rows whose workout does not exist, or is neither mine nor
          *     ready-made, are skipped.
          */
@@ -540,7 +540,7 @@ export interface components {
         };
         /**
          * ListChange
-         * @description My list, and what was done with it on this phone: whose numbers are new, and what was taken out.
+         * @description My list, and what was done with it on this phone: new ones or numbers, and what is out.
          */
         ListChange: {
             /** Rows */

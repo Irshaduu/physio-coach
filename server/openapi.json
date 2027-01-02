@@ -1413,7 +1413,7 @@
       }
      }
     },
-    "description": "My list, as it is on this phone, in order. What another one has done meanwhile stays.\n\nThe answer is the list as it was stored. My own workouts leave it only when they are deleted, and\nready-made ones only when they are `gone`: missing ones go to the end. Numbers that are not\n`changed` stay as they are here. Rows whose workout does not exist, or is neither mine nor\nready-made, are skipped.",
+    "description": "My list, as it is on this phone, in order. What another one has done meanwhile stays.\n\nThe answer is the list as it was stored. My own workouts leave it only when they are deleted,\nand ready-made ones only when they are `gone`: missing ones go to the end. Numbers that are not\n`changed` stay as they are here. Rows whose workout does not exist, or is neither mine nor\nready-made, are skipped.",
     "tags": [
      "workouts"
     ],
@@ -2284,7 +2284,7 @@
     "type": "object"
    },
    "ListChange": {
-    "description": "My list, and what was done with it on this phone: whose numbers are new, and what was taken out.",
+    "description": "My list, and what was done with it on this phone: new ones or numbers, and what is out.",
     "properties": {
      "rows": {
       "items": {
