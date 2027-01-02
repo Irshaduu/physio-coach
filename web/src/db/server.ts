@@ -58,6 +58,8 @@ export async function saveProgress(username: string, password: string): Promise<
  */
 export async function signOut({ drop = false }: SignInOptions = {}): Promise<Outcome> {
   return locked(async () => {
+    // A session that waits for Continue ends with it. So first a look whether anybody answers.
+    if ((await loadRun()) && !(await isServerThere())) return { ok: false, code: 'no_internet' };
     await finishDeletes();
     await endLeftOpen();
     if (!drop && (await isUnsaved())) {

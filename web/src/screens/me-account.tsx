@@ -28,6 +28,8 @@ export function AccountPart({ me }: { me: Me }) {
       </section>
     );
   }
+  // While the server is asked, one button says so: the upper one, if there are two.
+  const erase = me.is_guest ? text.delete_everything : text.delete_account;
   return (
     <section className="grid grid-cols-1 gap-3">
       {!me.is_guest && (
@@ -49,8 +51,8 @@ export function AccountPart({ me }: { me: Me }) {
         </>
       )}
       {server.view}
-      <Button look="danger" onClick={() => setDeleting(true)}>
-        {me.is_guest ? text.delete_everything : text.delete_account}
+      <Button look="danger" aria-disabled={server.busy} onClick={() => setDeleting(true)}>
+        {me.is_guest && server.busy ? text.please_wait : erase}
       </Button>
       {deleting && (
         <Confirm

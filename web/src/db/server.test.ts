@@ -5,6 +5,7 @@ import {
   askJessie,
   deleteAccount,
   leaveDemo,
+  loadRun,
   openPhone,
   readPhoneId,
   STARTING_NUMBERS,
@@ -210,10 +211,17 @@ describe('signing out', () => {
     ]);
   });
 
-  it('needs the internet', async () => {
+  it('needs the internet, and without it a session that waits is still there to go on with', async () => {
+    const at = new Date().toISOString();
+    await saveRun({
+      phone_id: await readPhoneId(),
+      ...{ session_id: newId(), started_at: at, last_active_at: at, utc_offset_minutes: 330 },
+      ...{ items: [], nth: 3, break_seconds: 30, index: 9, done: [4] },
+    });
     server.offline = true;
     expect(await signOut()).toMatchObject({ code: 'no_internet' });
     expect(await names()).toEqual(['Mine']);
+    expect((await loadRun())?.done).toEqual([4]);
   });
 });
 

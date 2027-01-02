@@ -185,8 +185,13 @@ describe('leaving', () => {
     await waitFor(() => expect(address()).toBe('/'));
   });
 
-  it('asks before it deletes everything', async () => {
-    vi.mocked(phone.deleteAccount).mockResolvedValue({ ok: true });
+  it('asks before it deletes everything, and says that it is at work', async () => {
+    let end = (_: phone.Outcome) => {};
+    vi.mocked(phone.deleteAccount).mockReturnValue(
+      new Promise((done) => {
+        end = done;
+      }),
+    );
     open('/me');
     await tap('Delete everything');
     await tap('Keep it');
@@ -194,6 +199,9 @@ describe('leaving', () => {
     await tap('Delete everything');
     await tap('Yes, delete');
     expect(phone.deleteAccount).toHaveBeenCalledOnce();
+    const atWork = screen.getByRole('button', { name: 'One moment' });
+    expect(atWork.getAttribute('aria-disabled')).toBe('true');
+    end({ ok: true });
     await waitFor(() => expect(address()).toBe('/'));
   });
 });
