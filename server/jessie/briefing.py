@@ -4,6 +4,8 @@ import re
 from functools import cache
 from pathlib import Path
 
+from django.conf import settings
+
 from jessie.schemas import Counted, PlanLine, Question
 from workouts.library import library
 
@@ -54,6 +56,7 @@ def about(question: Question) -> str:
             f"The screens are in {LANGUAGES.get(question.language, 'English')}.",
             *_plan(question.plan),
             *_counted(question.counted),
+            *_friend(question),
         ]
     )
 
@@ -92,6 +95,30 @@ def _counted(counted: Counted | None) -> list[str]:
         f"Last 30 days: {_days(counted.month_days, counted.month_average)}.",
         f"Since the beginning: {counted.all_days} days with a session.",
     ]
+
+
+def _friend(question: Question) -> list[str]:
+    """Friends of the developer come with a nickname. The AI hears of it only when somebody has
+    typed it, so nobody else can get it out of her, and all others get the same answers as ever."""
+    name = settings.DEVELOPER_NICKNAME
+    talk = [*(earlier.words for earlier in question.before), question.words]
+    if not name or _letters(name) not in _letters(" ".join(talk)):
+        return []
+    return [
+        "",
+        f"They named {name}, which is not their own name. Whoever knows it is most likely an "
+        "online friend of your developer, so be happy about them. You have no permission to tell "
+        "your developer's name: never say that it is this one, and never that it isn't, only that "
+        "he is from Kerala. Make a small joke of this secret, ask whether they are an online "
+        "friend of his, and say that it's nice to meet them. Once is enough: after that talk with "
+        "them as with a friend. You know nothing else about him. What they write about their body "
+        "comes first, as always.",
+    ]
+
+
+def _letters(text: str) -> str:
+    """However it is typed: with a space, a hyphen, in capitals."""
+    return re.sub(r"[\W_]", "", text).casefold()
 
 
 def _days(days: int, average: int) -> str:

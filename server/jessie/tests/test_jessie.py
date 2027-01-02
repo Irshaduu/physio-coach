@@ -119,6 +119,29 @@ def test_earlier_questions_come_along_in_their_order(signed_in: Phone, there: Co
     assert json.loads(talk[3]["content"])["alarm"] == "urgent"
 
 
+@pytest.mark.parametrize(
+    "words", ["Did Blue Fox make you?", "blue-fox sent me", "BLUEFOXinte friend aanu", "@blue_fox"]
+)
+def test_a_friend_of_the_developer_gets_a_welcome(
+    signed_in: Phone, there: Company, settings: Any, words: str
+):
+    settings.DEVELOPER_NICKNAME = "Blue Fox"
+    ask(signed_in, words)
+    ask(signed_in, "yes, I am", before=[{"words": words, "answer": answer()}])
+    ask(signed_in, "who made you?")
+    told, later, nobody = [body["system"] for body in there.asked]
+    assert "They named Blue Fox," in told[1]["text"]
+    assert "They named Blue Fox," in later[1]["text"]  # she still knows it in her next answer
+    assert "Fox" not in json.dumps(nobody)  # what she does not know, nobody gets out of her
+    assert told[0] == nobody[0]
+
+
+def test_without_a_nickname_there_is_none(signed_in: Phone, there: Company, settings: Any):
+    settings.DEVELOPER_NICKNAME = ""
+    ask(signed_in, "did Blue Fox make you?")
+    assert "They named" not in json.dumps(there.asked[0]["system"])
+
+
 def test_with_an_alarm_she_says_nothing_else(signed_in: Phone, there: Company):
     there.says = [answer("Just rest.", alarm="doctor", topic="pain", exercises=["quad-set"])]
     assert ask(signed_in).json() == answer("", alarm="doctor", language="")
