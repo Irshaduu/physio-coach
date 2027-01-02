@@ -6,6 +6,8 @@ import { defineConfig } from 'vitest/config';
 import hosting from '../vercel.json' with { type: 'json' };
 import { APP, COACH } from './src/text/names.ts';
 
+/** Where people find the app. Only the host knows it, and a shared link needs it for its picture. */
+const { VERCEL_PROJECT_PRODUCTION_URL: HOST } = process.env;
 const ABOUT = `Your home exercise guide. ${COACH.en} takes you through each physiotherapy exercise and counts for you.`;
 
 // The server has to see the address the browser sees, or it refuses every write.
@@ -40,7 +42,10 @@ const WIDE = {
 const page: Plugin = {
   name: 'page',
   transformIndexHtml(empty) {
-    const page = empty.replaceAll('%APP%', APP).replace('%ABOUT%', ABOUT);
+    const page = empty
+      .replaceAll('%APP%', APP)
+      .replaceAll('%ABOUT%', ABOUT)
+      .replace('%ADDRESS%', HOST ? `https://${HOST}` : '');
     const google = process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET;
     const said = `${google ? ' data-google="on"' : ''}${process.env.JESSIE_AI ? ' data-ai="on"' : ''}`;
     return page.replace('<html', `<html${said}`);

@@ -106,6 +106,8 @@ Tried, and left out on purpose: a check of every number that she says (in 600 an
 
 It stands beside the title of Me and after a session. On Home it takes the place of the greeting, until somebody has done three sessions: so there is never more to look at.
 
+A shared link shows a picture, `web/public/icons/link.jpg`: for most people that is the first they see of the app. WhatsApp wants it below 300 KB and with its whole address, which only the host knows, so `vite.config.ts` writes it into the page.
+
 ### The languages
 
 `web/src/text/` has a folder for each language, all with the same files: `screens.ts`, `coach.ts` (what the coach says), `ask.ts` (what she answers to questions), `privacy.ts`, `search.ts` (other words that people type for the same thing) and `library/` (the ready-made exercises; those in English are in `shared/library/`). Only `languages.ts` names the languages. The server keeps the code of the language and nothing else.
