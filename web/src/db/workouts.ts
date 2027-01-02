@@ -48,7 +48,7 @@ export async function saveWorkout(draft: WorkoutDraft, photo?: Blob | null): Pro
       rest_seconds: within(draft.rest_seconds, LIMITS.rest_seconds),
       both_sides,
     });
-    await queueList();
+    await queueList({ changed: [id] });
   });
   void navigator.storage?.persist?.(); // asks the browser to keep the data
 }
@@ -56,6 +56,7 @@ export async function saveWorkout(draft: WorkoutDraft, photo?: Blob | null): Pro
 /** Puts ready-made workouts at the end of my list, with these numbers or those they suggest. */
 export async function addReady(ids: string[], numbers?: Map<string, Numbers>): Promise<void> {
   await write(async () => {
+    const changed: string[] = [];
     for (const id of ids) {
       const ready = READY.find((workout) => workout.id === id);
       if (!ready?.suggested) continue;
@@ -65,8 +66,9 @@ export async function addReady(ids: string[], numbers?: Map<string, Numbers>): P
       if (row && !mine) continue;
       const position = row?.position ?? (await nextPosition());
       await db.list.put({ workout_id: id, position, ...(mine ?? ready.suggested) });
+      changed.push(id);
     }
-    await queueList();
+    await queueList({ changed });
   });
 }
 
@@ -112,14 +114,15 @@ export async function finishDeletes(only?: string): Promise<void> {
         await db.photos.delete(id);
         await forgetPhotoChanges(id);
         await queue({ kind: 'workout_gone', id });
-      } else await queueList(); // a ready-made one only leaves my list
+      } else await queueList({ gone: [id] }); // a ready-made one only leaves my list
     }
   });
 }
 
-async function queueList(): Promise<void> {
-  const rows = await db.list.orderBy('position').toArray();
-  await queue({ kind: 'list', body: rows.map(({ position: _, ...row }) => row) });
+/** With what somebody has just done. Everything else in it may be different on another phone by now. */
+async function queueList(done: { changed?: string[]; gone?: string[] } = {}): Promise<void> {
+  const body = (await db.list.orderBy('position').toArray()).map(({ position: _, ...row }) => row);
+  await queue({ kind: 'list', body, changed: [], gone: [], ...done });
 }
 
 async function nextPosition(): Promise<number> {

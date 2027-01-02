@@ -1,7 +1,16 @@
 /** A made-up server for the tests of sending. It keeps the promises of the real one. */
 import { vi } from 'vitest';
-import type { Bootstrap, ListRow, Me, SessionIn, SessionTotal, Workout } from '../api/types';
+import type {
+  Bootstrap,
+  ListChange,
+  ListRow,
+  Me,
+  SessionIn,
+  SessionTotal,
+  Workout,
+} from '../api/types';
 import { STARTING_NUMBERS } from '../library';
+import { READY } from './library';
 
 type Person = {
   me: Me;
@@ -22,6 +31,27 @@ const json = (status: number, body: unknown) =>
   });
 const nothing = () => new Response(null, { status: 204 });
 const problem = (status: number, code: string) => json(status, { code, detail: '' });
+
+/** The same as `save_list` in server/workouts/mine.py. An older app sends the rows alone. */
+function listOf({ list, workouts }: Person, body: Body): ListRow[] {
+  const sent: Partial<ListChange> = Array.isArray(body) ? { rows: body } : body;
+  const { rows = [], changed, gone } = sent;
+  const now = new Map(list.map((row) => [row.workout_id, row]));
+  const isKnown = ({ workout_id: id }: ListRow) =>
+    workouts.has(id) || READY.some((each) => each.id === id);
+  const all = new Map<string, ListRow>();
+  for (const row of rows.filter(isKnown)) {
+    const id = row.workout_id;
+    all.set(id, !changed || changed.includes(id) ? row : (now.get(id) ?? row));
+  }
+  for (const [id, row] of now) {
+    if (!all.has(id) && (workouts.has(id) || (gone && !gone.includes(id)))) all.set(id, row);
+  }
+  for (const id of workouts.keys()) {
+    if (!all.has(id)) all.set(id, { workout_id: id, ...STARTING_NUMBERS });
+  }
+  return [...all.values()];
+}
 
 export class FakeServer {
   people: Person[] = [];
@@ -132,9 +162,10 @@ export class FakeServer {
   private mine(person: Person, question: string, path: string, body: Body): Response {
     const [, kind, id = '', part] = path.split('/');
     if (question === 'GET /bootstrap') {
+      const inList = new Set(person.list.map((row) => row.workout_id));
       const all: Bootstrap = {
         me: person.me,
-        workouts: [...person.workouts.values()],
+        workouts: [...person.workouts.values(), ...READY.filter(({ id }) => inList.has(id))],
         list: person.list,
         sessions: [...person.sessions.values()],
       };
@@ -150,14 +181,8 @@ export class FakeServer {
       return nothing();
     }
     if (question === 'PATCH /me') return json(200, Object.assign(person.me, body));
-    if (question === 'PUT /list') {
-      const rows = body as unknown as ListRow[];
-      person.list = rows.filter((row) => person.workouts.has(row.workout_id));
-      const listed = new Set(person.list.map((row) => row.workout_id));
-      for (const missing of person.workouts.keys()) {
-        if (listed.has(missing)) continue;
-        person.list.push({ workout_id: missing, ...STARTING_NUMBERS });
-      }
+    if (path === '/list') {
+      person.list = listOf(person, body);
       return json(200, person.list);
     }
     if (kind === 'sessions') return this.session(person, id, body as unknown as SessionIn);

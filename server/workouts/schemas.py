@@ -39,3 +39,11 @@ class ListRow(Numbers):
     """A row of my list. Its place in the array is its place in the list."""
 
     workout_id: uuid.UUID
+
+
+class ListChange(Schema):
+    """My list, and what was done with it on this phone: new ones or numbers, and what is out."""
+
+    rows: list[ListRow]
+    changed: list[uuid.UUID]
+    gone: list[uuid.UUID]

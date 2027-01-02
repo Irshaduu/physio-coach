@@ -258,17 +258,23 @@ export interface paths {
         get?: never;
         /**
          * Put List
-         * @description My whole list, in order. The answer is the list as it was stored.
-         *
-         *     All my own workouts always stay in it: missing ones go to the end. Rows whose workout does not
-         *     exist, or is neither mine nor ready-made, are skipped.
+         * @description The same from an older app, which does not say what was done: only my own workouts stay.
          */
         put: operations["put_list"];
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Change List
+         * @description My list, as it is on this phone, in order. What another one has done meanwhile stays.
+         *
+         *     The answer is the list as it was stored. My own workouts leave it only when they are deleted, and
+         *     ready-made ones only when they are `gone`: missing ones go to the end. Numbers that are not
+         *     `changed` stay as they are here. Rows whose workout does not exist, or is neither mine nor
+         *     ready-made, are skipped.
+         */
+        patch: operations["change_list"];
         trace?: never;
     };
     "/api/sessions/{id}": {
@@ -531,6 +537,18 @@ export interface components {
              * @default null
              */
             body_part: string | null;
+        };
+        /**
+         * ListChange
+         * @description My list, and what was done with it on this phone: whose numbers are new, and what was taken out.
+         */
+        ListChange: {
+            /** Rows */
+            rows: components["schemas"]["ListRow"][];
+            /** Changed */
+            changed: string[];
+            /** Gone */
+            gone: string[];
         };
         /** SessionIn */
         SessionIn: {
@@ -1773,6 +1791,75 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["ListRow"][];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListRow"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Content Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    change_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ListChange"];
             };
         };
         responses: {

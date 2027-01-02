@@ -177,6 +177,43 @@ def test_a_list_of_somebody_else_does_not_change(user: User, other: User):
     assert [str(item.workout_id) for item in other.list_items.all()] == [READY[0]]
 
 
+# Two devices. What was done on this phone comes on top of what the other one has done meanwhile.
+
+
+def change(phone: Phone, rows: list[dict[str, Any]], changed: Any = (), gone: Any = ()) -> Any:
+    data = {"rows": rows, "changed": [*map(str, changed)], "gone": [*map(str, gone)]}
+    return phone.ask("PATCH", "/list", data)
+
+
+def test_what_another_device_has_added_stays(signed_in: Phone):
+    added = [row(READY[3], 7), row(READY[2], 8, both_sides=True)]
+    signed_in.ask("PUT", "/list", [row(READY[0]), row(READY[1]), *added])
+    mine = [row(READY[1]), row(READY[0], 30)]  # another order, and another number
+    for _ in range(2):  # the first answer got lost
+        assert change(signed_in, mine, changed=READY[:1]).json() == [*mine, *added]
+
+
+def test_what_was_taken_out_on_this_phone_is_gone(signed_in: Phone, new_id: uuid.UUID):
+    save(signed_in, new_id)
+    signed_in.ask("PUT", "/list", [row(READY[0]), row(READY[1]), row(new_id, 7)])
+    answer = change(signed_in, [row(READY[1])], gone=[READY[0], new_id])
+    assert answer.json() == [row(READY[1]), row(new_id, 7)]  # my own one has to be deleted
+
+
+def test_numbers_that_nobody_touched_on_this_phone_stay_as_they_are_now(signed_in: Phone):
+    signed_in.ask("PUT", "/list", [row(READY[0], 9), row(READY[1], 9), row(READY[2], 5)])
+    old = [row(READY[0], 5), row(READY[1], 6), row(READY[2], 6)]
+    answer = change(signed_in, old, changed=READY[1:3])
+    assert answer.json() == [row(READY[0], 9), row(READY[1], 6), row(READY[2], 6)]
+
+
+def test_what_was_taken_out_elsewhere_stays_on_a_phone_that_still_has_it(signed_in: Phone):
+    signed_in.ask("PUT", "/list", [row(READY[1])])
+    mine = [row(READY[0]), row(READY[1], 30)]
+    answer = change(signed_in, mine, changed=READY[1:2])
+    assert answer.json() == mine  # rather too much than something lost
+
+
 @pytest.mark.django_db(transaction=True)
 def test_the_same_list_twice_at_once(user: User):
     phones = [phone_of(user), phone_of(user)]
@@ -199,6 +236,11 @@ def test_the_same_list_twice_at_once(user: User):
 )
 def test_a_bad_list(signed_in: Phone, rows: Any):
     assert problem(signed_in.ask("PUT", "/list", rows)) == (422, "invalid")
+
+
+def test_a_change_that_does_not_say_what_was_done(signed_in: Phone):
+    answer = signed_in.ask("PATCH", "/list", {"rows": [row(READY[0])], "changed": []})
+    assert (problem(answer), answer.json()["field"]) == ((422, "invalid"), "gone")
 
 
 def test_a_list_that_is_too_large(signed_in: Phone):

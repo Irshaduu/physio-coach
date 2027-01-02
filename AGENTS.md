@@ -36,6 +36,8 @@ A field has the same name everywhere: `hold_seconds` in Python, JSON, on the pho
 
 The phone comes first. Screens read the phone's tables. A save goes there and, in the same step, into the `outbox`; the server gets it later. The phone makes the IDs, so sending twice changes nothing.
 
+Somebody may have a phone and a laptop. So the plan goes to the server with what was done here, `changed` and `gone`, and everything else stays as the other device has left it (`save_list` in `server/workouts/mine.py`). When the app comes to the front it asks for news, at most once a minute.
+
 For Google the browser goes to Google's page and comes back, the same way on every phone (`server/accounts/google.py`). No script of Google's runs in the app, and none of anybody else.
 
 | Folder | What | Track |

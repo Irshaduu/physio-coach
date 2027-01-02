@@ -1343,6 +1343,96 @@
    }
   },
   "/api/list": {
+   "patch": {
+    "operationId": "change_list",
+    "summary": "Change List",
+    "parameters": [],
+    "responses": {
+     "200": {
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ListRow"
+         },
+         "title": "Response",
+         "type": "array"
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Unauthorized",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "403": {
+      "description": "Forbidden",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "413": {
+      "description": "Content Too Large",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Unprocessable Content",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     },
+     "429": {
+      "description": "Too Many Requests",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      }
+     }
+    },
+    "description": "My list, as it is on this phone, in order. What another one has done meanwhile stays.\n\nThe answer is the list as it was stored. My own workouts leave it only when they are deleted, and\nready-made ones only when they are `gone`: missing ones go to the end. Numbers that are not\n`changed` stay as they are here. Rows whose workout does not exist, or is neither mine nor\nready-made, are skipped.",
+    "tags": [
+     "workouts"
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ListChange"
+       }
+      }
+     },
+     "required": true
+    },
+    "security": [
+     {
+      "SessionAuth": []
+     }
+    ]
+   },
    "put": {
     "operationId": "put_list",
     "summary": "Put List",
@@ -1413,7 +1503,7 @@
       }
      }
     },
-    "description": "My whole list, in order. The answer is the list as it was stored.\n\nAll my own workouts always stay in it: missing ones go to the end. Rows whose workout does not\nexist, or is neither mine nor ready-made, are skipped.",
+    "description": "The same from an older app, which does not say what was done: only my own workouts stay.",
     "tags": [
      "workouts"
     ],
@@ -2191,6 +2281,41 @@
      "name"
     ],
     "title": "WorkoutIn",
+    "type": "object"
+   },
+   "ListChange": {
+    "description": "My list, and what was done with it on this phone: whose numbers are new, and what was taken out.",
+    "properties": {
+     "rows": {
+      "items": {
+       "$ref": "#/components/schemas/ListRow"
+      },
+      "title": "Rows",
+      "type": "array"
+     },
+     "changed": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Changed",
+      "type": "array"
+     },
+     "gone": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Gone",
+      "type": "array"
+     }
+    },
+    "required": [
+     "rows",
+     "changed",
+     "gone"
+    ],
+    "title": "ListChange",
     "type": "object"
    },
    "SessionIn": {

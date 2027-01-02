@@ -27,13 +27,17 @@ export type StoredPhoto = {
 /** `items` and `ended_at` only for sessions made on this phone. */
 export type StoredSession = PastSession & { ended_at?: string };
 
-/** Something the server has to be told. A photo's bytes are read from `photos` when it is sent. */
+/**
+ * Something the server has to be told. A photo's bytes are read from `photos` when it is sent. A list says
+ * what was done with it here: whose numbers are new, and what was taken out. So what somebody has done on
+ * another phone stays. Only one from an older version of the app does not say it.
+ */
 export type Change =
   | { kind: 'workout'; id: string; body: WorkoutIn }
   | { kind: 'workout_gone'; id: string }
   | { kind: 'photo'; id: string }
   | { kind: 'photo_gone'; id: string }
-  | { kind: 'list'; body: ListRow[] }
+  | { kind: 'list'; body: ListRow[]; changed?: string[]; gone?: string[] }
   | { kind: 'me'; body: MeChange }
   | { kind: 'session'; id: string; body: SessionIn };
 

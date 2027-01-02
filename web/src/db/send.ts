@@ -1,5 +1,6 @@
 /** Sends the outbox: one change at a time, in order. Runs only inside `locked`. */
-import type { ListRow, Workout } from '../api/types';
+import type { ListChange, ListRow, Workout } from '../api/types';
+import { joined } from './outbox';
 import { type Answer, ask, isSignedOut, type Refusal } from './request';
 import { type Change, db, type OutboxRow, write } from './schema';
 
@@ -17,6 +18,8 @@ export async function sendWaiting(): Promise<Sent> {
     const answer = await tell(row.change);
     if (answer.ok) {
       await done(row);
+      // Somebody has changed it on another phone: now this one asks for everything.
+      if (isNews(row.change, answer.data)) await db.settings.delete('bootstrap_at');
       continue;
     }
     if (isSignedOut(answer)) {
@@ -53,6 +56,21 @@ async function done({ seq }: OutboxRow): Promise<void> {
   });
 }
 
+const inWords = (rows: ListRow[]) =>
+  rows
+    .map((each) => [
+      each.workout_id,
+      each.reps,
+      each.hold_seconds,
+      each.rest_seconds,
+      !!each.both_sides,
+    ])
+    .join();
+
+/** The server has another list now than the one that was sent. */
+const isNews = (change: Change, answer: unknown) =>
+  change.kind === 'list' && inWords(change.body) !== inWords(answer as ListRow[]);
+
 /** Back in line, unless a newer change to the same address came in meanwhile. */
 async function putBack(row: OutboxRow): Promise<void> {
   await write(async () => {
@@ -61,11 +79,12 @@ async function putBack(row: OutboxRow): Promise<void> {
       await db.outbox.update(row.seq, { sending: 0, tries: row.tries });
       return;
     }
-    if (row.change.kind === 'me' && newer.change.kind === 'me') {
-      const body = { ...row.change.body, ...newer.change.body };
-      await db.outbox.update(newer.seq, { change: { kind: 'me', body } });
-    }
-    await db.outbox.delete(row.seq);
+    const change = joined(row.change, newer.change);
+    // It keeps the place of the old one: the photo of a new exercise waits behind it. Only the list
+    // stays at the back.
+    const [stays, goes] = change.kind === 'list' ? [newer, row] : [row, newer];
+    await db.outbox.delete(goes.seq);
+    await db.outbox.put({ ...newer, seq: stays.seq, change });
   });
 }
 
@@ -88,8 +107,12 @@ function newerThan(row: OutboxRow): Promise<OutboxRow | undefined> {
 async function refuse(row: OutboxRow, code: string): Promise<void> {
   const { seq, change } = row;
   await write(async () => {
-    if (await newerThan(row)) {
+    const newer = await newerThan(row);
+    if (newer) {
       await db.outbox.delete(seq); // the user has changed it already
+      if (change.kind === 'list') {
+        await db.outbox.update(newer.seq, { change: joined(change, newer.change) });
+      }
       return;
     }
     const name = 'id' in change ? ((await db.workouts.get(change.id))?.name ?? '') : '';
@@ -108,8 +131,11 @@ async function tell(change: Change): Promise<Answer<unknown>> {
       return tellPhoto(change.id);
     case 'photo_gone':
       return ask('DELETE', `/workouts/${change.id}/photo`);
-    case 'list':
-      return ask<ListRow[]>('PUT', '/list', change.body);
+    case 'list': {
+      const { body, changed, gone } = change;
+      if (!changed || !gone) return ask<ListRow[]>('PUT', '/list', body);
+      return ask<ListRow[]>('PATCH', '/list', { rows: body, changed, gone } satisfies ListChange);
+    }
     case 'me':
       return ask('PATCH', '/me', change.body);
     case 'session':

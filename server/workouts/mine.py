@@ -1,7 +1,6 @@
 """Reading and writing somebody's workouts and list."""
 
 import uuid
-from typing import Any
 
 from django.db import IntegrityError, transaction
 from django.db.models import F, Max, Q, QuerySet
@@ -109,25 +108,36 @@ def my_list(user: User) -> list[schemas.ListRow]:
 
 
 @transaction.atomic
-def save_list(user: User, rows: list[schemas.ListRow]) -> None:
-    """Replaces the list, but keeps every workout of mine that the phone did not name.
+def save_list(
+    user: User,
+    rows: list[schemas.ListRow],
+    changed: set[uuid.UUID] | None = None,
+    gone: set[uuid.UUID] | None = None,
+) -> None:
+    """Replaces the list, but not what somebody has done on another phone meanwhile.
 
-    Another phone may have made it. It goes to the end, with the numbers it had.
+    An older app does not say what was `changed` on it and what is `gone`. Then its numbers are
+    taken, and only my own workouts are kept.
     """
     user = lock(user)
-    known = visible(user).filter(pk__in=[row.workout_id for row in rows])
-    allowed = set(known.values_list("pk", flat=True))
-    new: dict[uuid.UUID, dict[str, Any]] = {}
+    found = visible(user).filter(pk__in=[row.workout_id for row in rows])
+    allowed = set(found.values_list("pk", flat=True))
+    now = {row.workout_id: row for row in my_list(user)}
+    new: dict[uuid.UUID, schemas.ListRow] = {}
     for row in rows:
-        if row.workout_id in allowed:
-            new.setdefault(row.workout_id, row.model_dump(exclude={"workout_id"}))
+        pk = row.workout_id
+        if pk in allowed:
+            new.setdefault(pk, row if changed is None or pk in changed else now.get(pk, row))
 
-    own = user.workouts.order_by("created_at").values_list("pk", flat=True)
-    had = {row.workout_id: row.model_dump(exclude={"workout_id"}) for row in my_list(user)}
-    left_out = {pk: had.get(pk, library()["starting_numbers"]) for pk in own if pk not in new}
+    own = list(user.workouts.order_by("created_at").values_list("pk", flat=True))
+    for pk, row in now.items():
+        if pk in own or (gone is not None and pk not in gone):
+            new.setdefault(pk, row)
+    for pk in own:
+        new.setdefault(pk, schemas.ListRow(workout_id=pk, **library()["starting_numbers"]))
 
     user.list_items.all().delete()
     ListItem.objects.bulk_create(
-        ListItem(user=user, workout_id=pk, position=position, **numbers)
-        for position, (pk, numbers) in enumerate((new | left_out).items(), start=1)
+        ListItem(user=user, position=position, **row.model_dump())
+        for position, row in enumerate(new.values(), start=1)
     )
