@@ -126,12 +126,8 @@ async function enter(path: string, body: object, { drop = false }: SignInOptions
     const answer = await askToBecome(path, body);
     if (!answer.ok) return refused(answer);
 
-    if (await isSamePerson(me, answer.data)) {
-      // The language that a guest has chosen on this phone stays, and the account learns it.
-      const chosen = me?.is_guest && (await getSetting('chose_language'));
-      if (chosen) await saveMe({ language: me.language });
-      await becomeMe(answer.data);
-    } else if (!(await replaceMe(answer.data, { drop: drop || me?.is_demo }))) {
+    if (await isSamePerson(me, answer.data)) await becomeMe(answer.data);
+    else if (!(await replaceMe(answer.data, { drop: drop || me?.is_demo }))) {
       await ask('POST', '/auth/sign-out?again=true'); // nobody is signed in until the user has decided
       return { ok: false, code: 'others_waiting' };
     }

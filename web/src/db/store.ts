@@ -1,6 +1,7 @@
 /** Puts the server's answer onto the phone, without losing anything the server does not have. */
 import type { Bootstrap, Me } from '../api/types';
 import { newId } from '../id';
+import { queue } from './outbox';
 import { db, forgetAnswers, getSetting, putSetting, type StoredRow, write } from './schema';
 
 /**
@@ -57,6 +58,12 @@ export async function store(data: Bootstrap): Promise<'stored' | 'waiting' | 'ot
 /** The person on this phone, as the server knows them, with the changes that still wait here. */
 export async function becomeMe(me: Me): Promise<void> {
   await write(async () => {
+    const before = await getSetting('me');
+    // The language that a guest has tapped here stays when they sign in, and the account learns it.
+    if (before?.is_guest && !me.is_guest && (await getSetting('chose_language'))) {
+      const { language } = before;
+      if (language !== me.language) await queue({ kind: 'me', body: { language } });
+    }
     await putSetting('me', { ...me, ...(await waitingChangesOfMe()) });
     await db.settings.delete('signed_out');
   });
