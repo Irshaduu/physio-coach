@@ -160,6 +160,24 @@ describe('the plan of somebody with a phone and a laptop', () => {
   });
 });
 
+it('what a guest has taken out stays out when the server has to get everything again', async () => {
+  await addReady([chin, neck]);
+  await sync();
+  await takeOut(chin);
+  server.signedIn = null; // the cookie is gone
+  let isLost = false;
+  server.instead = (question) => {
+    if (question !== 'POST /auth/guest' || isLost) return null;
+    isLost = true; // so the phone does not know whether the server still has this guest
+    return broken();
+  };
+  await sync();
+  expect(isLost).toBe(true);
+  await sync();
+  expect(server.signedIn).toMatchObject({ list: [{ workout_id: neck }] });
+  expect((await here()).map(([id]) => id)).toEqual([neck]);
+});
+
 describe('a plan that the phone has not heard of yet', () => {
   it.each(['nobody', 'a guest with an exercise'])(
     'stays when somebody signs in and its answer gets lost: %s',

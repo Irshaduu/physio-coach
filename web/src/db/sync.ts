@@ -161,9 +161,9 @@ async function signOutHere(): Promise<'signed_out'> {
 async function sendEverythingAgain(): Promise<void> {
   await write(async () => {
     const refused = new Set((await db.problems.toArray()).map((row) => addressOf(row.change)));
-    const gone = await db.outbox.filter(({ change }) => change.kind.endsWith('_gone')).toArray();
+    const waiting = (await db.outbox.toArray()).map(({ change }) => change);
     await db.outbox.clear();
-    for (const { change } of gone) await lineUp(change);
+    for (const change of waiting) if (change.kind.endsWith('_gone')) await lineUp(change);
     const me = await getSetting('me');
     if (me) {
       const { name, language, daily_goal } = me;
@@ -182,9 +182,10 @@ async function sendEverythingAgain(): Promise<void> {
       await lineUp({ kind: 'session', id, body: { ...rest, items, ended_at } });
     }
     const rows = await db.list.orderBy('position').toArray();
-    if (rows.length) {
+    const gone = waiting.flatMap((change) => (change.kind === 'list' ? (change.gone ?? []) : []));
+    if (rows.length || gone.length) {
       const body = rows.map(({ position: _, ...row }) => row);
-      await lineUp({ kind: 'list', body, changed: rows.map((row) => row.workout_id), gone: [] });
+      await lineUp({ kind: 'list', body, changed: rows.map((row) => row.workout_id), gone });
     }
     await db.settings.delete('guest_asked');
   });
