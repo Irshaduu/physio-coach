@@ -46,9 +46,16 @@ export function followPlan(run: Run, list: ListEntry[], break_seconds: number): 
 
   const after = { ...run, items, done, break_seconds };
   const steps = stepsOf(after);
+  // The very first session begins with a hello. Nobody hears that again who has heard all of it.
+  const hello = run.nth === 0 && at !== before[0] ? 1 : 0;
   const place = (phase: Phase, side: Cue['side'] = 1, rep = 0) =>
     steps.findIndex(
-      (cue) => cue.item === next && cue.phase === phase && cue.side === side && cue.rep === rep,
+      (cue, index) =>
+        index >= hello &&
+        cue.item === next &&
+        cue.phase === phase &&
+        cue.side === side &&
+        cue.rep === rep,
     );
   const places = middle
     ? // The same place. If it is gone, the first side has had enough, or there is only one side now.
