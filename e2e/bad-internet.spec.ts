@@ -39,7 +39,9 @@ async function sentInTheEnd(page: Page): Promise<void> {
     .poll(
       async () => {
         const now = await waiting(page);
-        if (now[0]) await page.clock.runFor(HALF_A_MINUTE);
+        // Not while a question is on its way: for that one it would be too long to wait.
+        const talks = () => navigator.locks.query().then(({ held }) => !!held?.length);
+        if (now[0] && !(await page.evaluate(talks))) await page.clock.runFor(HALF_A_MINUTE);
         return now;
       },
       { intervals: [400], timeout: 15_000 },

@@ -1,10 +1,11 @@
 from django.db import transaction
 from django.db.models import Q
+from django.http import HttpResponse
 from django.utils import timezone
 from ninja import Router, Schema
 
 from accounts.models import User
-from accounts.people import SignedIn, me
+from accounts.people import SignedIn, me, renew
 from accounts.schemas import Me
 from config.problems import Refused, answers
 from history.mine import totals
@@ -31,12 +32,12 @@ class Bootstrap(Schema):
 
 @router.get("/bootstrap", response=answers(Bootstrap))
 @transaction.atomic
-def bootstrap(request: SignedIn) -> Bootstrap:
+def bootstrap(request: SignedIn, response: HttpResponse) -> Bootstrap:
     user = request.user
     # Other changes wait after this, so everything below is from the same moment.
     if not User.objects.filter(pk=user.pk).update(last_seen_at=timezone.now()):
         raise Refused(401, "signed_out", "Sign in first.")  # deleted a moment ago
-    request.session.modified = True  # signed in for another year from now
+    renew(request, response)
     in_my_list = user.list_items.values("workout_id")
     return Bootstrap(
         me=me(user),

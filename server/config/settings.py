@@ -119,6 +119,9 @@ GOOGLE_CLIENT_SECRET = os.environ.get("GOOGLE_CLIENT_SECRET", "")
 # none, and the app goes on with its ready answers. This is also the way to switch it off.
 JESSIE_AI = os.environ.get("JESSIE_AI", "")
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+# A nickname of the developer that friends know. Who types it gets a welcome of its own from Jessie,
+# and nobody else hears of it. So it is only on the host, and in no file here. Empty: none.
+DEVELOPER_NICKNAME = os.environ.get("DEVELOPER_NICKNAME", "")
 
 LOGGING = {
     "version": 1,

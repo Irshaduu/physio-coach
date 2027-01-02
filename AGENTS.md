@@ -100,6 +100,8 @@ Tried, and left out on purpose: a check of every number that she says (in 600 an
 
 `JESSIE_AI` names the model, `ANTHROPIC_API_KEY` is the key for it, and only the host has it. Without both there is no AI: that is the switch, here and on the host. Another company needs its own way of asking in `ai.py`, and its rules (how long it keeps a question, whether an AI learns from it) in the texts about privacy and in `briefing.md`.
 
+`DEVELOPER_NICKNAME` is a name by which friends know the developer, and also only the host has it. Who types it gets a welcome of its own. The AI hears of it only then (`_friend` in `briefing.py`), so nobody else can get it out of her, and no other question costs a word more. Never write it into this repository.
+
 ### On the home screen
 
 `ui/home-screen.tsx` is the small button that puts the app there, and it is only where that can be done. Chrome and its relatives ask themselves, and show the pictures that the manifest names (`web/public/icons/install-*.jpg`), as in a store. An iPhone has no such question, so Jessie shows in her card how it is done (`screens/apple-steps.tsx`). There the new app starts empty, but since iOS 17.2 with the cookies of the browser: so also a guest is still signed in, and the plan comes along.
@@ -173,6 +175,7 @@ Several worktrees can run side by side. Each needs its own install, its own port
 ## Traps
 
 - The first address in `X-Forwarded-For` is made up by the visitor. Never count by it.
+- Django's `session.modified` writes back the whole sign-in as it was when the request came. If somebody made an account in the same moment, the old password came back into it, and the phone was signed out. So only the date is renewed: `renew` in `server/accounts/people.py`.
 - The English voice leaves out what it does not know, without a word: digits, or "elbows". `scripts/voice/en.py` spells numbers, teaches it plurals and stops at any other new word.
 - iPhones play sound only if a tap starts it directly, with nothing awaited before.
 - Shaky hands tap twice. `app.tsx` throws away the second tap at the same place, except on a button with `data-quick`, and a question takes no answer for a second.
