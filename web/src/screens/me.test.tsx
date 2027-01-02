@@ -185,6 +185,15 @@ describe('leaving', () => {
     await waitFor(() => expect(address()).toBe('/'));
   });
 
+  it('asks nothing about deleting while the sign-out is still at work', async () => {
+    changed.me = { is_guest: false, username: 'asha' };
+    vi.mocked(phone.signOut).mockReturnValue(new Promise(() => {}));
+    open('/me');
+    await tap('Sign out');
+    await tap('Delete my account');
+    expect(screen.queryByRole('dialog')).toBeNull(); // the answer would be thrown away
+  });
+
   it('asks before it deletes everything, and says that it is at work', async () => {
     let end = (_: phone.Outcome) => {};
     vi.mocked(phone.deleteAccount).mockReturnValue(

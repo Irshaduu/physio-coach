@@ -51,7 +51,11 @@ export function AccountPart({ me }: { me: Me }) {
         </>
       )}
       {server.view}
-      <Button look="danger" aria-disabled={server.busy} onClick={() => setDeleting(true)}>
+      <Button
+        look="danger"
+        aria-disabled={server.busy}
+        onClick={() => !server.busy && setDeleting(true)}
+      >
         {me.is_guest && server.busy ? text.please_wait : erase}
       </Button>
       {deleting && (

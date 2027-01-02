@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newId } from '../id';
 import { keep } from '../text/texts';
 import {
@@ -211,17 +211,37 @@ describe('signing out', () => {
     ]);
   });
 
-  it('needs the internet, and without it a session that waits is still there to go on with', async () => {
-    const at = new Date().toISOString();
-    await saveRun({
-      phone_id: await readPhoneId(),
-      ...{ session_id: newId(), started_at: at, last_active_at: at, utc_offset_minutes: 330 },
-      ...{ items: [], nth: 3, break_seconds: 30, index: 9, done: [4] },
+  describe('that does not happen leaves the session that waits as it is', () => {
+    const broken = () => Response.json({ code: 'server_error', detail: '' }, { status: 500 });
+    beforeEach(async () => {
+      const at = new Date().toISOString();
+      await saveRun({
+        phone_id: await readPhoneId(),
+        ...{ session_id: newId(), started_at: at, last_active_at: at, utc_offset_minutes: 330 },
+        ...{ items: [], nth: 3, break_seconds: 30, index: 9, done: [4] },
+      });
     });
-    server.offline = true;
-    expect(await signOut()).toMatchObject({ code: 'no_internet' });
-    expect(await names()).toEqual(['Mine']);
-    expect((await loadRun())?.done).toEqual([4]);
+    afterEach(async () => {
+      expect((await loadRun())?.done).toEqual([4]);
+      expect(await names()).toEqual(['Mine']);
+    });
+
+    it('without internet', async () => {
+      server.offline = true;
+      expect(await signOut()).toMatchObject({ code: 'no_internet' });
+      expect(await signOut({ drop: true })).toMatchObject({ code: 'no_internet' });
+    });
+
+    it('when the server is there and its database is not', async () => {
+      server.instead = (question) => (question === 'GET /health' ? null : broken());
+      expect(await signOut()).toMatchObject({ ok: false });
+    });
+
+    it('when something was refused, and somebody answers the question with Cancel', async () => {
+      const change = { kind: 'photo' as const, id: 'x' };
+      await db.problems.add({ change, name: 'Curl', code: 'not_a_photo', read: true });
+      expect(await signOut()).toMatchObject({ code: 'not_sent' });
+    });
   });
 });
 
