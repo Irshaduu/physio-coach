@@ -36,6 +36,8 @@ test.beforeEach(async ({ page }) => {
     .getByRole('button', { name: /^Take these 5/ })
     .first()
     .click();
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeVisible();
+  await page.clock.runFor(1100); // sooner, a tap at the same place would be thrown away
 });
 
 /** The phone wakes the app up, without its tables. */
@@ -85,6 +87,7 @@ test('a session that counts goes on, and the language can be changed in its paus
 
 test('a language that somebody chooses in that very moment stays', async ({ page }) => {
   await page.getByRole('link', { name: 'Me', exact: true }).click();
+  await expect(page).toHaveURL('/me');
   await page.locator('main').getByRole('button', { name: 'English' }).click();
   await page.clock.runFor(11_000);
   await wakeUp(page);
