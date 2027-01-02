@@ -18,7 +18,10 @@ export function MeNews() {
     <div className="grid grid-cols-1 gap-2.5">
       {update && (
         <div className="surface grid grid-cols-1 gap-3 p-5">
-          <p className="font-medium">{text.update_ready}</p>
+          <div>
+            <p className="font-medium">{text.update_ready}</p>
+            <p className="text-soft">{text.update_itself}</p>
+          </div>
           <Button look="second" onClick={updateNow}>
             {text.update_now}
           </Button>

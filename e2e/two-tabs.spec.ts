@@ -87,6 +87,36 @@ test('an update comes by itself when nobody looks, and never where something wou
   await expect(page.getByText('A new version is ready.')).toHaveCount(0);
 });
 
+/** The new version is on the phone. */
+const isWaiting = (page: Page) =>
+  page.evaluate(() => navigator.serviceWorker.getRegistration().then((app) => !!app?.waiting));
+
+test('an update comes by itself after a session, where most people leave the app, and the result stays', async ({
+  page,
+  line,
+}) => {
+  await openApp(page, line.address);
+  await create(page, 'Wrist curl');
+  await openedTwice(page);
+  line.rule = newer;
+  await page.goto(line.address);
+  await page.getByRole('button', { name: 'Start' }).click();
+  await runUntil(page, '/done');
+  const result = page.getByRole('heading', { name: 'All done. Well done!' });
+  await expect(result).toBeVisible();
+  await expect.poll(() => isWaiting(page)).toBe(true);
+
+  const loaded = loads(page);
+  await lookAway(page);
+  await page.clock.runFor(1000);
+  expect(await loaded).toBe(true);
+  expect(await isWaiting(page)).toBe(false); // it is the new one now
+  await expect(result).toBeVisible();
+  await expect(page.getByText('You did 100% of your plan.')).toBeVisible();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await expect(page.getByRole('button', { name: 'Start' })).toBeVisible();
+});
+
 test('a tab that was left behind has the new version, too, as soon as nobody looks at it', async ({
   page,
   line,
@@ -149,8 +179,7 @@ test('a new version is found soon after the browser was opened, also while the c
   const { browser, page, start } = await open();
   await expect(start).toBeVisible();
   // Chromium itself asks only when nothing has moved for half a minute.
-  const isThere = () => navigator.serviceWorker.getRegistration().then((app) => !!app?.waiting);
-  await expect.poll(() => page.evaluate(isThere), { timeout: 12_000 }).toBe(true);
+  await expect.poll(() => isWaiting(page), { timeout: 12_000 }).toBe(true);
   await browser.close();
 });
 

@@ -121,7 +121,7 @@ The language can be changed at any time, also in a pause. It stands in one place
 
 `vercel.json` and `build.sh` say how the host builds everything from this repository: the app as plain files, the server as one function. A push to `main` builds the real app. A push to any other branch builds a test copy, locked, with a database of its own. The build also changes the tables of its database, while the version before still runs: a migration must leave there what that one reads, and may take it away only with the next version. `.env.example` has the names of the settings, only the host has their values.
 
-A new version comes by itself (`web/src/update.ts`): while another app is in front or the phone is locked, and only on the four main pages, without an open card. A running session and a form are left alone. Who comes back to the app after an hour lets it look for one.
+A new version comes by itself (`web/src/update.ts`): while another app is in front or the phone is locked, and only on the four main pages and after a session, without an open card. A running session and a form are left alone. So nobody has to know about it, and no dot calls for a tap. Who comes back to the app after an hour lets it look for one.
 
 ## Commands
 

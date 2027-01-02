@@ -231,6 +231,7 @@ export const screens = {
 
   // Me
   update_ready: 'A new version is ready.',
+  update_itself: 'It comes by itself when you leave the app.',
   update_now: 'Update now',
   waiting: (count: number) =>
     `${count} ${count === 1 ? 'change is' : 'changes are'} on this phone only. When there is internet, everything goes online by itself.`,

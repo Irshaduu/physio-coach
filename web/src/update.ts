@@ -32,13 +32,16 @@ const update = registerSW({
   },
 });
 
+/** Where a page can be loaded again and nothing is lost. After a session most people leave the app. */
+const FREE = [...TABS, '/done'];
+
 /**
  * A new version comes by itself while nobody looks: another app is in front, or the phone is locked. Who
  * comes back has it, and has lost nothing: a running session, a form and an open card are left alone.
  */
 function comeUnseen(): void {
   const isSeen = document.visibilityState === 'visible';
-  const isFree = TABS.includes(location.pathname) && !document.querySelector('dialog[open]');
+  const isFree = FREE.includes(location.pathname) && !document.querySelector('dialog[open]');
   if (isSeen || !isFree) return;
   if (isLeftBehind) location.reload();
   else if (waiting) updateNow();
