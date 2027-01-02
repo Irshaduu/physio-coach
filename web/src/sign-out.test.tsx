@@ -1,5 +1,5 @@
 import { act, screen, waitFor } from '@testing-library/react';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { openPhone, readList, signIn, signOut } from './db';
 import { FakeServer } from './db/fake-server';
 import { open, ready, tap, type } from './screens/test-tools';
@@ -55,4 +55,23 @@ it('nor what somebody has talked about with Jessie, or only half typed', async (
   await tap('Jessie here');
   expect((await screen.findByLabelText<HTMLInputElement>('Your question')).value).toBe('');
   expect(card().textContent).not.toContain('no sound');
+});
+
+it('nor anything in another tab that is still open', async () => {
+  new FakeServer().add('asha');
+  await openPhone();
+  expect(await signIn('asha', 'right')).toEqual({ ok: true });
+  vi.resetModules();
+  const other = await import('./db');
+  const { half } = await import('./screens/talk-kept');
+  const { answers } = await import('./db/schema');
+  half.typed = 'My knee is swollen since';
+  answers.set('wants-ai', true);
+  other.forgetWithOthers();
+  await waitFor(async () => expect((await other.readMe())?.username).toBe('asha'));
+  await new Promise((done) => setTimeout(done, 50)); // it knows whose phone this is
+  expect([half.typed, answers.size]).toEqual(['My knee is swollen since', 1]);
+  expect(await signOut()).toEqual({ ok: true });
+  await waitFor(() => expect(half.typed).toBe(''));
+  expect((await import('./db/schema')).answers.has('wants-ai')).toBe(false);
 });

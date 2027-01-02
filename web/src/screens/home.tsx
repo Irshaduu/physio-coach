@@ -35,9 +35,9 @@ import { useSpaceKey } from './use-space-key';
  * reached from here, and Start, Pause and Continue are the same button at the same place.
  */
 export function HomeScreen() {
-  const list = useList();
+  const list = useList(true);
   const open = useOpenSession();
-  const isNew = useIsNew();
+  const isNew = useIsNew(true);
   if (!list || open === undefined || isNew === undefined) return <main className="flex-1" />; // still reading
   if (isNew && !open) return <FirstScreen />;
   if (!list.length && !open) return <EmptyHome />;

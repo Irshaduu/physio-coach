@@ -128,6 +128,18 @@ it('a change in another tab takes the place of a tap that is on its way, and not
   expect(screen.getByRole('button', { pressed: true }).textContent).toBe('Indonesia');
 });
 
+it('a tap takes the place of a change in another tab that is on its way', async () => {
+  await inEnglish();
+  const malayalam = onTheWay();
+  await act(() => saveMe({ language: 'ml' })); // in the other tab
+  await waitFor(() => expect(fetchLanguage).toHaveBeenLastCalledWith('ml'));
+  await tap('Language: English');
+  await tap('Indonesia');
+  await waitFor(() => expect(title()).toBe(id.title_me));
+  await malayalam(true);
+  expect(await everywhere()).toEqual([id.title_me, 'id', 'id']);
+});
+
 it('a tap that another tab has overtaken is over for good, also when that one goes back', async () => {
   await inEnglish(<Page names />);
   const malayalam = onTheWay();
@@ -222,6 +234,9 @@ it('changes on a phone that is full, too, and is saved as soon as there is room'
   await waitFor(() => expect(title()).toBe(ml.title_me));
   expect(await everywhere()).toEqual([ml.title_me, 'en', 'ml']);
   await act(() => saveMe({ name: 'Asha' })); // the table tells of English once more
+  const indonesian = onTheWay();
+  await tap('Indonesia');
+  await indonesian(false); // its words do not come
   await chance();
   expect(title()).toBe(ml.title_me);
   await act(saveTapped); // as when the app opens the next time

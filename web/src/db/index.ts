@@ -18,6 +18,7 @@ export {
 } from './me';
 export {
   countSessions,
+  forgetWithOthers,
   readList,
   readMe,
   readSettings,

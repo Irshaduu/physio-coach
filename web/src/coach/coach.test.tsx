@@ -233,9 +233,10 @@ describe('what somebody has chosen', () => {
     expect((await said()).at(-1)).toBe(malayalam.coach.lines.relax);
   });
 
-  it('its sounds come after the first screen, also when the app itself took long to come', async () => {
-    vi.spyOn(performance, 'now').mockReturnValue(9000);
+  it('its sounds come after the first screen, also when the app or its words took long to come', async () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(9000);
     await openTab();
+    now.mockReturnValue(12_000); // the words of this language are there, and the screen with them
     const { loadSounds } = await import('../voice');
     const { result } = renderHook(() => {
       coach.useVoice();

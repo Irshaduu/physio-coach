@@ -23,7 +23,7 @@ import { addressOf, PlanPicture } from './plan-picture';
 export function PlanScreen() {
   const text = useText();
   const language = useLanguage();
-  const list = useList();
+  const list = useList(true);
   const open = useOpenSession();
   const goBack = useBack();
   const { state } = useLocation();

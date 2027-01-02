@@ -51,12 +51,12 @@ document.addEventListener('visibilitychange', () => {
   app?.update().catch(() => {}); // without internet
 });
 
-const YOUNG = 10_000; // a page that is loaded again so soon would not be better off
+const YOUNG = 10_000; // never again and again
 
 /**
- * An iPhone up to iOS 26 that was asleep has cut the app off from its tables, and only a new page gets
- * them back. Until then nothing can be saved. A pause is on the phone, and so is what somebody has typed
- * into a form. Only a session that counts and an open card are left alone.
+ * An iPhone up to iOS 26 cuts an app that is asleep off from its tables, and only a new page gets them
+ * back. Until then nothing can be saved. What somebody did before, a pause or a form, is on the phone. So
+ * this comes at once, and only a session that counts and an open card are left alone.
  */
 onLost(function loadAgain() {
   const isBusy = location.pathname === '/go' || document.querySelector('dialog[open]');

@@ -15,6 +15,7 @@ import {
   watchMe,
 } from '.';
 import { FakeServer } from './fake-server';
+import { putSetting } from './schema';
 import { sync } from './sync';
 
 const OK = { ok: true };
@@ -81,6 +82,19 @@ describe('the language of who signs in', () => {
     asha.me.language = 'id';
     expect(await signIn('asha', 'right')).toEqual(OK);
     expect(await readMe()).toMatchObject({ username: 'asha', language: 'id' });
+  });
+
+  it('is the newest one of the account when the same person has to sign in here again', async () => {
+    expect(await signIn('asha', 'right')).toEqual(OK);
+    await saveMe({ language: 'ml' });
+    await sync();
+    asha.me.language = 'id'; // on the laptop
+    server.signedIn = null;
+    await putSetting('signed_out', true);
+    expect(await signIn('asha', 'right')).toEqual(OK);
+    await sync();
+    expect(await readMe()).toMatchObject({ username: 'asha', language: 'id' });
+    expect(asha.me.language).toBe('id');
   });
 
   it('is that of the account also after somebody else has signed out in theirs', async () => {

@@ -28,7 +28,7 @@ export type RunView = {
 };
 
 const AFTER_THE_SCREEN = 1500; // the sounds are fetched a little later than the first screen
-const began = performance.now(); // on a slow line the app itself takes long to come
+let began: number | undefined; // on a slow line the app and its words take long to come
 const AGAIN = 10_000; // when one of them did not come
 
 let watching = 0; // how many places show the session
@@ -74,6 +74,7 @@ export function useVoice(): void {
       clearTimeout(timer);
       if (!isThere && !isOver && navigator.onLine) timer = window.setTimeout(load, AGAIN);
     };
+    began ??= performance.now();
     timer = window.setTimeout(load, AFTER_THE_SCREEN - (performance.now() - began));
     window.addEventListener('online', load);
     return () => {

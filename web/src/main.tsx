@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app';
-import { openPhone, startSync } from './db';
+import { forgetWithOthers, openPhone, startSync } from './db';
 import { firstLanguage, openIn, saveTapped } from './text';
 import { Broken } from './ui/mishap';
 import './index.css';
@@ -20,6 +20,7 @@ async function start(): Promise<boolean> {
     return false;
   }
   await saveTapped();
+  forgetWithOthers();
   startSync();
   return true;
 }

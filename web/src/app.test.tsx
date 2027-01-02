@@ -214,6 +214,19 @@ describe('shaky hands', () => {
     expect(address()).toBe('/');
   });
 
+  it('go back only one page, also with two ways back at once', async () => {
+    await openPhone();
+    await addReady([chin.id]);
+    open('/me');
+    await tap('Home', 'link');
+    await tap('My plan', 'link');
+    const both = ['Back', 'OK'].map((name) => screen.getByRole('button', { name }));
+    act(() => {
+      for (const each of both) each.click(); // before the app has shown anything
+    });
+    expect(address()).toBe('/');
+  });
+
   it('press again half a second after the last tap that did something, however fast they go on', async () => {
     await openPhone();
     open('/exercises?part=neck');

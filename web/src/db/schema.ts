@@ -143,6 +143,7 @@ function tell(now: boolean): void {
   for (const listener of listeners) listener();
 }
 
+let wasOpen = false;
 let isLost = false;
 let loadAgain = () => {};
 
@@ -153,14 +154,14 @@ export function onLost(run: () => void): void {
 
 /**
  * A phone can cut an app that was asleep off from its tables. Dexie opens them again, but after a few
- * failures never more. And iPhones up to iOS 26 give them only to a page that is loaded again: they say so.
+ * failures never more. And iPhones up to iOS 26 give them only to a page that is loaded again: they say
+ * so. Where this page never had them, that would go on for ever.
  */
 export async function openAgain(): Promise<void> {
-  if (db.hasFailed()) db.close({ disableAutoOpen: false });
   try {
     await db.open();
   } catch (problem) {
-    if (isLost || !/refresh the page/i.test(String(problem))) return;
+    if (isLost || !wasOpen || !/refresh the page/i.test(String(problem))) return;
     isLost = true;
     loadAgain();
   }
@@ -172,6 +173,7 @@ export async function write<T>(work: () => Promise<T>): Promise<T> {
   const change = () => db.transaction('rw', db.tables, work);
   try {
     const result = await change().catch(() => openAgain().then(change));
+    wasOpen = true;
     tell(false);
     return result;
   } catch (problem) {

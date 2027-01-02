@@ -77,6 +77,8 @@ test('a session that counts goes on, and the language can be changed in its paus
   await page.getByRole('button', { name: 'Pause' }).click();
   await page.clock.runFor(1000);
   await loaded;
+  // What was counted without the tables is gone. A phone does this while the app is asleep, and not here.
+  await expect(page.getByText('2 of 10')).toBeVisible();
   await page.getByRole('button', { name: 'Language: English' }).click();
   await page.getByRole('button', { name: 'മലയാളം' }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);

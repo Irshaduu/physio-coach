@@ -18,6 +18,7 @@ import {
   saveWorkout,
   signIn,
   signOut,
+  undoDelete,
   useIsNew,
   useList,
   useMe,
@@ -29,8 +30,9 @@ import {
   useWorkout,
 } from '.';
 import { FakeServer } from './fake-server';
-import { db, openAgain } from './schema';
+import { db, getSetting, openAgain, putSetting, write } from './schema';
 import { clearPhone } from './store';
+import { finishDeletes } from './workouts';
 
 afterEach(() => vi.useRealTimers());
 
@@ -91,6 +93,14 @@ it('knows somebody new, until they have chosen, signed in or made something', as
   const mine = { id: newId(), name: 'Wrist curl', description: '', ...STARTING_NUMBERS };
   await act(() => saveWorkout(mine));
   await becomes(false);
+});
+
+it('shows at once what was there when it was open before: nothing flickers at a pause', async () => {
+  await openPhone();
+  const before = renderHook(() => useList());
+  await waitFor(() => expect(before.result.current).toEqual([]));
+  before.unmount();
+  expect(renderHook(() => useList()).result.current).toEqual([]);
 });
 
 it('never shows the next person what was still being read for the one before', async () => {
@@ -154,6 +164,22 @@ describe('a phone that has cut the app off from its tables for a moment', () => 
     expect(result.current).toBe(false);
   });
 
+  it('tries a part of a change again only with the whole of it, and keeps everything or nothing', async () => {
+    await openPhone();
+    const part = vi.fn(async () => {
+      await putSetting('wants_ai', true);
+      throw lost('UnknownError');
+    });
+    const whole = write(async () => {
+      await putSetting('entered', true);
+      await write(part);
+    });
+    await expect(whole).rejects.toThrow('The connection was lost');
+    expect(part).toHaveBeenCalledTimes(2);
+    expect(await getSetting('entered')).toBeUndefined();
+    expect(await getSetting('wants_ai')).toBeUndefined();
+  });
+
   it('finds what somebody has half typed all the same', async () => {
     const draft = { id: 'mine', name: 'After my operation', description: '', ...STARTING_NUMBERS };
     await keepDraft('new', draft, undefined);
@@ -169,6 +195,15 @@ describe('a phone that has cut the app off from its tables for a moment', () => 
     await act(() => saveMe({ name: 'Asha' }));
     await waitFor(() => expect(result.current.me?.name).toBe('Asha'));
     expect(result.current.isNotSaved).toBe(false);
+  });
+
+  it('opens them again for Undo, or the exercise would be gone with the next start', async () => {
+    await saveWorkout({ id: 'mine', name: 'Curl', description: '', ...STARTING_NUMBERS });
+    await deleteWorkout('mine');
+    cutOff(4);
+    await undoDelete('mine');
+    await finishDeletes();
+    expect(await readList()).toHaveLength(1);
   });
 
   it.each([
@@ -200,7 +235,20 @@ describe('a phone that has cut the app off from its tables for a moment', () => 
     cutOff(Number.POSITIVE_INFINITY, new DOMException(words, 'UnknownError'));
     renderHook(() => [useMe(), useList()]);
     await expect(saveMe({ name: 'Asha' })).rejects.toThrow(words);
+    for (let time = 0; time < 3; time++) await openAgain();
     expect(loadAgain).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not ask for a new page when this one never had its tables: that would go on for ever', async () => {
+    vi.resetModules();
+    const { openPhone, onLost } = await import('.');
+    const loadAgain = vi.fn();
+    onLost(loadAgain);
+    vi.spyOn(indexedDB, 'open').mockImplementation(() => {
+      throw new DOMException('Connection lost. Refresh the page to try again', 'UnknownError');
+    });
+    await expect(openPhone()).rejects.toThrow('Refresh the page');
+    expect(loadAgain).not.toHaveBeenCalled();
   });
 
   it('asks nothing more for a screen that was left before its answer came', async () => {

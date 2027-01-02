@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import type { Me, Workout } from '../api/types';
 import { READY, staticAddress } from './library';
 import { photoAddresses } from './photos';
-import { answers, type Change, db, getSetting, openAgain } from './schema';
+import { answers, type Change, db, forgetAnswers, getSetting, openAgain } from './schema';
 import type { ListEntry, PastSession } from './types';
 
 // Screens update by themselves when a table changes. undefined always means: still reading.
@@ -28,12 +28,10 @@ function follow<T>(
   const ask = () => {
     const watch = liveQuery(async () => {
       try {
-        const answer = await read();
-        failures = 0;
-        return answer;
+        return await read();
       } catch (problem) {
         clearTimeout(timer);
-        if (!isOver) timer = setTimeout(again, AGAIN);
+        timer = setTimeout(again, AGAIN);
         if (++failures === ENOUGH) giveUp(problem);
         throw problem;
       }
@@ -53,13 +51,24 @@ function follow<T>(
   };
 }
 
-/** The same for a screen. `first`: what it shows until the first answer. */
-function useTables<T>(read: () => PromiseLike<T>, deps: unknown[] = [], first?: T): T | undefined {
+type How<T> = {
+  deps?: unknown[];
+  /** What a screen shows until the first answer. */
+  first?: T;
+  /** Nothing is on the page without it. So it says after a while what is wrong, and has a way on. */
+  isNeeded?: boolean;
+};
+
+/** The same for a screen. */
+function useTables<T>(
+  read: () => PromiseLike<T>,
+  { deps = [], first, isNeeded }: How<T> = {},
+): T | undefined {
   const [answer, setAnswer] = useState(first);
   const [problem, setProblem] = useState<unknown>();
   // biome-ignore lint/correctness/useExhaustiveDependencies: `read` is another one each time
   useEffect(() => follow(read, setAnswer, setProblem), deps);
-  if (problem && answer === undefined) throw problem; // no endless empty page: Mishap has a way on
+  if (isNeeded && problem && answer === undefined) throw problem; // for Mishap
   return answer;
 }
 
@@ -67,32 +76,32 @@ function useTables<T>(read: () => PromiseLike<T>, deps: unknown[] = [], first?: 
  * A screen that opens again shows at once what the tables answered last, and is not empty for a
  * moment: Pause leads from one screen to the other, and nothing may flicker.
  */
-function useAnswer<T>(name: string, read: () => Promise<T>): T | undefined {
+function useAnswer<T>(name: string, read: () => Promise<T>, isNeeded = false): T | undefined {
   const ask = async () => {
     const mine = answers;
     const answer = await read();
     mine.set(name, answer);
     return answer;
   };
-  return useTables(ask, [], answers.get(name) as T | undefined);
+  return useTables(ask, { first: answers.get(name) as T | undefined, isNeeded });
 }
 
+// `isNeeded` in these: the page is about it, and empty without it. Everywhere else it only helps.
+
 /** My list, in order. */
-export function useList(): ListEntry[] | undefined {
-  return useAnswer('list', readList);
+export function useList(isNeeded = false): ListEntry[] | undefined {
+  return useAnswer('list', readList, isNeeded);
 }
 
 /** One workout of my list. null: it is not in my list. */
-export function useWorkout(id: string): ListEntry | null | undefined {
-  return useTables(
-    async () => (await readList()).find((entry) => entry.workout.id === id) ?? null,
-    [id],
-  );
+export function useWorkout(id: string, isNeeded = false): ListEntry | null | undefined {
+  const ask = async () => (await readList()).find((entry) => entry.workout.id === id) ?? null;
+  return useTables(ask, { deps: [id], isNeeded });
 }
 
 /** Every session, oldest first. */
-export function useSessions(): PastSession[] | undefined {
-  return useAnswer('sessions', () => db.sessions.orderBy('started_at').toArray());
+export function useSessions(isNeeded = false): PastSession[] | undefined {
+  return useAnswer('sessions', () => db.sessions.orderBy('started_at').toArray(), isNeeded);
 }
 
 /** Whether there was a session on this phone before. undefined: still reading. */
@@ -100,22 +109,21 @@ export function useHasSessions(): boolean | undefined {
   return useAnswer('has-sessions', async () => (await countSessions()) > 0);
 }
 
-export function useMe(): Me | undefined {
-  return useAnswer('me', readMe);
+export function useMe(isNeeded = false): Me | undefined {
+  return useAnswer('me', readMe, isNeeded);
 }
 
 /** Nobody has chosen on this phone how to go on: the first page asks. undefined: still reading. */
-export function useIsNew(): boolean | undefined {
-  return useAnswer('new', async () => {
+export function useIsNew(isNeeded = false): boolean | undefined {
+  const ask = async () => {
     if ((await readMe())?.is_guest === false || (await getSetting('entered'))) return false;
     return !(await db.list.count()) && !(await countSessions());
-  });
+  };
+  return useAnswer('new', ask, isNeeded);
 }
 
 /** Something that the server refused, and the workout that it is about. */
 export type SendingProblem = { id: number; kind: Change['kind']; name: string };
-
-// These say nothing until they have something to say. So nobody waits for them.
 
 type Sending = { waiting: number; problems: SendingProblem[] };
 const ALL_SENT: Sending = { waiting: 0, problems: [] };
@@ -128,7 +136,7 @@ export function useSending(): Sending {
       ({ seq, change, name }) => ({ id: seq, kind: change.kind, name }),
     ),
   });
-  return useTables(ask, [], ALL_SENT) ?? ALL_SENT;
+  return useTables(ask) ?? ALL_SENT;
 }
 
 type Undo = { id: string; name: string; mine: boolean };
@@ -141,12 +149,12 @@ export function useUndo(): Undo | null {
     const { id, mine } = workout;
     return { id, name: newest(workout).name, mine };
   };
-  return useTables<Undo | null>(ask, [], null) ?? null;
+  return useTables<Undo | null>(ask) ?? null;
 }
 
 /** True when the server wants a password before it takes anything more from this phone. */
 export function useNeedsSignIn(): boolean {
-  return useTables(async () => !!(await getSetting('signed_out')), [], false) ?? false;
+  return useTables(async () => !!(await getSetting('signed_out'))) ?? false;
 }
 
 /** What somebody has said about the AI. undefined: nobody has asked them yet. */
@@ -169,6 +177,18 @@ export function readMe(): Promise<Me | undefined> {
 }
 
 export const watchMe = (tell: (me: Me | undefined) => void): (() => void) => follow(readMe, tell);
+
+/** Another tab can give this phone to somebody else. Then this one forgets the person before, too. */
+export function forgetWithOthers(): void {
+  let known: string | undefined;
+  follow(
+    async () => (await getSetting('phone_id')) ?? '',
+    (id) => {
+      if (known !== undefined && id !== known) forgetAnswers();
+      known = id;
+    },
+  );
+}
 
 export async function readSettings(): Promise<PhoneSettings> {
   return { break_seconds: (await getSetting('break_seconds')) ?? USUAL.break_seconds };
