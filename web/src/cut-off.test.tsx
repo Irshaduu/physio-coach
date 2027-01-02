@@ -30,7 +30,7 @@ describe('for a moment', () => {
     await pass(500);
     wakeUp();
     await pass(1500);
-    expect(screen.getByRole('button', { name: 'Start' })).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeDefined();
   });
 
   it('so does the first page of all', async () => {
@@ -39,7 +39,7 @@ describe('for a moment', () => {
     await pass(500);
     wakeUp();
     await pass(1500);
-    expect(screen.getByRole('button', { name: 'Start without an account' })).toBeDefined();
+    expect(await screen.findByRole('button', { name: 'Start without an account' })).toBeDefined();
   });
 });
 
