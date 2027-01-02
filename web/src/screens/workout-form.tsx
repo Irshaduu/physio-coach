@@ -18,6 +18,7 @@ import { nameOf, useLanguage, useText } from '../text';
 import { Button } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { InnerFoot, Screen, useBack } from '../ui/screen';
+import { useIsHere } from '../ui/use-leave';
 import { DeleteQuestion } from './delete-question';
 import { Numbers } from './numbers';
 import { blobOf, PhotoField, usePhoto } from './photo-field';
@@ -38,6 +39,7 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
   const text = useText();
   const goBack = useBack();
   const navigate = useNavigate();
+  const isHere = useIsHere();
   const of = entry?.workout.id ?? 'new';
   const [draft, setDraft] = useState(() => {
     // Always an ID of its own, or two tabs with the same half-filled form would make one workout.
@@ -82,6 +84,7 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
       await saveWorkout(latest.current.draft, picture && blobOf(picture));
       await forgetDraft(of);
       newest.id = latest.current.draft.id;
+      if (!isHere()) return;
       if (entry) goBack();
       else navigate('/', { replace: true }); // there the new one is in sight
     } catch {

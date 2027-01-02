@@ -4,6 +4,7 @@ import { isServerThere } from '../db';
 import { useLanguage, useText } from '../text';
 import { WITH_GOOGLE } from '../text/names';
 import { leaveTo } from './leave';
+import { useIsHere } from './use-leave';
 
 const FROM = 'physiocoach-google-from';
 const TO_LEAVE = 10_000; // then the browser has not left, and somebody may try again
@@ -37,6 +38,7 @@ export function GoogleButton() {
   const text = useText();
   const language = useLanguage();
   const { pathname } = useLocation();
+  const isHere = useIsHere();
   const [state, setState] = useState<'free' | 'busy' | 'missing'>('free');
   useEffect(() => {
     const reset = () => setState('free'); // back from Google, the page is there as it was left
@@ -53,7 +55,9 @@ export function GoogleButton() {
       // As above. Then the way back ends at Home.
     }
     // First a small question. Without an answer the browser would leave the app for an error page.
-    if (!(await isServerThere())) return setState('missing');
+    const isThere = await isServerThere();
+    if (!isHere()) return; // somebody has gone on without Google
+    if (!isThere) return setState('missing');
     leaveTo(`/api/auth/google/start?language=${language}`);
     setTimeout(() => setState('free'), TO_LEAVE);
   };

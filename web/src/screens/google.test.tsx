@@ -1,6 +1,7 @@
 /** To Google and back, on the phone's side. The server's side is in test_google.py. */
-import { act, fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { App } from '../app';
 import * as phone from '../db';
 import { screens as ml } from '../text/ml/screens';
 import { leaveTo } from '../ui/leave';
@@ -110,6 +111,18 @@ describe('the way back', () => {
     back('cancelled');
     await waitFor(() => expect(address()).toBe('/sign-in'));
     expect(phone.withGoogle).not.toHaveBeenCalled();
+  });
+
+  it('after that, Back stays in the app: the page before is one of Google', async () => {
+    sessionStorage.setItem('physiocoach-google-from', '/sign-in');
+    history.pushState(null, '', '/page-of-google');
+    history.pushState(null, '', '/google?problem=cancelled'); // here the browser loads the app anew
+    const go = vi.spyOn(history, 'go').mockImplementation(() => {});
+    render(<App />);
+    await waitFor(() => expect(location.pathname).toBe('/sign-in'));
+    await tap('Back');
+    expect(go).not.toHaveBeenCalled();
+    expect(location.pathname).toBe('/');
   });
 
   it('is the same after a second try that is broken off', async () => {

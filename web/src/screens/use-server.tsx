@@ -2,6 +2,7 @@ import { type ReactNode, useRef, useState } from 'react';
 import type { Outcome } from '../db';
 import { type Texts, useText } from '../text';
 import { Confirm } from '../ui/confirm';
+import { useIsHere } from '../ui/use-leave';
 import { Words } from '../ui/words';
 
 /** The review build has no server: whoever needs one says so. */
@@ -38,6 +39,7 @@ export function problemText({ code, field }: Refusal, text: Texts): string {
 export function useServer(onDone: () => void, before: Refusal | null = null) {
   const text = useText();
   const running = useRef(false);
+  const isHere = useIsHere();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState(before);
   const [asking, setAsking] = useState<{ action: Action; leaving: boolean } | null>(null);
@@ -49,6 +51,7 @@ export function useServer(onDone: () => void, before: Refusal | null = null) {
     setRefusal(null);
     const outcome = await action(drop ? { drop } : {}).catch(() => BROKEN);
     running.current = false;
+    if (!isHere()) return;
     setBusy(false);
     if (outcome.ok) onDone();
     else if (outcome.code === (leaving ? 'not_sent' : 'others_waiting')) {
