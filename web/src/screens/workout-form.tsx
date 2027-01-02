@@ -42,9 +42,12 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
   const isHere = useIsHere();
   const of = entry?.workout.id ?? 'new';
   const [draft, setDraft] = useState(() => {
+    const first = firstDraft(entry);
+    if (!kept) return first;
     // Always an ID of its own, or two tabs with the same half-filled form would make one workout.
-    if (kept) return entry ? kept.draft : { ...kept.draft, id: newId() };
-    return firstDraft(entry);
+    if (!entry) return { ...kept.draft, id: first.id };
+    const { name, description, body_part } = kept.draft;
+    return { ...first, name, description, body_part }; // with the numbers of now, see `changeNumbers`
   });
   const latest = useRef({ draft, photo: kept?.photo }); // also for what is typed while it saves
   const keep = () => {
@@ -61,9 +64,12 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
   const nameField = useRef<HTMLInputElement>(null);
   const howField = useRef<HTMLTextAreaElement>(null);
 
-  const change = (some: Partial<WorkoutDraft>) => {
+  const show = (some: Partial<WorkoutDraft>) => {
     latest.current.draft = { ...latest.current.draft, ...some };
     setDraft(latest.current.draft);
+  };
+  const change = (some: Partial<WorkoutDraft>) => {
+    show(some);
     keep();
   };
 
@@ -102,8 +108,8 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
   };
   /** Those of an exercise in the plan count at once, as with a ready-made one. */
   const changeNumbers = (some: Partial<Amount>) => {
-    change(some);
-    if (!entry) return;
+    if (!entry) return change(some);
+    show(some);
     const { id, name, description, body_part } = entry.workout; // not what is still being typed
     void saveWorkout({ id, name, description, body_part, ...numbers, ...some });
   };
