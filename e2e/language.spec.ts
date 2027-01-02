@@ -71,6 +71,37 @@ test('in the middle of a session: it goes on at the same place, and the coach sp
   expect(new Set(spoken)).toEqual(new Set(['/voice/ml']));
 });
 
+test('whoever closes the app in the moment of the tap has the new language the next time, and for good', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await nameOn(page, 'ml').evaluate((button: HTMLElement) => {
+    button.click();
+    new MutationObserver(() => window.location.reload()).observe(document.documentElement, {
+      attributeFilter: ['lang'],
+    });
+  });
+  await page.waitForEvent('load');
+  await expectIn(page, 'ml');
+  /** What the phone's tables have: from there the server and the other phones get it. */
+  const kept = () =>
+    page.evaluate(
+      () =>
+        new Promise((done) => {
+          const open = indexedDB.open('physiocoach');
+          open.onsuccess = () => {
+            const me = open.result.transaction('settings').objectStore('settings').get('me');
+            me.onsuccess = () => {
+              open.result.close();
+              done(me.result?.value.language);
+            };
+          };
+        }),
+    );
+  await expect.poll(kept).toBe('ml');
+  await expectIn(page, 'ml');
+});
+
 test('another tab changes it while a form is half filled: every text changes, and nothing typed is lost', async ({
   page,
   context,

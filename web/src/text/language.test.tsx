@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { openPhone, readMe, saveMe } from '../db';
 import { tap } from '../screens/test-tools';
 import { LanguageButton, LanguageNames } from '../ui/language-button';
-import { useText } from '.';
+import { saveTapped, useText } from '.';
 import { screens as id } from './id/screens';
 import { screens as ml } from './ml/screens';
 import { fetchLanguage, firstLanguage } from './texts';
@@ -140,9 +140,17 @@ it('a language that was chosen on another phone comes as soon as there is intern
   expect(title()).toBe(ml.title_me);
 });
 
-it('changes on a phone that is full, too', async () => {
+it('changes on a phone that is full, too, and is saved as soon as there is room', async () => {
   vi.mocked(saveMe).mockRejectedValueOnce(new Error('QuotaExceededError'));
   await inEnglish(<Page names />);
   await tap('മലയാളം');
   await waitFor(() => expect(title()).toBe(ml.title_me));
+  expect(await everywhere()).toEqual([ml.title_me, 'en', 'ml']);
+  await act(() => saveMe({ name: 'Asha' })); // the table tells of English once more
+  await chance();
+  expect(title()).toBe(ml.title_me);
+  await act(saveTapped); // as when the app opens the next time
+  expect(await everywhere()).toEqual([ml.title_me, 'ml', 'ml']);
+  await act(() => saveMe({ language: 'id' })); // from now on it hears of other tabs again
+  await waitFor(() => expect(title()).toBe(id.title_me));
 });

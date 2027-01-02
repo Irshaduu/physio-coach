@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './app';
 import { openPhone, startSync } from './db';
-import { firstLanguage, openIn } from './text';
+import { firstLanguage, openIn, saveTapped } from './text';
 import { Broken } from './ui/mishap';
 import './index.css';
 import './theme'; // dark or light, before anything is painted
@@ -19,6 +19,7 @@ async function start(): Promise<boolean> {
   } catch {
     return false;
   }
+  await saveTapped();
   startSync();
   return true;
 }

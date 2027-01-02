@@ -2,7 +2,15 @@ import { useSyncExternalStore } from 'react';
 import type { Me } from '../api/types';
 import { saveMe, watchMe } from '../db';
 import { isLanguage } from './languages';
-import { fetchLanguage, keep, type Language, type Texts, wordsOf } from './texts';
+import {
+  fetchLanguage,
+  keep,
+  keepTapped,
+  type Language,
+  lastTapped,
+  type Texts,
+  wordsOf,
+} from './texts';
 
 export {
   aboutOf,
@@ -22,9 +30,10 @@ const AGAIN = 5000; // when the words did not come
 let shown: Language = 'en';
 /** The newest one that somebody wants. Until its words are there, the app goes on in the one of before. */
 let wanted: Language = shown;
-/** The one in the tables. While this phone writes its own choice, they may still tell of the one before. */
+/** The one in the tables. */
 let known: Language | undefined;
-let saving = 0;
+/** Tapped, and not in the tables yet. Until then they tell of the one before, and nobody listens. */
+let unsaved: Language | undefined;
 const listeners = new Set<() => void>();
 let stop = () => {};
 
@@ -58,14 +67,25 @@ export async function chooseLanguage(
   onEnd(isHere);
   if (!isHere) return keepLanguage();
   show(language);
-  saving++;
-  await saveMe({ language }).then(
-    () => {
-      known = language;
-    },
-    () => {}, // a full phone: the app says so on every screen
-  );
-  saving--;
+  unsaved = language;
+  keepTapped(language);
+  await saveTapped();
+}
+
+/** Call it also when the app opens: somebody may have closed it in the very moment of their tap. */
+export async function saveTapped(): Promise<void> {
+  unsaved ??= lastTapped();
+  const language = unsaved;
+  if (!language) return;
+  try {
+    await saveMe({ language });
+  } catch {
+    return; // a full phone: the app says so on every screen
+  }
+  known = language;
+  if (unsaved !== language) return; // another one was tapped meanwhile
+  unsaved = undefined;
+  keepTapped(null);
 }
 
 /** What was tapped is not wanted any more. */
@@ -76,7 +96,7 @@ export function keepLanguage(): void {
 /** Somebody has chosen it in another tab, or on another phone with the same account. */
 function follow(me: Me | undefined): void {
   const chosen = me?.language;
-  if (saving || !isLanguage(chosen) || chosen === known) return;
+  if (unsaved || !isLanguage(chosen) || chosen === known) return;
   known = chosen;
   if (chosen !== wanted) void openIn(chosen);
 }
@@ -84,6 +104,7 @@ function follow(me: Me | undefined): void {
 function subscribe(tell: () => void): () => void {
   if (!listeners.size) {
     known = undefined;
+    unsaved = lastTapped();
     stop = watchMe(follow);
   }
   listeners.add(tell);

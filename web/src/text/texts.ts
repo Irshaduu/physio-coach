@@ -62,31 +62,42 @@ export function fetchLanguage(language: Language): Promise<boolean> {
   return asked;
 }
 
-const KEY = 'physiocoach-language';
+/** The quick memory of the browser. Some keep nothing there: then the app opens in that of the phone. */
+function remember(key: string, language: Language | null): void {
+  try {
+    if (language) localStorage.setItem(key, language);
+    else localStorage.removeItem(key);
+  } catch {
+    // As above.
+  }
+}
 
+function recall(key: string): Language | undefined {
+  try {
+    const language = localStorage.getItem(key);
+    if (isLanguage(language)) return language;
+  } catch {
+    // As above.
+  }
+}
+
+const KEY = 'physiocoach-language';
 /**
  * For the next time the app opens: reading the phone's tables takes a moment, and until then no text
  * may be in another language.
  */
-export function keep(language: Language): void {
-  try {
-    localStorage.setItem(KEY, language);
-  } catch {
-    // Some browsers keep nothing. Then it is that of the phone, for a moment.
-  }
-}
+export const keep = (language: Language): void => remember(KEY, language);
 
 /** The one in which the app opens: the last one here, or the first of the phone's own that the app has. */
 export function firstLanguage(): Language {
-  let last: string | null = null;
-  try {
-    last = localStorage.getItem(KEY);
-  } catch {
-    // As above.
-  }
   const own = navigator.languages.map((each) => each.slice(0, 2).toLowerCase());
-  return [last, ...own].find(isLanguage) ?? 'en';
+  return recall(KEY) ?? own.find(isLanguage) ?? 'en';
 }
+
+const TAPPED = 'physiocoach-language-tapped';
+/** What somebody has tapped, until the tables have it: the app may be closed in that very moment. */
+export const keepTapped = (language: Language | null): void => remember(TAPPED, language);
+export const lastTapped = (): Language | undefined => recall(TAPPED);
 
 type Named = { id: string; name: string };
 /** The name to show and to say. What somebody has made has only the one that they typed. */
