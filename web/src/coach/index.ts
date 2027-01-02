@@ -5,7 +5,7 @@ import { type Cue, type Item, type RunState, secondsLeft } from '../engine';
 import { descriptionOf, type Language, nameOf, useLanguage } from '../text';
 import { loadSounds } from '../voice';
 import { followPlan } from './follow';
-import { getView, getWaiting, look, pause, speakIn, subscribe } from './session';
+import { getView, getWaiting, lookNow, pause, speakIn, subscribe } from './session';
 import { itemsOf as itemsOfList, stepsOf } from './steps';
 
 export { endedSession } from './ended';
@@ -115,7 +115,7 @@ export function useOpenSession(): OpenSession | null | undefined {
   const list = useList();
   const { break_seconds } = useSettings();
   const language = useLanguage();
-  useEffect(() => void look(), []);
+  useEffect(lookNow, []);
   return useMemo(() => {
     if (!waiting) return waiting;
     if (!list) return;

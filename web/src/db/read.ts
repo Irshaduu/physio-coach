@@ -3,37 +3,51 @@ import { useEffect, useState } from 'react';
 import type { Me, Workout } from '../api/types';
 import { READY, staticAddress } from './library';
 import { photoAddresses } from './photos';
-import { answers, type Change, db, getSetting } from './schema';
+import { answers, type Change, db, getSetting, openAgain } from './schema';
 import type { ListEntry, PastSession } from './types';
 
 // Screens update by themselves when a table changes. undefined always means: still reading.
 
 const AGAIN = 1000;
+const ENOUGH = 5;
 
 /**
  * Tells what the tables answer, now and after every change. A phone that was asleep may have cut the app
  * off from them: then what is on the screen stays there, and a second later they are asked again.
+ * `giveUp` hears of it when that did not help for a while.
  */
-function follow<T>(read: () => PromiseLike<T>, tell: (answer: T) => void): () => void {
+function follow<T>(
+  read: () => PromiseLike<T>,
+  tell: (answer: T) => void,
+  giveUp = (_: unknown) => {},
+): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   let stop = () => {};
+  let isOver = false;
+  let failures = 0;
   const ask = () => {
     const watch = liveQuery(async () => {
       try {
-        return await read();
+        const answer = await read();
+        failures = 0;
+        return answer;
       } catch (problem) {
         clearTimeout(timer);
-        timer = setTimeout(() => {
-          stop();
-          ask();
-        }, AGAIN);
+        if (!isOver) timer = setTimeout(again, AGAIN);
+        if (++failures === ENOUGH) giveUp(problem);
         throw problem;
       }
     }).subscribe(tell, () => {});
     stop = () => watch.unsubscribe();
   };
+  const again = async () => {
+    stop();
+    await openAgain();
+    if (!isOver) ask();
+  };
   ask();
   return () => {
+    isOver = true;
     clearTimeout(timer);
     stop();
   };
@@ -42,8 +56,10 @@ function follow<T>(read: () => PromiseLike<T>, tell: (answer: T) => void): () =>
 /** The same for a screen. `first`: what it shows until the first answer. */
 function useTables<T>(read: () => PromiseLike<T>, deps: unknown[] = [], first?: T): T | undefined {
   const [answer, setAnswer] = useState(first);
+  const [problem, setProblem] = useState<unknown>();
   // biome-ignore lint/correctness/useExhaustiveDependencies: `read` is another one each time
-  useEffect(() => follow(read, setAnswer), deps);
+  useEffect(() => follow(read, setAnswer, setProblem), deps);
+  if (problem && answer === undefined) throw problem; // no endless empty page: Mishap has a way on
   return answer;
 }
 
@@ -84,11 +100,6 @@ export function useHasSessions(): boolean | undefined {
   return useAnswer('has-sessions', async () => (await countSessions()) > 0);
 }
 
-/** Whether any session was ever finished. */
-export function useFinishedOnce(): boolean {
-  return !!useTables(() => db.sessions.filter((each) => each.status === 'finished').first());
-}
-
 export function useMe(): Me | undefined {
   return useAnswer('me', readMe);
 }
@@ -104,31 +115,38 @@ export function useIsNew(): boolean | undefined {
 /** Something that the server refused, and the workout that it is about. */
 export type SendingProblem = { id: number; kind: Change['kind']; name: string };
 
+// These say nothing until they have something to say. So nobody waits for them.
+
+type Sending = { waiting: number; problems: SendingProblem[] };
+const ALL_SENT: Sending = { waiting: 0, problems: [] };
+
 /** What the server does not have yet, and what it refused. */
-export function useSending(): { waiting: number; problems: SendingProblem[] } {
-  const sending = useTables(async () => ({
+export function useSending(): Sending {
+  const ask = async () => ({
     waiting: await db.outbox.count(),
     problems: (await db.problems.filter((row) => !row.read).toArray()).map(
       ({ seq, change, name }) => ({ id: seq, kind: change.kind, name }),
     ),
-  }));
-  return sending ?? { waiting: 0, problems: [] };
+  });
+  return useTables(ask, [], ALL_SENT) ?? ALL_SENT;
 }
 
+type Undo = { id: string; name: string; mine: boolean };
+
 /** The workout that was just deleted, while Undo is possible. */
-export function useUndo(): { id: string; name: string; mine: boolean } | null {
-  const undo = useTables(async () => {
+export function useUndo(): Undo | null {
+  const ask = async () => {
     const workout = await db.workouts.filter((each) => !!each.deleted_at).first();
     if (!workout) return null;
     const { id, mine } = workout;
     return { id, name: newest(workout).name, mine };
-  });
-  return undo ?? null;
+  };
+  return useTables<Undo | null>(ask, [], null) ?? null;
 }
 
 /** True when the server wants a password before it takes anything more from this phone. */
 export function useNeedsSignIn(): boolean {
-  return useTables(async () => !!(await getSetting('signed_out'))) ?? false;
+  return useTables(async () => !!(await getSetting('signed_out')), [], false) ?? false;
 }
 
 /** What somebody has said about the AI. undefined: nobody has asked them yet. */

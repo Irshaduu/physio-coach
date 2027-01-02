@@ -125,14 +125,35 @@ function tell(now: boolean): void {
   for (const listener of listeners) listener();
 }
 
+let isLost = false;
+let loadAgain = () => {};
+
+/** Runs once: when only a page that is loaded again gets its tables back. */
+export function onLost(run: () => void): void {
+  loadAgain = run;
+}
+
 /**
- * One change to the phone: all of it, or nothing. It is tried twice, because a phone that was asleep may
- * have cut the app off from its tables.
+ * A phone can cut an app that was asleep off from its tables. Dexie opens them again, but after a few
+ * failures never more. And iPhones up to iOS 26 give them only to a page that is loaded again: they say so.
  */
+export async function openAgain(): Promise<void> {
+  if (db.hasFailed()) db.close({ disableAutoOpen: false });
+  try {
+    await db.open();
+  } catch (problem) {
+    if (isLost || !/refresh the page/i.test(String(problem))) return;
+    isLost = true;
+    loadAgain();
+  }
+}
+
+/** One change to the phone: all of it, or nothing. */
 export async function write<T>(work: () => Promise<T>): Promise<T> {
+  if (Dexie.currentTransaction) return work(); // a part of another change, which is tried again as a whole
   const change = () => db.transaction('rw', db.tables, work);
   try {
-    const result = await change().catch(change);
+    const result = await change().catch(() => openAgain().then(change));
     tell(false);
     return result;
   } catch (problem) {
@@ -155,7 +176,9 @@ export function useNotSaved(): boolean {
 export async function getSetting<K extends keyof Settings>(
   key: K,
 ): Promise<Settings[K] | undefined> {
-  return (await db.settings.get(key))?.value as Settings[K] | undefined;
+  const read = () => db.settings.get(key);
+  const row = await read().catch(() => openAgain().then(read));
+  return row?.value as Settings[K] | undefined;
 }
 
 export async function putSetting<K extends keyof Settings>(

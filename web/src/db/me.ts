@@ -8,7 +8,7 @@ import { finishDeletes } from './workouts';
 
 /** Runs when the app opens. Makes a guest of somebody new, without asking anything. */
 export async function openPhone(): Promise<void> {
-  await finishDeletes();
+  await finishDeletes().catch(() => {}); // not on a full phone: the plan is there all the same
   await write(async () => {
     if (await getSetting('me')) return;
     await putSetting('guest', { id: newId(), secret: newSecret() });

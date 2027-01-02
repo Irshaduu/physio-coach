@@ -15,7 +15,7 @@ async function start(): Promise<boolean> {
     await fillPhone();
   }
   try {
-    await openPhone().catch(openPhone); // a phone that was asleep may need a second try
+    await openPhone();
   } catch {
     return false;
   }

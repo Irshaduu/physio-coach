@@ -22,7 +22,6 @@ export {
   readMe,
   readSettings,
   type SendingProblem,
-  useFinishedOnce,
   useHasSessions,
   useIsNew,
   useList,
@@ -36,7 +35,7 @@ export {
   useWorkout,
   watchMe,
 } from './read';
-export { useNotSaved } from './schema';
+export { onLost, useNotSaved } from './schema';
 export {
   askJessie,
   deleteAccount,

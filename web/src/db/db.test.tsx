@@ -190,6 +190,21 @@ describe('order and deleting', () => {
     expect(await db.photos.count()).toBe(0);
   });
 
+  it('keeps nobody out of a full phone that could not do it when the app was opened', async () => {
+    await openPhone();
+    await saveWorkout(draft('Kept'));
+    const gone = draft('Gone');
+    await saveWorkout(gone);
+    await deleteWorkout(gone.id);
+    for (const change of ['put', 'add'] as const) {
+      vi.spyOn(IDBObjectStore.prototype, change).mockImplementation(() => {
+        throw new DOMException('no room', 'QuotaExceededError');
+      });
+    }
+    await reopen();
+    expect(await names()).toEqual(['Kept']);
+  });
+
   it('really deletes after six seconds', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     const same = draft();

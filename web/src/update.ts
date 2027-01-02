@@ -1,5 +1,6 @@
 import { registerSW } from 'virtual:pwa-register';
 import { useSyncExternalStore } from 'react';
+import { onLost } from './db';
 import { TABS } from './ui/shell';
 
 const HOUR = 60 * 60 * 1000;
@@ -48,6 +49,19 @@ document.addEventListener('visibilitychange', () => {
   if (Date.now() - asked < HOUR) return;
   asked = Date.now(); // an app stays open for days
   app?.update().catch(() => {}); // without internet
+});
+
+const YOUNG = 10_000; // a page that is loaded again so soon would not be better off
+
+/**
+ * An iPhone up to iOS 26 that was asleep has cut the app off from its tables, and only a new page gets
+ * them back. Until then nothing can be saved. A pause is on the phone, and so is what somebody has typed
+ * into a form. Only a session that counts and an open card are left alone.
+ */
+onLost(function loadAgain() {
+  const isBusy = location.pathname === '/go' || document.querySelector('dialog[open]');
+  if (isBusy || performance.now() < YOUNG) setTimeout(loadAgain, 500);
+  else location.reload();
 });
 
 /** True while a new version waits. Me then shows "Update now". */
