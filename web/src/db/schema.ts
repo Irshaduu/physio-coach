@@ -121,10 +121,14 @@ function tell(now: boolean): void {
   for (const listener of listeners) listener();
 }
 
-/** One change to the phone: all of it, or nothing. */
+/**
+ * One change to the phone: all of it, or nothing. It is tried twice, because a phone that was asleep may
+ * have cut the app off from its tables.
+ */
 export async function write<T>(work: () => Promise<T>): Promise<T> {
+  const change = () => db.transaction('rw', db.tables, work);
   try {
-    const result = await db.transaction('rw', db.tables, work);
+    const result = await change().catch(change);
     tell(false);
     return result;
   } catch (problem) {

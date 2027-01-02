@@ -7,6 +7,7 @@ import {
   dismissProblem,
   goOnAsGuest,
   openPhone,
+  readList,
   STARTING_NUMBERS,
   saveMe,
   saveSettings,
@@ -16,6 +17,7 @@ import {
   useIsNew,
   useList,
   useMe,
+  useNotSaved,
   useSending,
   useSessions,
   useSettings,
@@ -98,6 +100,20 @@ describe('a phone that has cut the app off from its tables for a moment', () => 
       await waitFor(() => expect(result.current?.name).toBe('Asha'));
     },
   );
+
+  it('saves what somebody does in that moment all the same, and does not call itself full', async () => {
+    await openPhone();
+    const { result } = renderHook(useNotSaved);
+    const put = vi.spyOn(IDBObjectStore.prototype, 'put').mockImplementationOnce(() => {
+      throw lost('UnknownError');
+    });
+    await act(() =>
+      saveWorkout({ id: 'mine', name: 'Curl', description: '', ...STARTING_NUMBERS }),
+    );
+    expect(put.mock.calls.length).toBeGreaterThan(1);
+    expect((await readList()).map(({ workout }) => workout.name)).toEqual(['Curl']);
+    expect(result.current).toBe(false);
+  });
 
   it('leaves on the screen what was there, until it answers again', async () => {
     await openPhone();
