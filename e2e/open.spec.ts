@@ -87,6 +87,8 @@ test('a link that somebody shares has a picture, small enough for WhatsApp', asy
     return [`${width}`, `${height}`];
   }, pathname);
   expect(size).toEqual([await said('image:width'), await said('image:height')]);
+  const card = page.locator('meta[name="twitter:card"]');
+  await expect(card).toHaveAttribute('content', 'summary_large_image'); // Telegram reads it, too
 });
 
 test('the tabs lead to the four main screens', async ({ page }) => {
