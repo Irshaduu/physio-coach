@@ -2,8 +2,10 @@
 
 import uuid
 
+from django.conf import settings
 from django.contrib.auth import HASH_SESSION_KEY, login
-from django.http import HttpRequest
+from django.contrib.sessions.models import Session
+from django.http import HttpRequest, HttpResponse
 
 from accounts.models import User
 from accounts.schemas import Me
@@ -67,3 +69,21 @@ def stay(request: HttpRequest, user: User) -> None:
     request.session[HASH_SESSION_KEY] = user.get_session_auth_hash()
     request.session.save()
     request.session.modified = False
+
+
+def renew(request: HttpRequest, response: HttpResponse) -> None:
+    """Signed in for another year from now.
+
+    Writes only the date. With `session.modified` Django would write back all that it has read when
+    this request came, and so undo a `stay` of the same moment: the phone would be signed out.
+    """
+    session = request.session
+    Session.objects.filter(pk=session.session_key).update(expire_date=session.get_expiry_date())
+    response.set_cookie(
+        settings.SESSION_COOKIE_NAME,
+        session.session_key or "",
+        max_age=session.get_expiry_age(),
+        secure=settings.SESSION_COOKIE_SECURE,
+        httponly=settings.SESSION_COOKIE_HTTPONLY,
+        samesite=settings.SESSION_COOKIE_SAMESITE,
+    )

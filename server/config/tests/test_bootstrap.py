@@ -4,7 +4,8 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
-from django.db import OperationalError, connection
+from django.contrib.sessions.models import Session
+from django.db import OperationalError, connection, transaction
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
@@ -99,10 +100,43 @@ def test_the_same_few_questions_however_much_there_is(user: User, other: User):
 def test_it_renews_the_year_and_says_who_is_still_here(signed_in: Phone, user: User):
     long_ago = timezone.now() - timedelta(days=300)
     User.objects.filter(pk=user.pk).update(last_seen_at=long_ago)
+    Session.objects.update(expire_date=timezone.now() + timedelta(days=2))
     answer = signed_in.ask("GET", "/bootstrap")
     assert answer.cookies["sessionid"]["max-age"] == 365 * 24 * 60 * 60
+    assert Session.objects.get().expire_date > timezone.now() + timedelta(days=364)
     user.refresh_from_db()
     assert user.last_seen_at > timezone.now() - timedelta(minutes=1)
+
+
+def test_the_renewed_cookie_is_like_the_first_one(settings: Any):
+    settings.SESSION_COOKIE_SECURE = True  # as on the host
+    phone = Phone()
+    guest = {"id": str(uuid.uuid4()), "secret": "s" * 43, "language": "en"}
+    first = phone.ask("POST", "/auth/guest", guest).cookies["sessionid"]
+    renewed = phone.ask("GET", "/bootstrap").cookies["sessionid"]
+    assert renewed.value == first.value
+    assert {**renewed, "expires": ""} == {**first, "expires": ""}
+
+
+@pytest.mark.parametrize(
+    ("address", "data"),
+    [
+        ("/auth/guest", {"id": str(uuid.uuid4()), "secret": "s" * 43, "language": "en"}),
+        ("/auth/save", {"username": "meera", "password": "a long password"}),
+    ],
+)
+def test_a_new_password_in_the_middle_of_it_signs_nobody_out(
+    just_before: Callable[..., None], guest: User, address: str, data: dict[str, str]
+):
+    """A phone that has waited too long gives up and asks the next thing. The server does both."""
+    phone, next_thing = phone_of(guest), Phone()
+    next_thing.cookies = phone.cookies
+    # The server knows by now who asks, and has not begun to write.
+    just_before(transaction.Atomic, "__enter__", lambda: next_thing.ask("POST", address, data))
+    assert phone.ask("GET", "/bootstrap").status_code == 200
+    guest.refresh_from_db()
+    assert guest.check_password(data.get("secret") or data["password"])
+    assert phone.ask("GET", "/bootstrap").status_code == 200
 
 
 def test_bootstrap_never_says_that_a_guest_has_nothing(

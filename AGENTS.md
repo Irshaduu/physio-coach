@@ -173,6 +173,7 @@ Several worktrees can run side by side. Each needs its own install, its own port
 ## Traps
 
 - The first address in `X-Forwarded-For` is made up by the visitor. Never count by it.
+- Django's `session.modified` writes back the whole sign-in as it was when the request came. If somebody made an account in the same moment, the old password came back into it, and the phone was signed out. So only the date is renewed: `renew` in `server/accounts/people.py`.
 - The English voice leaves out what it does not know, without a word: digits, or "elbows". `scripts/voice/en.py` spells numbers, teaches it plurals and stops at any other new word.
 - iPhones play sound only if a tap starts it directly, with nothing awaited before.
 - Shaky hands tap twice. `app.tsx` throws away the second tap at the same place, except on a button with `data-quick`, and a question takes no answer for a second.
