@@ -88,9 +88,9 @@ export async function saveTapped(): Promise<void> {
   keepTapped(null);
 }
 
-/** What was tapped is not wanted any more. */
+/** What was tapped is not wanted any more. One from another phone may still be on its way. */
 export function keepLanguage(): void {
-  wanted = shown;
+  void openIn(unsaved ?? known ?? shown);
 }
 
 /** Somebody has chosen it in another tab, or on another phone with the same account. */

@@ -25,8 +25,9 @@ function useChooseLanguage(onDone?: () => void) {
       if (isHere) onDone?.();
     });
   };
-  // Another tab can change the language meanwhile. Then nobody waits for this one any more.
-  return { language, choose, tapped: tap?.from === language ? tap.to : undefined, failed };
+  // Another tab has changed the language meanwhile. Then nobody waits for this one any more.
+  if (tap && tap.from !== language) setTap(null);
+  return { language, choose, tapped: tap?.to, failed };
 }
 
 type ButtonProps = { className?: string; children?: ReactNode };
