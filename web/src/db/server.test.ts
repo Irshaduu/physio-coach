@@ -1,13 +1,14 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { newId } from '../id';
+import { keep } from '../text/texts';
 import {
   askJessie,
   deleteAccount,
   leaveDemo,
+  loadRun,
   openPhone,
   readPhoneId,
   STARTING_NUMBERS,
-  saveMe,
   saveProgress,
   saveRun,
   saveSettings,
@@ -181,6 +182,12 @@ describe('signing out', () => {
     expect(await getSetting('break_seconds')).toBe(60); // belongs to the phone
   });
 
+  it('leaves the language as it is, whatever the phone itself speaks', async () => {
+    keep('ml'); // it is on the screens
+    expect(await signOut()).toEqual({ ok: true });
+    expect(await me()).toMatchObject({ ...nobody, language: 'ml' });
+  });
+
   it('keeps the reps of a session that was left open', async () => {
     const [entry] = await readList();
     const at = '2026-12-26T07:30:00Z';
@@ -204,10 +211,37 @@ describe('signing out', () => {
     ]);
   });
 
-  it('needs the internet', async () => {
-    server.offline = true;
-    expect(await signOut()).toMatchObject({ code: 'no_internet' });
-    expect(await names()).toEqual(['Mine']);
+  describe('that does not happen leaves the session that waits as it is', () => {
+    const broken = () => Response.json({ code: 'server_error', detail: '' }, { status: 500 });
+    beforeEach(async () => {
+      const at = new Date().toISOString();
+      await saveRun({
+        phone_id: await readPhoneId(),
+        ...{ session_id: newId(), started_at: at, last_active_at: at, utc_offset_minutes: 330 },
+        ...{ items: [], nth: 3, break_seconds: 30, index: 9, done: [4] },
+      });
+    });
+    afterEach(async () => {
+      expect((await loadRun())?.done).toEqual([4]);
+      expect(await names()).toEqual(['Mine']);
+    });
+
+    it('without internet', async () => {
+      server.offline = true;
+      expect(await signOut()).toMatchObject({ code: 'no_internet' });
+      expect(await signOut({ drop: true })).toMatchObject({ code: 'no_internet' });
+    });
+
+    it('when the server is there and its database is not', async () => {
+      server.instead = (question) => (question === 'GET /health' ? null : broken());
+      expect(await signOut()).toMatchObject({ ok: false });
+    });
+
+    it('when something was refused, and somebody answers the question with Cancel', async () => {
+      const change = { kind: 'photo' as const, id: 'x' };
+      await db.problems.add({ change, name: 'Curl', code: 'not_a_photo', read: true });
+      expect(await signOut()).toMatchObject({ code: 'not_sent' });
+    });
   });
 });
 
@@ -265,14 +299,6 @@ describe('the demo', () => {
     await add('Mine');
     expect(await startDemo()).toMatchObject({ code: 'not_sent' });
     expect(await names()).toEqual(['Mine']);
-  });
-
-  it('speaks the language of the visitor', async () => {
-    await saveMe({ language: 'ml' });
-    await sync();
-    expect(await startDemo()).toEqual({ ok: true });
-    expect(await me()).toMatchObject({ is_demo: true, language: 'ml' });
-    expect(server.signedIn?.me.language).toBe('ml');
   });
 
   it('ends by itself when the server has cleaned it up', async () => {

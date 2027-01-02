@@ -15,7 +15,7 @@ import { MeNews } from './me-news';
 
 export function MeScreen() {
   const text = useText();
-  const me = useMe();
+  const me = useMe(true);
   return (
     <Screen tabbed wide title={text.title_me} side={<InstallButton className="-my-2" />}>
       {me && (

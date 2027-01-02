@@ -12,8 +12,10 @@ export async function photoAddresses(): Promise<Map<string, string>> {
     string,
   ][];
   const missing = keys.filter(([id, stamp]) => shown.get(id)?.stamp !== stamp).map(([id]) => id);
-  // All in one question: a hundred single ones made opening a long list slow.
-  for (const stored of missing.length ? await db.photos.bulkGet(missing) : []) {
+  // All in one question: a hundred single ones made opening a long list slow. Only when one of them is
+  // damaged, each for itself: that one is missing then, and not the whole plan.
+  const each = () => Promise.all(missing.map((id) => db.photos.get(id).catch(() => undefined)));
+  for (const stored of missing.length ? await db.photos.bulkGet(missing).catch(each) : []) {
     if (!stored) continue;
     const { workout_id, stamp, type, bytes } = stored;
     const before = shown.get(workout_id);
@@ -22,5 +24,10 @@ export async function photoAddresses(): Promise<Map<string, string>> {
     if (before) URL.revokeObjectURL(before.url);
     shown.set(workout_id, { stamp, url: URL.createObjectURL(new Blob([bytes], { type })) });
   }
-  return new Map(keys.map(([id]) => [id, shown.get(id)?.url ?? '']));
+  return new Map(
+    keys.flatMap(([id]) => {
+      const url = shown.get(id)?.url;
+      return url ? [[id, url] as const] : [];
+    }),
+  );
 }

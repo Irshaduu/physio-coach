@@ -4,7 +4,6 @@ import { useLanguage, useText } from '../text';
 import { JessieCard } from '../ui/jessie-card';
 import { JessieFace } from '../ui/jessie-picture';
 import { Words } from '../ui/words';
-import type { Said } from './ask-ai';
 import { fetchHelp, WhenThere } from './when-there';
 
 /**
@@ -17,8 +16,6 @@ export function JessieButton({ className }: { className: string }) {
   const { key } = useLocation();
   /** On another page the card is gone, and on the way back it is there again. */
   const [on, setOn] = useState<string>();
-  /** The talk stays as long as the app is open, until somebody goes back to her greeting. */
-  const [talk, setTalk] = useState<Said[]>([]);
   const isOpen = on === key;
   return (
     <>
@@ -37,9 +34,7 @@ export function JessieButton({ className }: { className: string }) {
       </button>
       {isOpen && (
         <JessieCard name={text.jessie_here} onClose={() => setOn(undefined)}>
-          <WhenThere>
-            {({ Talk }, language) => <Talk language={language} talk={talk} onTalk={setTalk} />}
-          </WhenThere>
+          <WhenThere>{({ Talk }, language) => <Talk language={language} />}</WhenThere>
         </JessieCard>
       )}
     </>

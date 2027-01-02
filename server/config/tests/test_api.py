@@ -28,7 +28,7 @@ def test_description_is_up_to_date():
 
 
 def test_all_addresses_are_there():
-    assert len(ADDRESSES) == 19
+    assert len(ADDRESSES) == 20
 
 
 def test_the_phone_cannot_empty_a_workout_by_forgetting_a_field():

@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, test as plain } from '@playwright/test';
 import { expectFirstPage, standsOut, test } from './helpers';
 import { phone, texts } from './phone';
 
@@ -14,6 +14,22 @@ test('opens again without internet', async ({ page, context, browserName }) => {
   await page.goto('/progress');
   await expect(page.getByRole('heading', { level: 1, name: 'My progress' })).toBeVisible();
   await page.goto('/');
+  await expectFirstPage(page);
+});
+
+// The usual test would fail because of the mistakes that the app meets here.
+plain('a browser that keeps nothing: the app says so, and tries again', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('has-room')) return;
+    IDBFactory.prototype.open = () => {
+      throw new DOMException('Internal error opening backing store', 'UnknownError');
+    };
+  });
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(texts.en.broken);
+  await expect(page.getByText(texts.en.save_failed)).toBeVisible();
+  await page.evaluate(() => sessionStorage.setItem('has-room', 'yes'));
+  await page.getByRole('button', { name: texts.en.try_again }).click();
   await expectFirstPage(page);
 });
 

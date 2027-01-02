@@ -106,7 +106,7 @@ describe('her card', () => {
   it('is read from its beginning on a phone, and never takes somebody out of the field', async () => {
     vi.stubGlobal('matchMedia', (what: string) => ({ matches: what === '(pointer: coarse)' }));
     await fetchHelp('en');
-    const talk = <Talk key="talk" language="en" talk={[]} onTalk={() => {}} />;
+    const talk = <Talk key="talk" language="en" />;
     const calm = render(talk, { wrapper: MemoryRouter });
     expect(document.activeElement).toBe(screen.getByRole('heading').closest('[tabindex]'));
     calm.unmount();
@@ -128,6 +128,7 @@ describe('her card', () => {
     const missing = vi.spyOn(LANGUAGES.id, 'ask').mockRejectedValue(new Error('No internet'));
     await saveMe({ language: 'id' });
     open('/progress');
+    await screen.findByRole('link', { name: 'Beranda' }); // it has heard of the language
     await tap('Jessie here');
     expect((await screen.findByRole('alert')).textContent).toContain('Tidak ada internet');
     missing.mockRestore();
@@ -201,14 +202,11 @@ describe('an answer', () => {
   });
 
   it('shows the way to the plan only when there is one', async () => {
-    const shown = await call();
+    await call();
     await ask('change my plan');
     expect(title()).toBe('How do I change my plan?');
     expect(screen.queryByRole('link', { name: 'My plan' })).toBeNull();
-    shown.unmount();
     await addReady([ready('plank').id]);
-    await call();
-    await ask('change my plan');
     await tap('My plan', 'link');
     expect(address()).toBe('/plan');
   });
@@ -297,8 +295,7 @@ describe('the page with all questions', () => {
     expect(screen.getByText(`${answer} ${more}`)).toBeDefined();
   });
 
-  it('is there in another language, also when that is chosen before the first answers have come', async () => {
-    vi.resetModules();
+  it('stays in the language of before until the answers in the new one have come', async () => {
     let come = () => {};
     const slow = new Promise<void>((go) => {
       come = go;
@@ -309,9 +306,12 @@ describe('the page with all questions', () => {
       return malayalam();
     });
     open('/ask');
+    await screen.findByText('I hear nothing');
     await saveMe({ language: 'ml' });
-    await screen.findByText('ഒരു നിമിഷം');
+    await screen.findByRole('heading', { level: 1, name: 'എല്ലാ ചോദ്യങ്ങളും' });
+    expect(screen.getByText('I hear nothing')).toBeDefined();
     come();
     expect(await screen.findByText('ശബ്ദം കേൾക്കുന്നില്ല')).toBeDefined();
+    expect(screen.queryByText('I hear nothing')).toBeNull();
   });
 });

@@ -1,7 +1,7 @@
 /** Everything a person does that needs the server. Nothing here throws: see Outcome. */
 import type { Answer as HerAnswer, Me, Question } from '../api/types';
 import { endedSession } from '../coach/ended';
-import { phoneLanguage } from '../text/texts';
+import { firstLanguage } from '../text/texts';
 import { locked } from './lock';
 import { openPhone, saveMe } from './me';
 import { type Answer, ask, isSignedOut, type Refusal } from './request';
@@ -28,7 +28,7 @@ export async function isServerThere(): Promise<boolean> {
  * server knows who that is from a cookie, see server/accounts/google.py.
  */
 export async function withGoogle(options?: SignInOptions): Promise<Outcome> {
-  const language = (await getSetting('me'))?.language ?? phoneLanguage();
+  const language = (await getSetting('me'))?.language ?? firstLanguage();
   return enter('/auth/google', { language }, options);
 }
 
@@ -59,11 +59,19 @@ export async function saveProgress(username: string, password: string): Promise<
 export async function signOut({ drop = false }: SignInOptions = {}): Promise<Outcome> {
   return locked(async () => {
     await finishDeletes();
-    await endLeftOpen();
-    if (!drop && (await isUnsaved())) {
-      const before = await sendFirst();
-      if (before) return before;
+    if (!drop) {
+      // A session that waits for Continue ends with it. So first all that may still hold it up.
+      const waits = await loadRun();
+      if (waits || (await isUnsaved())) {
+        const before = await sendFirst(waits ? await meet({ now: true }) : undefined);
+        if (before) return before;
+      }
       if (await isUnsaved()) return { ok: false, code: 'not_sent' };
+      if (waits) {
+        await endLeftOpen();
+        const before = await sendFirst();
+        if (before) return before;
+      }
     }
     return leave(await ask('POST', '/auth/sign-out'), { drop });
   });
@@ -93,11 +101,12 @@ export async function startDemo(): Promise<Outcome> {
     const utc_offset_minutes = -new Date().getTimezoneOffset();
     const answer = await askToBecome('/demo', { utc_offset_minutes });
     if (!answer.ok) return refused(answer);
-    if (!(await replaceMe(answer.data))) {
+    const language = me?.language ?? answer.data.language;
+    if (!(await replaceMe({ ...answer.data, language }))) {
       await ask('POST', '/auth/sign-out'); // something was saved meanwhile, and stays
       return { ok: false, code: 'not_sent' };
     }
-    if (me) await saveMe({ language: me.language }); // the visitor's, not the demo's
+    await saveMe({ language }); // the visitor's, not the demo's
     return arrived(await meet({ now: true }));
   });
 }

@@ -10,7 +10,7 @@ from accounts.people import SignedIn, lock
 from config.problems import answers
 from workouts import photos
 from workouts.mine import my_list, my_workout, my_workout_or_gone, one, save_list, save_workout
-from workouts.schemas import ListRow, Workout, WorkoutIn
+from workouts.schemas import ListChange, ListRow, Workout, WorkoutIn
 
 router = Router()
 
@@ -70,12 +70,21 @@ def delete_photo(request: SignedIn, id: uuid.UUID) -> Status[None]:
     return Status(204, None)
 
 
+@router.patch("/list", response=answers(list[ListRow]))
+def change_list(request: SignedIn, data: ListChange) -> list[ListRow]:
+    """What was done with my list on this phone. Everything else stays as another one has left it.
+
+    The answer is the list as it was stored. My own workouts leave it only when they are deleted.
+    Rows whose workout does not exist, or is neither mine nor ready-made, are skipped.
+    """
+    save_list(request.user, data)
+    return my_list(request.user)
+
+
 @router.put("/list", response=answers(list[ListRow]))
 def put_list(request: SignedIn, rows: list[ListRow]) -> list[ListRow]:
-    """My whole list, in order. The answer is the list as it was stored.
-
-    All my own workouts always stay in it: missing ones go to the end. Rows whose workout does not
-    exist, or is neither mine nor ready-made, are skipped.
-    """
-    save_list(request.user, rows)
+    """The same from an older app, which does not say what was done: only my own workouts stay."""
+    sent = [row.workout_id for row in rows]
+    now = [row.workout_id for row in my_list(request.user)]
+    save_list(request.user, ListChange(rows=rows, added=[], changed=sent, gone=now, moved=True))
     return my_list(request.user)

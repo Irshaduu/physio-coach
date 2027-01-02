@@ -4,7 +4,7 @@ import { startDemo, useMe } from '../db';
 import { useText } from '../text';
 import { Button, ButtonLink } from '../ui/button';
 import { Screen } from '../ui/screen';
-import { NO_SERVER, NoServer, problemText, type Refusal } from './use-server';
+import { BROKEN, NO_SERVER, NoServer, problemText, type Refusal } from './use-server';
 
 /** Its own address, for showing the app to others. Never opens over somebody's own workouts. */
 export function DemoScreen() {
@@ -16,7 +16,7 @@ export function DemoScreen() {
 
   const start = useCallback(async () => {
     setState('busy');
-    const outcome = await startDemo();
+    const outcome = await startDemo().catch(() => BROKEN);
     if (outcome.ok) navigate('/', { replace: true });
     else setState(outcome.code === 'not_sent' ? 'in_use' : outcome);
   }, [navigate]);

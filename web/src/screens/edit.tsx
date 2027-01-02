@@ -33,7 +33,7 @@ function NewWorkout() {
 
 function ChangeWorkout({ id }: { id: string }) {
   const text = useText();
-  const entry = useWorkout(id);
+  const entry = useWorkout(id, true);
   const kept = useKept(id);
   if (entry && kept !== undefined) return <WorkoutForm entry={entry} kept={kept} />;
   return (

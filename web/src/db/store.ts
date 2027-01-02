@@ -1,7 +1,8 @@
 /** Puts the server's answer onto the phone, without losing anything the server does not have. */
 import type { Bootstrap, Me } from '../api/types';
 import { newId } from '../id';
-import { answers, db, getSetting, putSetting, type StoredRow, write } from './schema';
+import { queue } from './outbox';
+import { db, forgetAnswers, getSetting, putSetting, type StoredRow, write } from './schema';
 
 /**
  * `stored`: the phone now shows what the server has. `waiting`: something still has to be sent
@@ -57,6 +58,12 @@ export async function store(data: Bootstrap): Promise<'stored' | 'waiting' | 'ot
 /** The person on this phone, as the server knows them, with the changes that still wait here. */
 export async function becomeMe(me: Me): Promise<void> {
   await write(async () => {
+    const before = await getSetting('me');
+    // The language that a guest has tapped here stays when they sign in, and the account learns it.
+    if (before?.is_guest && !me.is_guest && (await getSetting('chose_language'))) {
+      const { language } = before;
+      if (language !== me.language) await queue({ kind: 'me', body: { language } });
+    }
     await putSetting('me', { ...me, ...(await waitingChangesOfMe()) });
     await db.settings.delete('signed_out');
   });
@@ -64,7 +71,7 @@ export async function becomeMe(me: Me): Promise<void> {
 
 /** Forgets the person. The rests stay: they belong to the phone. */
 export async function clearPhone(): Promise<void> {
-  answers.clear(); // the next person must not see them, not even for a moment
+  forgetAnswers(); // the next person must not see them, not even for a moment
   await write(async () => {
     const break_seconds = await getSetting('break_seconds');
     await Promise.all(db.tables.map((table) => table.clear()));

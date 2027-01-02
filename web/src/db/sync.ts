@@ -10,7 +10,7 @@ import { type Sent, sendWaiting } from './send';
 import { clearPhone, store } from './store';
 
 const RETRY_MS = 30_000;
-const HOUR = 60 * 60 * 1000;
+const MINUTE = 60_000;
 
 let running: Promise<void> | null = null;
 let again = false;
@@ -22,14 +22,14 @@ let retry: ReturnType<typeof setTimeout> | undefined;
 export function startSync(): void {
   if (import.meta.env.MODE === 'review' || import.meta.env.MODE === 'sample') return;
   void sync();
-  addEventListener('online', () => void sync());
+  for (const what of ['online', 'focus']) addEventListener(what, () => void sync());
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void sync();
   });
   onNewChange(() => void syncUnlessSignedOut());
 }
 
-/** Sends what waits and, at most once an hour, asks for everything. */
+/** Sends what waits and, at most once a minute, asks for everything: there may be another phone. */
 export function sync(): Promise<void> {
   again = true;
   running ??= (async () => {
@@ -69,13 +69,13 @@ async function planRetry(): Promise<void> {
   clearTimeout(retry);
   const { me, signed_out, bootstrap_at } = await readState();
   if (signed_out || document.visibilityState === 'hidden') return;
-  const empty = me && !me.is_guest && !bootstrap_at; // signed in, but nothing arrived yet
+  const empty = me && !bootstrap_at; // nobody knows yet what the server has of them
   if (empty || (await db.outbox.count())) retry = setTimeout(() => void sync(), RETRY_MS);
 }
 
 /**
  * One whole conversation with the server. Runs only inside `locked`.
- * `now`: also fetch everything when the last time is less than an hour ago.
+ * `now`: also fetch everything when the last time is less than a minute ago.
  */
 export async function meet({ now = false } = {}): Promise<Sent> {
   if (await getSetting('guest_asked')) await sendEverythingAgain();
@@ -161,9 +161,9 @@ async function signOutHere(): Promise<'signed_out'> {
 async function sendEverythingAgain(): Promise<void> {
   await write(async () => {
     const refused = new Set((await db.problems.toArray()).map((row) => addressOf(row.change)));
-    const gone = await db.outbox.filter(({ change }) => change.kind.endsWith('_gone')).toArray();
+    const waiting = (await db.outbox.toArray()).map(({ change }) => change);
     await db.outbox.clear();
-    for (const { change } of gone) await lineUp(change);
+    for (const change of waiting) if (change.kind.endsWith('_gone')) await lineUp(change);
     const me = await getSetting('me');
     if (me) {
       const { name, language, daily_goal } = me;
@@ -182,8 +182,13 @@ async function sendEverythingAgain(): Promise<void> {
       await lineUp({ kind: 'session', id, body: { ...rest, items, ended_at } });
     }
     const rows = await db.list.orderBy('position').toArray();
-    if (rows.length) {
-      await lineUp({ kind: 'list', body: rows.map(({ position: _, ...row }) => row) });
+    const gone = waiting.flatMap((change) =>
+      change.kind === 'list' ? (change.done?.gone ?? []) : [],
+    );
+    if (rows.length || gone.length) {
+      const body = rows.map(({ position: _, ...row }) => row);
+      const changed = rows.map((row) => row.workout_id);
+      await lineUp({ kind: 'list', body, done: { added: [], changed, gone, moved: true } });
     }
     await db.settings.delete('guest_asked');
   });
@@ -198,7 +203,7 @@ async function isNobodyYet(): Promise<boolean> {
 
 async function isOld(): Promise<boolean> {
   const last = Date.parse((await getSetting('bootstrap_at')) ?? '');
-  return !(Math.abs(Date.now() - last) < HOUR); // also when the clock was set back
+  return !(Math.abs(Date.now() - last) < MINUTE); // also when the clock was set back
 }
 
 async function readState() {

@@ -185,8 +185,22 @@ describe('leaving', () => {
     await waitFor(() => expect(address()).toBe('/'));
   });
 
-  it('asks before it deletes everything', async () => {
-    vi.mocked(phone.deleteAccount).mockResolvedValue({ ok: true });
+  it('asks nothing about deleting while the sign-out is still at work', async () => {
+    changed.me = { is_guest: false, username: 'asha' };
+    vi.mocked(phone.signOut).mockReturnValue(new Promise(() => {}));
+    open('/me');
+    await tap('Sign out');
+    await tap('Delete my account');
+    expect(screen.queryByRole('dialog')).toBeNull(); // the answer would be thrown away
+  });
+
+  it('asks before it deletes everything, and says that it is at work', async () => {
+    let end = (_: phone.Outcome) => {};
+    vi.mocked(phone.deleteAccount).mockReturnValue(
+      new Promise((done) => {
+        end = done;
+      }),
+    );
     open('/me');
     await tap('Delete everything');
     await tap('Keep it');
@@ -194,6 +208,9 @@ describe('leaving', () => {
     await tap('Delete everything');
     await tap('Yes, delete');
     expect(phone.deleteAccount).toHaveBeenCalledOnce();
+    const atWork = screen.getByRole('button', { name: 'One moment' });
+    expect(atWork.getAttribute('aria-disabled')).toBe('true');
+    end({ ok: true });
     await waitFor(() => expect(address()).toBe('/'));
   });
 });

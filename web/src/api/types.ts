@@ -5,6 +5,7 @@ type Schemas = components['schemas'];
 
 export type Answer = Schemas['Answer'];
 export type Bootstrap = Schemas['Bootstrap'];
+export type ListChange = Schemas['ListChange'];
 export type ListRow = Schemas['ListRow'];
 export type Me = Schemas['Me'];
 export type MeChange = Schemas['MeChange'];

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { type Location, type NavigateOptions, useLocation, useNavigate } from 'react-router';
 
 const TOO_LONG = 2000; // then it did not work, and somebody may try again
@@ -19,4 +20,16 @@ export function useLeave(): (to: number | string, options?: NavigateOptions) => 
     if (typeof to === 'number') navigate(to);
     else navigate(to, options);
   };
+}
+
+/** False as soon as the screen is gone: an answer that comes later must not lead anybody away. */
+export function useIsHere(): () => boolean {
+  const isHere = useRef(false);
+  useEffect(() => {
+    isHere.current = true;
+    return () => {
+      isHere.current = false;
+    };
+  }, []);
+  return () => isHere.current;
 }

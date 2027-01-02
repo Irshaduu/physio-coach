@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto';
 import { cleanup, configure } from '@testing-library/react';
 import { afterEach, beforeEach } from 'vitest';
-import { answers, db } from './db/schema';
+import { db, forgetAnswers } from './db/schema';
 
 configure({ asyncUtilTimeout: 3000 }); // a busy computer is slow, not wrong
 
@@ -28,7 +28,8 @@ Object.assign(window, { ResizeObserver: Nobody, IntersectionObserver: Nobody });
 beforeEach(async () => {
   await db.delete();
   await db.open();
-  answers.clear();
+  forgetAnswers();
+  localStorage.clear();
 });
 
 afterEach(cleanup);

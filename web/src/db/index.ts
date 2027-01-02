@@ -18,11 +18,11 @@ export {
 } from './me';
 export {
   countSessions,
+  forgetWithOthers,
   readList,
   readMe,
   readSettings,
   type SendingProblem,
-  useFinishedOnce,
   useHasSessions,
   useIsNew,
   useList,
@@ -34,8 +34,9 @@ export {
   useUndo,
   useWantsAi,
   useWorkout,
+  watchMe,
 } from './read';
-export { useNotSaved } from './schema';
+export { onForget, onLost, useNotSaved } from './schema';
 export {
   askJessie,
   deleteAccount,

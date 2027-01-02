@@ -18,6 +18,7 @@ import { nameOf, useLanguage, useText } from '../text';
 import { Button } from '../ui/button';
 import { FIELD } from '../ui/field';
 import { InnerFoot, Screen, useBack } from '../ui/screen';
+import { useIsHere } from '../ui/use-leave';
 import { DeleteQuestion } from './delete-question';
 import { Numbers } from './numbers';
 import { blobOf, PhotoField, usePhoto } from './photo-field';
@@ -38,11 +39,15 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
   const text = useText();
   const goBack = useBack();
   const navigate = useNavigate();
+  const isHere = useIsHere();
   const of = entry?.workout.id ?? 'new';
   const [draft, setDraft] = useState(() => {
+    const first = firstDraft(entry);
+    if (!kept) return first;
     // Always an ID of its own, or two tabs with the same half-filled form would make one workout.
-    if (kept) return entry ? kept.draft : { ...kept.draft, id: newId() };
-    return firstDraft(entry);
+    if (!entry) return { ...kept.draft, id: first.id };
+    const { name, description, body_part } = kept.draft;
+    return { ...first, name, description, body_part }; // with the numbers of now, see `changeNumbers`
   });
   const latest = useRef({ draft, photo: kept?.photo }); // also for what is typed while it saves
   const keep = () => {
@@ -59,9 +64,12 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
   const nameField = useRef<HTMLInputElement>(null);
   const howField = useRef<HTMLTextAreaElement>(null);
 
-  const change = (some: Partial<WorkoutDraft>) => {
+  const show = (some: Partial<WorkoutDraft>) => {
     latest.current.draft = { ...latest.current.draft, ...some };
     setDraft(latest.current.draft);
+  };
+  const change = (some: Partial<WorkoutDraft>) => {
+    show(some);
     keep();
   };
 
@@ -82,6 +90,7 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
       await saveWorkout(latest.current.draft, picture && blobOf(picture));
       await forgetDraft(of);
       newest.id = latest.current.draft.id;
+      if (!isHere()) return;
       if (entry) goBack();
       else navigate('/', { replace: true }); // there the new one is in sight
     } catch {
@@ -99,8 +108,8 @@ export function WorkoutForm({ entry, kept }: { entry?: ListEntry; kept: Kept }) 
   };
   /** Those of an exercise in the plan count at once, as with a ready-made one. */
   const changeNumbers = (some: Partial<Amount>) => {
-    change(some);
-    if (!entry) return;
+    if (!entry) return change(some);
+    show(some);
     const { id, name, description, body_part } = entry.workout; // not what is still being typed
     void saveWorkout({ id, name, description, body_part, ...numbers, ...some });
   };

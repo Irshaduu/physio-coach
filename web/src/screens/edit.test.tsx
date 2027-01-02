@@ -251,6 +251,30 @@ describe('changing an exercise', () => {
     expect(await readDraft(mine.id)).toBeNull();
   });
 
+  it('begins with the numbers of now, also when its name was left half-typed', async () => {
+    await saveWorkout(mine);
+    const first = open(`/workouts/${mine.id}`);
+    await type('Name', 'Arm curl');
+    await tap('Times: more');
+    const reps = async () => (await readList())[0]?.reps;
+    await waitFor(async () => expect(await reps()).toBe(STARTING_NUMBERS.reps + 1));
+    first.unmount();
+    await saveWorkout({ ...mine, reps: 15 }); // on the laptop
+    open(`/workouts/${mine.id}`);
+    expect([await typed(), await typed('Times')]).toEqual(['Arm curl', '15']);
+    await tap('Save');
+    await waitFor(() => expect(address()).toBe('/'));
+    expect(await readList()).toMatchObject([{ workout: { name: 'Arm curl' }, reps: 15 }]);
+  });
+
+  it('keeps nothing when only its numbers were changed: they count at once', async () => {
+    await saveWorkout(mine);
+    open(`/workouts/${mine.id}`);
+    await tap('Times: more');
+    await waitFor(async () => expect(await readList()).toMatchObject([{ reps: 11 }]));
+    expect(await readDraft(mine.id)).toBeNull();
+  });
+
   it('can be deleted, and brought back', async () => {
     await goOnAsGuest();
     await saveWorkout(mine);

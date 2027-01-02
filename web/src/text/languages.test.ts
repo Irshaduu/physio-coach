@@ -210,6 +210,11 @@ describe.each(ALL)('the language %s', async (language) => {
   });
 });
 
+it('asks every browser not to translate the app: it could not change its own words any more', () => {
+  expect(page).toMatch(/<html [^>]*translate="no"/);
+  expect(page).toContain('<meta name="google" content="notranslate" />');
+});
+
 it('Malayalam joins the numbers as people say them', async () => {
   const { coach } = await LANGUAGES.ml.load();
   const said = (...times: number[]) => times.map(coach.time).join(' ');

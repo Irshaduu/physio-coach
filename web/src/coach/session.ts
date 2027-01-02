@@ -31,6 +31,7 @@ import { comeBackTo, itemsOf, stepsOf } from './steps';
 
 const TOO_OLD = 60 * 60 * 1000;
 const GET_READY = 3; // seconds
+const AGAIN = 1000; // when the phone's tables did not answer
 
 type Live = { run: Run; cues: Cue[]; state: RunState; runner: Runner };
 export type View = { state: RunState; cue: Cue; items: Item[]; seconds_left: number };
@@ -121,6 +122,11 @@ export function stop(): void {
   publish();
   if (!run.done.some((reps) => reps > 0)) return;
   void voice.say([{ say: 'phrase', phrase: lineFor('early', run.nth, 0) }]);
+}
+
+/** For the screens: they stay empty until it is known. A phone that was asleep may need a moment. */
+export function lookNow(): void {
+  look().catch(() => setTimeout(lookNow, AGAIN));
 }
 
 /** Finds a session that was left open, and closes one that is too old to go on. */
@@ -285,7 +291,7 @@ function tooOld(run: Run): boolean {
 function onFront() {
   if (document.visibilityState !== 'visible') return;
   if (live?.state.status === 'running') keepAwake(true);
-  void look();
+  lookNow();
 }
 
 function publish() {

@@ -1,4 +1,4 @@
-import { useWorkout } from '../db';
+import { useList } from '../db';
 import type { Item } from '../engine';
 import { type Act, Living } from '../figure/living';
 import { SCENES } from '../figure/scenes';
@@ -34,7 +34,7 @@ export function GladStage() {
 /** The coach with one exercise, on Home and in a session. */
 export function ExerciseStage(props: ExerciseStageProps) {
   const { item, act, second = 0, of = item.hold_seconds, mirrored, className } = props;
-  const photo = useWorkout(item.workout_id)?.photo;
+  const photo = useList()?.find(({ workout }) => workout.id === item.workout_id)?.photo;
   const exercise = exerciseOf(item.workout_id);
   // Somebody's own exercise: their photo, or its part of the body.
   const scene = exercise ? SCENES[exercise.slug] : !photo && PARTS[item.body_part ?? ''];

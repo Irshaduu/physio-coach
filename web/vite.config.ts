@@ -52,14 +52,16 @@ export default defineConfig(({ mode }) => {
   const review = mode === 'review';
   return {
     base: review ? './' : '/',
+    // The same tables, built for browsers of our time: smaller, and quicker to read.
+    resolve: { alias: { dexie: 'dexie/dist/modern/dexie.mjs' } },
     plugins: [
       react(),
       page,
       tailwindcss(),
       VitePWA({
         disable: review,
-        // A new version waits until the app is closed, or until "Update now" in Me. The page never
-        // reloads by itself: that would stop a workout or wipe a half-typed form.
+        // A new version waits until nobody looks at the app, or until "Update now" in Me: see src/update.ts.
+        // At once would stop a workout or wipe a half-typed form.
         registerType: 'prompt',
         includeManifestIcons: false, // only installing needs the large ones
         injectRegister: null,

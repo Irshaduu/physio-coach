@@ -2,6 +2,7 @@ import { type ReactNode, useRef, useState } from 'react';
 import type { Outcome } from '../db';
 import { type Texts, useText } from '../text';
 import { Confirm } from '../ui/confirm';
+import { useIsHere } from '../ui/use-leave';
 import { Words } from '../ui/words';
 
 /** The review build has no server: whoever needs one says so. */
@@ -10,7 +11,8 @@ export const NoServer = () => useText().no_server;
 
 export type Refusal = Extract<Outcome, { ok: false }>;
 type Action = (options: { drop?: boolean }) => Promise<Outcome>;
-const BROKEN: Refusal = { ok: false, code: 'server_error' };
+/** Asking never throws because of the server, but it can when the phone is full or another tab asleep. */
+export const BROKEN: Refusal = { ok: false, code: 'server_error' };
 
 export function problemText({ code, field }: Refusal, text: Texts): string {
   if (code === 'invalid') {
@@ -37,6 +39,7 @@ export function problemText({ code, field }: Refusal, text: Texts): string {
 export function useServer(onDone: () => void, before: Refusal | null = null) {
   const text = useText();
   const running = useRef(false);
+  const isHere = useIsHere();
   const [busy, setBusy] = useState(false);
   const [refusal, setRefusal] = useState(before);
   const [asking, setAsking] = useState<{ action: Action; leaving: boolean } | null>(null);
@@ -46,9 +49,9 @@ export function useServer(onDone: () => void, before: Refusal | null = null) {
     running.current = true;
     setBusy(true);
     setRefusal(null);
-    // It never throws because of the server, but it can when the phone is full.
     const outcome = await action(drop ? { drop } : {}).catch(() => BROKEN);
     running.current = false;
+    if (!isHere()) return;
     setBusy(false);
     if (outcome.ok) onDone();
     else if (outcome.code === (leaving ? 'not_sent' : 'others_waiting')) {

@@ -18,7 +18,7 @@ const MONTH = 30;
 
 export function ProgressScreen() {
   const text = useText();
-  const sessions = useSessions();
+  const sessions = useSessions(true);
   const all = useMemo(() => sessions && days(sessions), [sessions]);
   const now = useToday();
   const goal = useMe()?.daily_goal;

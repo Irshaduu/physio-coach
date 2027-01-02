@@ -10,6 +10,7 @@ import {
   end,
   front,
   MINUTE,
+  openTab,
   pass,
   press,
   said,
@@ -222,13 +223,30 @@ describe('what somebody has chosen', () => {
     const screen = await press(coach.startSession);
     await pass(2000);
     expect(vi.mocked(loadSounds).mock.lastCall).toMatchObject(['en', [{ name: 'Curl' }, {}]]);
+    vi.spyOn(performance, 'now').mockReturnValue(performance.now() + 2000);
     await act(() => db.saveMe({ language: 'ml' }));
     await waitFor(() => expect(speaker.words().language).toBe('ml'));
-    await pass(2000);
+    await pass(10); // at once: the next word is a moment away
     expect(vi.mocked(loadSounds).mock.lastCall).toMatchObject(['ml', [{ name: 'Curl' }, {}]]);
     expect(screen.current.run?.state.status).toBe('running');
     await until(screen, 'relax');
     expect((await said()).at(-1)).toBe(malayalam.coach.lines.relax);
+  });
+
+  it('its sounds come after the first screen, also when the app or its words took long to come', async () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(9000);
+    await openTab();
+    now.mockReturnValue(12_000); // the words of this language are there, and the screen with them
+    const { loadSounds } = await import('../voice');
+    const { result } = renderHook(() => {
+      coach.useVoice();
+      return db.useList();
+    });
+    await waitFor(() => expect(result.current).toHaveLength(2));
+    await pass(1000);
+    expect(loadSounds).not.toHaveBeenCalled();
+    await pass(1000);
+    expect(loadSounds).toHaveBeenCalledTimes(1);
   });
 
   it('its sounds are fetched again until all of them are there, and at once with internet', async () => {

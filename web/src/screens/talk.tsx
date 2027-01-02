@@ -11,6 +11,7 @@ import { Words } from '../ui/words';
 import { answerTo, isAlarm, replyTo } from './answers';
 import { askAi, hasAi, MOST, type Said } from './ask-ai';
 import { Exchange, inWords } from './said';
+import { changeTalk, half, useTalk } from './talk-kept';
 
 /** What people need most, before they have a plan and after. */
 const FIRST = {
@@ -29,20 +30,14 @@ const SIGNS: Record<(typeof FIRST)['new' | 'plan'][number], IconName> = {
 /** Its keyboard lies over half of the card. */
 const isTouch = () => window.matchMedia?.('(pointer: coarse)').matches ?? false;
 
-type TalkProps = {
-  language: Language;
-  talk: Said[];
-  /** An answer can come when the card is shut already. */
-  onTalk: (change: (talk: Said[]) => Said[]) => void;
-};
-
 /**
  * What stands in Jessie's card: a greeting with four short choices, or the talk. Never both, so there is
  * little to read at any time. The field below stays where it is.
  */
-export function Talk({ language, talk, onTalk }: TalkProps) {
+export function Talk({ language }: { language: Language }) {
   const { page, ai } = answersOf(language);
   const text = useText();
+  const talk = useTalk();
   const kept = useWantsAi();
   const [choice, setChoice] = useState<boolean>(); // a moment before the table has it
   const wantsAi = choice ?? kept;
@@ -64,7 +59,7 @@ export function Talk({ language, talk, onTalk }: TalkProps) {
   }, [newest]);
 
   const put = (said: Said) => {
-    onTalk((talk) => [...talk.filter(({ key }) => key !== said.key), said]);
+    changeTalk((talk) => [...talk.filter(({ key }) => key !== said.key), said]);
     top.current?.focus(); // the button that had the focus is gone then
   };
   /**
@@ -78,7 +73,7 @@ export function Talk({ language, talk, onTalk }: TalkProps) {
     put({ ...said, reply: 'thinks' });
     const before = talk.filter(({ key }) => key !== said.key);
     void askAi(said.words, before, me, ready, (reply) =>
-      onTalk((talk) => talk.map((each) => (each.key === said.key ? { ...said, reply } : each))),
+      changeTalk((talk) => talk.map((each) => (each.key === said.key ? { ...said, reply } : each))),
     );
   };
   const next = (words: string): Said => ({ key: Date.now(), words, reply: 'thinks' });
@@ -94,7 +89,7 @@ export function Talk({ language, talk, onTalk }: TalkProps) {
         <RoundButton
           icon="back"
           name={text.back}
-          onClick={() => onTalk(() => [])}
+          onClick={() => changeTalk(() => [])}
           className="self-start"
         />
       )}
@@ -202,8 +197,12 @@ type FieldProps = { language: Language; isBusy: boolean; onAsk: (words: string) 
 
 function Field({ language, isBusy, onAsk }: FieldProps) {
   const { page } = answersOf(language);
-  const [typed, setTyped] = useState('');
+  const [typed, setTyped] = useState(half.typed);
   const field = useRef<HTMLInputElement>(null);
+  const type = (words: string) => {
+    half.typed = words;
+    setTyped(words);
+  };
   /** With a real keyboard the next question can follow at once. */
   const beReady = useCallback(() => {
     if (!isTouch()) field.current?.focus();
@@ -214,7 +213,7 @@ function Field({ language, isBusy, onAsk }: FieldProps) {
     const words = typed.trim();
     if (!words) return field.current?.focus();
     if (isBusy) return; // one after the other, and nothing that was typed gets lost
-    setTyped('');
+    type('');
     onAsk(words);
     beReady();
   };
@@ -228,7 +227,7 @@ function Field({ language, isBusy, onAsk }: FieldProps) {
         enterKeyHint="send"
         autoComplete="off"
         maxLength={MOST.words}
-        onChange={(event) => setTyped(event.target.value)}
+        onChange={(event) => type(event.target.value)}
         className={`${FIELD} min-w-0 rounded-full! px-5`}
       />
       <button

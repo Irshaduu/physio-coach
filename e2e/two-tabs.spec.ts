@@ -87,6 +87,39 @@ test('an update comes by itself when nobody looks, and never where something wou
   await expect(page.getByText('A new version is ready.')).toHaveCount(0);
 });
 
+test('a tab that was left behind has the new version, too, as soon as nobody looks at it', async ({
+  page,
+  line,
+  context,
+}) => {
+  await page.goto(line.address);
+  await create(page, 'Wrist curl');
+  await openedTwice(page);
+  line.rule = newer;
+  await page.goto(`${line.address}/me`);
+  await expect(page.getByText('A new version is ready.')).toBeVisible();
+  const second = await context.newPage();
+  await second.goto(`${line.address}/me`);
+  await second.getByRole('button', { name: 'Update now' }).click();
+  await expect(page.getByText('A new version is ready.')).toHaveCount(0); // it is there, but not in this tab
+
+  await page.getByRole('link', { name: 'Home' }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
+  const counting = loads(page);
+  await lookAway(page);
+  expect(await counting).toBe(false);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
+  const paused = loads(page);
+  await lookAway(page);
+  expect(await paused).toBe(true);
+  await expect(page.getByRole('button', { name: 'Continue' })).toBeVisible();
+  const again = loads(page);
+  await lookAway(page);
+  expect(await again).toBe(false); // once is enough
+});
+
 test('a new version is found soon after the browser was opened, also while the coach moves', async ({
   playwright,
   launchOptions,

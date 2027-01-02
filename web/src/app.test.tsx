@@ -1,11 +1,14 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './app';
+import { useVoice } from './coach';
 import { addReady, goOnAsGuest, openPhone, readList, readMe, saveMe } from './db';
 import { answers, putSetting } from './db/schema';
 import { address, backKey, open, own, ready, tap, type } from './screens/test-tools';
 import { fetchLanguage } from './text';
 import { screens as ml } from './text/ml/screens';
+
+vi.mock('./coach', { spy: true });
 
 const chin = ready('chin-tuck');
 
@@ -71,7 +74,7 @@ describe('the four places', () => {
     await saveMe({ language: 'ml' });
     open();
     await own('Wrist curl');
-    expect(await screen.findByRole('link', { name: ml.tab_progress })).toBeDefined();
+    expect(await screen.findByRole('link', { name: ml.tab_exercises })).toBeDefined();
   });
 
   it('come without drawing the screen a second time', async () => {
@@ -211,6 +214,19 @@ describe('shaky hands', () => {
     expect(address()).toBe('/');
   });
 
+  it('go back only one page, also with two ways back at once', async () => {
+    await openPhone();
+    await addReady([chin.id]);
+    open('/me');
+    await tap('Home', 'link');
+    await tap('My plan', 'link');
+    const both = ['Back', 'OK'].map((name) => screen.getByRole('button', { name }));
+    act(() => {
+      for (const each of both) each.click(); // before the app has shown anything
+    });
+    expect(address()).toBe('/');
+  });
+
   it('press again half a second after the last tap that did something, however fast they go on', async () => {
     await openPhone();
     open('/exercises?part=neck');
@@ -288,6 +304,17 @@ describe('when the server asks for the password again', () => {
       expect(window.location.pathname).toBe('/');
     },
   );
+});
+
+it('there is a way on, and no empty page, also when something beside the screens breaks', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  await openPhone();
+  vi.mocked(useVoice).mockImplementation(() => {
+    throw new Error('a mistake in the app');
+  });
+  render(<App />);
+  expect(await screen.findByRole('heading', { name: 'Something went wrong' })).toBeDefined();
+  vi.mocked(useVoice).mockReset();
 });
 
 it('says which language the page has', async () => {

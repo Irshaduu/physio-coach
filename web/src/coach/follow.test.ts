@@ -91,6 +91,21 @@ describe('a waiting session', () => {
     const run = waiting(plan, { of: 'a', phase: 'intro', done: [0, 0, 0], nth: 0 });
     expect(followPlan(run, [...plan, entry('d')], BREAK).index).toBe(0);
   });
+
+  it('of somebody new does not say hello a second time', () => {
+    const run = {
+      ...waiting(plan, { of: 'a', phase: 'intro', done: [0, 0, 0], nth: 0 }),
+      index: 1,
+    };
+    expect(followPlan(run, plan, BREAK).index).toBe(1); // in the middle of the first description
+    const next = followPlan(run, [b, c], BREAK);
+    expect([next.index, next.items[0]?.name]).toEqual([1, 'b']); // also when that one is taken out
+  });
+
+  it('of everybody else goes on with the first exercise when the one before it is taken out', () => {
+    const run = waiting(plan, { of: 'a', phase: 'ready', rep: 1, done: [0, 0, 0] });
+    expect(following(run, [b, c]).goes_on).toBe('b intro 0');
+  });
 });
 
 describe('the exercise that was going on', () => {

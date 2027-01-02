@@ -43,7 +43,7 @@
               "options": {
                 "patterns": [
                   {
-                    "group": ["dexie", "dexie-react-hooks", "**/db/*"],
+                    "group": ["dexie", "**/db/*"],
                     "message": "Use the functions from src/db/index.ts. Only src/db touches the tables."
                   }
                 ]

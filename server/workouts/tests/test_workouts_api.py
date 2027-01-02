@@ -160,8 +160,14 @@ def test_an_old_list_cannot_hide_a_new_workout(signed_in: Phone):
 
 def test_an_empty_list_keeps_my_own(signed_in: Phone, new_id: uuid.UUID):
     save(signed_in, new_id)
-    signed_in.ask("PUT", "/list", [row(READY[0]), row(new_id)])
-    assert order(signed_in.ask("PUT", "/list", [])) == [str(new_id)]
+    signed_in.ask("PUT", "/list", [row(READY[0]), row(new_id, 7)])
+    assert signed_in.ask("PUT", "/list", []).json() == [row(new_id, 7)]
+
+
+def test_my_own_is_always_in_the_list(signed_in: Phone, user: User, new_id: uuid.UUID):
+    Workout.objects.create(id=new_id, owner=user, name="Wrist curl")  # without a place in it
+    answer = change(signed_in, [row(READY[0])], added=[READY[0]])
+    assert answer.json()[1] == {"workout_id": str(new_id), **library()["starting_numbers"]}
 
 
 def test_rows_that_cannot_be_are_skipped(signed_in: Phone, other: User):
@@ -175,6 +181,63 @@ def test_a_list_of_somebody_else_does_not_change(user: User, other: User):
     phone_of(other).ask("PUT", "/list", [row(READY[0])])
     phone_of(user).ask("PUT", "/list", [row(READY[1])])
     assert [str(item.workout_id) for item in other.list_items.all()] == [READY[0]]
+
+
+# Two devices. What was done on this phone comes on top of what the other one has done meanwhile.
+
+
+def change(phone: Phone, rows: list[Any], *, moved: bool = False, **done: Any) -> Any:
+    """`done`: the IDs that were added, changed or taken out."""
+    ids = {what: [*map(str, done.get(what, ()))] for what in ("added", "changed", "gone")}
+    return phone.ask("PATCH", "/list", {"rows": rows, "moved": moved, **ids})
+
+
+def test_what_another_device_has_added_stays(signed_in: Phone):
+    elsewhere = [row(READY[3], 7), row(READY[2], 8, both_sides=True)]
+    signed_in.ask("PUT", "/list", [row(READY[0]), row(READY[1]), *elsewhere])
+    mine = [row(READY[0], 30), row(READY[1]), row(READY[4], 4)]
+    for _ in range(2):  # the first answer got lost
+        answer = change(signed_in, mine, added=[READY[4]], changed=[READY[0]])
+        assert answer.json() == [row(READY[0], 30), row(READY[1]), *elsewhere, row(READY[4], 4)]
+
+
+def test_new_ones_stand_at_the_end_in_the_order_of_this_phone(signed_in: Phone, new_id: uuid.UUID):
+    signed_in.ask("PUT", "/list", [row(READY[0])])
+    save(signed_in, new_id)  # the phone sends my own before the list
+    mine = [row(READY[0]), row(READY[1], 3), row(new_id, 4), row(READY[2], 5)]
+    answer = change(signed_in, mine, added=[new_id, READY[2], READY[1]])
+    assert answer.json() == mine
+
+
+def test_what_was_taken_out_is_gone_on_whichever_device_that_was(
+    signed_in: Phone, new_id: uuid.UUID
+):
+    save(signed_in, new_id)
+    signed_in.ask("PUT", "/list", [row(READY[0]), row(READY[1]), row(READY[2]), row(new_id, 7)])
+    answer = change(signed_in, [row(READY[1]), row(READY[2])], gone=[READY[0], new_id])
+    assert answer.json() == [row(READY[1]), row(READY[2]), row(new_id, 7)]  # mine is deleted
+    # The other one has not heard of it, and changes something else.
+    old = [row(READY[0]), row(READY[1]), row(READY[2], 30), row(new_id, 7)]
+    answer = change(signed_in, old, changed=[READY[2]])
+    assert answer.json() == [row(READY[1]), row(READY[2], 30), row(new_id, 7)]
+    # But who changes that very one, or puts it in again, wants it.
+    answer = change(signed_in, old, changed=[READY[0]])
+    assert answer.json() == [row(READY[1]), row(READY[2], 30), row(new_id, 7), row(READY[0])]
+
+
+def test_numbers_that_nobody_touched_on_this_phone_stay_as_they_are_now(signed_in: Phone):
+    signed_in.ask("PUT", "/list", [row(READY[0], 9), row(READY[1], 9), row(READY[2], 5)])
+    old = [row(READY[0], 5), row(READY[1], 6), row(READY[2], 6)]
+    answer = change(signed_in, old, changed=READY[1:3])
+    assert answer.json() == [row(READY[0], 9), row(READY[1], 6), row(READY[2], 6)]
+
+
+def test_the_order_is_that_of_who_has_moved_something(signed_in: Phone):
+    first, second, third = [row(workout_id) for workout_id in READY[:3]]
+    signed_in.ask("PUT", "/list", [third, first, second])  # moved on the laptop
+    old = [first, second, third]
+    assert change(signed_in, old).json() == [third, first, second]
+    assert change(signed_in, [second, first], moved=True).json() == [second, first, third]
 
 
 @pytest.mark.django_db(transaction=True)
@@ -199,6 +262,11 @@ def test_the_same_list_twice_at_once(user: User):
 )
 def test_a_bad_list(signed_in: Phone, rows: Any):
     assert problem(signed_in.ask("PUT", "/list", rows)) == (422, "invalid")
+
+
+def test_a_change_that_does_not_say_what_was_done(signed_in: Phone):
+    answer = signed_in.ask("PATCH", "/list", {"rows": [row(READY[0])], "moved": True})
+    assert (problem(answer), answer.json()["field"]) == ((422, "invalid"), "added")
 
 
 def test_a_list_that_is_too_large(signed_in: Phone):

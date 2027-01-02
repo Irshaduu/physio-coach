@@ -36,6 +36,8 @@ A field has the same name everywhere: `hold_seconds` in Python, JSON, on the pho
 
 The phone comes first. Screens read the phone's tables. A save goes there and, in the same step, into the `outbox`; the server gets it later. The phone makes the IDs, so sending twice changes nothing.
 
+Somebody may have a phone and a laptop, and one of them does not know yet what was done on the other one. So the plan goes to the server with what was `done` here (added, changed, gone, moved), and everything else stays as it is there: `save_list` in `server/workouts/mine.py`, and the same in `web/src/db/fake-server.ts` for the tests. Of an own exercise only what is new is sent. When the app comes to the front it asks for news, at most once a minute.
+
 For Google the browser goes to Google's page and comes back, the same way on every phone (`server/accounts/google.py`). No script of Google's runs in the app, and none of anybody else.
 
 | Folder | What | Track |
@@ -110,6 +112,8 @@ It stands beside the title of Me and after a session. On Home it takes the place
 
 English comes with the app and stands in where something is missing. The words of another language are a file of their own, so nobody waits for one that they do not speak. So are the ready answers with the page about privacy, also in English, and all that stands in Jessie's card (`screens/later.ts`): most people never ask. The service worker keeps them all. The first load is close to its limit (`npm run check:size`), so what only a few people need belongs there, too.
 
+The language can be changed at any time, also in a pause. It stands in one place (`web/src/text/index.ts`), so all texts change in the same moment, and the coach goes on in it. The newest tap wins, whichever words come first. What somebody has tapped on this phone stays: when they sign out, and also when they sign in, and then the account learns it. Only who has tapped nothing gets the language of the account.
+
 - What everybody says in English while speaking their own language stays English: Pause, Skip, Home. So does "Jessie here", in every language. Somebody who grew up with the language chooses these words, and `languages.test.ts` has the list. Explanations, warnings and everything the coach says are always in the language of the person. Google's button and all names are the same in every language.
 - One more language: a folder like `id/`, its line in `languages.ts` and in `index.html`, a file in `scripts/voice/`, then `uv run scripts/make-voice.py <language>`. The compiler and the tests say what is missing. Before people use it, somebody who speaks it has to read it.
 
@@ -171,7 +175,9 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - iPhones play sound only if a tap starts it directly, with nothing awaited before.
 - Shaky hands tap twice. `app.tsx` throws away the second tap at the same place, except on a button with `data-quick`, and a question takes no answer for a second.
 - Going back takes a moment, on a slow phone up to a second, and until then the old page is still there. Lead on with `useLeave`, `useBack` or `useGoHome`: with `navigate(-1)` two parts of a page once went back, and somebody stood outside the app.
+- Somebody who waits for the server loses patience, goes back and begins to exercise. So after every `await` that may take long ask `useIsHere()` before you lead on: the answer once took them out of a running session.
 - A screen opens with what the tables answered last (`useAnswer`). So leave a screen only when a change has arrived there, or the next one shows the old things for a moment.
+- Whatever the app remembers of a person while it is open has to be gone when they sign out: `onForget`. Their talk with Jessie once waited for the next one.
 - An app stays open for days. In a component ask `useToday()`, not `today()`.
 - A narrow window is not a phone. Something hidden that sticks out makes the page wider only with `isMobile: true`.
 - A phone that opens the app on the home network has no https. There `navigator.locks`, `wakeLock`, the service worker and `crypto.randomUUID` are missing (`src/id.ts` helps).
@@ -180,6 +186,9 @@ Several worktrees can run side by side. Each needs its own install, its own port
 - After it was started, Chromium looks for a new version of the app only when a page has been calm for a moment, or after half a minute. So the coach stands still while the app opens, and nothing is painted while he stays in a position. The tests run with calm pictures and do not see such a thing, except the one in `two-tabs.spec.ts`.
 - Never run Vercel's build tool here, only `scripts/with-postgres.sh scripts/check-vercel.sh`, which uses a copy.
 - WebKit, the iPhone's engine, is not on the cloud computer. Get it with `scripts/get-webkit.sh` and look at every changed screen in it too: once it hid the coach, and in Chromium all was well.
+- A browser that translates the page puts elements of its own around the words. Then the app goes on writing into words that nobody sees any more: in a session the exercise of before stood on the screen, and the next change of the language broke the page. So `index.html` says twice that it must not be translated.
+- A phone may cut an app that was asleep off from its tables. A screen then keeps what it shows and asks again (`read.ts`), and a change is tried twice (`write`). Only a page that is nothing without the answer says after five seconds that something went wrong (`useList(true)`): one that it only needs for a picture or a number goes on without. iPhones up to iOS 26 give them back only to a page that is loaded again, so the app does that itself (`openAgain` in `schema.ts`, `onLost` in `update.ts`). The WebKit of the tests is newer and does not have that: `e2e/asleep.spec.ts` imitates it.
+- Two tabs talk to the server one after the other (`lock.ts`), and one that fell asleep in the middle of it holds the others up. They give up after half a minute and say so. Never take its turn away: when it wakes up, it writes its old answer over newer things.
 - In a box with a shape (`aspect-ratio`) and a limit (`max-height`), WebKit gives `height: 100%` the height without the limit. Use `absolute inset-0`.
 - Playwright does not see where a server's redirect leads: a test of the way to Google would really be there. `e2e/google.spec.ts` stays here.
 - WebKit on Linux plays sounds with GStreamer, which can lock up for ever. No iPhone has that: `e2e/helpers.ts` keeps MP3s away from it.

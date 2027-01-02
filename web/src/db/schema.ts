@@ -27,13 +27,20 @@ export type StoredPhoto = {
 /** `items` and `ended_at` only for sessions made on this phone. */
 export type StoredSession = PastSession & { ended_at?: string };
 
-/** Something the server has to be told. A photo's bytes are read from `photos` when it is sent. */
+/** What somebody has done with their list, by the IDs. `changed`: they have other numbers. */
+export type Done = { added: string[]; changed: string[]; gone: string[]; moved: boolean };
+
+/**
+ * Something the server has to be told. A photo's bytes are read from `photos` when it is sent. A list goes
+ * with what was `done`: everything else in it may be different on another phone by now, and stays so. Only
+ * one from an older version of the app does not say it.
+ */
 export type Change =
   | { kind: 'workout'; id: string; body: WorkoutIn }
   | { kind: 'workout_gone'; id: string }
   | { kind: 'photo'; id: string }
   | { kind: 'photo_gone'; id: string }
-  | { kind: 'list'; body: ListRow[] }
+  | { kind: 'list'; body: ListRow[]; done?: Done }
   | { kind: 'me'; body: MeChange }
   | { kind: 'session'; id: string; body: SessionIn };
 
@@ -57,12 +64,15 @@ export type ProblemRow = {
   read?: true;
 };
 
+type HalfFilled = { draft: WorkoutDraft; photo: DraftPhoto };
+
 export type Settings = {
   me: Me;
   guest: { id: string; secret: string };
   break_seconds: number; // the rest between two exercises
   run: Run; // the running session
-  draft: { of: string; draft: WorkoutDraft; photo: DraftPhoto }; // the form typed in last
+  [form: `draft/${string}`]: HalfFilled; // what somebody has typed into this form, and not saved
+  draft: HalfFilled & { of: string }; // from an older version of the app, which kept only the last one
   bootstrap_at: string; // when the server last sent everything
   phone_id: string; // a new one whenever the phone is emptied for somebody else
   deleting: true; // the server was asked to delete everything, and its answer is still missing
@@ -70,6 +80,7 @@ export type Settings = {
   entered: true; // chose on the first page to go on without an account
   guest_asked: true; // the server was asked to make the guest, and its answer is still missing
   wants_ai: boolean; // has read what happens with a question, and said whether an AI may answer
+  chose_language: true; // tapped on it here, since the last person has left this phone
 };
 export type SettingRow = { [K in keyof Settings]: { key: K; value: Settings[K] } }[keyof Settings];
 
@@ -109,7 +120,19 @@ db.version(2)
   });
 
 /** What the tables answered last, for `useAnswer`. */
-export const answers = new Map<string, unknown>();
+export let answers = new Map<string, unknown>();
+const forgetters: (() => void)[] = [];
+
+/** For what else the app remembers of a person as long as it is open. */
+export function onForget(run: () => void): void {
+  forgetters.push(run);
+}
+
+/** A new place for somebody else. What was still being read for the person before ends in the old one. */
+export function forgetAnswers(): void {
+  answers = new Map();
+  for (const forget of forgetters) forget();
+}
 
 let failed = false;
 const listeners = new Set<() => void>();
@@ -120,10 +143,37 @@ function tell(now: boolean): void {
   for (const listener of listeners) listener();
 }
 
+let wasOpen = false;
+let isLost = false;
+let loadAgain = () => {};
+
+/** Runs once: when only a page that is loaded again gets its tables back. */
+export function onLost(run: () => void): void {
+  loadAgain = run;
+}
+
+/**
+ * A phone can cut an app that was asleep off from its tables. Dexie opens them again, but after a few
+ * failures never more. And iPhones up to iOS 26 give them only to a page that is loaded again: they say
+ * so. Where this page never had them, that would go on for ever.
+ */
+export async function openAgain(): Promise<void> {
+  try {
+    await db.open();
+  } catch (problem) {
+    if (isLost || !wasOpen || !/refresh the page/i.test(String(problem))) return;
+    isLost = true;
+    loadAgain();
+  }
+}
+
 /** One change to the phone: all of it, or nothing. */
 export async function write<T>(work: () => Promise<T>): Promise<T> {
+  if (Dexie.currentTransaction) return work(); // a part of another change, which is tried again as a whole
+  const change = () => db.transaction('rw', db.tables, work);
   try {
-    const result = await db.transaction('rw', db.tables, work);
+    const result = await change().catch(() => openAgain().then(change));
+    wasOpen = true;
     tell(false);
     return result;
   } catch (problem) {
@@ -146,7 +196,9 @@ export function useNotSaved(): boolean {
 export async function getSetting<K extends keyof Settings>(
   key: K,
 ): Promise<Settings[K] | undefined> {
-  return (await db.settings.get(key))?.value as Settings[K] | undefined;
+  const read = () => db.settings.get(key);
+  const row = await read().catch(() => openAgain().then(read));
+  return row?.value as Settings[K] | undefined;
 }
 
 export async function putSetting<K extends keyof Settings>(

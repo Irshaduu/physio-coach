@@ -2,8 +2,8 @@ import type { Numbers, Workout } from '../api/types';
 import { newId } from '../id';
 import { READY } from './library';
 import { LIMITS, tidy } from './limits';
-import { forgetPhotoChanges, queue } from './outbox';
-import { db, write } from './schema';
+import { forgetPhotoChanges, inWords, queue } from './outbox';
+import { type Done, db, write } from './schema';
 import type { WorkoutDraft } from './types';
 
 const UNDO_MS = 6000;
@@ -20,11 +20,29 @@ export async function saveWorkout(draft: WorkoutDraft, photo?: Blob | null): Pro
   const { id, body_part = null, both_sides = false } = draft;
   const bytes = photo ? await photo.arrayBuffer() : null; // before the transaction, or it would end
 
+  const words = { name, description, body_part };
+  const numbers = {
+    workout_id: id,
+    reps: within(draft.reps, LIMITS.reps),
+    hold_seconds: within(draft.hold_seconds, LIMITS.hold_seconds),
+    rest_seconds: within(draft.rest_seconds, LIMITS.rest_seconds),
+    both_sides,
+  };
+
   await write(async () => {
     const old = await db.workouts.get(id);
+    const row = await db.list.get(id);
+    // The server hears only of what is new: the rest may be different on another phone by now. But what
+    // it has refused is not there, so then all of it goes again.
+    const problems = db.problems.filter(({ change }) => 'id' in change && change.id === id);
+    const isRefused = !!(await problems.count());
     if (!old || old.mine) {
-      await db.workouts.put({ ...(old ?? emptyWorkout(id)), name, description, body_part });
-      await queue({ kind: 'workout', id, body: { name, description, body_part } });
+      const isSame =
+        old?.name === name && old.description === description && old.body_part === body_part;
+      if (!isSame || isRefused) {
+        await db.workouts.put({ ...(old ?? emptyWorkout(id)), ...words });
+        await queue({ kind: 'workout', id, body: words });
+      }
       if (photo && bytes) {
         await db.photos.put({
           workout_id: id,
@@ -40,15 +58,10 @@ export async function saveWorkout(draft: WorkoutDraft, photo?: Blob | null): Pro
         await queue({ kind: 'photo_gone', id });
       }
     }
-    await db.list.put({
-      workout_id: id,
-      position: (await db.list.get(id))?.position ?? (await nextPosition()),
-      reps: within(draft.reps, LIMITS.reps),
-      hold_seconds: within(draft.hold_seconds, LIMITS.hold_seconds),
-      rest_seconds: within(draft.rest_seconds, LIMITS.rest_seconds),
-      both_sides,
-    });
-    await queueList();
+    if (row && !isRefused && inWords([row]) === inWords([numbers])) return;
+    const position = row?.position ?? (await nextPosition());
+    await db.list.put({ ...numbers, position });
+    await queueList(row ? { changed: [id] } : { added: [id] });
   });
   void navigator.storage?.persist?.(); // asks the browser to keep the data
 }
@@ -56,17 +69,19 @@ export async function saveWorkout(draft: WorkoutDraft, photo?: Blob | null): Pro
 /** Puts ready-made workouts at the end of my list, with these numbers or those they suggest. */
 export async function addReady(ids: string[], numbers?: Map<string, Numbers>): Promise<void> {
   await write(async () => {
+    const [added, changed]: [string[], string[]] = [[], []];
     for (const id of ids) {
       const ready = READY.find((workout) => workout.id === id);
       if (!ready?.suggested) continue;
       await db.workouts.put(ready);
       const row = await db.list.get(id); // also there when it was taken off a moment ago
-      const mine = numbers?.get(id);
-      if (row && !mine) continue;
+      const now = { ...(numbers?.get(id) ?? row ?? ready.suggested), workout_id: id };
+      if (row && inWords([row]) === inWords([now])) continue;
       const position = row?.position ?? (await nextPosition());
-      await db.list.put({ workout_id: id, position, ...(mine ?? ready.suggested) });
+      await db.list.put({ ...now, position });
+      (row ? changed : added).push(id);
     }
-    await queueList();
+    await queueList({ added, changed });
   });
 }
 
@@ -83,21 +98,23 @@ export async function moveWorkout(id: string, by: 1 | -1): Promise<void> {
     rows[from] = other;
     rows[to] = row;
     await db.list.bulkPut(rows.map((each, position) => ({ ...each, position })));
-    await queueList();
+    await queueList({ moved: true });
   });
 }
 
 /** Hides the workout. For six seconds undoDelete brings it back; then it is really deleted. */
 export async function deleteWorkout(id: string): Promise<void> {
-  await finishDeletes(); // Undo is only ever about the last one
-  await db.workouts.update(id, { deleted_at: new Date().toISOString() });
+  await write(async () => {
+    await finishDeletes(); // Undo is only ever about the last one
+    await db.workouts.update(id, { deleted_at: new Date().toISOString() });
+  });
   clearTimeout(lastDelete);
   lastDelete = setTimeout(() => void finishDeletes(id), UNDO_MS);
 }
 
 export async function undoDelete(id: string): Promise<void> {
   clearTimeout(lastDelete);
-  await db.workouts.update(id, { deleted_at: undefined });
+  await write(() => db.workouts.update(id, { deleted_at: undefined }));
 }
 
 /** Really deletes what is hidden: one workout, or all of them. Also runs when the app opens. */
@@ -112,14 +129,16 @@ export async function finishDeletes(only?: string): Promise<void> {
         await db.photos.delete(id);
         await forgetPhotoChanges(id);
         await queue({ kind: 'workout_gone', id });
-      } else await queueList(); // a ready-made one only leaves my list
+      } else await queueList({ gone: [id] }); // a ready-made one only leaves my list
     }
   });
 }
 
-async function queueList(): Promise<void> {
-  const rows = await db.list.orderBy('position').toArray();
-  await queue({ kind: 'list', body: rows.map(({ position: _, ...row }) => row) });
+/** With what somebody has just done. Everything else in it may be different on another phone by now. */
+async function queueList(done: Partial<Done>): Promise<void> {
+  const body = (await db.list.orderBy('position').toArray()).map(({ position: _, ...row }) => row);
+  const all = { added: [], changed: [], gone: [], moved: false, ...done };
+  await queue({ kind: 'list', body, done: all });
 }
 
 async function nextPosition(): Promise<number> {

@@ -1,12 +1,13 @@
-import { useEffect, useSyncExternalStore } from 'react';
-import { useMe } from '../db';
+import { useSyncExternalStore } from 'react';
+import type { Me } from '../api/types';
+import { saveMe, watchMe } from '../db';
 import { isLanguage } from './languages';
 import {
   fetchLanguage,
-  isThere,
+  keep,
+  keepTapped,
   type Language,
-  onNewWords,
-  phoneLanguage,
+  lastTapped,
   type Texts,
   wordsOf,
 } from './texts';
@@ -15,6 +16,7 @@ export {
   aboutOf,
   descriptionOf,
   fetchLanguage,
+  firstLanguage,
   type Language,
   nameOf,
   noteOf,
@@ -22,57 +24,98 @@ export {
   wordsOf,
 } from './texts';
 
-const KEY = 'physiocoach-language';
+const AGAIN = 5000; // when the words did not come
 
-/**
- * The last known one, also from the last time the app was open: reading the phone's tables takes a
- * moment, and until then no screen should flash in the phone's own language.
- */
-let last = kept();
-/** The one that is on the screen: its words are there. */
+/** The one on the screen. It stands only here, so all texts change in the same moment. */
 let shown: Language = 'en';
+/** The newest one that somebody wants. Until its words are there, the app goes on in the one of before. */
+let wanted: Language = shown;
+/** The one in the tables. */
+let known: Language | undefined;
+/** Tapped, and not in the tables yet. Until then they tell of the one before, and nobody listens. */
+let unsaved: Language | undefined;
+const listeners = new Set<() => void>();
+let stop = () => {};
 
-function kept(): Language | undefined {
-  try {
-    const language = localStorage.getItem(KEY);
-    if (isLanguage(language)) return language;
-  } catch {
-    // Some browsers keep nothing. Then it is that of the phone, for a moment.
-  }
+function show(language: Language): void {
+  shown = language;
+  document.documentElement.lang = language;
+  keep(language); // in the same moment as the first text is shown in it
+  for (const tell of listeners) tell();
 }
 
-/** For the next time the app opens: in the same moment as the first text is shown in it. */
-function keep(language: Language): void {
-  last = language;
-  try {
-    localStorage.setItem(KEY, language);
-  } catch {
-    // As above.
-  }
+/** Shows this language as soon as its words are there. Without internet that can be later. */
+export async function openIn(language: Language): Promise<void> {
+  wanted = language;
+  const isHere = await fetchLanguage(language);
+  if (wanted !== language) return; // somebody wants another one by now
+  if (isHere) show(language);
+  else setTimeout(() => wanted === language && openIn(language), AGAIN);
 }
-
-/** The one in which the app opens. */
-export const firstLanguage = (): Language => last ?? phoneLanguage();
 
 /**
- * The language of the screens: the one that somebody has chosen, on this phone or on another one with the
- * same account. Until its words are there, the app goes on in the one of before.
+ * Somebody has tapped on a language. The newest tap wins, whichever words come first. `onEnd` hears
+ * whether they came, in the moment in which all texts change. If not, everything stays as it is.
  */
-export function useLanguage(): Language {
-  const chosen = useMe()?.language;
-  const wanted = isLanguage(chosen) ? chosen : firstLanguage();
-  const isHere = useSyncExternalStore(onNewWords, () => isThere(wanted));
-  useEffect(() => {
-    if (!isHere) void fetchLanguage(wanted);
-  }, [isHere, wanted]);
-  if (isHere) {
-    shown = wanted;
-    if (wanted === chosen && wanted !== last) keep(wanted);
-  }
-  return shown;
+export async function chooseLanguage(
+  language: Language,
+  onEnd: (isHere: boolean) => void,
+): Promise<void> {
+  wanted = language;
+  const isHere = await fetchLanguage(language);
+  if (wanted !== language) return;
+  onEnd(isHere);
+  if (!isHere) return keepLanguage();
+  show(language);
+  unsaved = language;
+  keepTapped(language);
+  await saveTapped();
 }
+
+/** Call it also when the app opens: somebody may have closed it in the very moment of their tap. */
+export async function saveTapped(): Promise<void> {
+  unsaved ??= lastTapped();
+  const language = unsaved;
+  if (!language) return;
+  try {
+    await saveMe({ language });
+  } catch {
+    return; // a full phone: the app says so on every screen
+  }
+  known = language;
+  if (unsaved !== language) return; // another one was tapped meanwhile
+  unsaved = undefined;
+  keepTapped(null);
+}
+
+/** What was tapped is not wanted any more. One from another phone may still be on its way. */
+export function keepLanguage(): void {
+  void openIn(unsaved ?? known ?? shown);
+}
+
+/** Somebody has chosen it in another tab, or on another phone with the same account. */
+function follow(me: Me | undefined): void {
+  const chosen = me?.language;
+  if (unsaved || !isLanguage(chosen) || chosen === known) return;
+  known = chosen;
+  if (chosen !== wanted) void openIn(chosen);
+}
+
+function subscribe(tell: () => void): () => void {
+  if (!listeners.size) {
+    known = undefined;
+    unsaved = lastTapped();
+    stop = watchMe(follow);
+  }
+  listeners.add(tell);
+  return () => {
+    listeners.delete(tell);
+    if (!listeners.size) stop();
+  };
+}
+
+/** The language of the screens. */
+export const useLanguage = (): Language => useSyncExternalStore(subscribe, () => shown);
 
 /** The screen texts in the user's language: `const text = useText(); … {text.title_me}` */
-export function useText(): Texts {
-  return wordsOf(useLanguage()).screens;
-}
+export const useText = (): Texts => wordsOf(useLanguage()).screens;

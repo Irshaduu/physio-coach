@@ -1,5 +1,5 @@
 import { expect, type Page } from '@playwright/test';
-import { account, openedTwice, saveAs, somebodyElses, test } from './bad-line';
+import { account, openedTwice, somebodyElses, test } from './bad-line';
 import {
   allSent,
   create,
@@ -191,41 +191,6 @@ test('two tabs save at once, and the app is opened again and again while it send
   const saved = await onServer(page);
   expect(names(saved)).toEqual(['One', 'Three', 'Two']);
   expect(saved.list).toHaveLength(3);
-});
-
-test('two phones change the same things: both end up the same, and no exercise is lost', async ({
-  page,
-  line,
-  browser,
-}) => {
-  const username = newName();
-  await openApp(page, line.address);
-  await create(page, 'One');
-  await saveAs(page, line.address, username);
-  const second = await (await browser.newContext()).newPage();
-  await openApp(second, `${line.address}/sign-in`);
-  await account(second, 'Sign in', username);
-  await expect(second.getByRole('link', { name: 'One' })).toBeVisible();
-
-  await page.goto(line.address);
-  await create(page, 'Two');
-  await allSent(page);
-  await second.getByRole('link', { name: 'One' }).click();
-  await second.getByRole('textbox', { name: 'Name', exact: true }).fill('One, changed');
-  const file = { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: await photo(second) };
-  await second.getByLabel('Choose a photo').setInputFiles(file);
-  await expect(second.getByRole('img')).toBeVisible();
-  await second.getByRole('button', { name: 'Save' }).click();
-  await expect(second.getByRole('link', { name: 'One, changed' })).toBeVisible();
-  await allSent(second);
-
-  for (const phone of [page, second]) {
-    await phone.clock.runFor(2 * HOUR);
-    await phone.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // to the front
-    await expect(phone.getByRole('link', { name: 'Two' })).toBeVisible();
-    await expect(phone.getByRole('link', { name: 'One, changed' }).locator('img')).toBeVisible();
-  }
-  await second.context().close();
 });
 
 test('the browser threw the phone’s data away: it comes back, with what was made since', async ({

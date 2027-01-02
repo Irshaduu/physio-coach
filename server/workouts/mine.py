@@ -1,7 +1,6 @@
 """Reading and writing somebody's workouts and list."""
 
 import uuid
-from typing import Any
 
 from django.db import IntegrityError, transaction
 from django.db.models import F, Max, Q, QuerySet
@@ -109,25 +108,40 @@ def my_list(user: User) -> list[schemas.ListRow]:
 
 
 @transaction.atomic
-def save_list(user: User, rows: list[schemas.ListRow]) -> None:
-    """Replaces the list, but keeps every workout of mine that the phone did not name.
+def save_list(user: User, done: schemas.ListChange) -> None:
+    """Does with my list what was done with it on a phone, which may not know what it is by now.
 
-    Another phone may have made it. It goes to the end, with the numbers it had.
+    Only that counts of its rows. The rest stays, with the numbers and in the order of now, and what
+    is not here any more was taken out on another phone. New ones stand at the end, and my own are
+    always in it.
     """
     user = lock(user)
-    known = visible(user).filter(pk__in=[row.workout_id for row in rows])
-    allowed = set(known.values_list("pk", flat=True))
-    new: dict[uuid.UUID, dict[str, Any]] = {}
-    for row in rows:
+    found = visible(user).filter(pk__in=[row.workout_id for row in done.rows])
+    allowed = set(found.values_list("pk", flat=True))
+    sent: dict[uuid.UUID, schemas.ListRow] = {}
+    for row in done.rows:
         if row.workout_id in allowed:
-            new.setdefault(row.workout_id, row.model_dump(exclude={"workout_id"}))
+            sent.setdefault(row.workout_id, row)
+    now = {row.workout_id: row for row in my_list(user)}
+    own = list(user.workouts.order_by("created_at").values_list("pk", flat=True))
+    added, new, gone = set(done.added), {*done.added, *done.changed}, set(done.gone)
 
-    own = user.workouts.order_by("created_at").values_list("pk", flat=True)
-    had = {row.workout_id: row.model_dump(exclude={"workout_id"}) for row in my_list(user)}
-    left_out = {pk: had.get(pk, library()["starting_numbers"]) for pk in own if pk not in new}
+    here = [pk for pk in sent if pk in new or pk in now]
+    there = [pk for pk in now if pk not in gone]
+    if not done.moved:
+        old = [pk for pk in there if pk not in added]
+        here = [*old, *(pk for pk in sent if pk in added), *here]
+    rows = [
+        sent[pk] if pk in sent and pk in new else now.get(pk) or starting(pk)
+        for pk in dict.fromkeys([*here, *there, *own])
+    ]
 
     user.list_items.all().delete()
     ListItem.objects.bulk_create(
-        ListItem(user=user, workout_id=pk, position=position, **numbers)
-        for position, (pk, numbers) in enumerate((new | left_out).items(), start=1)
+        ListItem(user=user, position=position, **row.model_dump())
+        for position, row in enumerate(rows, start=1)
     )
+
+
+def starting(workout_id: uuid.UUID) -> schemas.ListRow:
+    return schemas.ListRow(workout_id=workout_id, **library()["starting_numbers"])

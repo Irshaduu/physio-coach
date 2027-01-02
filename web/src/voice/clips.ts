@@ -18,8 +18,8 @@ const USUAL = { exercises: 5, times: 10, seconds: 20 };
 
 /** What was read once stays in memory: a session needs the same few sounds again and again. */
 const known = new Map<string, Promise<Blob | null>>();
+/** The files that still have to be fetched. */
 let wanted: string[] = [];
-let loading: Promise<boolean> | null = null;
 const tidied = new Map<Language, Promise<void>>();
 
 /**
@@ -59,6 +59,9 @@ function fileOf(file: string): Promise<Blob | null> {
   return sound;
 }
 
+/** Kind words for the middle and the end of a session. */
+const CAN_WAIT = /^(half|over|end|early) /;
+
 /** What the coach says in a session with these exercises, the first things first. */
 export function neededFor(language: Language, items: Item[]): string[] {
   const exercises = items.length || USUAL.exercises;
@@ -70,10 +73,12 @@ export function neededFor(language: Language, items: Item[]): string[] {
   const upTo = (last: number, text: (n: number) => string) =>
     Array.from({ length: last }, (_, index) => text(index + 1));
   const mine = new Set(items.map(({ workout_id }) => workout_id));
+  const phrases = (canWait: boolean) =>
+    PHRASES.filter((each) => CAN_WAIT.test(each) === canWait && (each !== 'own' || hasOwn)).map(
+      (each) => phraseText(each, coach),
+    );
   return [
-    ...PHRASES.filter((phrase) => phrase !== 'own' || hasOwn).map((each) =>
-      phraseText(each, coach),
-    ),
+    ...phrases(false),
     ...COUNTED.filter((n) => n <= seconds).map((n) => countText(n, coach)),
     ...upTo(exercises, (n) => exerciseText(n, coach)),
     ...upTo(most('reps', USUAL.times), coach.time),
@@ -81,36 +86,32 @@ export function neededFor(language: Language, items: Item[]): string[] {
       nameOf(each, language),
       descriptionOf(each, language),
     ]),
+    ...phrases(true),
   ];
 }
 
 /**
- * Gets all of that onto the phone. Call it whenever the language or the plan changes. False: an
- * answer was lost, or there is no internet. The next call goes on from there.
+ * Gets all of that onto the phone. Call it whenever the language or the plan changes: what was wanted
+ * before is not fetched any more. False: an answer was lost, or there is no internet. The next call
+ * goes on from there.
  */
-export function loadSounds(language: Language, items: Item[]): Promise<boolean> {
-  wanted = neededFor(language, items).map((text) => clipFile(text, language));
-  // One that is going on goes on with what is wanted now.
-  loading ??= loadAll(language).finally(() => {
-    loading = null;
-  });
-  return loading;
-}
-
-async function loadAll(language: Language): Promise<boolean> {
+export async function loadSounds(language: Language, items: Item[]): Promise<boolean> {
+  wanted.length = 0;
+  const mine = neededFor(language, items).map((text) => clipFile(text, language));
+  wanted = mine;
   const tidy = tidied.get(language) ?? within(TO_READ, tidyUp(language), undefined);
   tidied.set(language, tidy);
   await tidy;
-  const all = await Promise.all(Array.from({ length: AT_ONCE }, loadNext));
+  const all = await Promise.all(Array.from({ length: AT_ONCE }, () => loadNext(mine)));
   return all.every(Boolean);
 }
 
-async function loadNext(): Promise<boolean> {
+async function loadNext(files: string[]): Promise<boolean> {
   try {
-    for (let file = wanted.shift(); file; file = wanted.shift()) await fileOf(file);
+    for (let file = files.shift(); file; file = files.shift()) await fileOf(file);
     return true;
   } catch {
-    wanted = []; // the others would only wait for the same
+    files.length = 0; // the others would only wait for the same
     return false;
   }
 }

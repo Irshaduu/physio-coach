@@ -1,6 +1,6 @@
 import type { Me } from '../api/types';
 import { newId, newSecret } from '../id';
-import { phoneLanguage } from '../text/texts';
+import { firstLanguage } from '../text/texts';
 import { LIMITS, tidy } from './limits';
 import { queue } from './outbox';
 import { db, getSetting, putSetting, write } from './schema';
@@ -8,7 +8,7 @@ import { finishDeletes } from './workouts';
 
 /** Runs when the app opens. Makes a guest of somebody new, without asking anything. */
 export async function openPhone(): Promise<void> {
-  await finishDeletes();
+  await finishDeletes().catch(() => {}); // not on a full phone: the plan is there all the same
   await write(async () => {
     if (await getSetting('me')) return;
     await putSetting('guest', { id: newId(), secret: newSecret() });
@@ -19,7 +19,7 @@ export async function openPhone(): Promise<void> {
       is_guest: true,
       is_demo: false,
       has_google: false,
-      language: phoneLanguage(),
+      language: firstLanguage(), // also after signing out: no text changes by itself
       daily_goal: 1,
     });
   });
@@ -41,6 +41,7 @@ export async function saveMe(choice: {
     const me = await getSetting('me');
     if (!me) return;
     await putSetting('me', { ...me, ...change });
+    if (change.language) await putSetting('chose_language', true);
     await queue({ kind: 'me', body: change });
   });
 }

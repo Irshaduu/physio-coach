@@ -139,8 +139,11 @@ describe('the demo', () => {
     expect(await screen.findByText('Too many tries. Please wait a few minutes.')).toBeDefined();
   });
 
-  it('can be tried again', async () => {
-    vi.mocked(phone.startDemo).mockResolvedValueOnce({ ok: false, code: 'no_internet' });
+  it.each([
+    ['no internet', () => Promise.resolve({ ok: false, code: 'no_internet' } as const)],
+    ['another tab that the server waits for', () => Promise.reject(new Error('half a minute'))],
+  ])('can be tried again: %s', async (_, first) => {
+    vi.mocked(phone.startDemo).mockImplementationOnce(first);
     vi.mocked(phone.startDemo).mockResolvedValueOnce({ ok: true });
     open('/demo');
     await tap('Try again');

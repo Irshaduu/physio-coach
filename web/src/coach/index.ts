@@ -5,7 +5,7 @@ import { type Cue, type Item, type RunState, secondsLeft } from '../engine';
 import { descriptionOf, type Language, nameOf, useLanguage } from '../text';
 import { loadSounds } from '../voice';
 import { followPlan } from './follow';
-import { getView, getWaiting, look, pause, speakIn, subscribe } from './session';
+import { getView, getWaiting, lookNow, pause, speakIn, subscribe } from './session';
 import { itemsOf as itemsOfList, stepsOf } from './steps';
 
 export { endedSession } from './ended';
@@ -27,7 +27,8 @@ export type RunView = {
   seconds_left: number;
 };
 
-const AFTER_THE_SCREEN = 1500; // the sounds are fetched a little later than the screen
+const AFTER_THE_SCREEN = 1500; // the sounds are fetched a little later than the first screen
+let began: number | undefined; // on a slow line the app and its words take long to come
 const AGAIN = 10_000; // when one of them did not come
 
 let watching = 0; // how many places show the session
@@ -73,7 +74,8 @@ export function useVoice(): void {
       clearTimeout(timer);
       if (!isThere && !isOver && navigator.onLine) timer = window.setTimeout(load, AGAIN);
     };
-    timer = window.setTimeout(load, AFTER_THE_SCREEN);
+    began ??= performance.now();
+    timer = window.setTimeout(load, AFTER_THE_SCREEN - (performance.now() - began));
     window.addEventListener('online', load);
     return () => {
       isOver = true;
@@ -114,7 +116,7 @@ export function useOpenSession(): OpenSession | null | undefined {
   const list = useList();
   const { break_seconds } = useSettings();
   const language = useLanguage();
-  useEffect(() => void look(), []);
+  useEffect(lookNow, []);
   return useMemo(() => {
     if (!waiting) return waiting;
     if (!list) return;

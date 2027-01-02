@@ -30,7 +30,15 @@ export function WhenThere({ children }: WhenThereProps) {
     draw(); // nothing else tells the page that they are there
   }, [language]);
   useEffect(() => void fetch(), [fetch]);
-  if (later && hasAnswers(language)) return children(later, language);
+  /**
+   * Another tab can change the language. Until the answers are there in the new one, those of before
+   * stay, and with them a question that somebody has half typed.
+   */
+  const [before, setBefore] = useState<Language>();
+  const isHere = !!later && hasAnswers(language);
+  if (isHere && before !== language) setBefore(language);
+  const shown = isHere ? language : before;
+  if (later && shown) return children(later, shown);
   if (failed === language) {
     return (
       <div role="alert" className="grid grid-cols-1 gap-4 desk:max-w-md">

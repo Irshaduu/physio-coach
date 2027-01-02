@@ -127,7 +127,12 @@ export function Title({ children, className = '' }: { children: ReactNode; class
 export function useBack(): () => void {
   const leave = useLeave();
   const { key } = useLocation();
-  return () => (key === 'default' ? leave('/', { replace: true }) : leave(-1));
+  return () => {
+    // Nobody is led back to Google after Cancel there: the router counts the pages since the app was loaded.
+    const isFirst = key === 'default' || window.history.state?.idx === 0;
+    if (isFirst) leave('/', { replace: true });
+    else leave(-1);
+  };
 }
 
 export function Back({ className = '' }: { className?: string }) {

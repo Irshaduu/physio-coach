@@ -44,17 +44,24 @@ describe('Google', () => {
     expect(first?.compareDocumentPosition(second)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it('is not there without its keys, nor without internet', async () => {
+  it('is not there without its keys', async () => {
     open();
     await screen.findByRole('heading', { name: TITLE });
     expect(button()).toBeNull();
+  });
+
+  it('comes and goes with the internet', async () => {
     google('on');
-    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(true);
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    open();
+    await screen.findByRole('heading', { name: TITLE });
+    expect(button()).toBeNull();
+    online.mockReturnValue(true);
     act(() => void window.dispatchEvent(new Event('online')));
     await waitFor(() => expect(button()).not.toBeNull());
     online.mockReturnValue(false);
     act(() => void window.dispatchEvent(new Event('offline')));
-    expect(button()).toBeNull();
+    await waitFor(() => expect(button()).toBeNull());
     expect(screen.getByRole('button', { name: 'Start without an account' })).toBeDefined();
   });
 });
