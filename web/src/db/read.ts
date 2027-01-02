@@ -53,8 +53,9 @@ function useTables<T>(read: () => PromiseLike<T>, deps: unknown[] = [], first?: 
  */
 function useAnswer<T>(name: string, read: () => Promise<T>): T | undefined {
   const ask = async () => {
+    const mine = answers;
     const answer = await read();
-    answers.set(name, answer);
+    mine.set(name, answer);
     return answer;
   };
   return useTables(ask, [], answers.get(name) as T | undefined);

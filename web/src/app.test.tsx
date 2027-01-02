@@ -74,7 +74,7 @@ describe('the four places', () => {
     await saveMe({ language: 'ml' });
     open();
     await own('Wrist curl');
-    expect(await screen.findByRole('link', { name: ml.tab_progress })).toBeDefined();
+    expect(await screen.findByRole('link', { name: ml.tab_exercises })).toBeDefined();
   });
 
   it('come without drawing the screen a second time', async () => {

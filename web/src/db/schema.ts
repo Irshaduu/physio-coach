@@ -110,7 +110,11 @@ db.version(2)
   });
 
 /** What the tables answered last, for `useAnswer`. */
-export const answers = new Map<string, unknown>();
+export let answers = new Map<string, unknown>();
+/** A new place for somebody else. What was still being read for the person before ends in the old one. */
+export function forgetAnswers(): void {
+  answers = new Map();
+}
 
 let failed = false;
 const listeners = new Set<() => void>();

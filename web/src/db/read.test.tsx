@@ -26,6 +26,7 @@ import {
 } from '.';
 import { FakeServer } from './fake-server';
 import { db } from './schema';
+import { clearPhone } from './store';
 
 it('updates by itself', async () => {
   await openPhone();
@@ -84,6 +85,25 @@ it('knows somebody new, until they have chosen, signed in or made something', as
   const mine = { id: newId(), name: 'Wrist curl', description: '', ...STARTING_NUMBERS };
   await act(() => saveWorkout(mine));
   await becomes(false);
+});
+
+it('never shows the next person what was still being read for the one before', async () => {
+  await openPhone();
+  let answer = () => {};
+  vi.spyOn(db.settings, 'get').mockImplementationOnce(
+    () =>
+      new Promise((done) => {
+        answer = () => done({ key: 'me', value: { name: 'Asha' } });
+      }) as never,
+  );
+  const before = renderHook(useMe);
+  await waitFor(() => expect(db.settings.get).toHaveBeenCalled());
+  before.unmount();
+  await clearPhone();
+  answer();
+  await act(async () => {});
+  const { result } = renderHook(useMe);
+  expect(result.current).toBeUndefined(); // still reading
 });
 
 describe('a phone that has cut the app off from its tables for a moment', () => {
