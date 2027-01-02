@@ -30,27 +30,31 @@ const json = (status: number, body: unknown) =>
     headers: { 'Content-Type': 'application/json' },
   });
 const nothing = () => new Response(null, { status: 204 });
-const problem = (status: number, code: string) => json(status, { code, detail: '' });
+export const problem = (status: number, code: string) => json(status, { code, detail: '' });
 
 /** The same as `save_list` in server/workouts/mine.py. An older app sends the rows alone. */
 function listOf({ list, workouts }: Person, body: Body): ListRow[] {
-  const sent: Partial<ListChange> = Array.isArray(body) ? { rows: body } : body;
-  const { rows = [], changed, gone } = sent;
+  const rows = (Array.isArray(body) ? body : body.rows) as ListRow[];
+  const sent = new Map(rows.map((row) => [row.workout_id, row]));
   const now = new Map(list.map((row) => [row.workout_id, row]));
-  const isKnown = ({ workout_id: id }: ListRow) =>
-    workouts.has(id) || READY.some((each) => each.id === id);
-  const all = new Map<string, ListRow>();
-  for (const row of rows.filter(isKnown)) {
-    const id = row.workout_id;
-    all.set(id, !changed || changed.includes(id) ? row : (now.get(id) ?? row));
-  }
-  for (const [id, row] of now) {
-    if (!all.has(id) && (workouts.has(id) || (gone && !gone.includes(id)))) all.set(id, row);
-  }
-  for (const id of workouts.keys()) {
-    if (!all.has(id)) all.set(id, { workout_id: id, ...STARTING_NUMBERS });
-  }
-  return [...all.values()];
+  const whole = { added: [], changed: [...sent.keys()], gone: [...now.keys()], moved: true };
+  const done = Array.isArray(body) ? whole : (body as unknown as ListChange);
+  const added = new Set<string>(done.added);
+  const isNew = new Set<string>([...done.added, ...done.changed]);
+  const gone = new Set<string>(done.gone);
+
+  const isKnown = (id: string) => workouts.has(id) || READY.some((each) => each.id === id);
+  const ids = [...sent.keys()].filter(isKnown);
+  const here = ids.filter((id) => isNew.has(id) || now.has(id));
+  const there = [...now.keys()].filter((id) => !gone.has(id));
+  const order = done.moved
+    ? here
+    : [...there.filter((id) => !added.has(id)), ...ids.filter((id) => added.has(id)), ...here];
+  return [...new Set([...order, ...there, ...workouts.keys()])].map(
+    (id) =>
+      (isNew.has(id) ? sent.get(id) : undefined) ??
+      now.get(id) ?? { workout_id: id, ...STARTING_NUMBERS },
+  );
 }
 
 export class FakeServer {
@@ -217,6 +221,7 @@ export class FakeServer {
       ...{ name: String(body.name), description: String(body.description) },
       body_part: (body.body_part as string | undefined) ?? null,
     };
+    if (!old) person.list.push({ workout_id: id, ...STARTING_NUMBERS });
     person.workouts.set(id, workout);
     return json(200, workout);
   }

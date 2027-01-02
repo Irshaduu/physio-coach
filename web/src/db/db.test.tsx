@@ -115,8 +115,21 @@ describe('making and changing a workout', () => {
     const same = draft();
     await saveWorkout(same);
     await db.outbox.toCollection().modify({ sending: 1 });
-    await saveWorkout({ ...same, name: 'Newer' });
+    await saveWorkout({ ...same, name: 'Newer', reps: 7 });
     expect(await waiting()).toEqual(['workout', 'list', 'workout', 'list']);
+  });
+
+  it('puts only what is new in line: another phone may have changed the rest', async () => {
+    const same = draft();
+    await saveWorkout(same);
+    await db.outbox.clear();
+    await saveWorkout(same); // "Save", without changing anything
+    expect(await waiting()).toEqual([]);
+    await saveWorkout({ ...same, name: 'Newer' });
+    expect(await waiting()).toEqual(['workout']);
+    await db.outbox.clear();
+    await saveWorkout({ ...same, name: 'Newer', reps: 7 });
+    expect(await waiting()).toEqual(['list']);
   });
 
   it('never cuts an emoji in two', async () => {

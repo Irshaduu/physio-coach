@@ -72,19 +72,19 @@ def delete_photo(request: SignedIn, id: uuid.UUID) -> Status[None]:
 
 @router.patch("/list", response=answers(list[ListRow]))
 def change_list(request: SignedIn, data: ListChange) -> list[ListRow]:
-    """My list, as it is on this phone, in order. What another one has done meanwhile stays.
+    """What was done with my list on this phone. Everything else stays as another one has left it.
 
-    The answer is the list as it was stored. My own workouts leave it only when they are deleted,
-    and ready-made ones only when they are `gone`: missing ones go to the end. Numbers that are not
-    `changed` stay as they are here. Rows whose workout does not exist, or is neither mine nor
-    ready-made, are skipped.
+    The answer is the list as it was stored. My own workouts leave it only when they are deleted.
+    Rows whose workout does not exist, or is neither mine nor ready-made, are skipped.
     """
-    save_list(request.user, data.rows, set(data.changed), set(data.gone))
+    save_list(request.user, data)
     return my_list(request.user)
 
 
 @router.put("/list", response=answers(list[ListRow]))
 def put_list(request: SignedIn, rows: list[ListRow]) -> list[ListRow]:
     """The same from an older app, which does not say what was done: only my own workouts stay."""
-    save_list(request.user, rows)
+    sent = [row.workout_id for row in rows]
+    now = [row.workout_id for row in my_list(request.user)]
+    save_list(request.user, ListChange(rows=rows, added=[], changed=sent, gone=now, moved=True))
     return my_list(request.user)

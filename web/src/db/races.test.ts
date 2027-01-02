@@ -281,4 +281,15 @@ describe('running by itself', () => {
     expect(asked).toBeLessThan(3);
     expect(given_up).toBe(0);
   });
+
+  it('asks for news when the window of a laptop is used again, which was in sight all the time', async () => {
+    await add('One');
+    await sync();
+    startSync();
+    await wait(50);
+    await putSetting('bootstrap_at', new Date(Date.now() - 61_000).toISOString());
+    server.asked = [];
+    window.dispatchEvent(new Event('focus'));
+    await vi.waitFor(() => expect(server.asked).toContain('GET /bootstrap'));
+  });
 });

@@ -42,22 +42,33 @@ test('a plan of ready-made exercises: whatever is done on one device is on the o
   await page.getByRole('button', { name: 'Times: more' }).click();
   await allSent(page);
   // The second one was open all the time, and knows nothing of it.
-  await second
-    .getByRole('link', { name: /Chin tuck/ })
-    .first()
-    .click();
-  await second.getByRole('button', { name: 'Times: more' }).click();
-  await allSent(second);
-
-  await second.getByRole('button', { name: 'Back' }).click();
-  const both = [/^Chin tuck 11 times/, /^Turn your head 6 times/, /^Ear to shoulder/].map((each) =>
-    expect.stringMatching(each),
-  );
-  await expect.poll(() => plan(second)).toEqual(both);
+  const moreOnTheSecond = async () => {
+    await second
+      .getByRole('link', { name: /Chin tuck/ })
+      .first()
+      .click();
+    await second.getByRole('button', { name: 'Times: more' }).click();
+    await allSent(second);
+    await second.getByRole('button', { name: 'Back' }).click();
+  };
+  const are = (names: RegExp[]) => names.map((each) => expect.stringMatching(each));
+  await moreOnTheSecond();
+  const three = are([/^Chin tuck 11 times/, /^Turn your head 6 times/, /^Ear to shoulder/]);
+  await expect.poll(() => plan(second)).toEqual(three);
   await page.clock.runFor(61_000);
   await page.goto(line.address);
-  await expect.poll(() => plan(page)).toEqual(both);
-  expect((await onServer(page)).list).toHaveLength(3);
+  await expect.poll(() => plan(page)).toEqual(three);
+
+  // One of them hurts, and is taken out. It must not come back from the other one.
+  await page.getByRole('link', { name: /^Turn your head/ }).click();
+  await page.getByRole('button', { name: 'Take out of my plan' }).click();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
+  await page.clock.runFor(7000); // until it is gone
+  await expect.poll(async () => (await onServer(page)).list.length).toBe(2);
+  await moreOnTheSecond();
+  const two = are([/^Chin tuck 12 times/, /^Ear to shoulder/]);
+  await expect.poll(() => plan(second)).toEqual(two);
+  expect((await onServer(page)).list).toHaveLength(2);
   await second.context().close();
 });
 

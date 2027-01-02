@@ -267,12 +267,10 @@ export interface paths {
         head?: never;
         /**
          * Change List
-         * @description My list, as it is on this phone, in order. What another one has done meanwhile stays.
+         * @description What was done with my list on this phone. Everything else stays as another one has left it.
          *
-         *     The answer is the list as it was stored. My own workouts leave it only when they are deleted,
-         *     and ready-made ones only when they are `gone`: missing ones go to the end. Numbers that are not
-         *     `changed` stay as they are here. Rows whose workout does not exist, or is neither mine nor
-         *     ready-made, are skipped.
+         *     The answer is the list as it was stored. My own workouts leave it only when they are deleted.
+         *     Rows whose workout does not exist, or is neither mine nor ready-made, are skipped.
          */
         patch: operations["change_list"];
         trace?: never;
@@ -540,15 +538,19 @@ export interface components {
         };
         /**
          * ListChange
-         * @description My list, and what was done with it on this phone: new ones or numbers, and what is out.
+         * @description My list, and what was done with it on this phone. The rest may be different elsewhere.
          */
         ListChange: {
             /** Rows */
             rows: components["schemas"]["ListRow"][];
+            /** Added */
+            added: string[];
             /** Changed */
             changed: string[];
             /** Gone */
             gone: string[];
+            /** Moved */
+            moved: boolean;
         };
         /** SessionIn */
         SessionIn: {

@@ -42,8 +42,10 @@ class ListRow(Numbers):
 
 
 class ListChange(Schema):
-    """My list, and what was done with it on this phone: new ones or numbers, and what is out."""
+    """My list, and what was done with it on this phone. The rest may be different elsewhere."""
 
     rows: list[ListRow]
-    changed: list[uuid.UUID]
+    added: list[uuid.UUID]
+    changed: list[uuid.UUID]  # they have other numbers
     gone: list[uuid.UUID]
+    moved: bool  # into another order

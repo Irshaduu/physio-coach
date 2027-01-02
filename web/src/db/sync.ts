@@ -22,7 +22,7 @@ let retry: ReturnType<typeof setTimeout> | undefined;
 export function startSync(): void {
   if (import.meta.env.MODE === 'review' || import.meta.env.MODE === 'sample') return;
   void sync();
-  addEventListener('online', () => void sync());
+  for (const what of ['online', 'focus']) addEventListener(what, () => void sync());
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') void sync();
   });
@@ -182,10 +182,13 @@ async function sendEverythingAgain(): Promise<void> {
       await lineUp({ kind: 'session', id, body: { ...rest, items, ended_at } });
     }
     const rows = await db.list.orderBy('position').toArray();
-    const gone = waiting.flatMap((change) => (change.kind === 'list' ? (change.gone ?? []) : []));
+    const gone = waiting.flatMap((change) =>
+      change.kind === 'list' ? (change.done?.gone ?? []) : [],
+    );
     if (rows.length || gone.length) {
       const body = rows.map(({ position: _, ...row }) => row);
-      await lineUp({ kind: 'list', body, changed: rows.map((row) => row.workout_id), gone });
+      const changed = rows.map((row) => row.workout_id);
+      await lineUp({ kind: 'list', body, done: { added: [], changed, gone, moved: true } });
     }
     await db.settings.delete('guest_asked');
   });

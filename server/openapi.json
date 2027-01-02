@@ -1413,7 +1413,7 @@
       }
      }
     },
-    "description": "My list, as it is on this phone, in order. What another one has done meanwhile stays.\n\nThe answer is the list as it was stored. My own workouts leave it only when they are deleted,\nand ready-made ones only when they are `gone`: missing ones go to the end. Numbers that are not\n`changed` stay as they are here. Rows whose workout does not exist, or is neither mine nor\nready-made, are skipped.",
+    "description": "What was done with my list on this phone. Everything else stays as another one has left it.\n\nThe answer is the list as it was stored. My own workouts leave it only when they are deleted.\nRows whose workout does not exist, or is neither mine nor ready-made, are skipped.",
     "tags": [
      "workouts"
     ],
@@ -2284,13 +2284,21 @@
     "type": "object"
    },
    "ListChange": {
-    "description": "My list, and what was done with it on this phone: new ones or numbers, and what is out.",
+    "description": "My list, and what was done with it on this phone. The rest may be different elsewhere.",
     "properties": {
      "rows": {
       "items": {
        "$ref": "#/components/schemas/ListRow"
       },
       "title": "Rows",
+      "type": "array"
+     },
+     "added": {
+      "items": {
+       "format": "uuid",
+       "type": "string"
+      },
+      "title": "Added",
       "type": "array"
      },
      "changed": {
@@ -2308,12 +2316,18 @@
       },
       "title": "Gone",
       "type": "array"
+     },
+     "moved": {
+      "title": "Moved",
+      "type": "boolean"
      }
     },
     "required": [
      "rows",
+     "added",
      "changed",
-     "gone"
+     "gone",
+     "moved"
     ],
     "title": "ListChange",
     "type": "object"

@@ -1,6 +1,6 @@
 /** Sends the outbox: one change at a time, in order. Runs only inside `locked`. */
 import type { ListChange, ListRow, Workout } from '../api/types';
-import { joined } from './outbox';
+import { inWords, joined } from './outbox';
 import { type Answer, ask, isSignedOut, type Refusal } from './request';
 import { type Change, db, type OutboxRow, write } from './schema';
 
@@ -55,17 +55,6 @@ async function done({ seq }: OutboxRow): Promise<void> {
     if ((await db.outbox.get(seq))?.sending) await db.outbox.delete(seq);
   });
 }
-
-const inWords = (rows: ListRow[]) =>
-  rows
-    .map((each) => [
-      each.workout_id,
-      each.reps,
-      each.hold_seconds,
-      each.rest_seconds,
-      !!each.both_sides,
-    ])
-    .join();
 
 /** The server has another list now than the one that was sent. */
 const isNews = (change: Change, answer: unknown) =>
@@ -132,9 +121,10 @@ async function tell(change: Change): Promise<Answer<unknown>> {
     case 'photo_gone':
       return ask('DELETE', `/workouts/${change.id}/photo`);
     case 'list': {
-      const { body, changed, gone } = change;
-      if (!changed || !gone) return ask<ListRow[]>('PUT', '/list', body);
-      return ask<ListRow[]>('PATCH', '/list', { rows: body, changed, gone } satisfies ListChange);
+      const { body: rows, done } = change;
+      if (!done) return ask<ListRow[]>('PUT', '/list', rows);
+      const all: ListChange = { rows, ...done };
+      return ask<ListRow[]>('PATCH', '/list', all);
     }
     case 'me':
       return ask('PATCH', '/me', change.body);

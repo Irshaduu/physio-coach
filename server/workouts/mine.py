@@ -108,36 +108,40 @@ def my_list(user: User) -> list[schemas.ListRow]:
 
 
 @transaction.atomic
-def save_list(
-    user: User,
-    rows: list[schemas.ListRow],
-    changed: set[uuid.UUID] | None = None,
-    gone: set[uuid.UUID] | None = None,
-) -> None:
-    """Replaces the list, but not what somebody has done on another phone meanwhile.
+def save_list(user: User, done: schemas.ListChange) -> None:
+    """Does with my list what was done with it on a phone, which may not know what it is by now.
 
-    An older app does not say what was `changed` on it and what is `gone`. Then its numbers are
-    taken, and only my own workouts are kept.
+    Only that counts of its rows. The rest stays, with the numbers and in the order of now, and what
+    is not here any more was taken out on another phone. New ones stand at the end, and my own are
+    always in it.
     """
     user = lock(user)
-    found = visible(user).filter(pk__in=[row.workout_id for row in rows])
+    found = visible(user).filter(pk__in=[row.workout_id for row in done.rows])
     allowed = set(found.values_list("pk", flat=True))
+    sent: dict[uuid.UUID, schemas.ListRow] = {}
+    for row in done.rows:
+        if row.workout_id in allowed:
+            sent.setdefault(row.workout_id, row)
     now = {row.workout_id: row for row in my_list(user)}
-    new: dict[uuid.UUID, schemas.ListRow] = {}
-    for row in rows:
-        pk = row.workout_id
-        if pk in allowed:
-            new.setdefault(pk, row if changed is None or pk in changed else now.get(pk, row))
-
     own = list(user.workouts.order_by("created_at").values_list("pk", flat=True))
-    for pk, row in now.items():
-        if pk in own or (gone is not None and pk not in gone):
-            new.setdefault(pk, row)
-    for pk in own:
-        new.setdefault(pk, schemas.ListRow(workout_id=pk, **library()["starting_numbers"]))
+    added, new, gone = set(done.added), {*done.added, *done.changed}, set(done.gone)
+
+    here = [pk for pk in sent if pk in new or pk in now]
+    there = [pk for pk in now if pk not in gone]
+    if not done.moved:
+        old = [pk for pk in there if pk not in added]
+        here = [*old, *(pk for pk in sent if pk in added), *here]
+    rows = [
+        sent[pk] if pk in sent and pk in new else now.get(pk) or starting(pk)
+        for pk in dict.fromkeys([*here, *there, *own])
+    ]
 
     user.list_items.all().delete()
     ListItem.objects.bulk_create(
         ListItem(user=user, position=position, **row.model_dump())
-        for position, row in enumerate(new.values(), start=1)
+        for position, row in enumerate(rows, start=1)
     )
+
+
+def starting(workout_id: uuid.UUID) -> schemas.ListRow:
+    return schemas.ListRow(workout_id=workout_id, **library()["starting_numbers"])

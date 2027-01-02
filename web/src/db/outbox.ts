@@ -1,4 +1,5 @@
 import { Dexie } from 'dexie';
+import type { ListRow } from '../api/types';
 import { type Change, db } from './schema';
 
 let wake = () => {};
@@ -19,20 +20,25 @@ export function addressOf(change: Change): string {
   return `${change.kind.replace('_gone', '')}/${change.id}`;
 }
 
+/** To see whether two lists are the same. An old one does not say "both sides". */
+export const inWords = (rows: ListRow[]): string =>
+  rows
+    .map((row) => [row.workout_id, row.reps, row.hold_seconds, row.rest_seconds, !!row.both_sides])
+    .join();
+
+const both = (one: string[], other: string[]) => [...new Set([...one, ...other])];
+
 /** A newer change to the same address, with all that the one before it still had to say. */
 export function joined(before: Change | undefined, now: Change): Change {
   if (before?.kind === 'me' && now.kind === 'me') {
     return { kind: 'me', body: { ...before.body, ...now.body } };
   }
   if (before?.kind !== 'list' || now.kind !== 'list') return now;
-  const { changed, gone } = before;
-  if (!changed || !gone) return { kind: 'list', body: now.body };
-  const back = new Set(now.body.map((row) => row.workout_id)); // taken out, and put in again
-  return {
-    ...now,
-    changed: [...new Set([...changed, ...(now.changed ?? [])])],
-    gone: [...new Set([...gone, ...(now.gone ?? [])])].filter((id) => !back.has(id)),
-  };
+  const [old, done] = [before.done, now.done];
+  if (!old || !done) return { kind: 'list', body: now.body };
+  const added = both(old.added, done.added);
+  const [changed, gone] = [both(old.changed, done.changed), both(old.gone, done.gone)];
+  return { ...now, done: { added, changed, gone, moved: old.moved || done.moved } };
 }
 
 /**
