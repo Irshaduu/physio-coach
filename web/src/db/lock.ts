@@ -4,20 +4,16 @@ let last: Promise<unknown> = Promise.resolve();
 /**
  * One conversation with the server at a time, also with two tabs open. So an answer that is already
  * old can never hide a workout that was saved a moment ago.
+ *
+ * A phone can put the other tab to sleep in the middle of its conversation. Then this fails after half
+ * a minute, and nobody waits for ever. Nothing takes the other one's turn away: when it wakes up, it
+ * would write its old answer over what was made meanwhile.
  */
 export function locked<T>(work: () => Promise<T>): Promise<T> {
-  const talk = () => (navigator.locks ? amongTabs(work) : work()); // it is not there without https
+  const among = () =>
+    navigator.locks.request('physiocoach-server', { signal: AbortSignal.timeout(LONGEST) }, work);
+  const talk = () => (navigator.locks ? among() : work()) as Promise<T>; // not there without https
   const next = last.then(talk, talk);
   last = next.catch(() => {});
   return next;
-}
-
-/** A phone can put the other tab to sleep in the middle of its conversation. Nobody waits for that. */
-function amongTabs<T>(work: () => Promise<T>): Promise<T> {
-  const ask = (how: LockOptions) =>
-    navigator.locks.request('physiocoach-server', how, work) as Promise<T>;
-  return ask({ signal: AbortSignal.timeout(LONGEST) }).catch((problem) => {
-    if (problem?.name !== 'TimeoutError') throw problem;
-    return ask({ steal: true });
-  });
 }

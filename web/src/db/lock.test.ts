@@ -24,7 +24,7 @@ it('lets the conversations of a tab follow each other, also after one that faile
 });
 
 describe('between two tabs', () => {
-  /** Who talks now. Only who breaks the lock gets it before that one is ready. */
+  /** Who talks now. Everybody else waits for it, as the browser has it. */
   let other: Promise<unknown>;
   const asked: LockOptions[] = [];
   const request = async (_: string, how: LockOptions, work: () => unknown) => {
@@ -32,14 +32,17 @@ describe('between two tabs', () => {
     const tooLong = new Promise((_, no) =>
       how.signal?.addEventListener('abort', () => no(how.signal?.reason)),
     );
-    if (!how.steal) await Promise.race([other, tooLong]);
+    await Promise.race([other, tooLong]);
     return work();
   };
-  const halfAMinute = new AbortController();
+  let halfAMinute: AbortController;
 
   beforeEach(() => {
     asked.length = 0;
-    vi.spyOn(AbortSignal, 'timeout').mockReturnValue(halfAMinute.signal);
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation(() => {
+      halfAMinute = new AbortController();
+      return halfAMinute.signal;
+    });
     Object.defineProperty(navigator, 'locks', { value: { request }, configurable: true });
   });
   afterEach(() => void Reflect.deleteProperty(navigator, 'locks'));
@@ -59,12 +62,19 @@ describe('between two tabs', () => {
     expect(log).toEqual(ONE_AFTER_THE_OTHER);
   });
 
-  it('goes on without a tab that the phone has put to sleep in the middle of its own', async () => {
-    other = new Promise(() => {});
+  it('does not wait for ever for one that the phone has put to sleep, nor take its turn away', async () => {
+    let wakeUp = () => {};
+    other = new Promise<void>((done) => {
+      wakeUp = done;
+    });
     const mine = locked(talk('mine', 1));
     await wait(20);
-    expect(log).toEqual([]);
     halfAMinute.abort(new DOMException('half a minute', 'TimeoutError'));
-    expect(await mine).toBe('mine');
+    await expect(mine).rejects.toThrow('half a minute');
+    expect(asked.some((how) => how.steal)).toBe(false); // it would write its old answer over newer things
+    expect(log).toEqual([]);
+    const next = locked(talk('next', 1)); // and the one after that has its chance
+    wakeUp();
+    expect(await next).toBe('next');
   });
 });
