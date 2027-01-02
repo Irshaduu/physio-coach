@@ -143,13 +143,15 @@ describe('keeping them on the phone', () => {
       await slow;
       throw new TypeError('lost');
     });
+    const inEnglish = () => clips.asked.mock.calls.filter(([file]) => file.includes('/en/'));
     const english = clips.loadSounds('en', []);
-    await vi.waitFor(() => expect(clips.asked).toHaveBeenCalled());
+    await vi.waitFor(() => expect(inEnglish()).toHaveLength(6));
     expect(await clips.loadSounds('ml', [])).toBe(true);
     const all = new Set(clips.neededFor('ml', [])).size;
     expect([...clips.kept.keys()].filter((file) => file.includes('/ml/'))).toHaveLength(all);
     come();
     await english;
+    expect(inEnglish()).toHaveLength(6); // nobody needs the others any more
   });
 
   it('gets the seconds up to the longest hold, and the words about an own exercise if there is one', async () => {
